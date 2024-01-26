@@ -329,6 +329,10 @@ defaultproperties
 
     MyDamageType=Class'DH_SatchelDamType'
 
+    AmbientSound=Sound'DH_WeaponSounds.satchel.SatchelFuzeBurn'
+    SoundVolume=255
+    SoundRadius=100.0
+    bFullVolume=true
     ExplosionSoundRadius=4000.0
     ExplosionSound(0)=Sound'Inf_Weapons.satchel_explode01'
     ExplosionSound(1)=Sound'Inf_Weapons.satchel_explode02'
