@@ -22,16 +22,12 @@ var int StartFireAmmoAmount; // little hack so we don't decrement ammo count cli
 
 var     Sound   FuzeIgniteSound;        // Sound to play when the fuze is lit.
 var     float   FuzeIgniteVolume;
+var     float   FuzeIgniteRadius;
 var     Sound   FuzeBurningSound;       // Sound to play while the fuze is burning (looping).
 
-// Called from the animations or when the release lever is released to play the sound of the fuze burning.
-simulated exec function PlayFuzeBurningSound()
+// Called from the animations or when the release lever is released to start the looping fuze burning sound.
+exec simulated function PlayFuzeBurningSound()
 {
-    if (FuzeIgniteSound != none)
-    {
-        PlaySound(FuzeIgniteSound, SLOT_None, FuzeIgniteVolume);
-    }
-
     AmbientSound = FuzeBurningSound;
 }
 
@@ -103,11 +99,15 @@ simulated function ArmExplosive()
         PlayOwnedSound(LeverReleaseSound, SLOT_None, LeverReleaseVolume,, LeverReleaseRadius,, false);
     }
 
-    if (Role == ROLE_Authority)
+    if (FuzeIgniteSound != none)
     {
-        bPrimed = true;
+        PlayOwnedSound(FuzeIgniteSound, SLOT_None, FuzeIgniteVolume,, FuzeIgniteRadius,, false);
     }
-    else
+
+    // Set locally as well so a quick throw can't re-prime (and replay the sounds) before the server's value replicates.
+    bPrimed = true;
+
+    if (Role < ROLE_Authority)
     {
         ServerArmExplosive();
     }
@@ -128,6 +128,11 @@ function ServerArmExplosive()
         if (bHasReleaseLever)
         {
             PlayOwnedSound(LeverReleaseSound, SLOT_None, LeverReleaseVolume,, LeverReleaseRadius,, true);
+        }
+
+        if (FuzeIgniteSound != none)
+        {
+            PlayOwnedSound(FuzeIgniteSound, SLOT_None, FuzeIgniteVolume,, FuzeIgniteRadius,, true);
         }
     }
 }
@@ -541,5 +546,7 @@ defaultproperties
     CurrentRating=0.4
 
     InventoryGroup=2
+    LeverReleaseRadius=60.0
     FuzeIgniteVolume=1.0
+    FuzeIgniteRadius=80.0
 }
