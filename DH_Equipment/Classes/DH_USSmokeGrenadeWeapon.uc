@@ -24,7 +24,6 @@ defaultproperties
     bHasReleaseLever=true
     LeverReleaseSound=Sound'Inf_Weapons_Foley.f1_handle'
     LeverReleaseVolume=1.0
-    LeverReleaseRadius=200.0
     DisplayFOV=80.0
     FuzeLengthRange=(Min=2.0,Max=2.0)
 }

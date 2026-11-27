@@ -23,7 +23,6 @@ defaultproperties
     bHasReleaseLever=true
     LeverReleaseSound=Sound'Inf_Weapons_Foley.f1_handle'
     LeverReleaseVolume=1.0
-    LeverReleaseRadius=200.0
     FuzeIgniteSound=Sound'DH_WeaponSounds.f1_grenade.f1_fuze_ignite_01'
     DisplayFOV=80.0
 
