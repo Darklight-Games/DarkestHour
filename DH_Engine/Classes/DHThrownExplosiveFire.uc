@@ -109,6 +109,7 @@ function Projectile SpawnProjectile(Vector Start, Rotator Dir)
 {
     local Projectile        SpawnedProjectile;
     local DHExplosiveWeapon ExplosiveWeapon;
+    local Actor             SoundActor;
     local float             PawnSpeed, ThrowSpeed, SetFuseTime;
     local Vector            X, Y, Z;
 
@@ -129,12 +130,23 @@ function Projectile SpawnProjectile(Vector Start, Rotator Dir)
         return none;
     }
 
-    // If the fuze wasn't already lit in the hand (e.g. the lever wasn't manually released), it ignites now, so play the sound on the projectile.
+    // If the fuze wasn't already lit in the hand (e.g. the lever wasn't manually released), it ignites now, so play the fuze ignite sound.
     ExplosiveWeapon = DHExplosiveWeapon(Weapon);
 
     if (ExplosiveWeapon != none && !ExplosiveWeapon.bPrimed && ExplosiveWeapon.FuzeIgniteSound != none)
     {
-        SpawnedProjectile.PlaySound(ExplosiveWeapon.FuzeIgniteSound, SLOT_None, ExplosiveWeapon.FuzeIgniteVolume,, ExplosiveWeapon.FuzeIgniteRadius,, true);
+        // On a dedicated server, play it on the projectile (clients hear it where the grenade spawned). Elsewhere (e.g. practice mode),
+        // the projectile exists locally, so the sound would follow it and fade out; play it on the weapon instead so it stays with the thrower.
+        if (Level.NetMode == NM_DedicatedServer)
+        {
+            SoundActor = SpawnedProjectile;
+        }
+        else
+        {
+            SoundActor = ExplosiveWeapon;
+        }
+
+        SoundActor.PlaySound(ExplosiveWeapon.FuzeIgniteSound, SLOT_None, ExplosiveWeapon.FuzeIgniteVolume,, ExplosiveWeapon.FuzeIgniteRadius,, true);
     }
 
     if (Instigator != none)
