@@ -11,9 +11,10 @@ This repository is written in UnrealScript.
 * Use `localized string` for any text that will be shown to the player.
 * Debug or logging text does not need to be localized.
 
-# Building
+# Build Tools
 * Use `usagi build` to build the game.
-* Use `usagi lint --format=concise` to linter errors.
+* Use `usagi lint --format=concise` to find lint errors and warnings.
+* Use `usagi format` to automatically format the entire codebase.
 
 # Package Inspection
 * Use `usagi pkg` when you need to do deep package file inspection.
