@@ -57,6 +57,17 @@ def check_clean():
         print(status)
         fail('The repository has uncommitted changes. Deploy cancelled.')
 
+    # Steam ships files exactly as they are on disk, and git doesn't rewrite existing files when
+    # .gitattributes changes, so check that pinned line endings are really there.
+    wrong = []
+    for line in git('ls-files', '--eol').splitlines():
+        info, _, path = line.partition('\t')
+        if 'eol=crlf' in info and info.split()[1] in ('w/lf', 'w/mixed'):
+            wrong.append(path)
+    if wrong:
+        print('\n'.join(wrong))
+        fail(f'{len(wrong)} files need CRLF line endings on disk. Delete them and run: git checkout -- <files>')
+
 
 def get_build_description() -> str:
     """Describe the commit being deployed, such as 'v12.1-3-g1a2b3c4 (master)'."""
