@@ -3688,28 +3688,52 @@ exec function SetReinforcements(int Team, int Amount)
     HandleReinforcementChangeMessages(Team);
 }
 
-// Function to allow for capturing a currently active objective (for the supplied team), can also specify the ObjName and if it should be neutralized instead
+// Captures the first active objective that the supplied team is able to capture, preferring neutral objectives.
+// Team: The team index of the capturing team.
+// ObjName: If specified, only objectives with this name are considered.
+// bNeutralizeInstead: If true, an objective that cannot be captured is neutralized instead.
 exec function CaptureObj(int Team, optional string ObjName, optional bool bNeutralizeInstead)
 {
-    local int i;
+    local int i, Pass;
+    local DHObjective Obj;
 
-    for (i = 0; i < arraycount(DHObjectives); ++i)
+    // The first pass only considers neutral objectives and the second pass considers all of them.
+    for (Pass = 0; Pass < 2; ++Pass)
     {
-        if (DHObjectives[i] != none
-            && DHObjectives[i].bActive
-            && DHObjectives[i].ObjState != Team
-            && (ObjName == "" || DHObjectives[i].ObjName ~= ObjName))
+        for (i = 0; i < arraycount(DHObjectives); ++i)
         {
-            if (DHObjectives[i].HasRequiredObjectives(GRI, Team))
+            Obj = DHObjectives[i];
+
+            if (Obj == none
+                || !Obj.bActive
+                || Obj.ObjState == Team
+                || (Pass == 0 && !Obj.IsNeutral())
+                || (ObjName != "" && !(Obj.ObjName ~= ObjName)))
             {
-                DHObjectives[i].ObjectiveCompleted(none, Team);
-            }
-            else if (bNeutralizeInstead)
-            {
-                DHObjectives[i].ObjectiveNeutralized(Team);
+                continue;
             }
 
-            break;
+            if (Obj.HasRequiredObjectives(GRI, Team))
+            {
+                Obj.ObjectiveCompleted(none, Team);
+                return;
+            }
+
+            if (bNeutralizeInstead && !Obj.IsNeutral())
+            {
+                Obj.ObjectiveNeutralized(Team);
+                return;
+            }
+
+            // Tell the user why a named objective was not captured, so the command doesn't appear to do nothing.
+            if (ObjName != "")
+            {
+                Level.Game.Broadcast(
+                    self,
+                    "Cannot capture" @ Obj.ObjName @ "because the team does not hold its required objectives"
+                    );
+                return;
+            }
         }
     }
 }
