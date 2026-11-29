@@ -23,48 +23,6 @@
 	}
 	"FileMapping"
 	{
-		"LocalPath" "System/EditorSelectionFix/*"
-		"DepotPath" "System/EditorSelectionFix"
-		"Recursive" "1"
-	}
-	"FileMapping"
-	{
-		"LocalPath" "System/RedOrchestraLargeAddressAware.exe"
-		"DepotPath" "System"
-		"Recursive" "0"
-	}
-	"FileMapping"
-	{
-		"LocalPath" "System/ROEdLAA.exe"
-		"DepotPath" "System"
-		"Recursive" "0"
-	}
-	"FileMapping"
-	{
-		"LocalPath" "System/DHMapVotingInfo.ini"
-		"DepotPath" "System"
-		"Recursive" "0"
-	}
-	"FileMapping"
-	{
-		"LocalPath" "System/dh_server_launcher.bat"
-		"DepotPath" "System"
-		"Recursive" "0"
-	}
-	"FileMapping"
-	{
-		"LocalPath" "System/DHEdLive.bat"
-		"DepotPath" "System"
-		"Recursive" "0"
-	}
-	"FileMapping"
-	{
-		"LocalPath" "System/sdk_launcher.bat"
-		"DepotPath" "System"
-		"Recursive" "0"
-	}
-	"FileMapping"
-	{
 		"LocalPath" "tools/scripts/clear-windowpositions.bat"
 		"DepotPath" "tools/scripts"
 		"Recursive" "0"
@@ -101,9 +59,9 @@
 	"FileExclusion" "DarkestHourDev/Maps/DH-TEMPLATE_*"
 	"FileExclusion" "DarkestHourDev/Maps/DH-INCOMPLETE_*"
 	"FileExclusion" "DarkestHourDev/Maps/UnrealEd.ini"
-	"FileExclusion" "DarkestHourDev/Fonts/*"
-	"FileExclusion" "DarkestHourDev/ChangeLogs/*"
-	"FileExclusion" "DarkestHourDev/BDK/*"
+	"FileExclusion" "DarkestHourDev/Fonts"
+	"FileExclusion" "DarkestHourDev/ChangeLogs"
+	"FileExclusion" "DarkestHourDev/BDK"
 	"FileExclusion" "DarkestHourDev/localization.yml"
 	"FileExclusion" "DarkestHourDev/usagi.toml"
 	"FileExclusion" "DarkestHourDev/.usagi-build.toml"
@@ -115,7 +73,6 @@
 	"FileExclusion" "DarkestHourDev/System/DefUser.ini"
 
 	// Files that belong to other depots.
-	"FileExclusion" "System"
 	"FileExclusion" "DarkestHourDev/Music"
 	"FileExclusion" "DarkestHourDev/Textures"
 }
