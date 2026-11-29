@@ -1,0 +1,122 @@
+// Paths are relative to the repository root, which deploy.py sets as the content root.
+"DepotBuildConfig"
+{
+	"DepotID" "1291"
+
+	"FileMapping"
+	{
+		"LocalPath" "DarkestHourDev/*"
+		"DepotPath" "DarkestHour"
+		"Recursive" "1"
+	}
+	"FileMapping"
+	{
+		"LocalPath" "Web/DHImages/*"
+		"DepotPath" "Web/DHImages"
+		"Recursive" "1"
+	}
+	"FileMapping"
+	{
+		"LocalPath" "Web/DHServerAdmin/*"
+		"DepotPath" "Web/DHServerAdmin"
+		"Recursive" "1"
+	}
+	"FileMapping"
+	{
+		"LocalPath" "System/EditorSelectionFix/*"
+		"DepotPath" "System/EditorSelectionFix"
+		"Recursive" "1"
+	}
+	"FileMapping"
+	{
+		"LocalPath" "System/RedOrchestraLargeAddressAware.exe"
+		"DepotPath" "System"
+		"Recursive" "0"
+	}
+	"FileMapping"
+	{
+		"LocalPath" "System/ROEdLAA.exe"
+		"DepotPath" "System"
+		"Recursive" "0"
+	}
+	"FileMapping"
+	{
+		"LocalPath" "System/DHMapVotingInfo.ini"
+		"DepotPath" "System"
+		"Recursive" "0"
+	}
+	"FileMapping"
+	{
+		"LocalPath" "System/dh_server_launcher.bat"
+		"DepotPath" "System"
+		"Recursive" "0"
+	}
+	"FileMapping"
+	{
+		"LocalPath" "System/DHEdLive.bat"
+		"DepotPath" "System"
+		"Recursive" "0"
+	}
+	"FileMapping"
+	{
+		"LocalPath" "System/sdk_launcher.bat"
+		"DepotPath" "System"
+		"Recursive" "0"
+	}
+	"FileMapping"
+	{
+		"LocalPath" "tools/scripts/clear-windowpositions.bat"
+		"DepotPath" "tools/scripts"
+		"Recursive" "0"
+	}
+	"FileMapping"
+	{
+		"LocalPath" "tools/scripts/clear-windowpositions.ps1"
+		"DepotPath" "tools/scripts"
+		"Recursive" "0"
+	}
+	"FileMapping"
+	{
+		"LocalPath" "bdk-default.json"
+		"DepotPath" "."
+		"Recursive" "0"
+	}
+
+	"FileExclusion" "*.gitignore"
+	// Developer-only files.
+	"FileExclusion" "DarkestHourDev/System/DarkestHourDev.ini"
+	"FileExclusion" "DarkestHourDev/System/DarkestHourDevUser.ini"
+	"FileExclusion" "DarkestHourDev/System/DarkestHourDev Server.bat"
+	"FileExclusion" "DarkestHourDev/System/*.log"
+	"FileExclusion" "DarkestHourDev/Maps/DH-StaticTestPlayground.rom"
+	"FileExclusion" "DarkestHourDev/Maps/DH-Sourdeval_Advance.rom"
+	"FileExclusion" "DarkestHourDev/Maps/DH-Target_Range_Bullets.rom"
+	"FileExclusion" "DarkestHourDev/Maps/DH-Target_Range_Effects.rom"
+	"FileExclusion" "DarkestHourDev/Maps/DH-TEMPLATE_*"
+	"FileExclusion" "DarkestHourDev/Maps/DH-INCOMPLETE_*"
+	"FileExclusion" "DarkestHourDev/Maps/UnrealEd.ini"
+	"FileExclusion" "DarkestHourDev/Fonts/*"
+	"FileExclusion" "DarkestHourDev/ChangeLogs/*"
+	"FileExclusion" "DarkestHourDev/BDK/*"
+	"FileExclusion" "DarkestHourDev/localization.yml"
+	"FileExclusion" "DarkestHourDev/usagi.toml"
+	"FileExclusion" "DarkestHourDev/.usagi-build.toml"
+	"FileExclusion" "DarkestHourDev/.make"
+	"FileExclusion" "DarkestHourDev/NOTES.txt"
+	"FileExclusion" "DarkestHourDev/bdk-default.json"
+	// deploy.py ships these from the staging folder, with DarkestHourDev renamed inside them.
+	"FileExclusion" "DarkestHourDev/System/Default.ini"
+	"FileExclusion" "DarkestHourDev/System/DefUser.ini"
+
+	// Files that belong to other depots.
+	"FileExclusion" "DarkestHourDev/Animations"
+	"FileExclusion" "DarkestHourDev/Help"
+	"FileExclusion" "DarkestHourDev/Maps"
+	"FileExclusion" "DarkestHourDev/Music"
+	"FileExclusion" "DarkestHourDev/Sounds"
+	"FileExclusion" "DarkestHourDev/StaticMeshes"
+	"FileExclusion" "DarkestHourDev/System"
+	"FileExclusion" "DarkestHourDev/OfficialMod.ini"
+	"FileExclusion" "System/RedOrchestraLargeAddressAware.exe"
+	"FileExclusion" "System/DHMapVotingInfo.ini"
+}

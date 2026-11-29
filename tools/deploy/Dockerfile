@@ -30,5 +30,7 @@ RUN /usr/games/steamcmd +exit
 # Add steamcmd to the path.
 ENV PATH="$PATH:/usr/games"
 
-ENTRYPOINT ["/RedOrchestra/tools/deploy/deploy_internal.sh"]
-# ENTRYPOINT ["/bin/bash"]
+# The repository is mounted from the host, so its owner differs from the container user.
+RUN git config --global --add safe.directory '*'
+
+ENTRYPOINT ["python3", "-u", "/RedOrchestra/tools/deploy/deploy.py"]

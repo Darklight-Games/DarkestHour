@@ -1,165 +1,159 @@
+"""Builds Darkest Hour and uploads it to Steam.
+
+Runs inside the deploy container; start it with deploy.sh or deploy.bat. Steam reads the
+files straight from the repository through the depot scripts in depots/, so nothing is
+copied except the few files listed in RENAMED_FILES.
+"""
+
 import argparse
-import fnmatch
 import os
-import re
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
-import vdf
+DEPLOY_DIR = Path(__file__).resolve().parent
+ROOT = DEPLOY_DIR.parents[1]
+DEPOTS_DIR = DEPLOY_DIR / 'depots'
+BUILD_DIR = DEPLOY_DIR / 'build'
+STAGING_DIR = BUILD_DIR / 'staging'
+
+MOD = 'DarkestHourDev'
+SHIPPED_MOD = 'DarkestHour'
+
+# Steam apps and the depots each one uploads.
+APPS = {1280: [1281, 1282], 1290: [1291]}
+
+# Files that name the mod's folder inside them, relative to the mod folder. They ship from
+# STAGING_DIR with MOD replaced by SHIPPED_MOD, and the depot scripts exclude the originals.
+RENAMED_FILES = ['System/Default.ini', 'System/DefUser.ini']
 
 
-# Get the git tag, branch and commit hash.
-def get_git_info(path: str):
-    p = subprocess.Popen(['git', '-C', path, 'tag', '--points-at', 'HEAD'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    tag, _err = p.communicate()
-    tag = tag.decode().strip()
-    if p.returncode != 0:
-        print('Unable to get git tag')
-        sys.exit(1)
-    tag = tag if tag != '' else None
+def fail(message: str):
+    """Print an error and exit with a failure code."""
+    print(f'ERROR: {message}', file=sys.stderr)
+    sys.exit(1)
 
-    p = subprocess.Popen(['git', '-C', path, 'rev-parse', '--abbrev-ref', 'HEAD'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    branch, _err = p.communicate()
-    branch = branch.decode().strip()
-    if p.returncode != 0:
-        print('Unable to get git branch')
-        sys.exit(1)
 
-    p = subprocess.Popen(['git', '-C', path, 'rev-parse', '--short', 'HEAD'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    commit, _err = p.communicate()
-    commit = commit.decode().strip()
-    if p.returncode != 0:
-        print('Unable to get git commit')
-        sys.exit(1)
+def run(args: list, cwd: Path = ROOT):
+    """Run a command, exiting if it fails."""
+    print(f'> {" ".join(str(x) for x in args)}', flush=True)
+    if subprocess.run(args, cwd=cwd, check=False).returncode != 0:
+        fail(f'Command failed: {args[0]}')
 
-    return tag, branch, commit
+
+def git(*args: str) -> str:
+    """Run a git command in the repository and return its output."""
+    result = subprocess.run(['git', '-C', ROOT, *args], capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        fail(f'git {" ".join(args)} failed:\n{result.stderr}')
+    return result.stdout.strip()
+
+
+def check_clean():
+    """Refuse to deploy a working tree with uncommitted changes."""
+    status = git('status', '--porcelain')
+    if status:
+        print(status)
+        fail('The repository has uncommitted changes. Deploy cancelled.')
+
+
+def get_build_description() -> str:
+    """Describe the commit being deployed, such as 'v12.1-3-g1a2b3c4 (master)'."""
+    description = git('describe', '--tags', '--always')
+    branch = git('rev-parse', '--abbrev-ref', 'HEAD')
+    if branch != 'HEAD':
+        description += f' ({branch})'
+    return description
+
+
+def steamcmd(username: str, commands: list, interactive: bool) -> bool:
+    """Log in to Steam, run the steamcmd commands and return whether it succeeded.
+
+    When not interactive, steamcmd fails instead of asking for a password, so it only
+    succeeds with a login saved by an earlier interactive run.
+    """
+    args = ['steamcmd']
+    if not interactive:
+        args += ['+@NoPromptForPassword', '1']
+    args += ['+login', username, *commands, '+quit']
+    return subprocess.run(args, check=False).returncode == 0
+
+
+def build():
+    """Build the game and its localization."""
+    localization = ROOT / 'tools' / 'localization' / 'localization.sh'
+    run([localization, 'clean', '-y'])
+    run(['usagi', 'build', '--clean'])
+    run([localization, 'sync', '--pinned'])
+
+
+def stage_renamed_files():
+    """Write the files in RENAMED_FILES to STAGING_DIR with the mod folder renamed."""
+    shutil.rmtree(STAGING_DIR, ignore_errors=True)
+    for path in RENAMED_FILES:
+        source = ROOT / MOD / path
+        if not source.is_file():
+            fail(f'Missing {source}')
+        target = STAGING_DIR / SHIPPED_MOD / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(source.read_bytes().replace(MOD.encode(), SHIPPED_MOD.encode()))
+
+
+def write_app_build(app_id: int, depot_ids: list, description: str, preview: bool) -> Path:
+    """Write the app build script for steamcmd and return its path."""
+    depots = ''.join(f'\t\t"{depot_id}" "{DEPOTS_DIR / f"depot_build_{depot_id}.vdf"}"\n' for depot_id in depot_ids)
+    description = description.replace('"', '\\"')
+    path = BUILD_DIR / f'app_build_{app_id}.vdf'
+    path.write_text(
+        '"AppBuild"\n{\n'
+        f'\t"AppID" "{app_id}"\n'
+        f'\t"Desc" "{description}"\n'
+        f'\t"ContentRoot" "{ROOT}"\n'
+        f'\t"BuildOutput" "{BUILD_DIR / "output"}"\n'
+        f'\t"Preview" "{int(preview)}"\n'
+        f'\t"Depots"\n\t{{\n{depots}\t}}\n'
+        '}\n'
+    )
+    return path
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--username', default=os.environ.get('STEAM_USERNAME'), help='Steam username (default: $STEAM_USERNAME)')
+    parser.add_argument('--non-interactive', action='store_true', help='Never prompt; fail unless a Steam login is already saved')
+    parser.add_argument('--preview', action='store_true', help='Write the file manifests to build/output without uploading')
+    parser.add_argument('--skip-build', action='store_true', help='Upload what is already built')
+    args = parser.parse_args()
+
+    interactive = not args.non_interactive and sys.stdin.isatty()
+
+    check_clean()
+    description = get_build_description()
+    print(f'Build description: {description}')
+
+    # Log in before building, so a wrong password fails now rather than after the build.
+    username = args.username
+    if not username:
+        if not interactive:
+            fail('No Steam username. Pass --username or set STEAM_USERNAME.')
+        username = input('Steam username: ')
+    if not steamcmd(username, [], interactive):
+        fail('Steam login failed.' if interactive else 'Steam login failed. Log in once interactively to save the login.')
+
+    if not args.skip_build:
+        build()
+
+    stage_renamed_files()
+    commands = []
+    for app_id, depot_ids in APPS.items():
+        commands += ['+run_app_build', write_app_build(app_id, depot_ids, description, args.preview)]
+
+    # The login is saved by now, so this never prompts.
+    if not steamcmd(username, commands, interactive=False):
+        fail('Upload failed.')
+    print(f'Preview written to {BUILD_DIR / "output"}' if args.preview else 'Upload complete.')
+
 
 if __name__ == '__main__':
-    argparser = argparse.ArgumentParser()
-    argparser.add_argument('dir', default='.', help='Root directory')
-    argparser.add_argument('-mod', required=True, help='Mod name')
-    argparser.add_argument('--username', required=False, help='Steam username', default=None)
-    argparser.add_argument('-dry', action='store_true', help='Dry run')
-    args = argparser.parse_args()
-
-    args.dir = os.path.abspath(args.dir)
-
-    contentbuilder_path = os.path.join(os.path.dirname(__file__), 'sdk', 'tools', 'ContentBuilder')
-    content_path = os.path.join(contentbuilder_path, 'content')
-
-    print('Getting git information')
-
-    tag, branch, commit = get_git_info(os.path.abspath(args.dir))
-    build_description = f'{branch}@{commit}'
-
-    if tag is not None:
-        build_description = f'{tag}-{build_description}'
-    
-    print(f'Build description: {build_description}')
-
-    os.makedirs(content_path, exist_ok=True)
-
-    # Delete everything in the content path.
-    print('Cleaning content path')
-
-    for fname in os.listdir(content_path):
-        fpath = os.path.join(content_path, fname)
-        try:
-            shutil.rmtree(fpath)
-        except OSError:
-            os.remove(fpath)
-
-    # Find the .steaminclude file
-    steaminclude_path = os.path.join(args.dir, args.mod, '.steaminclude')
-
-    if not os.path.exists(steaminclude_path):
-        print(f'Unable to find .steaminclude file at {steaminclude_path}')
-        sys.exit(1)
-
-    print('Found .steaminclude file')
-
-    # Read include and ignore patterns.
-    with open(steaminclude_path, 'rb') as f:
-        include_patterns = []
-        ignore_patterns = []
-        for line in filter(lambda x: len(x) > 0, (x.decode().strip() for x in f.read().splitlines())):
-            m = re.match(r'!(.+)', line)
-            if m is not None:
-                ignore_patterns.append(m.groups()[0])
-            else:
-                include_patterns.append(line)
-
-    # Walk directory and move files to the content directory.
-    # TODO: for debugging, this is extremely inefficient. ideally we just delete any existing files.
-    print('Copying files to content path')
-    for root, dirs, filenames in os.walk(args.dir):
-        for filename in filenames:
-            is_included = False
-            relpath = os.path.relpath(os.path.abspath(os.path.join(root, filename)), args.dir)
-            for include_pattern in include_patterns:
-                if fnmatch.fnmatch(relpath, include_pattern):
-                    is_included = True
-                    break
-            if not is_included:
-                continue
-            for ignore_pattern in ignore_patterns:
-                if fnmatch.fnmatch(relpath, ignore_pattern):
-                    is_included = False
-                    break
-            if not is_included:
-                continue
-            # Make sure subdirectories exist.
-            if not os.path.exists(os.path.join(content_path, os.path.dirname(relpath))):
-                os.makedirs(os.path.join(content_path, os.path.dirname(relpath)))
-            print(f'Copying {os.path.join(args.dir, relpath)} to {os.path.join(content_path, relpath)}...')
-            # Copy file to content path.
-            shutil.copy(os.path.join(args.dir, relpath), os.path.join(content_path, relpath))
-
-    # Rename DarkestHourDev to DarkestHour in relevant places.
-    for root, dirs, filenames in os.walk(content_path):
-        for dir in filter(lambda x: x == 'DarkestHourDev', dirs):
-            os.rename(os.path.join(root, dir), os.path.join(root, 'DarkestHour'))
-
-    for root, dirs, filenames in os.walk(content_path):
-        for filename in filter(lambda x: os.path.splitext(x)[1] == '.ini', filenames):
-            with open(os.path.join(root, filename), 'r+') as f:
-                c = f.read().replace('DarkestHourDev', 'DarkestHour')
-                f.seek(0)
-                f.truncate()
-                f.write(c)
-
-    # Write the app_build files to the scripts directory in the VDF format.
-    scripts_path = os.path.join(contentbuilder_path, 'scripts')
-
-    app_ids = [1280, 1290]
-    for app_id in app_ids:
-        app_path = os.path.join(scripts_path, f'app_build_{app_id}.vdf')
-        with open(app_path, 'r') as fp:
-            # Update the build description.
-            app = vdf.load(fp)
-            app['appbuild']['desc'] = build_description
-        with open(app_path, 'w') as fp:
-            vdf.dump(app, fp, pretty=True)
-
-    # Actually do the thing!
-    if not args.dry:
-        if not args.username:
-            username = input('Enter Steam username: ')
-        else:
-            username = args.username
-        steamcmd_args = [
-            'steamcmd',
-            '+login', username,
-        ]
-        for app_id in app_ids:
-            app_build_path = os.path.join(scripts_path, f'app_build_{app_id}.vdf')
-            steamcmd_args.extend(['+run_app_build', app_build_path])
-        steamcmd_args.append('+quit')
-
-        app_path = subprocess.Popen(steamcmd_args, executable='steamcmd')
-        app_path.wait()
-        sys.exit(app_path.returncode)
-    else:
-        print('Dry run, not actually deploying')
-        sys.exit(0)
+    main()
