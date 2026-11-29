@@ -360,6 +360,14 @@ function TakeDamage(int Damage, Pawn InstigatedBy, Vector HitLocation, Vector Mo
         return;
     }
     
+    // Apply damage modifier from the DamageType, plus a little damage randomisation
+    if (class<ROWeaponDamageType>(DamageType) != none)
+    {
+        DamageModifier = class<ROWeaponDamageType>(DamageType).default.APCDamageModifier * RandRange(0.75, 1.08);
+    }
+
+    Damage *= DamageModifier;
+
     // Check additional DH NewVehHitPoints
     for (i = 0; i < NewVehHitpoints.Length; ++i)
     {
@@ -368,39 +376,33 @@ function TakeDamage(int Damage, Pawn InstigatedBy, Vector HitLocation, Vector Mo
             for (w = 0; w < WeaponPawns.Length; w++)
             {
                 VWP = DHVehicleWeaponPawn(WeaponPawns[w]);
-
-                if (VWP != none)
+                
+                if (VWP == none || (Damage < 1 && !NewVehHitpoints[i].bAllCalibersDamage))
                 {
-                    switch (NewVehHitpoints[i].NewHitPointType)
-                    {
-                        case NHP_PeriscopeOptics:
-                            VWP.DamagePeriscopeOptics();
-                            break;
+                    continue;
+                }
+                
+                switch (NewVehHitpoints[i].NewHitPointType)
+                {
+                    case NHP_PeriscopeOptics:
+                        VWP.DamagePeriscopeOptics();
+                        break;
 
-                        case NHP_GunOptics:
-                            VWP.DamageGunsightOptics();
-                            break;
+                    case NHP_GunOptics:
+                        VWP.DamageGunsightOptics();
+                        break;
 
-                        case NHP_Traverse:
-                            VWP.bTraverseDamaged = true;
-                            break;
+                    case NHP_Traverse:
+                        VWP.bTraverseDamaged = true;
+                        break;
 
-                        case NHP_Elevation:
-                            VWP.bElevationDamaged = true;
-                            break;
-                    }
+                    case NHP_Elevation:
+                        VWP.bElevationDamaged = true;
+                        break;
                 }
             }
         }
     }
-
-    // Apply damage modifier from the DamageType, plus a little damage randomisation
-    if (class<ROWeaponDamageType>(DamageType) != none)
-    {
-        DamageModifier = class<ROWeaponDamageType>(DamageType).default.APCDamageModifier * RandRange(0.75, 1.08);
-    }
-
-    Damage *= DamageModifier;
 
     // Exit if no damage
     if (Damage < 1)
