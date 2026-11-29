@@ -1983,6 +1983,12 @@ state PlayerDriving
 {
     ignores SeePlayer, HearNoise, Bump;
 
+    // Emptied out to stop a spectate request that arrives after the player has spawned into a vehicle from changing their view,
+    // matching what ROPlayer does in state PlayerWalking.
+    function ServerViewNextPlayer();
+    function ServerNextViewPoint();
+    function ServerChangeSpecMode();
+
     // Modified to ignore bDisableThrottle & bWantsToThrottle, which relate to waiting for crew & are now effectively deprecated
     function ProcessDrive(float InForward, float InStrafe, float InUp, bool InJump)
     {
@@ -7214,12 +7220,42 @@ function bool PlayersToSpectate()
     return false;
 }
 
+// Modified to ignore the request if the player has a pawn. A request sent while
+// waiting to spawn can arrive after the player has spawned, and would otherwise
+// switch their view to another player.
+function ServerChangeSpecMode()
+{
+    if (Pawn != none)
+    {
+        return;
+    }
+
+    super.ServerChangeSpecMode();
+}
+
+// Modified to ignore the request if the player has a pawn (see ServerChangeSpecMode).
+function ServerNextViewPoint()
+{
+    if (Pawn != none)
+    {
+        return;
+    }
+
+    super.ServerNextViewPoint();
+}
+
 // Modified to eliminate a bug where the user could spectate controllers that
-// didn't have pawns.
+// didn't have pawns, and to ignore the request if the player has a pawn (see
+// ServerChangeSpecMode).
 function ServerViewNextPlayer()
 {
     local Controller C, NewTarget;
     local bool bFound, bRealSpec, bWasSpec;
+
+    if (Pawn != none)
+    {
+        return;
+    }
 
     bRealSpec = PlayerReplicationInfo.bOnlySpectator;
     bWasSpec = !bBehindView && ViewTarget != Pawn && ViewTarget != self;
