@@ -195,6 +195,7 @@ state FireLoop
         if (Weapon != none)
         {
             Weapon.AnimStopLooping();
+
             if (Instigator != none)
             {
                 Instigator.PlayOwnedSound(FireEndSound, SLOT_None, FireVolume,, AmbientFireSoundRadius);
