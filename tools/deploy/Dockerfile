@@ -30,7 +30,13 @@ RUN /usr/games/steamcmd +exit
 # Add steamcmd to the path.
 ENV PATH="$PATH:/usr/games"
 
-# The repository is mounted from the host, so its owner differs from the container user.
-RUN git config --global --add safe.directory '*'
+# The repository is mounted from the host, so its owner differs from the container user. That
+# also makes every file fail git's stat check, so compare only size and time, or git would
+# re-hash every file (including the large LFS files) on each status.
+RUN git config --global --add safe.directory '*' && git config --global core.checkStat minimal
+
+# Git LFS lets git status compare the LFS-tracked files with the repository. Smudging is
+# skipped so the container never downloads LFS content (our LFS bandwidth is metered).
+RUN apt-get install -y git-lfs && git lfs install --skip-smudge
 
 ENTRYPOINT ["python3", "-u", "/RedOrchestra/tools/deploy/deploy.py"]
