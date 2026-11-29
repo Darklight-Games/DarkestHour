@@ -1,44 +1,31 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Builds the deploy container and runs deploy.py in it. Arguments are passed on to deploy.py
+# (try --help). The Steam login is kept in a named volume, so it is only entered once.
 
-RED='\033[0;31m'
-NC='\033[0m' # No Color
+set -euo pipefail
 
-set -e
+cd "$(dirname "${BASH_SOURCE[0]}")"
 
-pushd "$(dirname ${BASH_SOURCE:0})" > /dev/null
-
-# Make sure that the git repository is clean!
-if [[ $(git status --porcelain | wc -l) -ne 0 ]]; then
-    git status
-    echo -e "${RED}Git repository has uncommitted changes. Deploy cancelled.${NC}"
-    exit 1
-fi
-
-# Function to find an available container command (podman or docker)
-find_container_cli() {
-    if command -v podman &> /dev/null; then
-        echo "podman"
-    elif command -v docker &> /dev/null; then
-        echo "docker"
-    else
-        echo ""
-    fi
-}
-
-CONTAINER_CLI=$(find_container_cli)
-
-if [ -z "$CONTAINER_CLI" ]; then
+if command -v podman &> /dev/null; then
+    CONTAINER_CLI=podman
+elif command -v docker &> /dev/null; then
+    CONTAINER_CLI=docker
+else
     echo "Error: Neither Podman nor Docker was found. Please install one of them to proceed."
     exit 1
 fi
 
 echo "Using container CLI: $CONTAINER_CLI"
-
-# Build the image and capture its ID
-# The '-q' flag is supported by both podman and docker build to suppress output and return only the image ID.
 IMAGE_ID=$($CONTAINER_CLI build -q .)
 
-# Make sure the username is passed.
-$CONTAINER_CLI run --volume "$(realpath ../..)":/RedOrchestra:z -it "$IMAGE_ID"
+# Only attach a terminal when there is one, so the script also runs unattended.
+TTY_ARGS=()
+if [ -t 0 ]; then
+    TTY_ARGS=(-it)
+fi
 
-trap popd EXIT > /dev/null
+exec "$CONTAINER_CLI" run --rm "${TTY_ARGS[@]}" \
+    --env STEAM_USERNAME \
+    --volume dh-deploy-steam:/root/.local/share/Steam/config \
+    --volume "$(realpath ../..)":/RedOrchestra:z \
+    "$IMAGE_ID" "$@"

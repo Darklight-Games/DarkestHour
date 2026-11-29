@@ -440,7 +440,7 @@ def write_unt(path: str, unt_contents: str):
 
 
 def clean(args):
-    language_extensions = {'.det', '.int', '.frt',  '.est', '.itt', '.dut', '.jap', '.ukr', '.rus', '.pol'}
+    language_extensions = {'.det', '.int', '.frt',  '.est', '.itt', '.dut', '.jap', '.ukr', '.rus', '.pol', '.chi'}
     root_path = Path(args.path).absolute().resolve()
     system_path = root_path / args.mod / 'System'
     files_to_delete = []
@@ -491,8 +491,11 @@ def sync(args):
         print(f'{Fore.RED}{e}')
     repository_path = root_path / localization_data['repository']['path']
 
-    # Do a submodule update to get the latest changes from the repository.
-    subprocess.run(["git", "-C", root_path, "submodule", "update", "--init", "--remote"], check=False)
+    # Update the submodule to the latest translations, or to the commit the repository pins.
+    update_args = ["git", "-C", root_path, "submodule", "update", "--init"]
+    if not args.pinned:
+        update_args.append("--remote")
+    subprocess.run(update_args, check=False)
 
     # For each .po file in the repository, convert it to a .xxt file and move it to the System folder inside the mod.
     pattern = str(repository_path / '**' / '*.po')
@@ -683,6 +686,7 @@ sync_parser.add_argument('-a', '--all', help='Sync all available translations, r
 sync_parser.add_argument('-d', '--dry', help='Dry run', default=False, action='store_true', required=False)
 sync_parser.add_argument('-l', '--language_code', help='The language to sync (ISO 639-1 codes)', required=False)
 sync_parser.add_argument('-v', '--verbose', help='Verbose output', default=False, action='store_true', required=False)
+sync_parser.add_argument('-p', '--pinned', help='Use the translations commit the repository pins instead of the latest.', default=False, action='store_true', required=False)
 sync_parser.set_defaults(func=sync)
 
 cleanup_parser = subparsers.add_parser('cleanup', help='Remove redundant strings from Unreal translation files.')
