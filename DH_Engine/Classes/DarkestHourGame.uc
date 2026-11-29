@@ -3724,6 +3724,13 @@ exec function CaptureObj(int Team, optional string ObjName, optional bool bNeutr
                 Obj.ObjectiveNeutralized(Team);
                 return;
             }
+
+            // Tell the user why a named objective was not captured, so the command doesn't appear to do nothing.
+            if (ObjName != "")
+            {
+                Level.Game.Broadcast(self, "Cannot capture" @ Obj.ObjName @ "because the team does not hold its required objectives");
+                return;
+            }
         }
     }
 }
