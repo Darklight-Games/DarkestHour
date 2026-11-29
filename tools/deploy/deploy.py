@@ -118,11 +118,34 @@ def write_app_build(app_id: int, depot_ids: list, description: str, preview: boo
     return path
 
 
+def write_file_lists() -> list:
+    """Write the files in each depot's preview manifest to a plain list and return their paths."""
+    paths = []
+    for depot_ids in APPS.values():
+        for depot_id in depot_ids:
+            manifest = BUILD_DIR / 'output' / f'{depot_id}_preview.manifest.txt'
+            if not manifest.is_file():
+                fail(f'Missing {manifest}')
+            files = []
+            for line in manifest.read_text().splitlines():
+                # Lines are: size, chunks, SHA, flags (hex) and the name, which can contain spaces.
+                fields = line.split(maxsplit=4)
+                if len(fields) < 5 or not fields[0].isdigit():
+                    continue
+                if int(fields[3], 16) & 0x40:  # A folder.
+                    continue
+                files.append(fields[4].replace('\\', '/'))
+            path = BUILD_DIR / 'output' / f'depot_{depot_id}_files.txt'
+            path.write_text(''.join(f'{name}\n' for name in sorted(files)))
+            paths.append(path)
+    return paths
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--username', default=os.environ.get('STEAM_USERNAME'), help='Steam username (default: $STEAM_USERNAME)')
     parser.add_argument('--non-interactive', action='store_true', help='Never prompt; fail unless a Steam login is already saved')
-    parser.add_argument('--preview', action='store_true', help='Write the file manifests to build/output without uploading')
+    parser.add_argument('--preview', action='store_true', help='Write each depot\'s file list to build/output without uploading')
     parser.add_argument('--skip-build', action='store_true', help='Upload what is already built')
     args = parser.parse_args()
 
@@ -152,7 +175,12 @@ def main():
     # The login is saved by now, so this never prompts.
     if not steamcmd(username, commands, interactive=False):
         fail('Upload failed.')
-    print(f'Preview written to {BUILD_DIR / "output"}' if args.preview else 'Upload complete.')
+    if not args.preview:
+        print('Upload complete.')
+        return
+    print('Preview complete. Files in each depot:')
+    for path in write_file_lists():
+        print(f'  {path.relative_to(ROOT)} ({len(path.read_text().splitlines())} files)')
 
 
 if __name__ == '__main__':
