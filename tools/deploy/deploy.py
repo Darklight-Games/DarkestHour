@@ -100,8 +100,11 @@ def stage_renamed_files():
         target.write_bytes(source.read_bytes().replace(MOD.encode(), SHIPPED_MOD.encode()))
 
 
-def write_app_build(app_id: int, depot_ids: list, description: str, preview: bool) -> Path:
-    """Write the app build script for steamcmd and return its path."""
+def write_app_build(app_id: int, depot_ids: list, description: str, preview: bool, branch: str) -> Path:
+    """Write the app build script for steamcmd and return its path.
+
+    A non-empty branch is a beta branch that the build is set live on once it is uploaded.
+    """
     depots = ''.join(f'\t\t"{depot_id}" "{DEPOTS_DIR / f"depot_build_{depot_id}.vdf"}"\n' for depot_id in depot_ids)
     description = description.replace('"', '\\"')
     path = BUILD_DIR / f'app_build_{app_id}.vdf'
@@ -112,6 +115,7 @@ def write_app_build(app_id: int, depot_ids: list, description: str, preview: boo
         f'\t"ContentRoot" "{ROOT}"\n'
         f'\t"BuildOutput" "{BUILD_DIR / "output"}"\n'
         f'\t"Preview" "{int(preview)}"\n'
+        f'\t"SetLive" "{branch}"\n'
         f'\t"Depots"\n\t{{\n{depots}\t}}\n'
         '}\n'
     )
@@ -146,10 +150,15 @@ def main():
     parser.add_argument('--username', default=os.environ.get('STEAM_USERNAME'), help='Steam username (default: $STEAM_USERNAME)')
     parser.add_argument('--non-interactive', action='store_true', help='Never prompt; fail unless a Steam login is already saved')
     parser.add_argument('--preview', action='store_true', help='Write each depot\'s file list to build/output without uploading')
+    parser.add_argument('--branch', default='', help='Beta branch to set the build live on (it must already exist on Steam)')
     parser.add_argument('--skip-build', action='store_true', help='Upload what is already built')
     args = parser.parse_args()
 
     interactive = not args.non_interactive and sys.stdin.isatty()
+
+    # Steam refuses to set the default branch live from a build script; fail before building.
+    if args.branch.lower() == 'default':
+        fail('The default branch can only be set live in the Steamworks web UI.')
 
     check_clean()
     description = get_build_description()
@@ -170,13 +179,13 @@ def main():
     stage_renamed_files()
     commands = []
     for app_id, depot_ids in APPS.items():
-        commands += ['+run_app_build', write_app_build(app_id, depot_ids, description, args.preview)]
+        commands += ['+run_app_build', write_app_build(app_id, depot_ids, description, args.preview, args.branch)]
 
     # The login is saved by now, so this never prompts.
     if not steamcmd(username, commands, interactive=False):
         fail('Upload failed.')
     if not args.preview:
-        print('Upload complete.')
+        print(f'Upload complete and live on the {args.branch} branch.' if args.branch else 'Upload complete.')
         return
     print('Preview complete. Files in each depot:')
     for path in write_file_lists():
