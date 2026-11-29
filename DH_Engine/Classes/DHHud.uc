@@ -5043,9 +5043,12 @@ function DrawSpectatingHud(Canvas C)
     local float Scale, X, Y, StrX, StrY, NameWidth, SmallH, XL;
     local int Time;
     local string S;
-    local bool bShouldFlashText;
+    local bool bShouldFlashText, bIsGameEnded;
 
     PC = DHPlayer(PlayerOwner);
+
+    // The end-game camera is fixed, so the timer, deploy, viewing & spectate info are meaningless.
+    bIsGameEnded = PlayerOwner != none && PlayerOwner.IsInState('GameEnded');
 
     if (PC != none)
     {
@@ -5058,7 +5061,7 @@ function DrawSpectatingHud(Canvas C)
     C.Style = ERenderStyle.STY_Alpha;
     DrawFadeEffect(C);
 
-    if (DHGRI != none)
+    if (DHGRI != none && !bIsGameEnded)
     {
         // Update & draw round timer
         CurrentTime = DHGRI.GetRoundTimeRemaining();
@@ -5190,7 +5193,10 @@ function DrawSpectatingHud(Canvas C)
     }
 
     // Draw player's name
-    if (PlayerOwner.ViewTarget != PlayerOwner.Pawn && PawnOwner != none && PawnOwner.PlayerReplicationInfo != none)
+    if (!bIsGameEnded
+        && PlayerOwner.ViewTarget != PlayerOwner.Pawn
+        && PawnOwner != none
+        && PawnOwner.PlayerReplicationInfo != none)
     {
         S = ViewingText $ PawnOwner.PlayerReplicationInfo.PlayerName;
         C.DrawColor = WhiteColor;
@@ -5201,7 +5207,7 @@ function DrawSpectatingHud(Canvas C)
     }
 
     // Rough spectate hud stuff
-    if (PC != none)
+    if (PC != none && !bIsGameEnded)
     {
         C.DrawColor = WhiteColor;
         C.Font = GetLargeMenuFont(C);
@@ -5257,7 +5263,8 @@ function DrawSpectatingHud(Canvas C)
     }
 
     // Draw the players name large if they are viewing someone else in first person
-    if (PawnOwner != none
+    if (!bIsGameEnded
+        && PawnOwner != none
         && PawnOwner != PlayerOwner.Pawn
         && PawnOwner.PlayerReplicationInfo != none
         && !PlayerOwner.bBehindView)
