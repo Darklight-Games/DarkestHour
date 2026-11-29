@@ -571,12 +571,15 @@ simulated function float GetFiringSoundPitch()
     return Pitch;
 }
 
-// Modified to handle low pitch from barrels
+// Modified to handle low pitch from barrels, and to play the sound from the
+// pawn rather than the weapon. The weapon's location is not kept up to date on
+// non-owning clients (e.g. spectators, to whom it is still relevant), so sounds
+// played from it can originate from the wrong place.
 function ServerPlayFiring()
 {
-    if (FireSounds.Length > 0)
+    if (FireSounds.Length > 0 && Instigator != none)
     {
-        Weapon.PlayOwnedSound(
+        Instigator.PlayOwnedSound(
             FireSounds[Rand(FireSounds.Length)], SLOT_None, FireVolume,,, GetFiringSoundPitch(), false
             );
     }
