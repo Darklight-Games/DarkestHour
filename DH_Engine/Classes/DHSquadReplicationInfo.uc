@@ -803,14 +803,14 @@ function int CreateSquad(DHPlayerReplicationInfo PRI, optional string Name)
     local DHPlayer PC;
     local DHVoiceReplicationInfo VRI;
 
-    if (PRI == none)
+    if (PRI == none || PRI.Team == none)
     {
         return -1;
     }
 
     PC = DHPlayer(PRI.Owner);
 
-    if (PC == none)
+    if (PC == none && DHBot(PRI.Owner) == none)
     {
         return -1;
     }
@@ -820,7 +820,7 @@ function int CreateSquad(DHPlayerReplicationInfo PRI, optional string Name)
         return -1;
     }
 
-    TeamIndex = PC.GetTeamNum();
+    TeamIndex = PRI.Team.TeamIndex;
 
     for (i = 0; i < GetTeamSquadLimit(TeamIndex); ++i)
     {
@@ -833,16 +833,19 @@ function int CreateSquad(DHPlayerReplicationInfo PRI, optional string Name)
 
             SetMember(TeamIndex, i, SQUAD_LEADER_INDEX, PRI);
 
-            VRI = DHVoiceReplicationInfo(PC.VoiceReplicationInfo);
-
-            if (VRI != none)
+            if (PC != none)
             {
-                VRI.JoinSquadChannel(PRI, TeamIndex, i);
-                PC.Speak("SQUAD");
-            }
+                VRI = DHVoiceReplicationInfo(PC.VoiceReplicationInfo);
 
-            // "You have created a squad."
-            PC.ReceiveLocalizedMessage(SquadMessageClass, 43);
+                if (VRI != none)
+                {
+                    VRI.JoinSquadChannel(PRI, TeamIndex, i);
+                    PC.Speak("SQUAD");
+                }
+
+                // "You have created a squad."
+                PC.ReceiveLocalizedMessage(SquadMessageClass, 43);
+            }
 
             // Unlock the squad.
             SetSquadLockedInternal(TeamIndex, i, false);
