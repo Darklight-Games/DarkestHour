@@ -24,19 +24,109 @@ var float AmbientFireSoundRadius; // The sound radius for the ambient fire sound
 var float LoopFireAnimRate; // The rate to play the looped fire animation when hipped
 var float IronLoopFireAnimRate; // The rate to play the looped fire animation when deployed or in iron sights
 
+// Shot packing (used when the weapon attachment is a DHHighROFWeaponAttachment)
+var DHHighROFWeaponAttachment HiROFWeaponAttachment; // Cached high ROF weapon attachment that shot info is packed into
+
 // Returns true if this fire mode auto fires using the FireLoop state & a looping ambient fire sound.
 simulated function bool UsesFireLoop()
 {
     return AmbientFireSound != none;
 }
 
-// Implemented to send the fire class to the looping state, if it uses one.
+// Implemented to send the fire class to the looping state, if it uses one & is not in semi-auto.
 function StartFiring()
 {
-    if (UsesFireLoop())
+    if (UsesFireLoop() && !bWaitForRelease)
     {
         GotoState('FireLoop');
     }
+}
+
+// Modified to pack shot info into a high ROF weapon attachment, if the weapon has one, to save net bandwidth.
+// The shot info is replicated to net clients, which spawn their own client bullets, so bullet actor replication is disabled.
+// While in the fire loop shots are sent in pairs, otherwise each shot is sent individually.
+function Projectile SpawnProjectile(Vector Start, Rotator Dir)
+{
+    local Projectile SpawnedProjectile;
+
+    SpawnedProjectile = super.SpawnProjectile(Start, Dir);
+
+    if (Level.NetMode == NM_Standalone)
+    {
+        return SpawnedProjectile;
+    }
+
+    if (HiROFWeaponAttachment == none && Weapon != none)
+    {
+        HiROFWeaponAttachment = DHHighROFWeaponAttachment(Weapon.ThirdPersonActor);
+    }
+
+    // Without a high ROF weapon attachment, let the bullet actor replicate as normal.
+    if (HiROFWeaponAttachment == none)
+    {
+        return SpawnedProjectile;
+    }
+
+    if (DHBullet(SpawnedProjectile) != none)
+    {
+        DHBullet(SpawnedProjectile).SetAsServerBullet();
+    }
+
+    // Hold the shot until it can be paired with the next one, unless we are not auto firing.
+    if (!HiROFWeaponAttachment.bUnReplicatedShot)
+    {
+        HiROFWeaponAttachment.LastShot = HiROFWeaponAttachment.MakeShotInfo(Start, Dir);
+        HiROFWeaponAttachment.bUnReplicatedShot = true;
+
+        if (!IsInState('FireLoop'))
+        {
+            ReplicateUnpairedShot();
+        }
+
+        return SpawnedProjectile;
+    }
+
+    HiROFWeaponAttachment.SavedDualShot.FirstShot = HiROFWeaponAttachment.LastShot;
+    HiROFWeaponAttachment.SavedDualShot.Secondshot = HiROFWeaponAttachment.MakeShotInfo(Start, Dir);
+    HiROFWeaponAttachment.bUnReplicatedShot = false;
+
+    // Values of 254 & 255 are reserved to signal a single shot.
+    if (HiROFWeaponAttachment.DualShotCount < 253)
+    {
+        HiROFWeaponAttachment.DualShotCount++;
+    }
+    else
+    {
+        HiROFWeaponAttachment.DualShotCount = 1;
+    }
+
+    HiROFWeaponAttachment.NetUpdateTime = Level.TimeSeconds - 1.0;
+
+    return SpawnedProjectile;
+}
+
+// Replicates the held shot in the high ROF weapon attachment to net clients as a single shot.
+function ReplicateUnpairedShot()
+{
+    if (HiROFWeaponAttachment == none || !HiROFWeaponAttachment.bUnReplicatedShot)
+    {
+        return;
+    }
+
+    HiROFWeaponAttachment.SavedDualShot.FirstShot = HiROFWeaponAttachment.LastShot;
+    HiROFWeaponAttachment.bUnReplicatedShot = false;
+
+    // Toggle between the two single shot values so net clients always see a change.
+    if (HiROFWeaponAttachment.DualShotCount == 255)
+    {
+        HiROFWeaponAttachment.DualShotCount = 254;
+    }
+    else
+    {
+        HiROFWeaponAttachment.DualShotCount = 255;
+    }
+
+    HiROFWeaponAttachment.NetUpdateTime = Level.TimeSeconds - 1.0;
 }
 
 // New function to handle toggling the weapon attachment's ambient sound on & off.
@@ -143,6 +233,8 @@ state FireLoop
 
     function EndState()
     {
+        ReplicateUnpairedShot(); // send any final shot that never got paired
+
         PlayAmbientSound(none);
 
         if (Weapon == none)

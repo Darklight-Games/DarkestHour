@@ -131,7 +131,7 @@ simulated function PostNetBeginPlay()
     }
 }
 
-// New function, called by DHFastAutoFire's SpawnProjectile function to set this as a server bullet, meaning won't be replicated as a separate client bullet will be spawned on client
+// New function, called by DHAutomaticFire's SpawnProjectile function to set this as a server bullet, meaning won't be replicated as a separate client bullet will be spawned on client
 // RemoteRole = none was the only change in DH_ServerBullet that had any effect, so simply doing this means server bullet classes can be deprecated
 function SetAsServerBullet()
 {

@@ -3,7 +3,7 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_MG34AutoFire extends DHFastAutoFire;
+class DH_MG34AutoFire extends DHAutomaticFire;
 
 defaultproperties
 {
@@ -21,6 +21,7 @@ defaultproperties
 
     MaxVerticalRecoilAngle=485
     MaxHorizontalRecoilAngle=310
+    NoAmmoSound=Sound'Inf_Weapons_Foley.dryfire_smg'
     RecoilCurve=(Points=((InVal=0.0,OutVal=0.5),(InVal=6.0,OutVal=1.2),(InVal=12.0,OutVal=0.9),(InVal=50.0,OutVal=1.0),(InVal=10000000000.0,OutVal=1.0)))
     RecoilFallOffExponent=4.0
     RecoilFallOffFactor=34.0

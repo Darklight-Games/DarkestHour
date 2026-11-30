@@ -3,7 +3,7 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_PPSh41Weapon extends DHFastAutoWeapon;
+class DH_PPSh41Weapon extends DHAutoWeapon;
 
 simulated function BringUp(optional Weapon PrevWeapon)
 {
@@ -11,35 +11,6 @@ simulated function BringUp(optional Weapon PrevWeapon)
 
     // removing wire shooting device from the normal version
     SetBoneScale(0, 0.0, 'WireCutter');
-}
-
-simulated function bool StartFire(int Mode)
-{
-    if (super(DHProjectileWeapon).StartFire(Mode))
-    {
-        if (FireMode[Mode].bMeleeMode)
-        {
-            return true;
-        }
-
-        AnimStopLooping();
-
-        // single
-        if (FireMode[0].bWaitForRelease)
-        {
-            return true;
-        }
-        else // auto
-        {
-            if (!FireMode[Mode].IsInState('FireLoop'))
-            {
-                FireMode[Mode].StartFiring();
-                return true;
-            }
-        }
-    }
-
-    return false;
 }
 
 defaultproperties

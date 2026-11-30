@@ -3,7 +3,7 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_KorovinAttachment extends DHHighROFWeaponAttachment;
+class DH_KorovinAttachment extends DHWeaponAttachment;
 
 defaultproperties
 {
@@ -11,8 +11,6 @@ defaultproperties
     MenuImage=Texture'DH_InterfaceArt_tex.korovin_icon'
     mMuzFlashClass=Class'MuzzleFlash3rdPPSH'
     ROShellCaseClass=Class'RO3rdShellEject762x25mm'
-
-    ClientProjectileClass=Class'DH_PPS43Bullet'
 
     WA_Idle="idle_pps43"
     WA_IdleEmpty="idle_pps43"
