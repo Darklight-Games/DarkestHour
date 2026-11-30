@@ -924,7 +924,15 @@ simulated state Constructed
             // If the construction has no stages or is cut, then destroy it.
             if (default.Stages.Length == 0 || StaticMesh == CutStaticMesh)
             {
-                Destroy();
+                if (IsPlacedByPlayer())
+                {
+                    Destroy();
+                }
+                else
+                {
+                    // Keep mapper-placed constructions around so they can be restored on reset.
+                    GotoState('Dummy');
+                }
             }
             else if (bBreakOnTearDown)
             {
