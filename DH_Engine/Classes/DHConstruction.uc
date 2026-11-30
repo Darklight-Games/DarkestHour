@@ -299,7 +299,6 @@ function OnProgressChanged(Pawn InstigatedBy);
 function OnHealthChanged();
 simulated function bool IsBroken();
 simulated function bool IsConstructed();
-simulated function bool IsTattered();
 simulated function bool CanBeBuilt();
 simulated function bool CanBeCut();
 simulated function bool IsDummy();
@@ -749,7 +748,8 @@ auto simulated state Constructing
         local int i;
         local int OldStageIndex;
 
-        if (bCanDieOfStagnation)
+        // Mapper-placed constructions must not expire, otherwise they cannot be restored on reset.
+        if (bCanDieOfStagnation && IsPlacedByPlayer())
         {
             Lifespan = StagnationLifespan;
         }
@@ -923,7 +923,15 @@ simulated state Constructed
             // If the construction has no stages or is cut, then destroy it.
             if (default.Stages.Length == 0 || StaticMesh == CutStaticMesh)
             {
-                Destroy();
+                if (IsPlacedByPlayer())
+                {
+                    Destroy();
+                }
+                else
+                {
+                    // Keep mapper-placed constructions around so they can be restored on reset.
+                    GotoState('Dummy');
+                }
             }
             else if (bBreakOnTearDown)
             {
@@ -939,24 +947,10 @@ simulated state Constructed
 
     function OnHealthChanged()
     {
-        local StaticMesh NewStaticMesh;
-
-        if (TatteredHealthThreshold != -1)
+        if (IsTattered())
         {
-            if (Health <= TatteredHealthThreshold)
-            {
-                NewStaticMesh = GetTatteredStaticMesh();
-
-                if (NewStaticMesh == none)
-                {
-                    Warn("No tattered static mesh found!");
-                }
-                else
-                {
-                    SetStaticMesh(NewStaticMesh);
-                    NetUpdateTime = Level.TimeSeconds - 1.0;
-                }
-            }
+            UpdateAppearance();
+            NetUpdateTime = Level.TimeSeconds - 1.0;
         }
     }
 
@@ -1074,7 +1068,15 @@ function UpdateAppearance()
 {
     if (IsConstructed())
     {
-        SetStaticMesh(static.GetConstructedStaticMesh(GetContext()));
+        if (IsTattered() && GetTatteredStaticMesh() != none)
+        {
+            SetStaticMesh(GetTatteredStaticMesh());
+        }
+        else
+        {
+            SetStaticMesh(static.GetConstructedStaticMesh(GetContext()));
+        }
+
         SetCollision(true, true, true);
         KSetBlockKarma(true);
     }
@@ -1211,6 +1213,7 @@ static function ConstructionError GetPlayerError(DHActorProxy.Context Context)
     local ConstructionError E;
     local DHGameReplicationInfo GRI;
     local int MaxActive;
+    local int MySupplyCost;
 
     if (Context.PlayerController == none || Context.LevelInfo == none)
     {
@@ -1280,7 +1283,9 @@ static function ConstructionError GetPlayerError(DHActorProxy.Context Context)
         return E;
     }
 
-    if (static.GetSupplyCost(Context) > 0 && P.TouchingSupplyCount < static.GetSupplyCost(Context))
+    MySupplyCost = static.GetSupplyCost(Context);
+
+    if (MySupplyCost > 0 && P.TouchingSupplyCount < MySupplyCost)
     {
         E.Type = ERROR_InsufficientSupply;
         return E;
@@ -1534,6 +1539,12 @@ static function DHConstruction.ConstructionError GetCustomProxyError(DHConstruct
 static function bool IsArtillery()
 {
     return default.bIsArtillery;
+}
+
+// Returns true if this construction is damaged enough to use its tattered appearance.
+function bool IsTattered()
+{
+    return TatteredHealthThreshold != -1 && Health <= TatteredHealthThreshold;
 }
 
 // Returns true if this construction class has the given tag.
