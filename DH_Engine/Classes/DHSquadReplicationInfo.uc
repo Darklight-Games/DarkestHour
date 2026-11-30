@@ -1601,8 +1601,11 @@ function bool InviteToSquad(
 
     if (OtherPC != none)
     {
-        // "{0} has been invited to your squad."
-        PC.ReceiveLocalizedMessage(SquadMessageClass, 39, Recipient);
+        if (PC != none)
+        {
+            // "{0} has been invited to your squad."
+            PC.ReceiveLocalizedMessage(SquadMessageClass, 39, Recipient);
+        }
 
         // "{0} has invited you to join {1} squad."
         OtherPC.ClientSquadInvite(PRI.PlayerName, GetSquadName(TeamIndex, SquadIndex), TeamIndex, SquadIndex);
