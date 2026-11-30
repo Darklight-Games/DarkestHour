@@ -10,9 +10,9 @@ const SQUAD_SIZE_MAX = 12;
 const SQUAD_RALLY_POINTS_MAX = 2; // The number of squad rally points that can be exist at one time.
 const SQUAD_RALLY_POINTS_ACTIVE_MAX = 1; // The number of squad rally points that are "active" at one time.
 const TEAM_SQUAD_MEMBERS_MAX = 64;
-const TEAM_SQUADS_MAX = 7; // SQUAD_SIZE_MIN / TEAM_SQUAD_MEMBERS_MAX
+const TEAM_SQUADS_MAX = 7; // GetTeamSquadLimit further caps this at TEAM_SQUAD_MEMBERS_MAX / squad size.
 
-const RALLY_POINTS_MAX = 32; // TEAM_SQUADS_MAX * SQUAD_RALLY_POINTS_MAX * 2
+const RALLY_POINTS_MAX = 32; // At least TEAM_SQUADS_MAX * SQUAD_RALLY_POINTS_MAX * 2 (both teams).
 
 const SQUAD_NAME_LENGTH_MIN = 3;
 const SQUAD_NAME_LENGTH_MAX = 20;
