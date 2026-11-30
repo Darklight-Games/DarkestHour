@@ -3848,6 +3848,45 @@ exec function KillBots(int num)
     bKillBots = false;
 }
 
+// Puts every bot that is not in a squad into one, creating new squads when no existing squad can be joined.
+function BotsFillSquads()
+{
+    local Controller C;
+    local DHPlayerReplicationInfo PRI;
+    local int TeamIndex, SquadIndex;
+
+    if (SquadReplicationInfo == none)
+    {
+        return;
+    }
+
+    for (C = Level.ControllerList; C != none; C = C.NextController)
+    {
+        PRI = DHPlayerReplicationInfo(C.PlayerReplicationInfo);
+
+        if (DHBot(C) == none || PRI == none || PRI.Team == none || PRI.IsInSquad())
+        {
+            continue;
+        }
+
+        TeamIndex = PRI.Team.TeamIndex;
+
+        for (SquadIndex = 0; SquadIndex < SquadReplicationInfo.GetTeamSquadLimit(TeamIndex); ++SquadIndex)
+        {
+            if (SquadReplicationInfo.IsSquadJoinable(TeamIndex, SquadIndex)
+                && SquadReplicationInfo.JoinSquad(PRI, TeamIndex, SquadIndex, true, true))
+            {
+                break;
+            }
+        }
+
+        if (!PRI.IsInSquad() && SquadReplicationInfo.CreateSquad(PRI) == -1)
+        {
+            Log("BotsFillSquads: Unable to find or create a squad for" @ PRI.PlayerName);
+        }
+    }
+}
+
 // This function will initiate a reset game with swap teams
 exec function SwapTeams()
 {

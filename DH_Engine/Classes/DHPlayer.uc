@@ -253,7 +253,7 @@ replication
         ServerSendSquadPromotionRequest, ServerAdminSquadPromote, ServerAcceptSquadPromotionRequest,
         ServerDenySquadPromotionRequest, ServerSquadVolunteerToAssist, ServerSetIncognitoMode, ServerPunishLastFFKiller,
         ServerRequestArtillery, ServerCancelArtillery, /*ServerVote,*/ ServerDoLog, ServerLeaveBody, ServerPossessBody,
-        ServerDebugObstacles, ServerLockWeapons, // these ones in debug mode only
+        ServerDebugObstacles, ServerLockWeapons, ServerBotsFillSquads, // these ones in debug mode only
         ServerTeamSurrenderRequest, ServerParadropPlayer, ServerParadropSquad, ServerParadropTeam, ServerNotifyRoles,
         ServerSaveArtilleryTarget, ServerSaveArtillerySupportSquadIndex, ServerSetAutomaticVehicleAlerts,
         ServerSetClientGUID, ServerListClientGUIDs, ServerPlaceAdminSpawn, ServerDestroyAdminSpawn,
@@ -4147,6 +4147,23 @@ function ServerDebugObstacles(optional int Option)
     if (IsDebugModeAllowed() && DarkestHourGame(Level.Game) != none)
     {
         DarkestHourGame(Level.Game).ObstacleManager.DebugObstacles(Option);
+    }
+}
+
+// Debug exec to put every bot into a squad, creating squads as needed.
+exec function BotsFillSquads()
+{
+    if (IsDebugModeAllowed())
+    {
+        ServerBotsFillSquads();
+    }
+}
+
+function ServerBotsFillSquads()
+{
+    if (IsDebugModeAllowed() && DarkestHourGame(Level.Game) != none)
+    {
+        DarkestHourGame(Level.Game).BotsFillSquads();
     }
 }
 
