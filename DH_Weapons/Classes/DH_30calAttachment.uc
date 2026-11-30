@@ -5,7 +5,7 @@
 // TODO:
 // - Fix PA_ fire animations not playing
 
-class DH_30calAttachment extends DHHighROFWeaponAttachment;
+class DH_30calAttachment extends DHWeaponAttachment;
 
 defaultproperties
 {
@@ -16,11 +16,6 @@ defaultproperties
     MuzzleBoneName="Muzzle"
     ShellEjectionBoneName="ejector2"
     bStaticReload=true
-
-    ClientProjectileClass=Class'DH_30calBullet'
-    bUsesTracers=true
-    TracerFrequency=5
-    ClientTracerClass=Class'DH_30calTracerBullet'
 
     WA_Idle="idle_m1919"
     WA_IdleEmpty="idle_m1919"

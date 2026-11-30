@@ -162,6 +162,36 @@ simulated function bool UsingAutoFire()
     return !FireMode[0].bWaitForRelease;
 }
 
+// Modified to send a fire mode that uses the fire loop into its looping state.
+// Returns false if the fire mode is already looping.
+simulated function bool StartFire(int Mode)
+{
+    local DHAutomaticFire AF;
+
+    if (!super.StartFire(Mode))
+    {
+        return false;
+    }
+
+    AF = DHAutomaticFire(FireMode[Mode]);
+
+    if (AF == none || AF.bMeleeMode || !AF.UsesFireLoop())
+    {
+        return true;
+    }
+
+    AnimStopLooping();
+
+    if (AF.IsInState('FireLoop'))
+    {
+        return false;
+    }
+
+    AF.StartFiring();
+
+    return true;
+}
+
 // Modified to handle the stop firing animations
 simulated event StopFire(int Mode)
 {
@@ -251,6 +281,12 @@ simulated function AnimEnd(int Channel)
 {
     local name Anim;
     local float Frame, Rate;
+
+    // Don't play fire end anims while the fire loop is running.
+    if (FireMode[0] != none && FireMode[0].IsInState('FireLoop'))
+    {
+        return;
+    }
 
     if (ClientState == WS_ReadyToFire)
     {

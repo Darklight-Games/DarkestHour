@@ -16,6 +16,175 @@ var name BipodDeployFireLastAnim;
 var bool bHasSemiAutoFireRate;
 var float SemiAutoFireRate;
 
+// Looping fire (used instead of per-shot fire sounds when AmbientFireSound is set)
+var Sound AmbientFireSound; // The looping sound played while auto firing
+var Sound FireEndSound; // The sound to play at the end of the ambient fire sound
+var byte AmbientFireVolume; // The volume of the ambient fire sound
+var float AmbientFireSoundRadius; // The sound radius for the ambient fire sound
+var float LoopFireAnimRate; // The rate to play the looped fire animation when hipped
+var float IronLoopFireAnimRate; // The rate to play the looped fire animation when deployed or in iron sights
+
+// Returns true if this fire mode auto fires using the FireLoop state & a looping ambient fire sound.
+simulated function bool UsesFireLoop()
+{
+    return AmbientFireSound != none;
+}
+
+// Implemented to send the fire class to the looping state, if it uses one.
+function StartFiring()
+{
+    if (UsesFireLoop())
+    {
+        GotoState('FireLoop');
+    }
+}
+
+// New function to handle toggling the weapon attachment's ambient sound on & off.
+function PlayAmbientSound(Sound aSound)
+{
+    local WeaponAttachment WA;
+
+    if (Weapon != none)
+    {
+        WA = WeaponAttachment(Weapon.ThirdPersonActor);
+    }
+
+    if (WA == none)
+    {
+        return;
+    }
+
+    if (aSound == none)
+    {
+        WA.SoundVolume = WA.default.SoundVolume;
+        WA.SoundRadius = WA.default.SoundRadius;
+    }
+    else
+    {
+        WA.SoundVolume = AmbientFireVolume;
+        WA.SoundRadius = AmbientFireSoundRadius;
+    }
+
+    WA.AmbientSound = aSound;
+}
+
+// Updates the weapon's component animations for the magazine ammunition.
+simulated function UpdateMagazineDriver()
+{
+    local DHProjectileWeapon PW;
+
+    PW = DHProjectileWeapon(Weapon);
+
+    if (PW != none)
+    {
+        PW.UpdateWeaponComponentAnimationsWithDriverType(DRIVER_MagazineAmmunition);
+    }
+}
+
+// Modified so a fire mode that uses the fire loop only fires while in the FireLoop state (or in semi-auto).
+event ModeDoFire()
+{
+    local ROWeapon W;
+
+    if (UsesFireLoop())
+    {
+        W = ROWeapon(Owner);
+
+        if (W == none || W.IsBusy() || !AllowFire() || !(IsInState('FireLoop') || bWaitForRelease))
+        {
+            return;
+        }
+
+        UpdateMagazineDriver();
+    }
+
+    super.ModeDoFire();
+}
+
+// New state to handle looping the firing animations & ambient fire sounds as well as firing rounds.
+state FireLoop
+{
+    function BeginState()
+    {
+        local name Anim;
+
+        NextFireTime = Level.TimeSeconds - 0.1; // fire now!
+
+        if (Weapon != none && Weapon.Mesh != none)
+        {
+            if (!IsPlayerHipFiring())
+            {
+                if (Weapon.HasAnim(BipodDeployFireLoopAnim) && Instigator != none && Instigator.bBipodDeployed)
+                {
+                    Anim = BipodDeployFireLoopAnim;
+                }
+                else if (Weapon.HasAnim(FireIronLoopAnim))
+                {
+                    Anim = FireIronLoopAnim;
+                }
+            }
+
+            if (Anim != '')
+            {
+                Weapon.LoopAnim(Anim, IronLoopFireAnimRate, 0.0);
+            }
+            else if (Weapon.HasAnim(FireLoopAnim))
+            {
+                Weapon.LoopAnim(FireLoopAnim, LoopFireAnimRate, 0.0);
+            }
+        }
+
+        PlayAmbientSound(AmbientFireSound);
+    }
+
+    // Emptied out because we play an ambient fire sound.
+    function PlayFiring();
+    function ServerPlayFiring();
+
+    function EndState()
+    {
+        PlayAmbientSound(none);
+
+        if (Weapon == none)
+        {
+            return;
+        }
+
+        Weapon.AnimStopLooping();
+
+        if (Instigator != none)
+        {
+            Instigator.PlayOwnedSound(FireEndSound, SLOT_None, FireVolume,, AmbientFireSoundRadius);
+        }
+
+        Weapon.StopFire(ThisModeNum);
+
+        if (!Weapon.IsInState('LoweringWeapon') && Weapon.IsA('ROWeapon'))
+        {
+            ROWeapon(Weapon).GotoState('Idle'); // if we are not switching weapons, go to the idle state
+        }
+    }
+
+    function StopFiring()
+    {
+        GotoState('');
+    }
+
+    // Modified to make sure we leave this state if weapon has stopped firing, or the magazine is empty, or barrel has failed due to overheating.
+    function ModeTick(float DeltaTime)
+    {
+        super(WeaponFire).ModeTick(DeltaTime);
+
+        if (!bIsFiring
+            || (ROWeapon(Weapon) != none && ROWeapon(Weapon).IsBusy())
+            || !AllowFire()
+            || (DHProjectileWeapon(Weapon) != none && DHProjectileWeapon(Weapon).bBarrelFailed))
+        {
+            GotoState('');
+        }
+    }
+}
+
 // Modified to make the player stop firing if they are sprinting or switching to or from ironsights
 simulated function bool AllowFire()
 {
@@ -245,4 +414,9 @@ defaultproperties
     BotRefireRate=0.99
 
     SemiAutoFireRate=0.18
+
+    AmbientFireVolume=255
+    AmbientFireSoundRadius=750.0
+    LoopFireAnimRate=1.0
+    IronLoopFireAnimRate=1.0
 }
