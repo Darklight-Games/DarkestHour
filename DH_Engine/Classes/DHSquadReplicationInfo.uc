@@ -3269,6 +3269,14 @@ function ESquadMergeRequestResult SendSquadMergeRequest(
         return RESULT_Fatal;
     }
 
+    if (DHBot(RecipientPRI.Owner) != none)
+    {
+        // Bots always and immediately accept squad merge requests.
+        MergeSquads(TeamIndex, SenderSquadIndex, RecipientSquadIndex);
+
+        return RESULT_Sent;
+    }
+
     RecipientPC = DHPlayer(RecipientPRI.Owner);
 
     if (RecipientPC == none)
