@@ -1193,7 +1193,7 @@ static function ConstructionError GetPlayerError(DHActorProxy.Context Context)
     local DHGameReplicationInfo GRI;
     local int MaxActive;
 
-    if (Context.PlayerController == none)
+    if (Context.PlayerController == none || Context.LevelInfo == none)
     {
         E.Type = ERROR_Fatal;
         return E;
@@ -1248,7 +1248,7 @@ static function ConstructionError GetPlayerError(DHActorProxy.Context Context)
 
     if (P.Level.NetMode != NM_Standalone
         && !PRI.bAdmin
-        && SRI.GetMemberCount(P.GetTeamNum(), PRI.SquadIndex) < default.SquadMemberCountMinimum)
+        && SRI.GetMemberCount(Context.TeamIndex, PRI.SquadIndex) < default.SquadMemberCountMinimum)
     {
         E.Type = ERROR_SquadTooSmall;
         E.OptionalInteger = default.SquadMemberCountMinimum;
@@ -1267,7 +1267,7 @@ static function ConstructionError GetPlayerError(DHActorProxy.Context Context)
         return E;
     }
 
-    if (!GRI.HasTeamConstructionRemaining(P.GetTeamNum(), default.Class))
+    if (!GRI.HasTeamConstructionRemaining(Context.TeamIndex, default.Class))
     {
         E.Type = ERROR_Exhausted;
         return E;
