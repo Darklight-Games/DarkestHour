@@ -1213,6 +1213,7 @@ static function ConstructionError GetPlayerError(DHActorProxy.Context Context)
     local ConstructionError E;
     local DHGameReplicationInfo GRI;
     local int MaxActive;
+    local int MySupplyCost;
 
     if (Context.PlayerController == none || Context.LevelInfo == none)
     {
@@ -1282,7 +1283,9 @@ static function ConstructionError GetPlayerError(DHActorProxy.Context Context)
         return E;
     }
 
-    if (static.GetSupplyCost(Context) > 0 && P.TouchingSupplyCount < static.GetSupplyCost(Context))
+    MySupplyCost = static.GetSupplyCost(Context);
+
+    if (MySupplyCost > 0 && P.TouchingSupplyCount < MySupplyCost)
     {
         E.Type = ERROR_InsufficientSupply;
         return E;
