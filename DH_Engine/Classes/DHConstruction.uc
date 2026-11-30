@@ -265,6 +265,10 @@ var int SkinIndex;
 // When true, this construction is "active" and counts towards the owning team's active limit.
 var private bool bIsActive;
 
+// The team whose construction limits this construction counts against while active.
+// This can differ from TeamIndex for neutral constructions.
+var private int ActiveTeamIndex;
+
 // Debugging
 
 // If true, this construction can only be placed in single player mode.
@@ -443,6 +447,7 @@ function Activate(int InstigatorTeamIndex)
         GRI.Constructions[ConstructionIndex].Active += 1;
     }
 
+    ActiveTeamIndex = InstigatorTeamIndex;
     bIsActive = true;
 }
 
@@ -479,7 +484,7 @@ function Deactivate(optional bool bInstigatorIsFriendly)
         return;
     }
 
-    ConstructionIndex = GRI.GetTeamConstructionIndex(TeamIndex, Class);
+    ConstructionIndex = GRI.GetTeamConstructionIndex(ActiveTeamIndex, Class);
 
     if (ConstructionIndex != -1)
     {
