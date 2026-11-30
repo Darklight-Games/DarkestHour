@@ -861,7 +861,8 @@ simulated state Constructed
             }
         }
 
-        if (bPokesTerrain)
+        // Only poke the terrain once, since it is only un-poked once when destroyed.
+        if (bPokesTerrain && !bDidPokeTerrain)
         {
             GetTerrainPokeParameters(PokeTerrainRadius, PokeTerrainDepth);
             PokeTerrain(PokeTerrainRadius, PokeTerrainDepth);
