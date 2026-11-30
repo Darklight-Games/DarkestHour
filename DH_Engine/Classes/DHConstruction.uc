@@ -749,7 +749,8 @@ auto simulated state Constructing
         local int i;
         local int OldStageIndex;
 
-        if (bCanDieOfStagnation)
+        // Mapper-placed constructions must not expire, otherwise they cannot be restored on reset.
+        if (bCanDieOfStagnation && IsPlacedByPlayer())
         {
             Lifespan = StagnationLifespan;
         }
