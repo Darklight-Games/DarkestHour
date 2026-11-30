@@ -1343,37 +1343,40 @@ function bool JoinSquad(
 
     MemberIndex = GetEmptySquadMemberIndex(TeamIndex, SquadIndex);
 
-    if (MemberIndex >= 0)
+    if (MemberIndex < 0)
     {
-        // Leave the squad, but do not invalidate the role within LeaveSquad.
-        LeaveSquad(PRI, false, true);
-
-        SetMember(TeamIndex, SquadIndex, MemberIndex, PRI);
-
-        if (!bIsQuiet)
-        {
-            // "{0} has joined the squad"
-            BroadcastSquadLocalizedMessage(TeamIndex, SquadIndex, SquadMessageClass, 30, PRI);
-        }
-
-        if (PC != none)
-        {
-            // The player may have an invalid role after (for example, joining this squad from another squad).
-            MaybeInvalidateRole(PC);
-
-            // If the kicked player was an actual human player, remove them from the squad voice channel.
-            VRI = DHVoiceReplicationInfo(PC.VoiceReplicationInfo);
-
-            if (VRI != none)
-            {
-                VRI.JoinSquadChannel(PRI, TeamIndex, SquadIndex);
-                PC.Speak(VRI.SquadChannelName);
-            }
-        }
-
-        // Clear the squad ban, if it exists.
-        ClearSquadBan(TeamIndex, SquadIndex, PRI);
+        // The squad is full.
+        return false;
     }
+
+    // Leave the squad, but do not invalidate the role within LeaveSquad.
+    LeaveSquad(PRI, false, true);
+
+    SetMember(TeamIndex, SquadIndex, MemberIndex, PRI);
+
+    if (!bIsQuiet)
+    {
+        // "{0} has joined the squad"
+        BroadcastSquadLocalizedMessage(TeamIndex, SquadIndex, SquadMessageClass, 30, PRI);
+    }
+
+    if (PC != none)
+    {
+        // The player may have an invalid role after (for example, joining this squad from another squad).
+        MaybeInvalidateRole(PC);
+
+        // If the kicked player was an actual human player, remove them from the squad voice channel.
+        VRI = DHVoiceReplicationInfo(PC.VoiceReplicationInfo);
+
+        if (VRI != none)
+        {
+            VRI.JoinSquadChannel(PRI, TeamIndex, SquadIndex);
+            PC.Speak(VRI.SquadChannelName);
+        }
+    }
+
+    // Clear the squad ban, if it exists.
+    ClearSquadBan(TeamIndex, SquadIndex, PRI);
 
     return true;
 }
