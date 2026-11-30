@@ -1087,7 +1087,8 @@ function bool LeaveSquad(
         PC.ReceiveLocalizedMessage(SquadMessageClass, 64);
     }
 
-    if (SquadMemberIndex == SQUAD_LEADER_INDEX)
+    // An empty squad does not need a new squad leader.
+    if (SquadMemberIndex == SQUAD_LEADER_INDEX && IsSquadActive(TeamIndex, SquadIndex))
     {
         OnSquadLeaderLeftSquad(TeamIndex, SquadIndex);
     }
@@ -2906,10 +2907,12 @@ function DisbandSquad(int TeamIndex, int SquadIndex, optional bool bIsQuiet)
         return;
     }
 
-    // Remove all members from the squad.
+    // Remove all members from the squad. The squad leader is first in the list,
+    // so iterate backwards to have them leave last and avoid starting a
+    // squad leader draw.
     GetMembers(TeamIndex, SquadIndex, Members);
 
-    for (i = 0; i < Members.Length; ++i)
+    for (i = Members.Length - 1; i >= 0; --i)
     {
         LeaveSquad(Members[i], !bIsQuiet);
     }
