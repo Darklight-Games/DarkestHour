@@ -3420,9 +3420,12 @@ function int GetSquadPromotionRequestIndexByID(int SquadPromotionRequestID)
     return -1;
 }
 
+// Returns true if the request can still be acted upon. The sender must still be
+// the squad leader, otherwise a stale request could depose a newer squad leader.
 function bool IsSquadPromotionRequestValid(SquadPromotionRequest SPR)
 {
     return IsSquadActive(SPR.TeamIndex, SPR.SquadIndex)
+        && IsSquadLeader(SPR.Sender, SPR.TeamIndex, SPR.SquadIndex)
         && IsInSquad(SPR.Recipient, SPR.TeamIndex, SPR.SquadIndex)
         && !IsSquadLeader(SPR.Recipient, SPR.TeamIndex, SPR.SquadIndex);
 }
@@ -3443,7 +3446,7 @@ function DenySquadPromotionRequest(DHPlayer SenderPC, int SquadPromotionRequestI
     SPR = SquadPromotionRequests[SquadPromotionRequestIndex];
 
     // Send a message to the sender that the request has been denied (only if they are still the squad leader of this squad).
-    if (IsSquadPromotionRequestValid(SPR) && IsSquadLeader(SPR.Sender, SPR.TeamIndex, SPR.SquadIndex))
+    if (IsSquadPromotionRequestValid(SPR))
     {
         PC = PlayerController(SPR.Sender.Owner);
 
