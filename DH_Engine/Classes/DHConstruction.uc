@@ -404,6 +404,8 @@ simulated function DestroyConstructionSockets()
             SocketActors[i].Destroy();
         }
     }
+
+    SocketActors.Length = 0;
 }
 
 function bool IsActive()
@@ -838,8 +840,6 @@ simulated state Constructed
                         );
                 }
 
-                SpawnConstructionSockets();
-
                 bHasBeenConstructed = true;
             }
 
@@ -856,6 +856,7 @@ simulated state Constructed
                 StageIndex = default.StageIndex;
                 TearDownProgress = 0;
                 UpdateAppearance();
+                SpawnConstructionSockets();
                 StateName = GetStateName();
                 NetUpdateTime = Level.TimeSeconds - 1.0;
             }
