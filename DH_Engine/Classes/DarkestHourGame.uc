@@ -3875,7 +3875,8 @@ function BotsFillSquads()
         for (SquadIndex = 0; SquadIndex < SquadReplicationInfo.GetTeamSquadLimit(TeamIndex); ++SquadIndex)
         {
             if (SquadReplicationInfo.IsSquadJoinable(TeamIndex, SquadIndex)
-                && SquadReplicationInfo.GetMemberCount(TeamIndex, SquadIndex) < SquadReplicationInfo.GetTeamSquadSize(TeamIndex) - 1
+                && SquadReplicationInfo.GetMemberCount(TeamIndex, SquadIndex)
+                    < SquadReplicationInfo.GetTeamSquadSize(TeamIndex) - 1
                 && SquadReplicationInfo.JoinSquad(PRI, TeamIndex, SquadIndex, true, true))
             {
                 break;
