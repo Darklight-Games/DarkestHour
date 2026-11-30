@@ -1674,7 +1674,7 @@ function bool InviteToSquad(
 // Returns true if the specified squad is full.
 simulated function bool IsSquadFull(int TeamIndex, int SquadIndex)
 {
-    return GetMemberCount(TeamIndex, SquadIndex) == GetTeamSquadSize(TeamIndex);
+    return GetMemberCount(TeamIndex, SquadIndex) >= GetTeamSquadSize(TeamIndex);
 }
 
 // Returns true if the specified squad is locked.
