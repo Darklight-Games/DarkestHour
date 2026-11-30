@@ -43,14 +43,14 @@ enum EConstructionErrorType
     ERROR_Other,
 };
 
-var struct ConstructionError
+struct ConstructionError
 {
     var EConstructionErrorType Type;
     var string CustomErrorString; // When Type is ERROR_Custom, this will contain the error string to be used.
     var int OptionalInteger;
     var Object OptionalObject;
     var string OptionalString;
-} ProxyError;
+};
 
 enum ETeamOwner
 {
@@ -64,7 +64,7 @@ enum ETeamOwner
 var array<DHConstructionTypes.EConstructionTag> ConstructionTags;
 
 // Client state management
-var name StateName, OldStateName;
+var name StateName;
 
 var() ETeamOwner TeamOwner; // This enum is for the levelers' convenience only.
 var bool bIsNeutral; // If true, this construction is neutral (can be built by either team)
@@ -154,9 +154,6 @@ var float BrokenSoundRadius;
 var float BrokenSoundVolume;
 var float BrokenSoundPitch;
 var class<Emitter> BrokenEmitterClass; // Emitter to spawn when the construction is broken
-
-// Reset
-var bool bShouldDestroyOnReset;
 
 // Damage
 struct DamageTypeScale
@@ -1107,8 +1104,6 @@ function StaticMesh GetStageStaticMesh(int TargetStageIndex)
     {
         return default.Stages[TargetStageIndex].StaticMesh;
     }
-
-    return none;
 }
 
 static function string GetMenuName(DHActorProxy.Context Context)
