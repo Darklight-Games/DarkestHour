@@ -784,15 +784,28 @@ function bool SwapSquadMembers(DHPlayerReplicationInfo A, DHPlayerReplicationInf
 simulated function string GetDefaultSquadName(int TeamIndex, int SquadIndex)
 {
     local DH_LevelInfo LI;
+    local class<DHNation> NationClass;
 
-    LI = Class'DH_LevelInfo'.static.GetInstance(Level);
-
-    if (SquadIndex < 0 || SquadIndex > GetTeamSquadLimit(TeamIndex) && LI != none)
+    if (SquadIndex < 0 || SquadIndex >= GetTeamSquadLimit(TeamIndex))
     {
         return "";
     }
 
-    return LI.GetTeamNationClass(TeamIndex).default.DefaultSquadNames[SquadIndex];
+    LI = Class'DH_LevelInfo'.static.GetInstance(Level);
+
+    if (LI == none)
+    {
+        return "";
+    }
+
+    NationClass = LI.GetTeamNationClass(TeamIndex);
+
+    if (NationClass == none)
+    {
+        return "";
+    }
+
+    return NationClass.default.DefaultSquadNames[SquadIndex];
 }
 
 // Creates a squad. Returns the index of the newly created squad, or -1 if there was an error.
