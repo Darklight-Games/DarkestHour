@@ -1141,6 +1141,11 @@ static function bool ShouldShowOnMenu(DHActorProxy.Context Context)
 {
     local DHPlayerReplicationInfo PRI;
 
+    if (Context.PlayerController == none)
+    {
+        return false;
+    }
+
     PRI = DHPlayerReplicationInfo(Context.PlayerController.PlayerReplicationInfo);
 
     if (default.bSinglePlayerOnly && (Context.LevelInfo != none && Context.LevelInfo.Level.NetMode != NM_Standalone))
