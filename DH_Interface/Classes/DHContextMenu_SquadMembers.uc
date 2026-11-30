@@ -273,7 +273,7 @@ protected function ProcessEntry(int EntryIndex, GUIComponent Component)
                 return;
 
             case 14:
-                PC.ServerSendSquadPromotionRequest(SelectedPRI);
+                PC.ServerAdminSquadPromote(SelectedPRI);
                 return;
 
             case 15:

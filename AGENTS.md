@@ -62,7 +62,7 @@ This repository is written in UnrealScript.
 
 # Comments
 * Comments should not be overly verbose.
-* Functions must have a comment block with a brief description of their purpose, parameters, and return values (if any).
+* A function must have a comment block with a brief description of its purpose. The meaning of arguments and return values should be documented only if it is not obvious.
 * Use `//` for most comments, even when there are a few lines.
 * Use `/* ... */` only for extensive multi-line comments.
 * All explanatory comments should be complete sentences and use proper punctuation.

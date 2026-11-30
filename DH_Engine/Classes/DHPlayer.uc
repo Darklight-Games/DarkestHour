@@ -250,10 +250,10 @@ replication
         ServerSquadLock, ServerSignal, ServerSquadSpawnRallyPoint, ServerSquadDestroyRallyPoint,
         ServerSquadSwapRallyPoints, ServerSetPatronTier, ServerSquadLeaderVolunteer, ServerForgiveLastFFKiller,
         ServerSendSquadMergeRequest, ServerAcceptSquadMergeRequest, ServerDenySquadMergeRequest,
-        ServerSendSquadPromotionRequest, ServerAcceptSquadPromotionRequest, ServerDenySquadPromotionRequest,
-        ServerSquadVolunteerToAssist, ServerSetIncognitoMode, ServerPunishLastFFKiller, ServerRequestArtillery,
-        ServerCancelArtillery, /*ServerVote,*/ ServerDoLog, ServerLeaveBody, ServerPossessBody, ServerDebugObstacles,
-        ServerLockWeapons, // these ones in debug mode only
+        ServerSendSquadPromotionRequest, ServerAdminSquadPromote, ServerAcceptSquadPromotionRequest,
+        ServerDenySquadPromotionRequest, ServerSquadVolunteerToAssist, ServerSetIncognitoMode, ServerPunishLastFFKiller,
+        ServerRequestArtillery, ServerCancelArtillery, /*ServerVote,*/ ServerDoLog, ServerLeaveBody, ServerPossessBody,
+        ServerDebugObstacles, ServerLockWeapons, // these ones in debug mode only
         ServerTeamSurrenderRequest, ServerParadropPlayer, ServerParadropSquad, ServerParadropTeam, ServerNotifyRoles,
         ServerSaveArtilleryTarget, ServerSaveArtillerySupportSquadIndex, ServerSetAutomaticVehicleAlerts,
         ServerSetClientGUID, ServerListClientGUIDs, ServerPlaceAdminSpawn, ServerDestroyAdminSpawn,
@@ -6392,6 +6392,23 @@ function ServerSendSquadPromotionRequest(DHPlayerReplicationInfo Recipient)
 
         ClientSendSquadPromotionRequestResult(Result);
     }
+}
+
+// Admin command to immediately make a player the leader of their squad, without
+// sending a promotion request.
+function ServerAdminSquadPromote(DHPlayerReplicationInfo NewSquadLeader)
+{
+    if (SquadReplicationInfo == none || !IsLoggedInAsAdmin() || NewSquadLeader == none || NewSquadLeader.Team == none)
+    {
+        return;
+    }
+
+    SquadReplicationInfo.ChangeSquadLeader(
+        DHPlayerReplicationInfo(PlayerReplicationInfo),
+        NewSquadLeader.Team.TeamIndex,
+        NewSquadLeader.SquadIndex,
+        NewSquadLeader
+        );
 }
 
 function ServerSignal(class<DHSignal> SignalClass, Vector Location, optional Object OptionalObject)
