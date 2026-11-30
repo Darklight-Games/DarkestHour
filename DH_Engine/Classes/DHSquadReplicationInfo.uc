@@ -1093,8 +1093,11 @@ function bool LeaveSquad(
         OnSquadLeaderLeftSquad(TeamIndex, SquadIndex);
     }
 
-    // Remove the squad leader from the command voice channel
-    bHasActiveChannelChanged = MaybeLeaveCommandVoiceChannel(GetSquadLeader(TeamIndex, SquadIndex));
+    // The squad leader may no longer qualify for the command voice channel now that the squad is smaller.
+    MaybeLeaveCommandVoiceChannel(GetSquadLeader(TeamIndex, SquadIndex));
+
+    // The departing player is no longer in a squad, so remove them from the command voice channel.
+    bHasActiveChannelChanged = MaybeLeaveCommandVoiceChannel(PRI);
 
     // Leave the squad voice channel
     VRI = DHVoiceReplicationInfo(PRI.VoiceInfo);
