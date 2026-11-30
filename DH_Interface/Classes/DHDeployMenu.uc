@@ -1223,12 +1223,20 @@ function InternalOnMessage(coerce string Msg, float MsgLife)
     else if (Msg ~= "SQUAD_MERGE_REQUEST_RESULT")
     {
         MessageText = Class'DHSquadReplicationInfo'.static.GetSquadMergeRequestResultString(Result);
-        Controller.ShowQuestionDialog(MessageText, QBTN_OK, QBTN_OK);
+
+        if (MessageText != "")
+        {
+            Controller.ShowQuestionDialog(MessageText, QBTN_OK, QBTN_OK);
+        }
     }
     else if (Msg ~= "SQUAD_PROMOTION_REQUEST_RESULT")
     {
         MessageText = Class'DHSquadReplicationInfo'.static.GetSquadPromotionRequestResultString(Result);
-        Controller.ShowQuestionDialog(MessageText, QBTN_OK, QBTN_OK);
+
+        if (MessageText != "")
+        {
+            Controller.ShowQuestionDialog(MessageText, QBTN_OK, QBTN_OK);
+        }
     }
 
     SetButtonsEnabled(true);

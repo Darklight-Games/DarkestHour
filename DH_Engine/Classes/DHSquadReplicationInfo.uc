@@ -96,6 +96,7 @@ enum ESquadMergeRequestResult
     RESULT_CannotMerge,
     RESULT_Duplicate,
     RESULT_Sent,
+    RESULT_Accepted, // The recipient (a bot) accepted the request immediately.
 };
 
 struct SquadMergeRequest
@@ -120,6 +121,7 @@ enum ESquadPromotionRequestResult
     SPPR_Fatal,
     SPPR_Duplicate,
     SPPR_Sent,
+    SPPR_Accepted, // The recipient (a bot) accepted the request immediately.
 };
 
 struct SquadPromotionRequest
@@ -3274,7 +3276,7 @@ function ESquadMergeRequestResult SendSquadMergeRequest(
         // Bots always and immediately accept squad merge requests.
         MergeSquads(TeamIndex, SenderSquadIndex, RecipientSquadIndex);
 
-        return RESULT_Sent;
+        return RESULT_Accepted;
     }
 
     RecipientPC = DHPlayer(RecipientPRI.Owner);
@@ -3428,13 +3430,31 @@ function ClearSquadMergeRequests(int TeamIndex, int SquadIndex)
     }
 }
 
+// Returns the message to show the sender, or an empty string if no message should be shown.
 static function string GetSquadMergeRequestResultString(int Result)
 {
+    // The action was already taken, so there is nothing to report.
+    if (ESquadMergeRequestResult(Result) == RESULT_Accepted
+        || Result < 0
+        || Result >= default.SquadMergeRequestResultStrings.Length)
+    {
+        return "";
+    }
+
     return default.SquadMergeRequestResultStrings[Result];
 }
 
+// Returns the message to show the sender, or an empty string if no message should be shown.
 static function string GetSquadPromotionRequestResultString(int Result)
 {
+    // The action was already taken, so there is nothing to report.
+    if (ESquadPromotionRequestResult(Result) == SPPR_Accepted
+        || Result < 0
+        || Result >= default.SquadPromotionRequestResultStrings.Length)
+    {
+        return "";
+    }
+
     return default.SquadPromotionRequestResultStrings[Result];
 }
 
@@ -3463,7 +3483,7 @@ function ESquadPromotionRequestResult SendSquadPromotionRequest(
         // Automatically accept the request & make the bot the squad leader.
         CommandeerSquad(RecipientPRI, TeamIndex, SquadIndex);
 
-        return SPPR_Sent;
+        return SPPR_Accepted;
     }
 
     if (SenderPC == none || RecipientPC == none)
