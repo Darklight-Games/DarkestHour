@@ -28,13 +28,13 @@ enum EConstructionErrorType
     ERROR_NoSupplies, // Not within range of any supply caches
     ERROR_InsufficientSupply, // Not enough supplies to build this construction
     ERROR_BadSurface, // Cannot construct on this surface type
-    ERROR_GroundTooHard, // This is used when something needs to snap to the terrain, but the engine's native trace functionality isn't cooperating!0
+    ERROR_GroundTooHard, // This is used when something needs to snap to the terrain, but the engine's native trace functionality isn't cooperating!
     ERROR_RestrictedType, // Restricted construction type (can't build on this map!)
     ERROR_SquadTooSmall, // Not enough players in the squad!
-    ERROR_PlayerBusy, // Player is in an undesireable state (e.g. MG deployed, crawling, prone transitioning or otherwise unable to switch weapons)
+    ERROR_PlayerBusy, // Player is in an undesirable state (e.g. MG deployed, crawling, prone transitioning or otherwise unable to switch weapons)
     ERROR_TooCloseToObjective, // Too close to an objective
     ERROR_TooCloseToEnemyObjective, // Too close to enemy controlled objective
-    ERROR_MissingRequirement, // Not close enough to a required friendly construciton
+    ERROR_MissingRequirement, // Not close enough to a required friendly construction
     ERROR_InDangerZone, // Cannot place this construction inside enemy territory.
     ERROR_Exhausted, // Your team cannot place any more of these this round.
     ERROR_SocketOccupied, // The construction socket is already occupied.
@@ -43,14 +43,14 @@ enum EConstructionErrorType
     ERROR_Other,
 };
 
-var struct ConstructionError
+struct ConstructionError
 {
     var EConstructionErrorType Type;
     var string CustomErrorString; // When Type is ERROR_Custom, this will contain the error string to be used.
     var int OptionalInteger;
     var Object OptionalObject;
     var string OptionalString;
-} ProxyError;
+};
 
 enum ETeamOwner
 {
@@ -64,7 +64,7 @@ enum ETeamOwner
 var array<DHConstructionTypes.EConstructionTag> ConstructionTags;
 
 // Client state management
-var name StateName, OldStateName;
+var name StateName;
 
 var() ETeamOwner TeamOwner; // This enum is for the levelers' convenience only.
 var bool bIsNeutral; // If true, this construction is neutral (can be built by either team)
@@ -122,7 +122,7 @@ var float PlacementSoundRadius;
 var float PlacementSoundVolume;
 var class<Emitter> PlacementEmitterClass; // Emitter to spawn when the construction is first placed down
 
-var float FloatToleranceInMeters; // The distance the construction is allowed to "float" off of the ground at any given point along it's circumfrence
+var float FloatToleranceInMeters; // The distance the construction is allowed to "float" off of the ground at any given point along its circumference
 var float DuplicateFriendlyDistanceInMeters; // The distance required between identical constructions of the same type for FRIENDLY constructions.
 var float DuplicateEnemyDistanceInMeters; // The distance required between identical constructions of the same type for ENEMY constructions.
 
@@ -130,7 +130,6 @@ var Vector ExplosionDamageTraceOffset; // Optimal location for tracing this acto
 
 // Construction
 var private int SupplyCost; // The amount of supply points this construction costs
-var bool bDestroyOnConstruction; // If true, this actor will be destroyed after being fully constructed
 var bool bDummyOnConstruction; // If true, this actor will be put into the "dummy" state after being fully constructed.
 var int Progress; // The current count of progress
 var int ProgressMax; // The amount of construction points required to be built
@@ -150,14 +149,11 @@ var float TakeDownProgressInterval;
 // Broken
 var float BrokenLifespan; // How long does the actor stay around after it's been killed?
 var StaticMesh BrokenStaticMesh; // Static mesh to use when the construction is broken
-var array<Sound> BrokenSounds; // Sound to play when the construction is broken
+var array<Sound> BrokenSounds; // Sounds to play (one chosen at random) when the construction is broken
 var float BrokenSoundRadius;
 var float BrokenSoundVolume;
 var float BrokenSoundPitch;
 var class<Emitter> BrokenEmitterClass; // Emitter to spawn when the construction is broken
-
-// Reset
-var bool bShouldDestroyOnReset;
 
 // Damage
 struct DamageTypeScale
@@ -182,7 +178,7 @@ var int TatteredHealthThreshold; // The health below which the construction is c
 var StaticMesh TatteredStaticMesh;
 
 // Cut
-var float CutDuration; // Cut duration
+var float CutDuration; // How long it takes to cut this construction (e.g., with wire cutters).
 var StaticMesh CutStaticMesh; // Static mesh to display when cut
 var Sound CutSound;
 var float CutSoundVolume;
@@ -265,6 +261,10 @@ var int SkinIndex;
 // When true, this construction is "active" and counts towards the owning team's active limit.
 var private bool bIsActive;
 
+// The team whose construction limits this construction counts against while active.
+// This can differ from TeamIndex for neutral constructions.
+var private int ActiveTeamIndex;
+
 // Debugging
 
 // If true, this construction can only be placed in single player mode.
@@ -284,11 +284,13 @@ static function class<DHConstruction> GetConstructionClass(DHActorProxy.Context 
     return default.Class;
 }
 
+// Returns true if this class stands in for a different construction class in this context.
 static function bool IsProxyClass(DHActorProxy.Context Context)
 {
     return GetConstructionClass(Context) != default.Class;
 }
 
+// Event and state query stubs, overridden by subclasses and states.
 simulated function OnPlaced();
 simulated function OnConstructed();
 function OnStageIndexChanged(int OldIndex);
@@ -302,11 +304,13 @@ simulated function bool CanBeBuilt();
 simulated function bool CanBeCut();
 simulated function bool IsDummy();
 
+// Returns the team that owns this construction.
 final simulated function int GetTeamIndex()
 {
     return TeamIndex;
 }
 
+// Sets the team that owns this construction and replicates the change.
 final function SetTeamIndex(int NewTeamIndex)
 {
     TeamIndex = NewTeamIndex;
@@ -321,12 +325,14 @@ simulated function Vector GetExplosiveDamageTraceLocation()
     return Location + (ExplosionDamageTraceOffset >> Rotation);
 }
 
+// Advances the construction progress by one step.
 function IncrementProgress(Pawn InstigatedBy)
 {
     Progress += 1;
     OnProgressChanged(InstigatedBy);
 }
 
+// Registers this construction with the construction manager.
 simulated function PostBeginPlay()
 {
     super.PostBeginPlay();
@@ -354,6 +360,7 @@ simulated function PostBeginPlay()
     }
 }
 
+// Spawns any socket actors that are not already spawned.
 function SpawnConstructionSockets()
 {
     local int i;
@@ -389,6 +396,7 @@ function SpawnConstructionSockets()
     }
 }
 
+// Destroys all socket actors.
 simulated function DestroyConstructionSockets()
 {
     local int i;
@@ -400,8 +408,11 @@ simulated function DestroyConstructionSockets()
             SocketActors[i].Destroy();
         }
     }
+
+    SocketActors.Length = 0;
 }
 
+// Returns true if this construction counts towards its team's active limit.
 function bool IsActive()
 {
     return bIsActive;
@@ -443,6 +454,7 @@ function Activate(int InstigatorTeamIndex)
         GRI.Constructions[ConstructionIndex].Active += 1;
     }
 
+    ActiveTeamIndex = InstigatorTeamIndex;
     bIsActive = true;
 }
 
@@ -479,11 +491,11 @@ function Deactivate(optional bool bInstigatorIsFriendly)
         return;
     }
 
-    ConstructionIndex = GRI.GetTeamConstructionIndex(TeamIndex, Class);
+    ConstructionIndex = GRI.GetTeamConstructionIndex(ActiveTeamIndex, Class);
 
     if (ConstructionIndex != -1)
     {
-        // Increment the remaining count of this construction type.
+        // Decrement the active count of this construction type.
         GRI.Constructions[ConstructionIndex].Active = Max(0, int(GRI.Constructions[ConstructionIndex].Active) - 1);
 
         if (bInstigatorIsFriendly)
@@ -585,6 +597,7 @@ Begin:
     }
 }
 
+// Un-pokes the terrain, cleans up sockets and releases this construction's active count.
 simulated event Destroyed()
 {
     if (Manager != none)
@@ -595,7 +608,7 @@ simulated event Destroyed()
     if (bPokesTerrain && bDidPokeTerrain)
     {
         // NOTE: This attempts to "unpoke" the terrain, if it was poked upon
-        // construction. Unforunately, this seems to have a less than 100%
+        // construction. Unfortunately, this seems to have a less than 100%
         // success rate due to some underlying bug in the native PokeTerrain
         // functionality.
         GetTerrainPokeParameters(PokeTerrainRadius, PokeTerrainDepth);
@@ -610,6 +623,7 @@ simulated event Destroyed()
     super.Destroyed();
 }
 
+// Returns the supply attachments of the given team that are touching this construction.
 function array<DHConstructionSupplyAttachment> GetTouchingSupplyAttachments(int TargetTeamIndex)
 {
     local array<DHConstructionSupplyAttachment> Attachments;
@@ -635,6 +649,11 @@ function int RefundSupplies(Pawn Instigator)
     local array<DHConstructionSupplyAttachment> Attachments;
     local UComparator AttachmentComparator;
 
+    if (Instigator == none)
+    {
+        return 0;
+    }
+
     MySupplyCost = GetSupplyCost(GetContext());
 
     if (IsPlacedByPlayer() && (TeamIndex == NEUTRAL_TEAM_INDEX || TeamIndex == Instigator.GetTeamNum()))
@@ -658,6 +677,7 @@ function int RefundSupplies(Pawn Instigator)
     return SuppliesRefunded;
 }
 
+// Removes this construction, refunding supplies and returning it to the pool when torn down by a friendly.
 function TearDown(Pawn Instigator)
 {
     local int SuppliesRefunded;
@@ -666,11 +686,11 @@ function TearDown(Pawn Instigator)
     {
         SuppliesRefunded = RefundSupplies(Instigator);
 
-        if (SuppliesRefunded > 0)
+        if (Instigator != none && SuppliesRefunded > 0)
         {
             // Send a message to the instigating player about the amount of supplies that were refunded.
             Instigator.ReceiveLocalizedMessage(
-                Class'DHsupplyMessage',
+                Class'DHSupplyMessage',
                 Class'UInteger'.static.FromShorts(7, SuppliesRefunded)
                 );
         }
@@ -678,7 +698,7 @@ function TearDown(Pawn Instigator)
 
     if (IsPlacedByPlayer())
     {
-        if (Instigator.GetTeamNum() == TeamIndex)
+        if (Instigator != none && Instigator.GetTeamNum() == ActiveTeamIndex)
         {
             // Deactivate with friendly instigator (i.e., put the construction back in the remaining pool).
             Deactivate(true);
@@ -763,12 +783,11 @@ auto simulated state Constructing
         }
     }
 
-    // This only runs on server/authority
 Begin:
-    if (Role == ROLE_Authority) // this is likely unneeded
+    if (Role == ROLE_Authority)
     {
-        // When placed in the SDK, the Owner will be none.
-        // DEBUG: Construct instantly.
+        // When placed in the SDK, the Owner will be none. Constructions placed this way,
+        // or any construction when debugging, are constructed instantly.
         if ((Owner == none && bShouldAutoConstruct)
             || (DarkestHourGame(Level.Game) != none && DarkestHourGame(Level.Game).bDebugConstructions))
         {
@@ -793,6 +812,7 @@ Begin:
     }
 }
 
+// Returns true if this construction was placed by a player rather than in the editor.
 simulated function bool IsPlacedByPlayer()
 {
     // Dynamically placed actors are owned by the LevelInfo. If it was placed
@@ -828,16 +848,10 @@ simulated state Constructed
                         );
                 }
 
-                SpawnConstructionSockets();
-
                 bHasBeenConstructed = true;
             }
 
-            if (bDestroyOnConstruction)
-            {
-                Destroy();
-            }
-            else if (bDummyOnConstruction)
+            if (bDummyOnConstruction)
             {
                 GotoState('Dummy');
             }
@@ -846,12 +860,14 @@ simulated state Constructed
                 StageIndex = default.StageIndex;
                 TearDownProgress = 0;
                 UpdateAppearance();
+                SpawnConstructionSockets();
                 StateName = GetStateName();
                 NetUpdateTime = Level.TimeSeconds - 1.0;
             }
         }
 
-        if (bPokesTerrain)
+        // Only poke the terrain once, since it is only un-poked once when destroyed.
+        if (bPokesTerrain && !bDidPokeTerrain)
         {
             GetTerrainPokeParameters(PokeTerrainRadius, PokeTerrainDepth);
             PokeTerrain(PokeTerrainRadius, PokeTerrainDepth);
@@ -904,7 +920,7 @@ simulated state Constructed
 
         if (TearDownProgress >= ProgressMax)
         {
-            // If the construction has no stages or is cut, then destroy it
+            // If the construction has no stages or is cut, then destroy it.
             if (default.Stages.Length == 0 || StaticMesh == CutStaticMesh)
             {
                 Destroy();
@@ -951,7 +967,7 @@ simulated state Constructed
     }
 
     // This is required because we cannot call TakeDamage within the KImpact
-    // function, because down the line is disables karma collision after going into
+    // function, because down the line it disables karma collision after going into
     // the broken state, causing a crash in native code. Delaying the damage until
     // the next frame works to avoid the crash!
 DelayedDamage:
@@ -1053,6 +1069,7 @@ simulated state Broken
     }
 }
 
+// Updates the static mesh and collision to match the current state.
 function UpdateAppearance()
 {
     if (IsConstructed())
@@ -1075,21 +1092,25 @@ function UpdateAppearance()
     }
 }
 
+// Returns the static mesh to use when the construction is tattered.
 function StaticMesh GetTatteredStaticMesh()
 {
     return default.TatteredStaticMesh;
 }
 
+// Returns the static mesh to use when the construction is fully constructed.
 static function StaticMesh GetConstructedStaticMesh(DHActorProxy.Context Context)
 {
     return default.StaticMesh;
 }
 
+// Returns the static mesh to use when the construction is broken.
 function StaticMesh GetBrokenStaticMesh()
 {
     return default.BrokenStaticMesh;
 }
 
+// Returns the static mesh for the given construction stage.
 function StaticMesh GetStageStaticMesh(int TargetStageIndex)
 {
     if (TargetStageIndex < 0 || TargetStageIndex >= default.Stages.Length)
@@ -1100,34 +1121,42 @@ function StaticMesh GetStageStaticMesh(int TargetStageIndex)
     {
         return default.Stages[TargetStageIndex].StaticMesh;
     }
-
-    return none;
 }
 
+// Returns the name to display in the construction menu.
 static function string GetMenuName(DHActorProxy.Context Context)
 {
     return default.MenuName;
 }
 
+// Returns the icon to display in the construction menu.
 static function Material GetMenuIcon(DHActorProxy.Context Context)
 {
     return default.MenuIcon;
 }
 
+// Returns the number of supplies required to place this construction.
 simulated static function int GetSupplyCost(DHActorProxy.Context Context)
 {
     return default.SupplyCost;
 }
 
+// Outputs the collision size to use for this construction.
 static function GetCollisionSize(DHActorProxy.Context Context, out float NewRadius, out float NewHeight)
 {
     NewRadius = default.CollisionRadius;
     NewHeight = default.CollisionHeight;
 }
 
+// Returns true if this construction should be listed in the player's construction menu.
 static function bool ShouldShowOnMenu(DHActorProxy.Context Context)
 {
     local DHPlayerReplicationInfo PRI;
+
+    if (Context.PlayerController == none)
+    {
+        return false;
+    }
 
     PRI = DHPlayerReplicationInfo(Context.PlayerController.PlayerReplicationInfo);
 
@@ -1153,11 +1182,13 @@ static function bool ShouldShowOnMenu(DHActorProxy.Context Context)
     }
 }
 
+// Returns true if the player is allowed to place this construction.
 static function bool IsPlaceableByPlayer(DHPlayerReplicationInfo PRI)
 {
     return PRI.IsSLorASL();
 }
 
+// Returns true if the level restricts this construction type.
 static function bool IsConstructionRestricted(DHActorProxy.Context Context)
 {
     if (Context.LevelInfo != none && Context.LevelInfo.IsConstructionRestricted(default.Class))
@@ -1181,7 +1212,7 @@ static function ConstructionError GetPlayerError(DHActorProxy.Context Context)
     local DHGameReplicationInfo GRI;
     local int MaxActive;
 
-    if (Context.PlayerController == none)
+    if (Context.PlayerController == none || Context.LevelInfo == none)
     {
         E.Type = ERROR_Fatal;
         return E;
@@ -1236,7 +1267,7 @@ static function ConstructionError GetPlayerError(DHActorProxy.Context Context)
 
     if (P.Level.NetMode != NM_Standalone
         && !PRI.bAdmin
-        && SRI.GetMemberCount(P.GetTeamNum(), PRI.SquadIndex) < default.SquadMemberCountMinimum)
+        && SRI.GetMemberCount(Context.TeamIndex, PRI.SquadIndex) < default.SquadMemberCountMinimum)
     {
         E.Type = ERROR_SquadTooSmall;
         E.OptionalInteger = default.SquadMemberCountMinimum;
@@ -1255,7 +1286,7 @@ static function ConstructionError GetPlayerError(DHActorProxy.Context Context)
         return E;
     }
 
-    if (!GRI.HasTeamConstructionRemaining(P.GetTeamNum(), default.Class))
+    if (!GRI.HasTeamConstructionRemaining(Context.TeamIndex, default.Class))
     {
         E.Type = ERROR_Exhausted;
         return E;
@@ -1264,6 +1295,7 @@ static function ConstructionError GetPlayerError(DHActorProxy.Context Context)
     return E;
 }
 
+// Destroys player-placed constructions and rebuilds editor-placed ones.
 simulated function Reset()
 {
     if (Role == ROLE_Authority)
@@ -1312,11 +1344,13 @@ static function RuntimeData CreateProxyRuntimeData(DHConstructionProxy CP)
 // Override to return the default skin index for the selected variant.
 static function int GetDefaultSkinIndexForVariant(DHActorProxy.Context Context, int VariantIndex);
 
+// Returns the static mesh to use for the placement proxy.
 static function StaticMesh GetProxyStaticMesh(DHActorProxy.Context Context)
 {
     return static.GetConstructedStaticMesh(Context);
 }
 
+// Returns the local-space offset to apply during placement.
 static function Vector GetPlacementOffset(DHActorProxy.Context Context)
 {
     return default.PlacementOffset;
@@ -1326,6 +1360,7 @@ static function Vector GetPlacementOffset(DHActorProxy.Context Context)
 // DAMAGE
 //==============================================================================
 
+// Returns true if the given damage type can harm this construction.
 function bool ShouldTakeDamageFromDamageType(class<DamageType> DamageType)
 {
     local int i;
@@ -1346,14 +1381,17 @@ function bool ShouldTakeDamageFromDamageType(class<DamageType> DamageType)
     return false;
 }
 
+// Returns true if the given pawn is allowed to tear down this construction.
 simulated function bool CanTakeTearDownDamageFromPawn(Pawn P, optional bool bShouldSendErrorMessage)
 {
     return true;
 }
 
+// Overridden by constructions that can be cut or torn down.
 function CutConstruction(Pawn InstigatedBy);
 function TakeTearDownDamage(Pawn InstigatedBy);
 
+// Applies tear-down damage from shovels and regular damage from harmful damage types.
 function TakeDamage(
     int Damage,
     Pawn InstigatedBy,
@@ -1398,6 +1436,7 @@ function TakeDamage(
     }
 }
 
+// Returns the damage scaled by the first matching entry in DamageTypeScales.
 function int GetScaledDamage(class<DamageType> DamageType, int Damage)
 {
     local int i;
@@ -1413,6 +1452,7 @@ function int GetScaledDamage(class<DamageType> DamageType, int Damage)
     return Damage;
 }
 
+// Syncs the client's state and team with replicated values.
 simulated function PostNetReceive()
 {
     super.PostNetReceive();
@@ -1430,6 +1470,7 @@ simulated function PostNetReceive()
     }
 }
 
+// Puts the construction into the broken state.
 function BreakMe()
 {
     if (!IsBroken())
@@ -1438,17 +1479,20 @@ function BreakMe()
     }
 }
 
+// Returns true if this construction should be destroyed when the round is reset.
 simulated function bool ShouldDestroyOnReset()
 {
     return IsPlacedByPlayer();
 }
 
+// Outputs the radius and depth to use when poking the terrain.
 simulated function GetTerrainPokeParameters(out int Radius, out int Depth)
 {
     Radius = default.PokeTerrainRadius;
     Depth = default.PokeTerrainDepth;
 }
 
+// Returns a context describing this construction.
 simulated function DHActorProxy.Context GetContext()
 {
     local DHActorProxy.Context Context;
@@ -1462,6 +1506,7 @@ simulated function DHActorProxy.Context GetContext()
     return Context;
 }
 
+// Returns a context describing the given player.
 static function DHActorProxy.Context ContextFromPlayerController(DHPlayer PC)
 {
     local DHActorProxy.Context Context;
@@ -1485,11 +1530,13 @@ static function DHConstruction.ConstructionError GetCustomProxyError(DHConstruct
     return E;
 }
 
+// Returns true if this construction is an artillery piece.
 static function bool IsArtillery()
 {
     return default.bIsArtillery;
 }
 
+// Returns true if this construction class has the given tag.
 static function bool HasConstructionTag(DHConstructionTypes.EConstructionTag Tag)
 {
     local int i;
