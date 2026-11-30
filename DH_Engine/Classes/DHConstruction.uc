@@ -640,6 +640,11 @@ function int RefundSupplies(Pawn Instigator)
     local array<DHConstructionSupplyAttachment> Attachments;
     local UComparator AttachmentComparator;
 
+    if (Instigator == none)
+    {
+        return 0;
+    }
+
     MySupplyCost = GetSupplyCost(GetContext());
 
     if (IsPlacedByPlayer() && (TeamIndex == NEUTRAL_TEAM_INDEX || TeamIndex == Instigator.GetTeamNum()))
@@ -671,7 +676,7 @@ function TearDown(Pawn Instigator)
     {
         SuppliesRefunded = RefundSupplies(Instigator);
 
-        if (SuppliesRefunded > 0)
+        if (Instigator != none && SuppliesRefunded > 0)
         {
             // Send a message to the instigating player about the amount of supplies that were refunded.
             Instigator.ReceiveLocalizedMessage(
@@ -683,7 +688,7 @@ function TearDown(Pawn Instigator)
 
     if (IsPlacedByPlayer())
     {
-        if (Instigator.GetTeamNum() == TeamIndex)
+        if (Instigator != none && Instigator.GetTeamNum() == ActiveTeamIndex)
         {
             // Deactivate with friendly instigator (i.e., put the construction back in the remaining pool).
             Deactivate(true);
