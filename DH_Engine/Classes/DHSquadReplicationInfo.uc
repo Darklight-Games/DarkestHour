@@ -737,7 +737,7 @@ simulated function bool IsSquadLeader(DHPlayerReplicationInfo PRI, int TeamIndex
 // Returns true if the specified player is the assistant of the specified squad.
 simulated function bool IsSquadAssistant(DHPlayerReplicationInfo PRI, int TeamIndex, int SquadIndex)
 {
-    return GetAssistantSquadLeader(TeamIndex, SquadIndex) == PRI;
+    return PRI != none && GetAssistantSquadLeader(TeamIndex, SquadIndex) == PRI;
 }
 
 // Swaps the position of squad members in the same squad by index.
