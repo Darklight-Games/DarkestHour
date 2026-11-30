@@ -3,7 +3,7 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DHMGAutomaticFire extends DHFastAutoFire
+class DHMGAutomaticFire extends DHAutomaticFire
     abstract;
 
 // Modified to apply PctHipMGPenalty if player is hip-firing the MG (bUsingSights signifies this)
@@ -40,7 +40,6 @@ defaultproperties
     // Recoil pct
     PctStandIronRecoil=1.0
 
-    PackingThresholdTime=0.12
     bUsesTracers=true
     FlashEmitterClass=Class'MuzzleFlash1stMG'
     NoAmmoSound=Sound'Inf_Weapons_Foley.dryfire_rifle'
@@ -57,7 +56,6 @@ defaultproperties
     MaxHorizontalRecoilAngle=250
     AimError=1800.0
 
-    PreFireAnim=""
     BipodDeployFireAnim="Bipod_shoot_single"
     BipodDeployFireLoopAnim="Bipod_Shoot_Loop"
     BipodDeployFireEndAnim="Bipod_Shoot_End"

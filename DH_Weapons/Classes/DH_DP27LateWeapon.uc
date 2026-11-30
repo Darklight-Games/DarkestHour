@@ -3,7 +3,7 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_DP27LateWeapon extends DHFastAutoWeapon;
+class DH_DP27LateWeapon extends DHAutoWeapon;
 
 simulated function PostBeginPlay()
 {

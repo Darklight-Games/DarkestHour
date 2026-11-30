@@ -23,7 +23,6 @@ struct DualShotInfo
 // Internal shot replication and tracking vars
 var DualShotInfo SavedDualShot; // last dualshot info recieved on the client
 var ShotInfo LastShot; // last single shotinfo saved server side
-var bool bFirstShot; // flags whether this is the first or second shot
 var bool bUnReplicatedShot; // we have a shot we haven't replicated the info for yet
 var byte DualShotCount; // when this byte is incremented the DualShotInfo will be replicated.
 var byte SavedDualShotCount; // the last DualShot Count

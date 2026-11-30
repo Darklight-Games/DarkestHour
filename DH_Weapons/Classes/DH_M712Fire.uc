@@ -3,7 +3,7 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_M712Fire extends DHFastAutoFire;
+class DH_M712Fire extends DHAutomaticFire;
 
 defaultproperties
 {
@@ -16,6 +16,7 @@ defaultproperties
     RecoilRate=0.05
     MaxVerticalRecoilAngle=275
     MaxHorizontalRecoilAngle=120
+    NoAmmoSound=Sound'Inf_Weapons_Foley.dryfire_smg'
     RecoilCurve=(Points=((InVal=0.0,OutVal=0.3),(InVal=2.0,OutVal=0.7),(InVal=6.0,OutVal=1.3),(InVal=15.0,OutVal=1.0),(InVal=10000000000.0,OutVal=1.0)))
     RecoilFallOffFactor=10.0
 

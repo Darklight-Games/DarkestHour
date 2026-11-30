@@ -3,7 +3,7 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_DT29Fire extends DHFastAutoFire;
+class DH_DT29Fire extends DHAutomaticFire;
 
 defaultproperties
 {
@@ -20,6 +20,7 @@ defaultproperties
     PctBipodDeployRecoil=0.1
     MaxVerticalRecoilAngle=630
     MaxHorizontalRecoilAngle=270
+    NoAmmoSound=Sound'Inf_Weapons_Foley.dryfire_smg'
     RecoilCurve=(Points=((InVal=0.0,OutVal=0.6),(InVal=6.0,OutVal=1.0),(InVal=8.0,OutVal=1.1),(InVal=14.0,OutVal=0.9),(InVal=10000000000.0,OutVal=1.0)))
     RecoilFallOffExponent=4.0
     RecoilFallOffFactor=24.0
