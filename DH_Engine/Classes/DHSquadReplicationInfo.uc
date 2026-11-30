@@ -400,9 +400,9 @@ private function UpdateSquadRallyPoints()
             // If so, forcibly delete the oldest ones.
             while (ActiveSquadRallyPoints.Length > SQUAD_RALLY_POINTS_MAX)
             {
-                RP = RallyPoints[ActiveSquadRallyPoints[0].RallyPointIndex];
+                RP = ActiveSquadRallyPoints[0];
 
-                if (RP != none && RP.MetricsObject != none)
+                if (RP.MetricsObject != none)
                 {
                     RP.MetricsObject.DestroyedReason = REASON_Replaced;
                 }
@@ -657,6 +657,12 @@ simulated function int GetTeamSquadSize(int TeamIndex)
         default:
             return 0;
     }
+}
+
+// Returns true if the squad index is within the bounds of the per-squad arrays.
+private simulated static function bool IsSquadIndexInBounds(int SquadIndex)
+{
+    return SquadIndex >= 0 && SquadIndex < TEAM_SQUADS_MAX;
 }
 
 // Gets the the number of squads a team can have.
@@ -1144,10 +1150,18 @@ function ResetSquad(int TeamIndex, int SquadIndex)
 {
     local int i;
 
+    if (!IsSquadIndexInBounds(SquadIndex))
+    {
+        return;
+    }
+
     // Clear any squad-specific map markers so that
     // if the squad becomes active again, there aren't leftover markers
     // sitting around.
-    GRI.ClearSquadMapMarkers(TeamIndex, SquadIndex);
+    if (GRI != none)
+    {
+        GRI.ClearSquadMapMarkers(TeamIndex, SquadIndex);
+    }
 
     // Destroy all rally points.
     for (i = 0; i < arraycount(RallyPoints); ++i)
@@ -1777,6 +1791,11 @@ function BroadcastSquadLocalizedMessage(
 // Returns the name of the specified squad.
 simulated function string GetSquadName(int TeamIndex, int SquadIndex)
 {
+    if (!IsSquadIndexInBounds(SquadIndex))
+    {
+        return "";
+    }
+
     switch (TeamIndex)
     {
         case AXIS_TEAM_INDEX:
@@ -1921,6 +1940,14 @@ simulated function GetMembers(int TeamIndex, int SquadIndex, out array<DHPlayerR
 // Sets the member of the specified squad and member index to the specified player.
 function SetMember(int TeamIndex, int SquadIndex, int MemberIndex, DHPlayerReplicationInfo PRI)
 {
+    if (SquadIndex < 0
+        || SquadIndex >= GetTeamSquadLimit(TeamIndex)
+        || MemberIndex < 0
+        || MemberIndex >= GetTeamSquadSize(TeamIndex))
+    {
+        return;
+    }
+
     switch (TeamIndex)
     {
         case AXIS_TEAM_INDEX:
@@ -1964,6 +1991,11 @@ function SetName(int TeamIndex, int SquadIndex, string Name)
 {
     local int i;
     local int OutSquadIndex;
+
+    if (!IsSquadIndexInBounds(SquadIndex))
+    {
+        return;
+    }
 
     if (Name != "")
     {
@@ -2034,6 +2066,11 @@ function SendSignal(
     local DHPlayer Sender, Recipient;
     local Pawn OtherPawn;
 
+    if (PRI == none || SignalClass == none)
+    {
+        return;
+    }
+
     if (!IsSquadLeader(PRI, TeamIndex, SquadIndex) && !IsSquadAssistant(PRI, TeamIndex, SquadIndex) && !PRI.IsPatron())
     {
         return;
@@ -2080,6 +2117,11 @@ function DHSquadRallyPoint GetRallyPoint(int TeamIndex, int SquadIndex)
 
 simulated function int GetSquadNextRallyPointTime(int TeamIndex, int SquadIndex)
 {
+    if (!IsSquadIndexInBounds(SquadIndex))
+    {
+        return 0;
+    }
+
     switch (TeamIndex)
     {
         case AXIS_TEAM_INDEX:
@@ -2093,6 +2135,11 @@ simulated function int GetSquadNextRallyPointTime(int TeamIndex, int SquadIndex)
 
 function SetSquadNextRallyPointTime(int TeamIndex, int SquadIndex, int ElapsedTime)
 {
+    if (!IsSquadIndexInBounds(SquadIndex))
+    {
+        return;
+    }
+
     switch (TeamIndex)
     {
         case AXIS_TEAM_INDEX:
@@ -2660,8 +2707,12 @@ function bool RallyPointSortFunction(Object LHS, Object RHS)
 
 function OnSquadRallyPointActivated(DHSquadRallyPoint SRP)
 {
-    if (SRP != none
-        && SRP.InstigatorController != none
+    if (SRP == none)
+    {
+        return;
+    }
+
+    if (SRP.InstigatorController != none
         && SRP.InstigatorController.GetTeamNum() == SRP.GetTeamIndex()
         && SRP.InstigatorController.GetSquadIndex() == SRP.SquadIndex)
     {
@@ -2923,6 +2974,11 @@ function DisbandSquad(int TeamIndex, int SquadIndex, optional bool bIsQuiet)
 
 simulated function int GetAssistantSquadLeaderMemberIndex(int TeamIndex, int SquadIndex)
 {
+    if (!IsSquadIndexInBounds(SquadIndex))
+    {
+        return -1;
+    }
+
     switch (TeamIndex)
     {
         case AXIS_TEAM_INDEX:
@@ -3035,7 +3091,7 @@ function MaybeInvalidateRole(DHPlayer PC)
     local DHRoleInfo RI;
     local int DefaultRoleIndex;
 
-    if (PC == none)
+    if (PC == none || GRI == none)
     {
         return;
     }
@@ -3181,14 +3237,21 @@ function ESquadMergeRequestResult SendSquadMergeRequest(
     local DHPlayer RecipientPC;
     local int SquadMergeRequestIndex;
 
+    if (SenderPC == none)
+    {
+        return RESULT_Fatal;
+    }
+
     if (Level.TimeSeconds < SenderPC.NextSquadMergeRequestTimeSeconds)
     {
         // TODO: send a message indicating that the player must wait to send another SMR
         return RESULT_Throttled;
     }
 
+    SenderPRI = GetSquadLeader(TeamIndex, SenderSquadIndex);
+
     // Ensure that the sender is valid.
-    if (GetSquadLeader(TeamIndex, SenderSquadIndex).Owner != SenderPC)
+    if (SenderPRI == none || SenderPRI.Owner != SenderPC)
     {
         return RESULT_Fatal;
     }
@@ -3200,9 +3263,8 @@ function ESquadMergeRequestResult SendSquadMergeRequest(
     }
 
     RecipientPRI = GetSquadLeader(TeamIndex, RecipientSquadIndex);
-    SenderPRI = GetSquadLeader(TeamIndex, SenderSquadIndex);
 
-    if (RecipientPRI == none || SenderPRI == none)
+    if (RecipientPRI == none)
     {
         return RESULT_Fatal;
     }
@@ -3320,8 +3382,11 @@ function bool AcceptSquadMergeRequest(DHPlayer SenderPC, int SquadMergeRequestID
 
         if (!CanMergeSquads(SMR.TeamIndex, SMR.SenderSquadIndex, SMR.RecipientSquadIndex))
         {
-            // "The squad merge failed."
-            SenderPC.ReceiveLocalizedMessage(SquadMessageClass, 77);
+            if (SenderPC != none)
+            {
+                // "The squad merge failed."
+                SenderPC.ReceiveLocalizedMessage(SquadMessageClass, 77);
+            }
 
             // Clear the merge request.
             ClearSquadMergeRequests(SMR.TeamIndex, SMR.RecipientSquadIndex);
