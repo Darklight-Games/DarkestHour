@@ -1149,6 +1149,19 @@ function ResetSquad(int TeamIndex, int SquadIndex)
     ClearSquadLeaderVolunteers(TeamIndex, SquadIndex);
     ClearSquadMergeRequests(TeamIndex, SquadIndex);
     ClearSquadPromotionRequests(TeamIndex, SquadIndex);
+
+    // Clear the name so that a new squad in this slot does not inherit it.
+    switch (TeamIndex)
+    {
+        case AXIS_TEAM_INDEX:
+            AxisNames[SquadIndex] = "";
+            break;
+        case ALLIES_TEAM_INDEX:
+            AlliesNames[SquadIndex] = "";
+            break;
+        default:
+            break;
+    }
 }
 
 // Attempts to make the specified player the leader of the specified squad.
@@ -1745,7 +1758,6 @@ function BroadcastSquadLocalizedMessage(
 }
 
 // Returns the name of the specified squad.
-// NOTE: Specifying an inactive squad will return the last name of the squad.
 simulated function string GetSquadName(int TeamIndex, int SquadIndex)
 {
     switch (TeamIndex)
