@@ -2837,7 +2837,7 @@ function SelectNewSquadLeader(int TeamIndex, int SquadIndex, array<DHPlayerRepli
 {
     local UComparator ScoreComparator;
 
-    if (!IsSquadActive(TeamIndex, SquadIndex))
+    if (!IsSquadActive(TeamIndex, SquadIndex) || Members.Length == 0)
     {
         return;
     }
