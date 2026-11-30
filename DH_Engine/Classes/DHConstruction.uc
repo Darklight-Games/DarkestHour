@@ -299,7 +299,6 @@ function OnProgressChanged(Pawn InstigatedBy);
 function OnHealthChanged();
 simulated function bool IsBroken();
 simulated function bool IsConstructed();
-simulated function bool IsTattered();
 simulated function bool CanBeBuilt();
 simulated function bool CanBeCut();
 simulated function bool IsDummy();
@@ -948,24 +947,10 @@ simulated state Constructed
 
     function OnHealthChanged()
     {
-        local StaticMesh NewStaticMesh;
-
-        if (TatteredHealthThreshold != -1)
+        if (IsTattered())
         {
-            if (Health <= TatteredHealthThreshold)
-            {
-                NewStaticMesh = GetTatteredStaticMesh();
-
-                if (NewStaticMesh == none)
-                {
-                    Warn("No tattered static mesh found!");
-                }
-                else
-                {
-                    SetStaticMesh(NewStaticMesh);
-                    NetUpdateTime = Level.TimeSeconds - 1.0;
-                }
-            }
+            UpdateAppearance();
+            NetUpdateTime = Level.TimeSeconds - 1.0;
         }
     }
 
@@ -1083,7 +1068,15 @@ function UpdateAppearance()
 {
     if (IsConstructed())
     {
-        SetStaticMesh(static.GetConstructedStaticMesh(GetContext()));
+        if (IsTattered() && GetTatteredStaticMesh() != none)
+        {
+            SetStaticMesh(GetTatteredStaticMesh());
+        }
+        else
+        {
+            SetStaticMesh(static.GetConstructedStaticMesh(GetContext()));
+        }
+
         SetCollision(true, true, true);
         KSetBlockKarma(true);
     }
@@ -1543,6 +1536,12 @@ static function DHConstruction.ConstructionError GetCustomProxyError(DHConstruct
 static function bool IsArtillery()
 {
     return default.bIsArtillery;
+}
+
+// Returns true if this construction is damaged enough to use its tattered appearance.
+function bool IsTattered()
+{
+    return TatteredHealthThreshold != -1 && Health <= TatteredHealthThreshold;
 }
 
 // Returns true if this construction class has the given tag.
