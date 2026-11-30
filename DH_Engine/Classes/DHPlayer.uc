@@ -6396,7 +6396,6 @@ function ServerSendSquadPromotionRequest(DHPlayerReplicationInfo Recipient)
 
 // Admin command to immediately make a player the leader of their squad, without
 // sending a promotion request.
-// NewSquadLeader: The player to promote.
 function ServerAdminSquadPromote(DHPlayerReplicationInfo NewSquadLeader)
 {
     if (SquadReplicationInfo == none || !IsLoggedInAsAdmin() || NewSquadLeader == none || NewSquadLeader.Team == none)
