@@ -16,6 +16,9 @@ This repository is written in UnrealScript.
 * Use `usagi lint --format=concise` to find lint errors and warnings.
 * Use `usagi format` to automatically format the entire codebase.
 
+# Pull Requests
+* Always `lint` and `format` before opening a PR or making any commits.
+
 # Package Inspection
 * Use `usagi pkg` when you need to do deep package file inspection.
 
