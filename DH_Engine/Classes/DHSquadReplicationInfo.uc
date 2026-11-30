@@ -3430,31 +3430,13 @@ function ClearSquadMergeRequests(int TeamIndex, int SquadIndex)
     }
 }
 
-// Returns the message to show the sender, or an empty string if no message should be shown.
 static function string GetSquadMergeRequestResultString(int Result)
 {
-    // The action was already taken, so there is nothing to report.
-    if (ESquadMergeRequestResult(Result) == RESULT_Accepted
-        || Result < 0
-        || Result >= default.SquadMergeRequestResultStrings.Length)
-    {
-        return "";
-    }
-
     return default.SquadMergeRequestResultStrings[Result];
 }
 
-// Returns the message to show the sender, or an empty string if no message should be shown.
 static function string GetSquadPromotionRequestResultString(int Result)
 {
-    // The action was already taken, so there is nothing to report.
-    if (ESquadPromotionRequestResult(Result) == SPPR_Accepted
-        || Result < 0
-        || Result >= default.SquadPromotionRequestResultStrings.Length)
-    {
-        return "";
-    }
-
     return default.SquadPromotionRequestResultStrings[Result];
 }
 

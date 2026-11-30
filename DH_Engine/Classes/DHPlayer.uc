@@ -6390,7 +6390,11 @@ function ServerSendSquadPromotionRequest(DHPlayerReplicationInfo Recipient)
     {
         Result = SquadReplicationInfo.SendSquadPromotionRequest(PRI, Recipient, GetTeamNum(), PRI.SquadIndex);
 
-        ClientSendSquadPromotionRequestResult(Result);
+        // A bot accepts immediately, so there is nothing to report.
+        if (Result != SPPR_Accepted)
+        {
+            ClientSendSquadPromotionRequestResult(Result);
+        }
     }
 }
 
@@ -7814,7 +7818,11 @@ function ServerSendSquadMergeRequest(int RecipientSquadIndex)
     {
         Result = SquadReplicationInfo.SendSquadMergeRequest(self, GetTeamNum(), GetSquadIndex(), RecipientSquadIndex);
 
-        ClientSendSquadMergeRequestResult(Result);
+        // A bot accepts immediately, so there is nothing to report.
+        if (Result != RESULT_Accepted)
+        {
+            ClientSendSquadMergeRequestResult(Result);
+        }
     }
 }
 
