@@ -22,9 +22,10 @@ exec function ShowMenu()
         GC.PerformRestore();
     }
 
-    // Cancel a pending connection without reloading the menu level (which
-    // would respawn this controller and restart the menu music).
-    if (Level.IsPendingConnection())
+    // On the entry level, cancel any pending connection without reloading the
+    // level. Reloading respawns this controller (restarting the menu music)
+    // and closes any non-persistent menus that were just restored.
+    if (Level.IsPendingConnection() || Level.IsEntry())
     {
         ConsoleCommand("CANCEL");
     }
