@@ -27,7 +27,7 @@ defaultproperties
     ProjectileClass=Class'DH_Breda38Bullet'
     InitialPrimaryAmmo=150
     NumMGMags=5
-    FireInterval=0.1    // 600rpm
+    FireInterval=0.11 // 600 rpm
     TracerProjectileClass=Class'DH_Breda38BulletTracer'
     TracerFrequency=7
 

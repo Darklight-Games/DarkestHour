@@ -69,7 +69,7 @@ defaultproperties
     AltFireProjectileClass=Class'DH_Breda38Bullet'
     InitialAltAmmo=24
     NumMGMags=10
-    AltFireInterval=0.109  // 550 rounds per minute
+    AltFireInterval=0.12 // 550 rpm
     TracerProjectileClass=Class'DH_Breda38BulletTracer'
     TracerFrequency=7
 

@@ -23,7 +23,7 @@ defaultproperties
     // Ammo
     ProjectileClass=Class'DH_MG42Bullet'
     NumMGMags=8
-    FireInterval=0.05
+    FireInterval=0.055 // 1200 rpm
     TracerProjectileClass=Class'DH_MG42TracerBullet'
 
     // Weapon fire

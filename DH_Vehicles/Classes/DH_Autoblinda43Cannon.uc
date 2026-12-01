@@ -51,7 +51,7 @@ defaultproperties
     AltFireProjectileClass=Class'DH_MG42Bullet'
     InitialAltAmmo=150
     NumMGMags=10
-    AltFireInterval=0.05
+    AltFireInterval=0.055 // 1200 rpm
     TracerProjectileClass=Class'DH_MG42TracerBullet'
     TracerFrequency=7
 

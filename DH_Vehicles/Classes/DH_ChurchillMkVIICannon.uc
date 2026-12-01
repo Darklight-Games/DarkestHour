@@ -58,7 +58,7 @@ defaultproperties
     AltFireProjectileClass=Class'DH_BesaVehicleBullet'
     InitialAltAmmo=225
     NumMGMags=11
-    AltFireInterval=0.092
+    AltFireInterval=0.12 // 550 rpm
     TracerProjectileClass=Class'DH_BesaVehicleTracerBullet'
     TracerFrequency=5
 

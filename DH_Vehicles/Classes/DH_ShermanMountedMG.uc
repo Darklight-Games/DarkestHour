@@ -26,7 +26,7 @@ defaultproperties
     ProjectileClass=Class'DH_30CalBullet'
     InitialPrimaryAmmo=250
     NumMGMags=9
-    FireInterval=0.12
+    FireInterval=0.132 // 500 rpm
     TracerProjectileClass=Class'DH_30CalTracerBullet'
     TracerFrequency=5
 
