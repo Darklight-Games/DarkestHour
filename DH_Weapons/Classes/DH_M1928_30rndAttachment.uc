@@ -14,6 +14,8 @@ defaultproperties
     MuzzleBoneName="Muzzle"
     ShellEjectionBoneName="ejector"
 
+    ClientProjectileClass=Class'DH_ThompsonBullet'
+
     WA_Idle="Idle_thompson"
     WA_IdleEmpty="Idle_thompson"
     WA_Fire="Idle_thompson"
