@@ -336,17 +336,7 @@ simulated function bool CanSpawnWithParameters(
         return false;
     }
 
-    if (SquadIndex != PlayerSquadIndex)
-    {
-        return false;
-    }
-
-    if (SpawnsRemaining == 1)
-    {
-        // TODO: must be SL to use; where are we gonna get this from? a PRI??
-    }
-
-    return true;
+    return SquadIndex == PlayerSquadIndex;
 }
 
 simulated function bool IsVisibleTo(
