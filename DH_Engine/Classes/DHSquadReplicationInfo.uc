@@ -2726,10 +2726,9 @@ function OnSquadRallyPointActivated(DHSquadRallyPoint SRP)
 
     // "The squad has established a new rally point."
     BroadcastSquadLocalizedMessage(SRP.GetTeamIndex(), SRP.SquadIndex, SquadMessageClass, 44);
-
-    OnSquadRallyPointUpdated(SRP);
 }
 
+// Called when a squad rally point becomes exposed to the enemy.
 function OnSquadRallyPointUpdated(DHSquadRallyPoint SRP)
 {
     if (SRP == none)

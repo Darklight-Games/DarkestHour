@@ -285,11 +285,17 @@ function SetIsActive(bool bIsActive)
     }
 }
 
+// Updates the exposed status and notifies the SRI if the rally point has
+// newly become exposed.
 function OnUpdated()
 {
+    local bool bWasExposed;
+
+    bWasExposed = bIsExposed;
+
     UpdateExposedStatus();
 
-    if (SRI != none)
+    if (SRI != none && bIsExposed && !bWasExposed)
     {
         SRI.OnSquadRallyPointUpdated(self);
     }
