@@ -527,6 +527,9 @@ event ClientReset()
         }
     }
 
+    // Clear personal map markers (e.g., artillery hits), since their expiry times are relative to the previous round.
+    PersonalMapMarkers.Length = 0;
+
     // Reset camera stuff
     bBehindView = false;
     bFixedCamera = false;
