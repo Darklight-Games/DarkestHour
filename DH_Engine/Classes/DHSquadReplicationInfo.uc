@@ -2586,7 +2586,7 @@ function DHSquadRallyPoint SpawnRallyPoint(DHPlayer PC)
 
     RallyPoints[RallyPointIndex] = RP;
 
-    // "You have create a squad rally point. Secure the area with your squad to establish this rally point."
+    // "You have created a squad rally point. Secure the area with your squad to establish this rally point."
     PC.ReceiveLocalizedMessage(SquadMessageClass, 48);
 
     SetSquadNextRallyPointTime(

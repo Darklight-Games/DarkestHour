@@ -10,37 +10,37 @@ class DHSquadRallyPoint extends DHSpawnPointBase
 var DHSquadReplicationInfo SRI; // Convenience variable to access the SquadReplicationInfo.
 var int SquadIndex; // The squad index of the squad that owns this rally point.
 var int RallyPointIndex; // The index into SRI.RallyPoints.
-var int SpawnsRemaining; // The amount of spawns remaining on the rally point.
+var int SpawnsRemaining; // The number of spawns remaining on the rally point.
 
 // Creation
-var float CreatedTimeSeconds; // The time (relative to Level.TimeSeconds) that this rally point was created
+var float CreatedTimeSeconds; // The time (relative to Level.TimeSeconds) that this rally point was created.
 var Sound CreationSound; // Sound that is played when the squad rally point is first placed.
 
 // Establishment
-var int EstablishmentRadiusInMeters; // The distance, in meters, that squadmates and enemies must be within to influence the EstablishmentCounter.
-var float EstablishmentStartTimeSeconds; // The value of Level.TimeSeconds when this rally point began Establishment.
-var float EstablishmentCounter; // Running counter to keep track of Establishment status.
+var int EstablishmentRadiusInMeters; // The distance, in meters, that squadmates and enemies must be within to influence the establishment counter.
+var float EstablishmentStartTimeSeconds; // The value of Level.TimeSeconds when this rally point began establishment.
+var float EstablishmentCounter; // Running counter to keep track of establishment status.
 var float EstablishmentCounterThreshold; // The value that EstablishmentCounter must reach for the rally point to be "established".
 
 // Overrun
 var int OverrunRadiusInMeters; // The distance, in meters, that enemies must be within to immediately overrun a rally point.
-var float OverrunMinimumTimeSeconds; // The number of seconds a rally point must be "alive" for in order to be overrun by enemies. (To stop squad rally points being used as "enemy radar".
+var float OverrunMinimumTimeSeconds; // The number of seconds a rally point must be "alive" for in order to be overrun by enemies (to stop squad rally points being used as "enemy radar").
 
 // Abandonment
-var bool bCanSendAbandonmentWarningMessage; // Whether or not we should send the abandonment message the next time the squad rally point has no teammates nearby while establishing
+var bool bCanSendAbandonmentWarningMessage; // Whether or not we should send the abandonment message the next time the squad rally point has no teammates nearby while establishing.
 
 // Accrual timer (used for adding available spawns at regular intervals)
-var int SpawnAccrualTimer;
-var int SpawnAccrualThreshold;
+var int SpawnAccrualTimer; // The number of seconds accrued towards the next additional spawn.
+var int SpawnAccrualThreshold; // The number of seconds that must be accrued to add an additional spawn.
 
 // Health
-var int Health;
+var int Health; // The amount of damage the rally point can take before it is destroyed.
 
 // Appearance
-var StaticMesh StaticMeshActive;
+var StaticMesh StaticMeshActive; // The static mesh to use once the rally point is established.
 
 // Instigator
-var DHPlayer InstigatorController;
+var DHPlayer InstigatorController; // The player who placed the rally point.
 
 // Metrics
 var DHMetricsRallyPoint MetricsObject;
@@ -66,12 +66,14 @@ replication
         SquadIndex, RallyPointIndex, SpawnsRemaining, bIsInActiveObjective, bIsExposed;
 }
 
+// Destroys the rally point when the round is reset.
 function Reset()
 {
     // TODO: set destroyed reason?
     Destroy();
 }
 
+// Sets up the rally point and finds the objective, if any, that it was placed in.
 function PostBeginPlay()
 {
     local int i;
@@ -125,6 +127,8 @@ function BroadcastSquadMessage(int MessageIndex)
 
 auto state Constructing
 {
+    // Updates the establishment counter based on the nearby squadmates and
+    // enemies, and establishes or destroys the rally point accordingly.
     function Timer()
     {
         local int SquadmateCount;
@@ -169,7 +173,7 @@ auto state Constructing
 
         if (EstablishmentCounter >= EstablishmentCounterThreshold)
         {
-            // Rally point exceeded the Establishment counter threshold. This
+            // Rally point exceeded the establishment counter threshold. This
             // rally point is now established!
             GotoState('Active');
         }
@@ -206,6 +210,8 @@ Begin:
     EstablishmentStartTimeSeconds = Level.TimeSeconds;
 }
 
+// Destroys the rally point if enemies are very close to it, and updates
+// whether it is in an active objective.
 function Timer()
 {
     local int OverrunningEnemiesCount;
@@ -241,6 +247,7 @@ function Timer()
 
 state Active
 {
+    // Activates the rally point and spawns its resupply attachment.
     event BeginState()
     {
         SetIsActive(true);
@@ -282,6 +289,8 @@ state Active
     }
 }
 
+// Called by the base class just before it destroys the rally point due to
+// encroachment.
 function OnOverrunByEncroachment()
 {
     // "A squad rally point has been overrun by enemies."
@@ -293,6 +302,7 @@ function OnOverrunByEncroachment()
     }
 }
 
+// Notifies the SRI when the rally point becomes active.
 function SetIsActive(bool bIsActive)
 {
     super.SetIsActive(bIsActive);
@@ -319,6 +329,7 @@ function OnUpdated()
     }
 }
 
+// Updates whether the rally point is in the enemy's danger zone.
 function UpdateExposedStatus()
 {
     bIsExposed = GRI != none && GRI.IsInDangerZone(Location.X, Location.Y, GetTeamIndex());
@@ -329,11 +340,13 @@ function UpdateExposedStatus()
     }
 }
 
+// Returns true if the rally point is in the enemy's danger zone.
 simulated function bool IsExposed()
 {
     return bIsExposed;
 }
 
+// Modified so that only members of the owning squad can spawn here.
 simulated function bool CanSpawnWithParameters(
     DHGameReplicationInfo GRI,
     int PlayerTeamIndex,
@@ -353,6 +366,7 @@ simulated function bool CanSpawnWithParameters(
     return SquadIndex == PlayerSquadIndex;
 }
 
+// Modified so that the rally point is only visible to members of the owning squad.
 simulated function bool IsVisibleTo(
     int PlayerTeamIndex,
     int PlayerRoleIndex,
@@ -364,6 +378,8 @@ simulated function bool IsVisibleTo(
         && SquadIndex == PlayerSquadIndex;
 }
 
+// Consumes a spawn, rewards the player who placed the rally point, and
+// destroys the rally point once it has no spawns remaining.
 function OnPawnSpawned(Pawn P)
 {
     super.OnPawnSpawned(P);
@@ -398,6 +414,7 @@ function OnPawnSpawned(Pawn P)
     }
 }
 
+// Destroys the rally point if an enemy kills a player who just spawned here.
 function OnSpawnKill(Pawn VictimPawn, Controller KillerController)
 {
     if (KillerController != none && KillerController.GetTeamNum() != GetTeamIndex())
@@ -414,6 +431,7 @@ function OnSpawnKill(Pawn VictimPawn, Controller KillerController)
     }
 }
 
+// Halves the establishment threshold if the rally point is in friendly territory.
 function OnTeamIndexChanged()
 {
     local bool bIsInFriendlyTerritory;
@@ -429,11 +447,14 @@ function OnTeamIndexChanged()
     }
 }
 
+// Returns the number of spawns remaining, shown on the map icon.
 simulated function string GetMapText()
 {
     return string(SpawnsRemaining);
 }
 
+// Modified to add penalties for encroachment, being in an active objective,
+// and being exposed.
 simulated function int GetSpawnTimePenalty()
 {
     local int SpawnTimePenalty;
@@ -458,6 +479,8 @@ simulated function int GetSpawnTimePenalty()
     return SpawnTimePenalty;
 }
 
+// Applies damage from anything other than the owning team, destroying the
+// rally point once its health is depleted.
 function TakeDamage(
     int Damage,
     Pawn EventInstigator,
@@ -513,7 +536,7 @@ function AwardScoreOnEstablishment()
             {
                 PRI = DHPlayerReplicationInfo(PC.PlayerReplicationInfo);
 
-                // Don't award the SL himself, he gets his own award.
+                // Don't award the squad leader; they get their own award.
                 if (PRI != none && !PRI.IsSquadLeader() && PC.GetSquadIndex() == SquadIndex)
                 {
                     PC.ReceiveScoreEvent(Class'DHScoreEvent_SquadRallyPointEstablishedAssist'.static.Create());
@@ -530,6 +553,8 @@ function AwardScoreOnEstablishment()
     }
 }
 
+// Records the destruction time, cleans up the resupply attachment and
+// notifies the SRI.
 function Destroyed()
 {
     super.Destroyed();
@@ -550,6 +575,8 @@ function Destroyed()
     }
 }
 
+// The squad leader can spawn immediately on the last spawn, provided they are
+// not the only member of the squad.
 simulated function bool CanPlayerSpawnImmediately(DHPlayer PC)
 {
     return PC != none
@@ -559,6 +586,7 @@ simulated function bool CanPlayerSpawnImmediately(DHPlayer PC)
         && PC.SquadReplicationInfo.GetMemberCount(PC.GetTeamNum(), PC.GetSquadIndex()) > 1;
 }
 
+// Rally points are more desirable than other spawn points.
 simulated function int GetDesirability()
 {
     return 4;
