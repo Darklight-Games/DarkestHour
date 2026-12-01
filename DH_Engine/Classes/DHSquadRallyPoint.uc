@@ -114,6 +114,15 @@ function PostBeginPlay()
     }
 }
 
+// Broadcasts a squad message to the squad that owns this rally point.
+function BroadcastSquadMessage(int MessageIndex)
+{
+    if (SRI != none)
+    {
+        SRI.BroadcastSquadLocalizedMessage(GetTeamIndex(), SquadIndex, SRI.SquadMessageClass, MessageIndex);
+    }
+}
+
 auto state Constructing
 {
     function Timer()
@@ -140,7 +149,7 @@ auto state Constructing
         if (bCanSendAbandonmentWarningMessage && SquadmateCount == 0)
         {
             // "A newly created squad rally point is being abandoned!"
-            SRI.BroadcastSquadLocalizedMessage(GetTeamIndex(), SquadIndex, SRI.SquadMessageClass, 58);
+            BroadcastSquadMessage(58);
 
             bCanSendAbandonmentWarningMessage = false;
         }
@@ -174,7 +183,7 @@ auto state Constructing
             if (Level.TimeSeconds - EstablishmentStartTimeSeconds > default.OverrunMinimumTimeSeconds)
             {
                 // "A squad rally point failed to be established."
-                SRI.BroadcastSquadLocalizedMessage(GetTeamIndex(), SquadIndex, SRI.SquadMessageClass, 55);
+                BroadcastSquadMessage(55);
 
                 if (MetricsObject != none)
                 {
@@ -216,7 +225,7 @@ function Timer()
     if (OverrunningEnemiesCount >= 1)
     {
         // "A squad rally point has been overrun by enemies."
-        SRI.BroadcastSquadLocalizedMessage(GetTeamIndex(), SquadIndex, SRI.SquadMessageClass, 54);
+        BroadcastSquadMessage(54);
 
         if (MetricsObject != none)
         {
@@ -260,7 +269,11 @@ state Active
             ResupplyAttachment.SetCollisionSize(ResupplyAttachmentCollisionRadius, ResupplyAttachmentCollisionHeight);
             ResupplyAttachment.SetBase(self);
             ResupplyAttachment.UpdateTime = ResupplyTime;
-            ResupplyAttachment.ResupplyStrategy.bGivesExtraAmmo = false;
+
+            if (ResupplyAttachment.ResupplyStrategy != none)
+            {
+                ResupplyAttachment.ResupplyStrategy.bGivesExtraAmmo = false;
+            }
         }
         else
         {
@@ -272,7 +285,7 @@ state Active
 function OnOverrunByEncroachment()
 {
     // "A squad rally point has been overrun by enemies."
-    SRI.BroadcastSquadLocalizedMessage(GetTeamIndex(), SquadIndex, SRI.SquadMessageClass, 54);
+    BroadcastSquadMessage(54);
 
     if (MetricsObject != none)
     {
@@ -357,7 +370,8 @@ function OnPawnSpawned(Pawn P)
 
     SpawnsRemaining -= 1;
 
-    if (InstigatorController != none
+    if (P != none
+        && InstigatorController != none
         && InstigatorController != P.Controller
         && InstigatorController.GetTeamNum() == GetTeamIndex()
         && InstigatorController.GetSquadIndex() == SquadIndex)
@@ -373,7 +387,7 @@ function OnPawnSpawned(Pawn P)
     if (SpawnsRemaining <= 0)
     {
         // "A squad rally point has been exhausted."
-        SRI.BroadcastSquadLocalizedMessage(GetTeamIndex(), SquadIndex, SRI.SquadMessageClass, 46);
+        BroadcastSquadMessage(46);
 
         if (MetricsObject != none)
         {
@@ -389,7 +403,7 @@ function OnSpawnKill(Pawn VictimPawn, Controller KillerController)
     if (KillerController != none && KillerController.GetTeamNum() != GetTeamIndex())
     {
         // "A squad rally point has been overrun by enemies."
-        SRI.BroadcastSquadLocalizedMessage(GetTeamIndex(), SquadIndex, SRI.SquadMessageClass, 54);
+        BroadcastSquadMessage(54);
 
         if (MetricsObject != none)
         {
@@ -404,7 +418,7 @@ function OnTeamIndexChanged()
 {
     local bool bIsInFriendlyTerritory;
 
-    if (IsInState('Constructing'))
+    if (GRI != none && IsInState('Constructing'))
     {
         bIsInFriendlyTerritory = GRI.IsInDangerZone(Location.X, Location.Y, int(!bool(GetTeamIndex())));
 
@@ -464,7 +478,7 @@ function TakeDamage(
     if (Health <= 0)
     {
         // "A squad rally point has been destroyed."
-        SRI.BroadcastSquadLocalizedMessage(GetTeamIndex(), SquadIndex, SRI.SquadMessageClass, 68);
+        BroadcastSquadMessage(68);
 
         if (MetricsObject != none)
         {
