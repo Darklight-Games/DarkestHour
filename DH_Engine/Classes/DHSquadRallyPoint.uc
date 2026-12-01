@@ -164,6 +164,10 @@ auto state Constructing
         else if (EstablishmentCounter <= 0)
         {
             // Delay destruction of the rally point so it can't be used as enemy radar.
+            // TODO: EstablishmentStartTimeSeconds is only set once the state
+            // code below has run, so if this timer runs first, this check
+            // passes immediately. If the rally point is overrun immediately,
+            // consider reducing the squad's rally point cooldown timer.
             if (Level.TimeSeconds - EstablishmentStartTimeSeconds > default.OverrunMinimumTimeSeconds)
             {
                 // "A squad rally point failed to be established."
