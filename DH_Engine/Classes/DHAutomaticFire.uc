@@ -453,8 +453,6 @@ state FireLoop
     {
         local name Anim;
 
-        NextFireTime = Level.TimeSeconds - 0.1; // fire now!
-
         if (Weapon != none && Weapon.Mesh != none)
         {
             if (!IsPlayerHipFiring())
