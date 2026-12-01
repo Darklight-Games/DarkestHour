@@ -156,6 +156,8 @@ auto state Constructing
             EstablishmentCounter -= 1;
         }
 
+        EstablishmentCounter = FMax(EstablishmentCounter, 0.0);
+
         if (EstablishmentCounter >= EstablishmentCounterThreshold)
         {
             // Rally point exceeded the Establishment counter threshold. This
