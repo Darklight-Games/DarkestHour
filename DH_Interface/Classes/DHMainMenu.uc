@@ -35,7 +35,6 @@ var localized string MOTDErrorString;
 var localized string ControlsChangedMessage;
 var localized string BadConfigMessage;
 
-var bool bAllowClose;
 var int EllipseCount;
 var bool bShouldRequestMOTD;
 var bool bShouldPromptBadConfig;
@@ -199,29 +198,9 @@ function SetKeyBindIfAvailable(
 }
 
 function OnClose(optional bool bCanceled);
-
-function bool MyKeyEvent(out byte Key, out byte State, float delta)
-{
-    if (Key == 0x1B && State == 1)
-    {
-        bAllowClose = true;
-        return true;
-    }
-    else
-    {
-        return false;
-    }
-}
-
-function bool CanClose(optional bool bCanceled)
-{
-    if (bAllowClose)
-    {
-        Controller.OpenMenu(Controller.GetQuitPage());
-    }
-
-    return false;
-}
+// Prevents the main menu from being closed (e.g., by pressing ESC), which
+// would otherwise cause it to be immediately reopened.
+function bool InternalOnCanClose(optional bool bCancelled);
 
 function bool ButtonClick(GUIComponent Sender)
 {
@@ -883,6 +862,7 @@ defaultproperties
     BackgroundColor=(B=0,G=0,R=0)
     InactiveFadeColor=(B=0,G=0,R=0)
     OnOpen=InternalOnOpen
+    OnCanClose=InternalOnCanClose
     WinTop=0.0
     WinHeight=1.0
     MOTDErrorString="Error: Could not download news feed ({0})"
