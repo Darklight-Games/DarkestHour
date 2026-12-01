@@ -123,6 +123,14 @@ auto state Constructing
 
         global.Timer();
 
+        if (bDeleteMe)
+        {
+            // The rally point may have already been destroyed in the global
+            // timer, either by being overrun by nearby enemies or by
+            // encroachment.
+            return;
+        }
+
         GetPlayerCountsWithinRadius(default.EstablishmentRadiusInMeters, SquadIndex, SquadmateCount, EnemyCount);
 
         EstablishmentCounter -= EnemyCount;
