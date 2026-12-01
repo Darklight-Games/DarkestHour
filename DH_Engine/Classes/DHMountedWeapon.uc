@@ -529,6 +529,7 @@ function ServerDeployEnd(Actor GroundActor, Vector Location, Rotator Rotation, i
         if (MG != none)
         {
             MGP.bGunsightOpticsDestroyed = bIsMGSightDestroyed;
+
             if (i < WeaponBarrelBundles.Length && WeaponBarrelBundles[i] != none)
             {
                 MG.SetBarrelBundle(WeaponBarrelBundles[i]);
