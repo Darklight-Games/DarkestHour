@@ -275,8 +275,6 @@ function OnOverrunByEncroachment()
     {
         MetricsObject.DestroyedReason = REASON_Encroached;
     }
-
-    Destroy();
 }
 
 function SetIsActive(bool bIsActive)
