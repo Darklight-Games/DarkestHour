@@ -189,6 +189,64 @@ simulated function SpawnClientRounds(bool bFirstRoundOnly)
     }
 }
 
+// Adds a shot fired on the server, to be replicated to net clients.
+// When bPairShots is true the shot is held until it can be sent together with the next one, otherwise it's sent on its own.
+function AddShot(Vector Start, Rotator Dir, bool bPairShots)
+{
+    if (!bUnReplicatedShot)
+    {
+        LastShot = MakeShotInfo(Start, Dir);
+        bUnReplicatedShot = true;
+
+        if (!bPairShots)
+        {
+            FlushShot();
+        }
+
+        return;
+    }
+
+    SavedDualShot.FirstShot = LastShot;
+    SavedDualShot.Secondshot = MakeShotInfo(Start, Dir);
+    bUnReplicatedShot = false;
+
+    // Values of 254 & 255 are reserved to signal a single shot.
+    if (DualShotCount < 253)
+    {
+        DualShotCount++;
+    }
+    else
+    {
+        DualShotCount = 1;
+    }
+
+    NetUpdateTime = Level.TimeSeconds - 1.0;
+}
+
+// Replicates any held shot to net clients as a single shot.
+function FlushShot()
+{
+    if (!bUnReplicatedShot)
+    {
+        return;
+    }
+
+    SavedDualShot.FirstShot = LastShot;
+    bUnReplicatedShot = false;
+
+    // Toggle between the two single shot values so net clients always see a change.
+    if (DualShotCount == 255)
+    {
+        DualShotCount = 254;
+    }
+    else
+    {
+        DualShotCount = 255;
+    }
+
+    NetUpdateTime = Level.TimeSeconds - 1.0;
+}
+
 // This function will take the information about a shot and turn it into a shotinfo struct
 function ShotInfo MakeShotInfo(Vector NewLocation, Rotator SetRotation)
 {

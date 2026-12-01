@@ -26,6 +26,7 @@ var float IronLoopFireAnimRate; // The rate to play the looped fire animation wh
 
 // Shot packing (used when the weapon attachment is a DHHighROFWeaponAttachment)
 var DHHighROFWeaponAttachment HiROFWeaponAttachment; // Cached high ROF weapon attachment that shot info is packed into
+var bool bHasCheckedForHiROFWeaponAttachment; // True once the weapon attachment has been checked for being a high ROF one
 
 // Fire rate debugging (turned on per player with the DebugFireRate exec)
 var int LoggedBurstShotCount; // Rounds fired in the current burst
@@ -53,9 +54,8 @@ function StartFiring()
     }
 }
 
-// Modified to pack shot info into a high ROF weapon attachment, if the weapon has one, to save net bandwidth.
-// The shot info is replicated to net clients, which spawn their own client bullets, so bullet actor replication is disabled.
-// While in the fire loop shots are sent in pairs, otherwise each shot is sent individually.
+// Modified to pass shot info to a high ROF weapon attachment, if the weapon has one, to save net bandwidth.
+// The attachment replicates the shot info to net clients, which spawn their own client bullets, so bullet actor replication is disabled.
 function Projectile SpawnProjectile(Vector Start, Rotator Dir)
 {
     local Projectile SpawnedProjectile;
@@ -67,9 +67,12 @@ function Projectile SpawnProjectile(Vector Start, Rotator Dir)
         return SpawnedProjectile;
     }
 
-    if (HiROFWeaponAttachment == none && Weapon != none)
+    // Only look for the high ROF weapon attachment once, as most weapons don't have one.
+    // Wait until the attachment exists, so we don't wrongly decide the weapon has no high ROF attachment.
+    if (!bHasCheckedForHiROFWeaponAttachment && Weapon != none && Weapon.ThirdPersonActor != none)
     {
         HiROFWeaponAttachment = DHHighROFWeaponAttachment(Weapon.ThirdPersonActor);
+        bHasCheckedForHiROFWeaponAttachment = true;
     }
 
     // Without a high ROF weapon attachment, let the bullet actor replicate as normal.
@@ -83,61 +86,10 @@ function Projectile SpawnProjectile(Vector Start, Rotator Dir)
         DHBullet(SpawnedProjectile).SetAsServerBullet();
     }
 
-    // Hold the shot until it can be paired with the next one, unless we are not auto firing.
-    if (!HiROFWeaponAttachment.bUnReplicatedShot)
-    {
-        HiROFWeaponAttachment.LastShot = HiROFWeaponAttachment.MakeShotInfo(Start, Dir);
-        HiROFWeaponAttachment.bUnReplicatedShot = true;
-
-        if (!IsInState('FireLoop'))
-        {
-            ReplicateUnpairedShot();
-        }
-
-        return SpawnedProjectile;
-    }
-
-    HiROFWeaponAttachment.SavedDualShot.FirstShot = HiROFWeaponAttachment.LastShot;
-    HiROFWeaponAttachment.SavedDualShot.Secondshot = HiROFWeaponAttachment.MakeShotInfo(Start, Dir);
-    HiROFWeaponAttachment.bUnReplicatedShot = false;
-
-    // Values of 254 & 255 are reserved to signal a single shot.
-    if (HiROFWeaponAttachment.DualShotCount < 253)
-    {
-        HiROFWeaponAttachment.DualShotCount++;
-    }
-    else
-    {
-        HiROFWeaponAttachment.DualShotCount = 1;
-    }
-
-    HiROFWeaponAttachment.NetUpdateTime = Level.TimeSeconds - 1.0;
+    // Shots are only paired while auto firing in the fire loop.
+    HiROFWeaponAttachment.AddShot(Start, Dir, IsInState('FireLoop'));
 
     return SpawnedProjectile;
-}
-
-// Replicates the held shot in the high ROF weapon attachment to net clients as a single shot.
-function ReplicateUnpairedShot()
-{
-    if (HiROFWeaponAttachment == none || !HiROFWeaponAttachment.bUnReplicatedShot)
-    {
-        return;
-    }
-
-    HiROFWeaponAttachment.SavedDualShot.FirstShot = HiROFWeaponAttachment.LastShot;
-    HiROFWeaponAttachment.bUnReplicatedShot = false;
-
-    // Toggle between the two single shot values so net clients always see a change.
-    if (HiROFWeaponAttachment.DualShotCount == 255)
-    {
-        HiROFWeaponAttachment.DualShotCount = 254;
-    }
-    else
-    {
-        HiROFWeaponAttachment.DualShotCount = 255;
-    }
-
-    HiROFWeaponAttachment.NetUpdateTime = Level.TimeSeconds - 1.0;
 }
 
 // New function to handle toggling the weapon attachment's ambient sound on & off.
@@ -486,7 +438,12 @@ state FireLoop
 
     function EndState()
     {
-        ReplicateUnpairedShot(); // send any final shot that never got paired
+        // Send any final shot that never got paired.
+        if (HiROFWeaponAttachment != none)
+        {
+            HiROFWeaponAttachment.FlushShot();
+        }
+
         LogBurstSummary();
 
         PlayAmbientSound(none);
