@@ -22,7 +22,7 @@ RUN apt-get install -y wine
 RUN apt-get install -y curl build-essential
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
 ENV PATH="$PATH:/root/.cargo/bin"
-RUN cargo install usagi-cli --version 0.4.1 --locked
+RUN cargo install usagi-cli --version 0.5.0 --locked
 
 # Run steamcmd once to update it.
 RUN /usr/games/steamcmd +exit
@@ -30,5 +30,13 @@ RUN /usr/games/steamcmd +exit
 # Add steamcmd to the path.
 ENV PATH="$PATH:/usr/games"
 
-ENTRYPOINT ["/RedOrchestra/tools/deploy/deploy_internal.sh"]
-# ENTRYPOINT ["/bin/bash"]
+# The repository is mounted from the host, so its owner differs from the container user. That
+# also makes every file fail git's stat check, so compare only size and time, or git would
+# re-hash every file (including the large LFS files) on each status.
+RUN git config --global --add safe.directory '*' && git config --global core.checkStat minimal
+
+# Git LFS lets git status compare the LFS-tracked files with the repository. Smudging is
+# skipped so the container never downloads LFS content (our LFS bandwidth is metered).
+RUN apt-get install -y git-lfs && git lfs install --skip-smudge
+
+ENTRYPOINT ["python3", "-u", "/RedOrchestra/tools/deploy/deploy.py"]

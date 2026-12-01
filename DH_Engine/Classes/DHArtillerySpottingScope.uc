@@ -68,7 +68,7 @@ var int YawIndicatorLength; // [px], should be a multiple of number of visible y
 var int StrikeThroughThickness; // [px]
 
 var int WidgetsPanelTopLeftX;
-var int WidgetsPanelTopLeftY;
+var int WidgetsPanelHintOffsetY; // [px], how far above the first target widget the hint is drawn
 var int WidgetsPanelEntryHeight;
 
 var float SmallSizeTickLength;
@@ -103,7 +103,6 @@ var array<float> YawTicksShading; // used by target ticks on yaw dials
 var array<float> YawTicksCurvature;
 var array<float> PitchTicksCurvature;
 
-var localized string SquadText;
 var localized string SelectedTargetText;
 var localized string MeasurementToolText;
 
@@ -472,6 +471,7 @@ function DrawTargetWidget(
     local Color IconColor, LabelColors[2];
     local float XL, YL;
     local int LabelIndex, LineIndex, MaxLines, LineOffsetX, i;
+    local int TeamIndex;
 
     CurrentYaw = int(Class'UMath'.static.Floor(CurrentYaw, YawScaleStep));
 
@@ -501,7 +501,7 @@ function DrawTargetWidget(
                         if (TargetInfo.MarkersTotal > 1)
                         {
                             Labels[1] = " [" $ TargetInfo.MarkerIndex $ " / " $ TargetInfo.MarkersTotal $ "]";
-                            LabelColors[1] = Green;
+                            LabelColors[1] = Class'UColor'.default.LightGray;
                         }
                         break;
                     case MT_Measurement:
@@ -516,9 +516,23 @@ function DrawTargetWidget(
                 switch (TargetInfo.Marker.MapMarkerClass.default.Type)
                 {
                     case MT_OnMapArtilleryRequest:
-                        Labels[0] = SquadText $ ": ";
-                        Labels[1] = TargetInfo.SquadName @ "-" @ TargetInfo.Marker.MapMarkerClass.default.MarkerName;
-                        LabelColors[1] = Green;
+                        // TODO: in future we will bring back arty spotter role, so we will need to
+                        // remove the 1:1 mapping between these marks and squads.
+                        Labels[0] = TargetInfo.SquadName $ ": ";
+                        Labels[1] = TargetInfo.Marker.MapMarkerClass.default.MarkerName;
+
+                        TeamIndex = PC.GetTeamNum();
+
+                        if (TargetInfo.Marker.SquadIndex == PC.GetSquadIndex())
+                        {
+                            LabelColors[0] = Class'DHColor'.default.SquadColor;
+                        }
+                        else if (TeamIndex >= 0 && TeamIndex < arraycount(Class'DHColor'.default.TeamColors))
+                        {
+                            LabelColors[0] = Class'DHColor'.default.TeamColors[PC.GetTeamNum()];
+                        }
+
+                        LabelColors[1] = White;
                         break;
                     case MT_Measurement:
                         Labels[0] = Class'DHMapMarker_Ruler'.default.MarkerName;
@@ -534,7 +548,7 @@ function DrawTargetWidget(
 
                     if (TargetInfo.Timeout > 10)
                     {
-                        LabelColors[0] = Green;
+                        LabelColors[0] = White;
                     }
                     else if (TargetInfo.Timeout > 0)
                     {
@@ -663,11 +677,13 @@ function DrawTargets(DHPlayer PC, Canvas C, DHVehicleWeaponPawn VWP, array<STarg
     local float GunYawMaxTruncated, GunYawMinTruncated;
     local array<DHGameReplicationInfo.MapMarker> ArtilleryMarkers;
     local bool bSelectedMarkerAvailable;
-    local string Label;
-    local Color LabelColor;
+    local string Label, Segments[2];
+    local Color LabelColor, SegmentColors[2];
     local float CurrentYaw, GunYawMin, GunYawMax;
+    local float PanelTopY, StackHeight, X, XL, YL;
+    local bool bShouldShowControl;
 
-    if (PC == none || VWP == none)
+    if (PC == none || C == none || VWP == none)
     {
         return;
     }
@@ -686,10 +702,21 @@ function DrawTargets(DHPlayer PC, Canvas C, DHVehicleWeaponPawn VWP, array<STarg
     GunYawMaxTruncated = Class'UMath'.static.Floor(GunYawMax, YawScaleStep);
     GunYawMinTruncated = Class'UMath'.static.Floor(GunYawMin, YawScaleStep);
 
+    // Vertically center the whole stack, including the hint above the first target widget.
+    StackHeight = WidgetsPanelHintOffsetY;
+
+    if (Targets.Length > 0)
+    {
+        StackHeight += (Targets.Length - 1) * WidgetsPanelEntryHeight
+            + arraycount(TargetWidgetLayout.LineConfig) * TargetWidgetLayout.LineHeight;
+    }
+
+    PanelTopY = (C.ClipY - StackHeight) * 0.5 + WidgetsPanelHintOffsetY;
+
     for (i = 0; i < Targets.Length; ++i)
     {
         DrawTargetWidget(
-            PC, C, WidgetsPanelTopLeftX, WidgetsPanelTopLeftY + WidgetsPanelEntryHeight * i, Targets[i], CurrentYaw,
+            PC, C, WidgetsPanelTopLeftX, PanelTopY + WidgetsPanelEntryHeight * i, Targets[i], CurrentYaw,
             GunYawMinTruncated, GunYawMaxTruncated
             );
     }
@@ -720,8 +747,8 @@ function DrawTargets(DHPlayer PC, Canvas C, DHVehicleWeaponPawn VWP, array<STarg
     if (ArtilleryMarkers.Length > 0 && (!bSelectedMarkerAvailable || PC.ArtillerySupportSquadIndex == 255))
     {
         // The player hasn't chosen anything from the available requests
-        Label = Repl(SelectTargetHint, "{ArtilleryMarkersLength}", ArtilleryMarkers.Length);
-        Label = Repl(Label, "{0}", ToggleButtonText);
+        Label = SelectTargetHint;
+        bShouldShowControl = true;
         // Flash the label to get the player's attention
         LabelColor = Class'UColor'.static.Interp((Sin(PC.Level.TimeSeconds * PI * 2) + 1) / 2, Green, White);
     }
@@ -730,9 +757,8 @@ function DrawTargets(DHPlayer PC, Canvas C, DHVehicleWeaponPawn VWP, array<STarg
         if (ArtilleryMarkers.Length > 1)
         {
             // The player has selected an available marker but there are more to toggle between
-            Label = Repl(TargetToggleHint, "{ArtilleryMarkersLength}", ArtilleryMarkers.Length);
-            Label = Repl(Label, "{0}", ToggleButtonText);
-            LabelColor = Class'UColor'.default.Green;
+            Label = TargetToggleHint;
+            bShouldShowControl = true;
         }
         else
         {
@@ -745,12 +771,34 @@ function DrawTargets(DHPlayer PC, Canvas C, DHVehicleWeaponPawn VWP, array<STarg
         Label = NoTargetsHint;
     }
 
-    Label = Class'ROTeamGame'.static.ParseLoadingHintNoColor(Label, PC);
+    // Draw the control before the label in the same color as the controls prompts. Color codes are not used because
+    // the engine treats a color byte of 10 as a line break, which garbles the text when the label's color is
+    // interpolated.
+    if (bShouldShowControl)
+    {
+        Segments[0] = Class'ROTeamGame'.static.ParseLoadingHintNoColor(ToggleButtonText, PC) $ " ";
+        SegmentColors[0] = Class'DHControlsMessage'.default.KeyColor;
+    }
 
-    C.CurX = WidgetsPanelTopLeftX - 40;
-    C.CurY = WidgetsPanelTopLeftY - 30;
-    C.SetDrawColor(LabelColor.R, LabelColor.G, LabelColor.B, LabelColor.A);
-    C.DrawText(Label);
+    Segments[1] = Label;
+    SegmentColors[1] = LabelColor;
+
+    X = WidgetsPanelTopLeftX - TargetWidgetLayout.HeaderOffsetX;
+
+    for (i = 0; i < arraycount(Segments); ++i)
+    {
+        if (Segments[i] == "")
+        {
+            continue;
+        }
+
+        C.CurX = X;
+        C.CurY = PanelTopY - WidgetsPanelHintOffsetY;
+        C.SetDrawColor(SegmentColors[i].R, SegmentColors[i].G, SegmentColors[i].B, SegmentColors[i].A);
+        C.DrawText(Segments[i]);
+        C.TextSize(Segments[i], XL, YL);
+        X += XL;
+    }
 }
 
 function DrawYaw(DHPlayer PC, Canvas C, DHVehicleWeaponPawn VWP, array<STargetInfo> Targets)
@@ -1004,7 +1052,7 @@ function DrawPitch(Canvas C, DHVehicleWeaponPawn VWP)
     local float CurvatureConstant;
     local string Label;
 
-    if (C == none || VWP == none && VWP.VehicleBase != none)
+    if (C == none || VWP == none || VWP.VehicleBase == none)
     {
         return;
     }
@@ -1172,7 +1220,7 @@ defaultproperties
     DistanceUnit=DU_Meters
 
     WidgetsPanelTopLeftX=60
-    WidgetsPanelTopLeftY=100
+    WidgetsPanelHintOffsetY=30
     WidgetsPanelEntryHeight=100
 
     RangeHeaderString="Range"
@@ -1196,9 +1244,9 @@ defaultproperties
     Orange=(R=255,G=165,B=0,A=255)
     Red=(R=255,G=0,B=0,A=255)
 
-    TargetWidgetLayout=(LineHeight=15,HeaderOffsetX=50,IconOffsetX=45,IconOffsetY=20,LineConfig[0]=TWLT_Header,LineConfig[1]=TWLT_MarkerType,LineConfig[2]=TWLT_Correction,LineConfig[3]=TWLT_Distance,LineConfig[4]=TWLT_ExpiryTime)
-    TargetToggleHint="Press {0} to toggle between artillery targets"
-    SelectTargetHint="Press {0} to select an artillery target"
+    TargetWidgetLayout=(LineHeight=15,HeaderOffsetX=50,IconOffsetX=41,IconOffsetY=20,LineConfig[0]=TWLT_Header,LineConfig[1]=TWLT_MarkerType,LineConfig[2]=TWLT_Correction,LineConfig[3]=TWLT_Distance,LineConfig[4]=TWLT_ExpiryTime)
+    TargetToggleHint="Change Target"
+    SelectTargetHint="Select Target"
     ToggleButtonText="[%TOGGLESELECTEDARTILLERYTARGET%]"
     NoTargetsHint="No targets available"
 
@@ -1210,5 +1258,4 @@ defaultproperties
 
     SelectedTargetText="Selected Target"
     MeasurementToolText="Measurement Tool"
-    SquadText="Squad"
 }

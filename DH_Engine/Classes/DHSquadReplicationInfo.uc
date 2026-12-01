@@ -10,9 +10,9 @@ const SQUAD_SIZE_MAX = 12;
 const SQUAD_RALLY_POINTS_MAX = 2; // The number of squad rally points that can be exist at one time.
 const SQUAD_RALLY_POINTS_ACTIVE_MAX = 1; // The number of squad rally points that are "active" at one time.
 const TEAM_SQUAD_MEMBERS_MAX = 64;
-const TEAM_SQUADS_MAX = 7; // SQUAD_SIZE_MIN / TEAM_SQUAD_MEMBERS_MAX
+const TEAM_SQUADS_MAX = 7; // GetTeamSquadLimit further caps this at TEAM_SQUAD_MEMBERS_MAX / squad size.
 
-const RALLY_POINTS_MAX = 32; // TEAM_SQUADS_MAX * SQUAD_RALLY_POINTS_MAX * 2
+const RALLY_POINTS_MAX = 32; // At least TEAM_SQUADS_MAX * SQUAD_RALLY_POINTS_MAX * 2 (both teams).
 
 const SQUAD_NAME_LENGTH_MIN = 3;
 const SQUAD_NAME_LENGTH_MAX = 20;
@@ -96,6 +96,7 @@ enum ESquadMergeRequestResult
     RESULT_CannotMerge,
     RESULT_Duplicate,
     RESULT_Sent,
+    RESULT_Accepted, // The recipient (a bot) accepted the request immediately.
 };
 
 struct SquadMergeRequest
@@ -120,6 +121,7 @@ enum ESquadPromotionRequestResult
     SPPR_Fatal,
     SPPR_Duplicate,
     SPPR_Sent,
+    SPPR_Accepted, // The recipient (a bot) accepted the request immediately.
 };
 
 struct SquadPromotionRequest
@@ -400,9 +402,9 @@ private function UpdateSquadRallyPoints()
             // If so, forcibly delete the oldest ones.
             while (ActiveSquadRallyPoints.Length > SQUAD_RALLY_POINTS_MAX)
             {
-                RP = RallyPoints[ActiveSquadRallyPoints[0].RallyPointIndex];
+                RP = ActiveSquadRallyPoints[0];
 
-                if (RP != none && RP.MetricsObject != none)
+                if (RP.MetricsObject != none)
                 {
                     RP.MetricsObject.DestroyedReason = REASON_Replaced;
                 }
@@ -659,6 +661,12 @@ simulated function int GetTeamSquadSize(int TeamIndex)
     }
 }
 
+// Returns true if the squad index is within the bounds of the per-squad arrays.
+private simulated static function bool IsSquadIndexInBounds(int SquadIndex)
+{
+    return SquadIndex >= 0 && SquadIndex < TEAM_SQUADS_MAX;
+}
+
 // Gets the the number of squads a team can have.
 simulated function int GetTeamSquadLimit(int TeamIndex)
 {
@@ -737,7 +745,7 @@ simulated function bool IsSquadLeader(DHPlayerReplicationInfo PRI, int TeamIndex
 // Returns true if the specified player is the assistant of the specified squad.
 simulated function bool IsSquadAssistant(DHPlayerReplicationInfo PRI, int TeamIndex, int SquadIndex)
 {
-    return GetAssistantSquadLeader(TeamIndex, SquadIndex) == PRI;
+    return PRI != none && GetAssistantSquadLeader(TeamIndex, SquadIndex) == PRI;
 }
 
 // Swaps the position of squad members in the same squad by index.
@@ -784,15 +792,28 @@ function bool SwapSquadMembers(DHPlayerReplicationInfo A, DHPlayerReplicationInf
 simulated function string GetDefaultSquadName(int TeamIndex, int SquadIndex)
 {
     local DH_LevelInfo LI;
+    local class<DHNation> NationClass;
 
-    LI = Class'DH_LevelInfo'.static.GetInstance(Level);
-
-    if (SquadIndex < 0 || SquadIndex > GetTeamSquadLimit(TeamIndex) && LI != none)
+    if (SquadIndex < 0 || SquadIndex >= GetTeamSquadLimit(TeamIndex))
     {
         return "";
     }
 
-    return LI.GetTeamNationClass(TeamIndex).default.DefaultSquadNames[SquadIndex];
+    LI = Class'DH_LevelInfo'.static.GetInstance(Level);
+
+    if (LI == none)
+    {
+        return "";
+    }
+
+    NationClass = LI.GetTeamNationClass(TeamIndex);
+
+    if (NationClass == none)
+    {
+        return "";
+    }
+
+    return NationClass.default.DefaultSquadNames[SquadIndex];
 }
 
 // Creates a squad. Returns the index of the newly created squad, or -1 if there was an error.
@@ -803,14 +824,14 @@ function int CreateSquad(DHPlayerReplicationInfo PRI, optional string Name)
     local DHPlayer PC;
     local DHVoiceReplicationInfo VRI;
 
-    if (PRI == none)
+    if (PRI == none || PRI.Team == none)
     {
         return -1;
     }
 
     PC = DHPlayer(PRI.Owner);
 
-    if (PC == none)
+    if (PC == none && DHBot(PRI.Owner) == none)
     {
         return -1;
     }
@@ -820,7 +841,7 @@ function int CreateSquad(DHPlayerReplicationInfo PRI, optional string Name)
         return -1;
     }
 
-    TeamIndex = PC.GetTeamNum();
+    TeamIndex = PRI.Team.TeamIndex;
 
     for (i = 0; i < GetTeamSquadLimit(TeamIndex); ++i)
     {
@@ -833,16 +854,19 @@ function int CreateSquad(DHPlayerReplicationInfo PRI, optional string Name)
 
             SetMember(TeamIndex, i, SQUAD_LEADER_INDEX, PRI);
 
-            VRI = DHVoiceReplicationInfo(PC.VoiceReplicationInfo);
-
-            if (VRI != none)
+            if (PC != none)
             {
-                VRI.JoinSquadChannel(PRI, TeamIndex, i);
-                PC.Speak("SQUAD");
-            }
+                VRI = DHVoiceReplicationInfo(PC.VoiceReplicationInfo);
 
-            // "You have created a squad."
-            PC.ReceiveLocalizedMessage(SquadMessageClass, 43);
+                if (VRI != none)
+                {
+                    VRI.JoinSquadChannel(PRI, TeamIndex, i);
+                    PC.Speak("SQUAD");
+                }
+
+                // "You have created a squad."
+                PC.ReceiveLocalizedMessage(SquadMessageClass, 43);
+            }
 
             // Unlock the squad.
             SetSquadLockedInternal(TeamIndex, i, false);
@@ -1074,13 +1098,17 @@ function bool LeaveSquad(
         PC.ReceiveLocalizedMessage(SquadMessageClass, 64);
     }
 
-    if (SquadMemberIndex == SQUAD_LEADER_INDEX)
+    // An empty squad does not need a new squad leader.
+    if (SquadMemberIndex == SQUAD_LEADER_INDEX && IsSquadActive(TeamIndex, SquadIndex))
     {
         OnSquadLeaderLeftSquad(TeamIndex, SquadIndex);
     }
 
-    // Remove the squad leader from the command voice channel
-    bHasActiveChannelChanged = MaybeLeaveCommandVoiceChannel(GetSquadLeader(TeamIndex, SquadIndex));
+    // The squad leader may no longer qualify for the command voice channel now that the squad is smaller.
+    MaybeLeaveCommandVoiceChannel(GetSquadLeader(TeamIndex, SquadIndex));
+
+    // The departing player is no longer in a squad, so remove them from the command voice channel.
+    bHasActiveChannelChanged = MaybeLeaveCommandVoiceChannel(PRI);
 
     // Leave the squad voice channel
     VRI = DHVoiceReplicationInfo(PRI.VoiceInfo);
@@ -1127,10 +1155,18 @@ function ResetSquad(int TeamIndex, int SquadIndex)
 {
     local int i;
 
+    if (!IsSquadIndexInBounds(SquadIndex))
+    {
+        return;
+    }
+
     // Clear any squad-specific map markers so that
     // if the squad becomes active again, there aren't leftover markers
     // sitting around.
-    GRI.ClearSquadMapMarkers(TeamIndex, SquadIndex);
+    if (GRI != none)
+    {
+        GRI.ClearSquadMapMarkers(TeamIndex, SquadIndex);
+    }
 
     // Destroy all rally points.
     for (i = 0; i < arraycount(RallyPoints); ++i)
@@ -1149,6 +1185,19 @@ function ResetSquad(int TeamIndex, int SquadIndex)
     ClearSquadLeaderVolunteers(TeamIndex, SquadIndex);
     ClearSquadMergeRequests(TeamIndex, SquadIndex);
     ClearSquadPromotionRequests(TeamIndex, SquadIndex);
+
+    // Clear the name so that a new squad in this slot does not inherit it.
+    switch (TeamIndex)
+    {
+        case AXIS_TEAM_INDEX:
+            AxisNames[SquadIndex] = "";
+            break;
+        case ALLIES_TEAM_INDEX:
+            AlliesNames[SquadIndex] = "";
+            break;
+        default:
+            break;
+    }
 }
 
 // Attempts to make the specified player the leader of the specified squad.
@@ -1343,37 +1392,40 @@ function bool JoinSquad(
 
     MemberIndex = GetEmptySquadMemberIndex(TeamIndex, SquadIndex);
 
-    if (MemberIndex >= 0)
+    if (MemberIndex < 0)
     {
-        // Leave the squad, but do not invalidate the role within LeaveSquad.
-        LeaveSquad(PRI, false, true);
-
-        SetMember(TeamIndex, SquadIndex, MemberIndex, PRI);
-
-        if (!bIsQuiet)
-        {
-            // "{0} has joined the squad"
-            BroadcastSquadLocalizedMessage(TeamIndex, SquadIndex, SquadMessageClass, 30, PRI);
-        }
-
-        if (PC != none)
-        {
-            // The player may have an invalid role after (for example, joining this squad from another squad).
-            MaybeInvalidateRole(PC);
-
-            // If the kicked player was an actual human player, remove them from the squad voice channel.
-            VRI = DHVoiceReplicationInfo(PC.VoiceReplicationInfo);
-
-            if (VRI != none)
-            {
-                VRI.JoinSquadChannel(PRI, TeamIndex, SquadIndex);
-                PC.Speak(VRI.SquadChannelName);
-            }
-        }
-
-        // Clear the squad ban, if it exists.
-        ClearSquadBan(TeamIndex, SquadIndex, PRI);
+        // The squad is full.
+        return false;
     }
+
+    // Leave the squad, but do not invalidate the role within LeaveSquad.
+    LeaveSquad(PRI, false, true);
+
+    SetMember(TeamIndex, SquadIndex, MemberIndex, PRI);
+
+    if (!bIsQuiet)
+    {
+        // "{0} has joined the squad"
+        BroadcastSquadLocalizedMessage(TeamIndex, SquadIndex, SquadMessageClass, 30, PRI);
+    }
+
+    if (PC != none)
+    {
+        // The player may have an invalid role after (for example, joining this squad from another squad).
+        MaybeInvalidateRole(PC);
+
+        // If the kicked player was an actual human player, remove them from the squad voice channel.
+        VRI = DHVoiceReplicationInfo(PC.VoiceReplicationInfo);
+
+        if (VRI != none)
+        {
+            VRI.JoinSquadChannel(PRI, TeamIndex, SquadIndex);
+            PC.Speak(VRI.SquadChannelName);
+        }
+    }
+
+    // Clear the squad ban, if it exists.
+    ClearSquadBan(TeamIndex, SquadIndex, PRI);
 
     return true;
 }
@@ -1601,8 +1653,11 @@ function bool InviteToSquad(
 
     if (OtherPC != none)
     {
-        // "{0} has been invited to your squad."
-        PC.ReceiveLocalizedMessage(SquadMessageClass, 39, Recipient);
+        if (PC != none)
+        {
+            // "{0} has been invited to your squad."
+            PC.ReceiveLocalizedMessage(SquadMessageClass, 39, Recipient);
+        }
 
         // "{0} has invited you to join {1} squad."
         OtherPC.ClientSquadInvite(PRI.PlayerName, GetSquadName(TeamIndex, SquadIndex), TeamIndex, SquadIndex);
@@ -1624,7 +1679,7 @@ function bool InviteToSquad(
 // Returns true if the specified squad is full.
 simulated function bool IsSquadFull(int TeamIndex, int SquadIndex)
 {
-    return GetMemberCount(TeamIndex, SquadIndex) == GetTeamSquadSize(TeamIndex);
+    return GetMemberCount(TeamIndex, SquadIndex) >= GetTeamSquadSize(TeamIndex);
 }
 
 // Returns true if the specified squad is locked.
@@ -1739,9 +1794,13 @@ function BroadcastSquadLocalizedMessage(
 }
 
 // Returns the name of the specified squad.
-// NOTE: Specifying an inactive squad will return the last name of the squad.
 simulated function string GetSquadName(int TeamIndex, int SquadIndex)
 {
+    if (!IsSquadIndexInBounds(SquadIndex))
+    {
+        return "";
+    }
+
     switch (TeamIndex)
     {
         case AXIS_TEAM_INDEX:
@@ -1886,6 +1945,14 @@ simulated function GetMembers(int TeamIndex, int SquadIndex, out array<DHPlayerR
 // Sets the member of the specified squad and member index to the specified player.
 function SetMember(int TeamIndex, int SquadIndex, int MemberIndex, DHPlayerReplicationInfo PRI)
 {
+    if (SquadIndex < 0
+        || SquadIndex >= GetTeamSquadLimit(TeamIndex)
+        || MemberIndex < 0
+        || MemberIndex >= GetTeamSquadSize(TeamIndex))
+    {
+        return;
+    }
+
     switch (TeamIndex)
     {
         case AXIS_TEAM_INDEX:
@@ -1929,6 +1996,11 @@ function SetName(int TeamIndex, int SquadIndex, string Name)
 {
     local int i;
     local int OutSquadIndex;
+
+    if (!IsSquadIndexInBounds(SquadIndex))
+    {
+        return;
+    }
 
     if (Name != "")
     {
@@ -1999,6 +2071,11 @@ function SendSignal(
     local DHPlayer Sender, Recipient;
     local Pawn OtherPawn;
 
+    if (PRI == none || SignalClass == none)
+    {
+        return;
+    }
+
     if (!IsSquadLeader(PRI, TeamIndex, SquadIndex) && !IsSquadAssistant(PRI, TeamIndex, SquadIndex) && !PRI.IsPatron())
     {
         return;
@@ -2045,6 +2122,11 @@ function DHSquadRallyPoint GetRallyPoint(int TeamIndex, int SquadIndex)
 
 simulated function int GetSquadNextRallyPointTime(int TeamIndex, int SquadIndex)
 {
+    if (!IsSquadIndexInBounds(SquadIndex))
+    {
+        return 0;
+    }
+
     switch (TeamIndex)
     {
         case AXIS_TEAM_INDEX:
@@ -2058,6 +2140,11 @@ simulated function int GetSquadNextRallyPointTime(int TeamIndex, int SquadIndex)
 
 function SetSquadNextRallyPointTime(int TeamIndex, int SquadIndex, int ElapsedTime)
 {
+    if (!IsSquadIndexInBounds(SquadIndex))
+    {
+        return;
+    }
+
     switch (TeamIndex)
     {
         case AXIS_TEAM_INDEX:
@@ -2499,7 +2586,7 @@ function DHSquadRallyPoint SpawnRallyPoint(DHPlayer PC)
 
     RallyPoints[RallyPointIndex] = RP;
 
-    // "You have create a squad rally point. Secure the area with your squad to establish this rally point."
+    // "You have created a squad rally point. Secure the area with your squad to establish this rally point."
     PC.ReceiveLocalizedMessage(SquadMessageClass, 48);
 
     SetSquadNextRallyPointTime(
@@ -2625,8 +2712,12 @@ function bool RallyPointSortFunction(Object LHS, Object RHS)
 
 function OnSquadRallyPointActivated(DHSquadRallyPoint SRP)
 {
-    if (SRP != none
-        && SRP.InstigatorController != none
+    if (SRP == none)
+    {
+        return;
+    }
+
+    if (SRP.InstigatorController != none
         && SRP.InstigatorController.GetTeamNum() == SRP.GetTeamIndex()
         && SRP.InstigatorController.GetSquadIndex() == SRP.SquadIndex)
     {
@@ -2635,10 +2726,9 @@ function OnSquadRallyPointActivated(DHSquadRallyPoint SRP)
 
     // "The squad has established a new rally point."
     BroadcastSquadLocalizedMessage(SRP.GetTeamIndex(), SRP.SquadIndex, SquadMessageClass, 44);
-
-    OnSquadRallyPointUpdated(SRP);
 }
 
+// Called when a squad rally point becomes exposed to the enemy.
 function OnSquadRallyPointUpdated(DHSquadRallyPoint SRP)
 {
     if (SRP == none)
@@ -2802,7 +2892,7 @@ function SelectNewSquadLeader(int TeamIndex, int SquadIndex, array<DHPlayerRepli
 {
     local UComparator ScoreComparator;
 
-    if (!IsSquadActive(TeamIndex, SquadIndex))
+    if (!IsSquadActive(TeamIndex, SquadIndex) || Members.Length == 0)
     {
         return;
     }
@@ -2875,10 +2965,12 @@ function DisbandSquad(int TeamIndex, int SquadIndex, optional bool bIsQuiet)
         return;
     }
 
-    // Remove all members from the squad.
+    // Remove all members from the squad. The squad leader is first in the list,
+    // so iterate backwards to have them leave last and avoid starting a
+    // squad leader draw.
     GetMembers(TeamIndex, SquadIndex, Members);
 
-    for (i = 0; i < Members.Length; ++i)
+    for (i = Members.Length - 1; i >= 0; --i)
     {
         LeaveSquad(Members[i], !bIsQuiet);
     }
@@ -2886,6 +2978,11 @@ function DisbandSquad(int TeamIndex, int SquadIndex, optional bool bIsQuiet)
 
 simulated function int GetAssistantSquadLeaderMemberIndex(int TeamIndex, int SquadIndex)
 {
+    if (!IsSquadIndexInBounds(SquadIndex))
+    {
+        return -1;
+    }
+
     switch (TeamIndex)
     {
         case AXIS_TEAM_INDEX:
@@ -2998,7 +3095,7 @@ function MaybeInvalidateRole(DHPlayer PC)
     local DHRoleInfo RI;
     local int DefaultRoleIndex;
 
-    if (PC == none)
+    if (PC == none || GRI == none)
     {
         return;
     }
@@ -3144,14 +3241,21 @@ function ESquadMergeRequestResult SendSquadMergeRequest(
     local DHPlayer RecipientPC;
     local int SquadMergeRequestIndex;
 
+    if (SenderPC == none)
+    {
+        return RESULT_Fatal;
+    }
+
     if (Level.TimeSeconds < SenderPC.NextSquadMergeRequestTimeSeconds)
     {
         // TODO: send a message indicating that the player must wait to send another SMR
         return RESULT_Throttled;
     }
 
+    SenderPRI = GetSquadLeader(TeamIndex, SenderSquadIndex);
+
     // Ensure that the sender is valid.
-    if (GetSquadLeader(TeamIndex, SenderSquadIndex).Owner != SenderPC)
+    if (SenderPRI == none || SenderPRI.Owner != SenderPC)
     {
         return RESULT_Fatal;
     }
@@ -3163,11 +3267,18 @@ function ESquadMergeRequestResult SendSquadMergeRequest(
     }
 
     RecipientPRI = GetSquadLeader(TeamIndex, RecipientSquadIndex);
-    SenderPRI = GetSquadLeader(TeamIndex, SenderSquadIndex);
 
-    if (RecipientPRI == none || SenderPRI == none)
+    if (RecipientPRI == none)
     {
         return RESULT_Fatal;
+    }
+
+    if (DHBot(RecipientPRI.Owner) != none)
+    {
+        // Bots always and immediately accept squad merge requests.
+        MergeSquads(TeamIndex, SenderSquadIndex, RecipientSquadIndex);
+
+        return RESULT_Accepted;
     }
 
     RecipientPC = DHPlayer(RecipientPRI.Owner);
@@ -3283,8 +3394,11 @@ function bool AcceptSquadMergeRequest(DHPlayer SenderPC, int SquadMergeRequestID
 
         if (!CanMergeSquads(SMR.TeamIndex, SMR.SenderSquadIndex, SMR.RecipientSquadIndex))
         {
-            // "The squad merge failed."
-            SenderPC.ReceiveLocalizedMessage(SquadMessageClass, 77);
+            if (SenderPC != none)
+            {
+                // "The squad merge failed."
+                SenderPC.ReceiveLocalizedMessage(SquadMessageClass, 77);
+            }
 
             // Clear the merge request.
             ClearSquadMergeRequests(SMR.TeamIndex, SMR.RecipientSquadIndex);
@@ -3353,7 +3467,7 @@ function ESquadPromotionRequestResult SendSquadPromotionRequest(
         // Automatically accept the request & make the bot the squad leader.
         CommandeerSquad(RecipientPRI, TeamIndex, SquadIndex);
 
-        return SPPR_Sent;
+        return SPPR_Accepted;
     }
 
     if (SenderPC == none || RecipientPC == none)
@@ -3420,9 +3534,12 @@ function int GetSquadPromotionRequestIndexByID(int SquadPromotionRequestID)
     return -1;
 }
 
+// Returns true if the request can still be acted upon. The sender must still be
+// the squad leader, otherwise a stale request could depose a newer squad leader.
 function bool IsSquadPromotionRequestValid(SquadPromotionRequest SPR)
 {
     return IsSquadActive(SPR.TeamIndex, SPR.SquadIndex)
+        && IsSquadLeader(SPR.Sender, SPR.TeamIndex, SPR.SquadIndex)
         && IsInSquad(SPR.Recipient, SPR.TeamIndex, SPR.SquadIndex)
         && !IsSquadLeader(SPR.Recipient, SPR.TeamIndex, SPR.SquadIndex);
 }
@@ -3443,7 +3560,7 @@ function DenySquadPromotionRequest(DHPlayer SenderPC, int SquadPromotionRequestI
     SPR = SquadPromotionRequests[SquadPromotionRequestIndex];
 
     // Send a message to the sender that the request has been denied (only if they are still the squad leader of this squad).
-    if (IsSquadPromotionRequestValid(SPR) && IsSquadLeader(SPR.Sender, SPR.TeamIndex, SPR.SquadIndex))
+    if (IsSquadPromotionRequestValid(SPR))
     {
         PC = PlayerController(SPR.Sender.Owner);
 

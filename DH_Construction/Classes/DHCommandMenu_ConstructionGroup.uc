@@ -104,13 +104,18 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
     local class<DHWeapon> WeaponClass;
     local class<DHConstruction> ConstructionClass;
 
-    P = DHPawn(Interaction.ViewportOwner.Actor.Pawn);
-
-    if (P == none
-        || Interaction == none
+    if (Interaction == none
         || Interaction.ViewportOwner == none
+        || Interaction.ViewportOwner.Actor == none
         || OptionIndex < 0
         || OptionIndex >= Options.Length)
+    {
+        return;
+    }
+
+    P = DHPawn(Interaction.ViewportOwner.Actor.Pawn);
+
+    if (P == none)
     {
         return;
     }

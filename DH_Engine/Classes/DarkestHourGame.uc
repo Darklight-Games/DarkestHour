@@ -2025,7 +2025,7 @@ function Killed(Controller Killer, Controller Killed, Pawn KilledPawn, class<Dam
     local Controller P;
     local float FFPenalty;
     local int i;
-    local bool bHasAPlayerAlive, bInformedKillerOfWeaponLock;
+    local bool bHasAPlayerAlive, bInformedKillerOfWeaponLock, bIsFriendlyFire;
     local array<DHGameReplicationInfo.MapMarker> FireSupportMapMarkers;
 
     if (Killed == none)
@@ -2053,6 +2053,13 @@ function Killed(Controller Killer, Controller Killed, Pawn KilledPawn, class<Dam
 
         DHKilled = DHPlayer(Killed);
         DHKiller = DHPlayer(Killer);
+
+        bIsFriendlyFire = bTeamGame
+            && Killer != none
+            && Killer != Killed
+            && Killer.PlayerReplicationInfo != none
+            && Killed.PlayerReplicationInfo != none
+            && Killer.PlayerReplicationInfo.Team == Killed.PlayerReplicationInfo.Team;
 
         if (DHKiller != none && IsArtilleryKill(DHKiller, DamageType) && Killer.GetTeamNum() != Killed.GetTeamNum())
         {
@@ -2106,11 +2113,7 @@ function Killed(Controller Killer, Controller Killed, Pawn KilledPawn, class<Dam
                 {
                     DHKiller.WeaponLockViolations++;
 
-                    // If friendly fire
-                    if (bTeamGame
-                        && Killer.PlayerReplicationInfo != none
-                        && Killed.PlayerReplicationInfo != none
-                        && Killer.PlayerReplicationInfo.Team == Killed.PlayerReplicationInfo.Team)
+                    if (bIsFriendlyFire)
                     {
                         DHKiller.LockWeapons(
                             Min(
@@ -2135,7 +2138,8 @@ function Killed(Controller Killer, Controller Killed, Pawn KilledPawn, class<Dam
                     }
                 }
 
-                if (DHPawn(KilledPawn) != none && DHPawn(KilledPawn).SpawnPoint != none)
+                // Friendly fire kills don't count towards the spawn point's spawn kill penalty.
+                if (!bIsFriendlyFire && DHPawn(KilledPawn).SpawnPoint != none)
                 {
                     DHPawn(KilledPawn).SpawnPoint.OnSpawnKill(KilledPawn, Killer);
                 }
@@ -2160,11 +2164,7 @@ function Killed(Controller Killer, Controller Killed, Pawn KilledPawn, class<Dam
         }
         else
         {
-            // Friendly fire
-            if (bTeamGame
-                && Killer.PlayerReplicationInfo != none
-                && Killed.PlayerReplicationInfo != none
-                && Killer.PlayerReplicationInfo.Team == Killed.PlayerReplicationInfo.Team)
+            if (bIsFriendlyFire)
             {
                 // Allow server admins an option of reducing damage from different types of friendly fire
                 if (DamageType != none)
@@ -3644,28 +3644,52 @@ exec function SetReinforcements(int Team, int Amount)
     HandleReinforcementChangeMessages(Team);
 }
 
-// Function to allow for capturing a currently active objective (for the supplied team), can also specify the ObjName and if it should be neutralized instead
+// Captures the first active objective that the supplied team is able to capture, preferring neutral objectives.
+// Team: The team index of the capturing team.
+// ObjName: If specified, only objectives with this name are considered.
+// bNeutralizeInstead: If true, an objective that cannot be captured is neutralized instead.
 exec function CaptureObj(int Team, optional string ObjName, optional bool bNeutralizeInstead)
 {
-    local int i;
+    local int i, Pass;
+    local DHObjective Obj;
 
-    for (i = 0; i < arraycount(DHObjectives); ++i)
+    // The first pass only considers neutral objectives and the second pass considers all of them.
+    for (Pass = 0; Pass < 2; ++Pass)
     {
-        if (DHObjectives[i] != none
-            && DHObjectives[i].bActive
-            && DHObjectives[i].ObjState != Team
-            && (ObjName == "" || DHObjectives[i].ObjName ~= ObjName))
+        for (i = 0; i < arraycount(DHObjectives); ++i)
         {
-            if (DHObjectives[i].HasRequiredObjectives(GRI, Team))
+            Obj = DHObjectives[i];
+
+            if (Obj == none
+                || !Obj.bActive
+                || Obj.ObjState == Team
+                || (Pass == 0 && !Obj.IsNeutral())
+                || (ObjName != "" && !(Obj.ObjName ~= ObjName)))
             {
-                DHObjectives[i].ObjectiveCompleted(none, Team);
-            }
-            else if (bNeutralizeInstead)
-            {
-                DHObjectives[i].ObjectiveNeutralized(Team);
+                continue;
             }
 
-            break;
+            if (Obj.HasRequiredObjectives(GRI, Team))
+            {
+                Obj.ObjectiveCompleted(none, Team);
+                return;
+            }
+
+            if (bNeutralizeInstead && !Obj.IsNeutral())
+            {
+                Obj.ObjectiveNeutralized(Team);
+                return;
+            }
+
+            // Tell the user why a named objective was not captured, so the command doesn't appear to do nothing.
+            if (ObjName != "")
+            {
+                Level.Game.Broadcast(
+                    self,
+                    "Cannot capture" @ Obj.ObjName @ "because the team does not hold its required objectives"
+                    );
+                return;
+            }
         }
     }
 }
@@ -3778,6 +3802,48 @@ exec function KillBots(int num)
     }
 
     bKillBots = false;
+}
+
+// Puts every bot that is not in a squad into one, creating new squads when no existing squad can be joined.
+// One slot is left open in each squad so that a player can still join it.
+function BotsFillSquads()
+{
+    local Controller C;
+    local DHPlayerReplicationInfo PRI;
+    local int TeamIndex, SquadIndex;
+
+    if (SquadReplicationInfo == none)
+    {
+        return;
+    }
+
+    for (C = Level.ControllerList; C != none; C = C.NextController)
+    {
+        PRI = DHPlayerReplicationInfo(C.PlayerReplicationInfo);
+
+        if (DHBot(C) == none || PRI == none || PRI.Team == none || PRI.IsInSquad())
+        {
+            continue;
+        }
+
+        TeamIndex = PRI.Team.TeamIndex;
+
+        for (SquadIndex = 0; SquadIndex < SquadReplicationInfo.GetTeamSquadLimit(TeamIndex); ++SquadIndex)
+        {
+            if (SquadReplicationInfo.IsSquadJoinable(TeamIndex, SquadIndex)
+                && SquadReplicationInfo.GetMemberCount(TeamIndex, SquadIndex)
+                    < SquadReplicationInfo.GetTeamSquadSize(TeamIndex) - 1
+                && SquadReplicationInfo.JoinSquad(PRI, TeamIndex, SquadIndex, true, true))
+            {
+                break;
+            }
+        }
+
+        if (!PRI.IsInSquad() && SquadReplicationInfo.CreateSquad(PRI) == -1)
+        {
+            Log("BotsFillSquads: Unable to find or create a squad for" @ PRI.PlayerName);
+        }
+    }
 }
 
 // This function will initiate a reset game with swap teams

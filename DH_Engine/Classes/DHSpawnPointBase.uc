@@ -173,7 +173,7 @@ function Timer()
         }
         else if (EncroachmentPenaltyCounter >= EncroachmentPenaltyBlockThreshold)
         {
-            // The encoroachment penalty counter has reached a point where we
+            // The encroachment penalty counter has reached a point where we
             // are now blocking the spawn from being used until enemies are
             // cleared out.
             BlockReason = SPBR_EnemiesNearby;

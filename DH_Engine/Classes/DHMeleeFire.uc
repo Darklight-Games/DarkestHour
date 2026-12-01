@@ -170,13 +170,15 @@ function DoTrace(Vector Start, Rotator Dir)
                 int(Damage), Instigator, HitLocation, MomentumTransfer * X, ThisDamageType, DamageHitPoint
                 );
 
+            // Hit sounds are played from pawns rather than the weapon, as the
+            // weapon's location is not kept up to date on non-owning clients.
             if (Weapon.bBayonetMounted)
             {
-                Weapon.PlaySound(PlayerStabSound, SLOT_None, FireVolume,, SOUND_RADIUS,, true);
+                HitPawn.PlaySound(PlayerStabSound, SLOT_None, FireVolume,, SOUND_RADIUS,, true);
             }
             else
             {
-                Weapon.PlaySound(PlayerBashSound, SLOT_None, 1.0,, SOUND_RADIUS,, true);
+                HitPawn.PlaySound(PlayerBashSound, SLOT_None, 1.0,, SOUND_RADIUS,, true);
             }
         }
     }
@@ -193,11 +195,11 @@ function DoTrace(Vector Start, Rotator Dir)
 
         if (Weapon.bBayonetMounted)
         {
-            Weapon.PlaySound(GetGroundStabSound(Other, HitMaterial), SLOT_None, FireVolume,, SOUND_RADIUS,, true);
+            Instigator.PlaySound(GetGroundStabSound(Other, HitMaterial), SLOT_None, FireVolume,, SOUND_RADIUS,, true);
         }
         else
         {
-            Weapon.PlaySound(GetGroundBashSound(Other, HitMaterial), SLOT_None, FireVolume,, SOUND_RADIUS,, true);
+            Instigator.PlaySound(GetGroundBashSound(Other, HitMaterial), SLOT_None, FireVolume,, SOUND_RADIUS,, true);
         }
     }
 }
