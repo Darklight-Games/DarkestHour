@@ -5,7 +5,7 @@
 
 class DHNetworkStatusMessage extends GUIPage;
 
-var bool bIgnoreEsc;
+var private bool bIsClosing;
 
 var localized string LeaveMPButtonText;
 var localized string LeaveSPButtonText;
@@ -28,10 +28,35 @@ function bool InternalOnClick(GUIComponent Sender)
 {
     if (Sender == Controls[1])
     {
-        Controller.OpenMenu("DH_Interface.DHServerBrowser");
+        Controller.CloseMenu(false);
     }
 
     return true;
+}
+
+// Ensures that closing this message (via the OK button or ESC) returns the
+// player to the menus they were on before connecting (e.g., the server
+// browser). The page is closed normally (which opens the main menu if nothing
+// is beneath it), then the menus saved when the connection began are restored.
+function bool InternalOnCanClose(optional bool bCancelled)
+{
+    local GUIController C;
+
+    if (bIsClosing || Controller == none)
+    {
+        return true;
+    }
+
+    // Closing this page clears its Controller reference, so keep our own.
+    C = Controller;
+
+    bIsClosing = true;
+    C.CloseMenu(bCancelled);
+    bIsClosing = false;
+
+    C.PerformRestore();
+
+    return false;
 }
 
 event HandleParameters(string Param1, string Param2)
@@ -43,7 +68,7 @@ event HandleParameters(string Param1, string Param2)
 
 defaultproperties
 {
-    bIgnoreEsc=true
+    OnCanClose=InternalOnCanClose
     bRequire640x480=false
     OpenSound=Sound'ROMenuSounds.msfxEdit'
 
