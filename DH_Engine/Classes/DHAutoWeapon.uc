@@ -82,7 +82,9 @@ simulated function UpdateFireRate()
     }
 }
 
-simulated event ToggleFireSelectSwitch()
+// Called by animation notifies to toggle the fire select switch.
+// usagi:ignore[unused-function]
+simulated function ToggleFireSelectSwitch()
 {
     UpdateFireSelectSwitchRotation();
 }

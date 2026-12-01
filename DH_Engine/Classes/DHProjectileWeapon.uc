@@ -434,8 +434,9 @@ exec simulated function LogAmmo()
     }
 }
 
-// Called by animations to force the scope rendering.
-simulated event DHForceRenderScope()
+// Force the scope rendering. Called by animation notifies.
+// usagi:ignore[unused-function]
+simulated function DHForceRenderScope()
 {
     if (bHasScope)
     {
@@ -3548,9 +3549,10 @@ private simulated function float GetWeaponComponentAnimationTheta(EWeaponCompone
     }
 }
 
-// Animation notify hook to call when the magazine is being swapped off-screen during a reload.
+// Called by animation notifies when the magazine is being swapped off-screen during a reload.
 // This sets the weapon component to have the correct amount of rounds for the incoming magazine.
-simulated event UpdateMagazineAmmunitionMidReload()
+// usagi:ignore[unused-function]
+simulated function UpdateMagazineAmmunitionMidReload()
 {
     local float Theta;
 

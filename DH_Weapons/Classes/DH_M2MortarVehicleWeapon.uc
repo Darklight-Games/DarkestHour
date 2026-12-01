@@ -8,7 +8,9 @@ class DH_M2MortarVehicleWeapon extends DHMortarVehicleWeapon;
 // HACK: Mortar has 2 shells modeled, but only one of them is utiziled in
 // animations, so we keep the other one hidden. Remove this when animations for
 // both shells are implemented.
-simulated event ShowShell()
+// Called by animation notifies.
+// usagi:ignore[unused-function]
+simulated function ShowShell()
 {
     if (PrimaryShellBone != '')
     {
