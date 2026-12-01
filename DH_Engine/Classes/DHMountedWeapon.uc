@@ -516,7 +516,7 @@ function ServerDeployEnd(Actor GroundActor, Vector Location, Rotator Rotation, i
         {
             continue;
         }
-        
+
         MGP = DHMountedMGPawn(Vehicle.WeaponPawns[i]);
 
         MG = DHMountedMG(MGP.Gun);

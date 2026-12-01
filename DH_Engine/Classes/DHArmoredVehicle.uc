@@ -14,7 +14,6 @@ struct ArmorSection
     var string LocationName; // e.g. "lower front", "driver's upstand plate"
 };
 
-
 // General
 var int UnbuttonedPositionIndex; // lowest DriverPositions index where driver is unbuttoned & exposed
 var bool bMustBeUnbuttonedToChangePositions; // if true, player must be unbuttoned to change positions (e.g. from driver to gunner), for use when the driver's compartment is not connected to the rest of the vehicle
