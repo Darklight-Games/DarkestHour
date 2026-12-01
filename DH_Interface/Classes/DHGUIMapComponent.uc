@@ -15,14 +15,12 @@ var DHGameReplicationInfo GRI;
 var DHPlayer PC;
 var DHPlayerReplicationInfo PRI;
 
-var GUIContextMenu SquadRallyPointContextMenu;
 var Material SpawnPointBlockedOverlay;
 
 var Vector MapClickLocation;
 var array<class<DHMapMarker> > MapMarkerMenuItems;
 var int MapMarkerIndexToRemove;
 var bool bRemoveMapMarker;
-var int AdminMenuIndex; // pointer for where admin options begin in the context menu
 
 var Box Viewport;
 var Box ViewportInterpStart;
@@ -36,7 +34,6 @@ var int ZoomLevelMin;
 var int ZoomLevelMax;
 
 var Range ZoomScaleRange;
-var Range ZoomScaleInterpRange;
 
 var bool bIsPanning;
 var bool bIsViewportInterpolating;

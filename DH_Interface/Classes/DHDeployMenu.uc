@@ -70,7 +70,6 @@ var automated GUIImage i_GivenItems[5];
 var automated DHGUIListBox lb_Vehicles;
 var DHGUIList li_Vehicles;
 var automated DHGUIListBox lb_PrimaryWeapons;
-var DHGUIList li_PrimaryWeapons;
 var automated GUIImage i_Arrows;
 
 var automated array<GUIButton> b_MenuOptions;
@@ -93,7 +92,6 @@ var byte CurrentTeam;
 var ELoadoutMode LoadoutMode;
 
 var int SpawnPointIndex;
-var byte SpawnVehicleIndex;
 
 var bool bButtonsEnabled;
 

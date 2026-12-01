@@ -35,8 +35,6 @@ struct Option
 var array<Option> Options;
 
 var DHCommandInteraction Interaction;
-var DHCommandMenu NextMenu;
-var DHCommandMenu PreviousMenu;
 var Object MenuObject;
 var int MenuInteger;
 var int SlotCount;

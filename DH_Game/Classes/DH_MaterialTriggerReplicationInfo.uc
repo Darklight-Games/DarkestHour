@@ -8,7 +8,6 @@ class DH_MaterialTriggerReplicationInfo extends ReplicationInfo;
 var Material MaterialToTrigger;
 var string MaterialName;
 var int ClientTriggerCount;
-var int ClientUnTriggerCount;
 var int TriggerCount;
 
 var struct TTriggerData

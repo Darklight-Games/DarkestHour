@@ -35,7 +35,6 @@ var localized string MOTDErrorString;
 var localized string ControlsChangedMessage;
 var localized string BadConfigMessage;
 
-var int EllipseCount;
 var bool bShouldRequestMOTD;
 var bool bShouldPromptBadConfig;
 

@@ -89,7 +89,6 @@ var Vector MantleEndPoint; // player's final location after mantle
 var bool bCanMantle; // used for HUD icon display
 var bool bSetMantleEyeHeight; // for lowering eye height during mantle
 var bool bIsMantling; // fairly straightforward
-var bool bMantleSetPitch; // to prevent climbing/bob until view pitch is level
 var bool bCrouchMantle; // whether a climb ends in a crouch or not, for tight spaces
 var bool bMantleAnimRun; // has the anim been started on the server/remote clients yet?
 var bool bCancelledMantle; // whether a mantle has ended naturally or been aborted
@@ -97,7 +96,6 @@ var bool bMantleDebug; // show debug output while mantling
 var float MantleHeight; // how high we're climbing
 var float StartMantleTime; // used for smoothing out pitch at mantle start
 var int MantleYaw; // for locking rotation during climb
-var Vector RootLocation;
 var Vector RootDelta;
 var Vector NewAcceleration; // acceleration which is checked by PlayerMove in the Mantling state within DHPlayer
 var bool bEndMantleBob; // initiates the pre mantle head bob up motion
@@ -113,7 +111,6 @@ var float ParachuteFallSpeed; // constant descent speed while parachuting
 // Burning player
 var bool bOnFire; // whether Pawn is on fire or not
 var bool bBurnFXOn; // whether Fire FX are enabled or not
-var bool bCharred; // for switching in a charred overlay after the fire goes out
 var class<Emitter> FlameEffect; // the fire sprite emitter class
 var Emitter FlameFX; // spawned instance of the above
 var Material BurningOverlayMaterial; // overlay for when player is on fire

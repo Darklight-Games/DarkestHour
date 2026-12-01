@@ -9,7 +9,6 @@ class DHSquadRallyPoint extends DHSpawnPointBase
 
 var DHSquadReplicationInfo SRI; // Convenience variable to access the SquadReplicationInfo.
 var int SquadIndex; // The squad index of the squad that owns this rally point.
-var int RallyPointIndex; // The index into SRI.RallyPoints.
 var int SpawnsRemaining; // The number of spawns remaining on the rally point.
 
 // Creation
@@ -63,7 +62,7 @@ var float ResupplyTime;
 replication
 {
     reliable if (bNetDirty && Role == ROLE_Authority)
-        SquadIndex, RallyPointIndex, SpawnsRemaining, bIsInActiveObjective, bIsExposed;
+        SquadIndex, SpawnsRemaining, bIsInActiveObjective, bIsExposed;
 }
 
 // Destroys the rally point when the round is reset.
@@ -275,7 +274,6 @@ state Active
             ResupplyAttachment.SetSquadIndex(SquadIndex);
             ResupplyAttachment.SetCollisionSize(ResupplyAttachmentCollisionRadius, ResupplyAttachmentCollisionHeight);
             ResupplyAttachment.SetBase(self);
-            ResupplyAttachment.UpdateTime = ResupplyTime;
 
             if (ResupplyAttachment.ResupplyStrategy != none)
             {
@@ -600,7 +598,6 @@ defaultproperties
     DrawType=DT_StaticMesh
     TeamIndex=-1
     SquadIndex=-1
-    RallyPointIndex=-1
     CreationSound=Sound'Inf_Player.Gibimpact'
     MapIconAttachmentClass=Class'DHMapIconAttachment_SpawnPoint_SquadRallyPoint'
 

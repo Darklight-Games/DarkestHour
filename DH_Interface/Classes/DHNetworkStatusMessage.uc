@@ -10,13 +10,6 @@ var private bool bIsClosing;
 var localized string LeaveMPButtonText;
 var localized string LeaveSPButtonText;
 
-var float ButtonWidth;
-var float ButtonHeight;
-var float ButtonHGap;
-var float ButtonVGap;
-var float BarHeight;
-var float BarVPos;
-
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
 {
     super.InitComponent(MyController, MyOwner);

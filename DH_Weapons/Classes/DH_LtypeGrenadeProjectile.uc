@@ -14,7 +14,6 @@ defaultproperties
     MaxSpeed=780.0
     ShellDiameter=10.5
     LifeSpan=10.0       // used in case the grenade fails to detonate on impact (will lie around for a bit for effect, then disappear)
-    PickupClass=Class'DH_LTypeGrenadePickup'
     bIsStickGrenade=true
 
     // Impact fuze

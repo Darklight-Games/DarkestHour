@@ -86,7 +86,6 @@ defaultproperties
     VehHitpoints(1)=(PointRadius=22.0,PointBone="Wheel_F_R",DamageMultiplier=1.0,HitPointType=HP_Driver) // wheel
     VehHitpoints(2)=(PointRadius=22.0,PointBone="Wheel_F_L",DamageMultiplier=1.0,HitPointType=HP_Driver) // wheel
     EngineDamageFromGrenadeModifier=0.125
-    DamagedWheelSpeedFactor=0.4
     DirectHEImpactDamageMult=8.0
     TreadHitMaxHeight=-5.0
     DamagedEffectScale=0.75

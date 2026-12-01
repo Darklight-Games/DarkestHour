@@ -15,6 +15,4 @@ defaultproperties
     DeflectedMesh=StaticMesh'DH_Tracers.Ger_Tracer_Ball'
     SpeedFudgeScale=1.0
     TracerHue=40
-
-    WhizSoundEffect=Class'DHBulletWhizUFO'
 }

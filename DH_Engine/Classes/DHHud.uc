@@ -27,13 +27,7 @@ var DHGameReplicationInfo DHGRI;
 
 // Map icons/legends
 var SpriteWidget MapLevelOverlay;
-var TextWidget MapScaleText;
 var TextWidget PlayerNumberText;
-var SpriteWidget MapIconCarriedRadio;
-var SpriteWidget MapIconMortarHETarget;
-var SpriteWidget MapIconMortarSmokeTarget;
-var SpriteWidget MapIconMortarArrow;
-var SpriteWidget MapIconMortarHit;
 var SpriteWidget MapIconObjectiveStatusIcon;
 var float PlayerIconScale, PlayerIconLargeScale;
 
@@ -134,9 +128,6 @@ var globalconfig int PlayerNameFontSize; // the size of the name you see when yo
 var globalconfig bool bAlwaysShowSquadIcons; // whether or not to show squadmate icons when not looking at them
 var globalconfig bool bAlwaysShowSquadNames; // whether or not to show squadmate names when not directly looking at them
 var globalconfig bool bUseTechnicalAmmoNames; // client side Display technical designation for ammo type
-
-// Indicators
-var SpriteWidget PacketLossIndicator; // shows up in various colors when packet loss is present
 
 // Danger Zone
 var class<DHDangerZone> DangerZoneClass;
@@ -3623,7 +3614,6 @@ function DrawMap(Canvas C, AbsoluteCoordsInfo SubCoords, DHPlayer Player, Box Vi
                 && (DHGRI.Radios[i].TeamIndex == NEUTRAL_TEAM_INDEX || DHGRI.Radios[i].TeamIndex == OwnerTeam)
                 && DHGRI.Radios[i].IsPlayerQualified(DHPlayer(PlayerOwner)))
             {
-                // MapIconCarriedRadio
                 DHDrawIconOnMap(C, SubCoords, MapIconRadio, MyMapScale, DHGRI.Radios[i].Location, MapCenter, Viewport);
             }
         }
@@ -6457,7 +6447,6 @@ defaultproperties
 
     // Map general icons
     MapLevelOverlay=(RenderStyle=STY_Alpha,TextureCoords=(X2=511,Y2=511),TextureScale=1.0,ScaleMode=SM_Left,Scale=1.0,Tints[0]=(B=255,G=255,R=255,A=125),Tints[1]=(B=255,G=255,R=255,A=255))
-    MapScaleText=(RenderStyle=STY_Alpha,DrawPivot=DP_UpperRight,PosX=1.0,PosY=0.001,WrapHeight=1.0,Tints[0]=(B=255,G=255,R=255,A=128),Tints[1]=(B=255,G=255,R=255,A=128))
     PlayerNumberText=(RenderStyle=STY_Alpha,DrawPivot=DP_MiddleMiddle,PosX=0.0,PosY=0.0,WrapHeight=1.0,Tints[0]=(B=0,G=0,R=0,A=255),Tints[1]=(B=0,G=0,R=0,A=255),bDrawShadow=false)
     MapPlayerIcon=(WidgetTexture=FinalBlend'DH_InterfaceArt_tex.player_icon_map_final',TextureCoords=(X1=0,Y1=0,X2=31,Y2=31))
     MapIconDispute(0)=(WidgetTexture=Texture'DH_GUI_Tex.overheadmap_Icons',RenderStyle=STY_Alpha,TextureCoords=(X1=128,Y1=192,X2=191,Y2=255),TextureScale=0.05,DrawPivot=DP_MiddleMiddle,ScaleMode=SM_Left,Scale=1.0,Tints[0]=(R=255,G=255,B=255,A=255),Tints[1]=(R=255,G=255,B=255,A=255))
@@ -6467,7 +6456,6 @@ defaultproperties
     // Map icons for team requests & markers
     MapIconMGResupplyRequest(0)=(WidgetTexture=Texture'DH_GUI_Tex.overheadmap_Icons')
     MapIconMGResupplyRequest(1)=(WidgetTexture=Texture'DH_GUI_Tex.overheadmap_Icons')
-    MapIconCarriedRadio=(WidgetTexture=Texture'DH_GUI_Tex.overheadmap_Icons',RenderStyle=STY_Alpha,TextureCoords=(X1=64,Y1=192,X2=127,Y2=255),TextureScale=0.05,DrawPivot=DP_MiddleMiddle,ScaleMode=SM_Left,Scale=1.0,Tints[0]=(B=255,G=255,R=255,A=255),Tints[1]=(B=255,G=255,R=255,A=255))
     MapIconRally(0)=(WidgetTexture=Texture'DH_GUI_Tex.overheadmap_Icons')
     MapIconRally(1)=(WidgetTexture=Texture'DH_GUI_Tex.overheadmap_Icons')
 
@@ -6512,9 +6500,6 @@ defaultproperties
     // Construction
     VehicleSuppliesIcon=(WidgetTexture=Texture'DH_InterfaceArt2_tex.supply_cache',TextureCoords=(X1=0,Y1=0,X2=31,Y2=31),TextureScale=1.0,DrawPivot=DP_MiddleMiddle,PosX=0.5,PosY=0.0,OffsetX=-24,OffsetY=-16,Scale=1.0,RenderStyle=STY_Alpha,Tints[0]=(R=255,G=255,B=255,A=255),Tints[1]=(R=255,G=255,B=255,A=255))
     VehicleSuppliesText=(PosX=0.5,PosY=0,WrapWidth=0,WrapHeight=0,OffsetX=-8,OffsetY=-16,DrawPivot=DP_MiddleLeft,RenderStyle=STY_Alpha,Tints[0]=(R=255,G=255,B=255,A=255),Tints[1]=(R=255,G=255,B=255,A=255))
-
-    // Indicators
-    PacketLossIndicator=(WidgetTexture=Texture'DH_InterfaceArt_tex.PacketLoss_Indicator',TextureCoords=(X1=0,Y1=0,X2=63,Y2=63),TextureScale=0.4,DrawPivot=DP_MiddleMiddle,PosX=0.97,PosY=0.5,OffsetX=0,OffsetY=0,ScaleMode=SM_Left,Scale=1.0,RenderStyle=STY_Alpha,Tints[0]=(R=255,G=255,B=255,A=255),Tints[1]=(R=255,G=255,B=255,A=255))
 
     // Signals
     SignalNewTimeSeconds=2.0

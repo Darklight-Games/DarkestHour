@@ -5,9 +5,6 @@
 
 class DHGUIController extends UT2K4GUIController;
 
-// Holds the name of all styles to use
-var array<string> RODefaultStyleNames;
-
 event InitializeController()
 {
     super.InitializeController();

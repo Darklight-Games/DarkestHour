@@ -14,7 +14,6 @@ var float ResponseSoundRadius;
 
 // Map icon
 var bool bShouldShowOnSituationMap;
-var Material MapIconMaterial;
 
 var DHArtilleryRequest Request;
 
@@ -434,6 +433,5 @@ defaultproperties
 
     UsageDistanceMaximumMeters=2.0
 
-    MapIconMaterial=none    // TODO: fill this in
     bShouldShowOnSituationMap=true
 }

@@ -12,8 +12,6 @@ const FOG_CHANGE_TIME = 20.0; // Time in changing the fog distance
 const MIN_DESIRED_UPDATE_TIME = 60.0; // After changing min deisred FPS, how quickly its change takes affect
 const CLIENTFRAMERATE_UPDATETIME = 5.0; // How often to calculate the average fps
 
-var() bool bUseDynamicFogDistance; // ...
-
 var float OriginalFogDistanceEnd, // Saves at the beginning of the level, but only then
     TargetDistanceFog, // Target fog distance for both the client and server, this is replicated to all clients
     FogChangeStart, // Not replicated, but used by both server and client
@@ -227,7 +225,6 @@ function SetFogDistanceWithRatio(float Ratio)
 
 defaultproperties
 {
-    bUseDynamicFogDistance=true
     ClientFogRatioCurve=(Points=((InVal=0.0,OutVal=0.0),(InVal=0.5,OutVal=0.0),(InVal=1.0,OutVal=1.0),(InVal=10000000000.0,OutVal=1.0)))
     ClientFogRatio=1.0
     bNetNotify=true

@@ -51,11 +51,7 @@ var Texture HUDSmokeTexture; // ammo icon for smoke rounds
 var ROHud.NumericWidget AmmoAmount;
 var ROHud.SpriteWidget AmmoIcon;
 
-// Fire adjustment info
-var class<DHMapMarker> TargetMarkerClass;
-
 // mortar periscope & range table handling
-var int PeriscopeIndex;
 var int ShooterIndex;
 
 var bool bWantsToUndeploy;
@@ -132,67 +128,6 @@ simulated function SpecialCalcFirstPersonView(
             CameraRotation = Normalize(CameraRotation + PC.ShakeRot);
         }
     }
-}
-
-simulated function string GetDeflectionAdjustmentString(DHPlayer PC)
-{
-    local int Deflection;
-    local string DeflectionSign;
-    local Vector WeaponLocation, Target;
-    local Rotator WeaponRotation;
-    local DHGameReplicationInfo.MapMarker TargetMarker;
-
-    if (PC == none)
-    {
-        return "";
-    }
-
-    TargetMarker = PC.FindPersonalMarker(TargetMarkerClass);
-
-    if (TargetMarker.MapMarkerClass == none)
-    {
-        return "";
-    }
-
-    WeaponLocation.X = VehWep.Location.X;
-    WeaponLocation.Y = VehWep.Location.Y;
-
-    WeaponRotation = Gun.CurrentAim;
-    WeaponRotation.Yaw = -WeaponRotation.Yaw; // reversed due to messed up rigging
-    WeaponRotation = Rotator(Vector(WeaponRotation) >> Gun.Rotation);
-    WeaponRotation.Roll = 0;
-    WeaponRotation.Pitch = 0;
-
-    Target = TargetMarker.WorldLocation - WeaponLocation;
-
-    Deflection = -Class'UVector'.static.SignedAngle(Target, Vector(WeaponRotation), vect(0, 0, 1));
-    Deflection = Class'UUnits'.static.ConvertAngleUnit(Deflection, AU_Radians, AU_Milliradians);
-
-    if (Abs(Deflection) > 500)
-    {
-        return "";
-    }
-
-    if (Deflection > 0)
-    {
-        DeflectionSign = "+";
-    }
-
-    return DeflectionSign $ string(Deflection);
-}
-
-simulated function int GetIndex(class<Projectile> ProjectileClass)
-{
-    if (ProjectileClass == VehWep.PrimaryProjectileClass)
-    {
-        return 0;
-    }
-    else if (ProjectileClass == VehWep.PrimaryProjectileClass)
-    {
-        return 1;
-    }
-
-    return -1;
 }
 
 // Modified to draw the mortar 1st person overlay & HUD information, including elevation, traverse & ammo
@@ -1155,8 +1090,6 @@ defaultproperties
     OverlaySleeveTexNum=1
 
     // Fire adjustment info
-    TargetMarkerClass=Class'DHMapMarker_Ruler'
-    PeriscopeIndex=1
     OverlayCorrectionY=-60.0
 
     AmmoIcon=(WidgetTexture=none,TextureCoords=(X1=0,Y1=0,X2=127,Y2=255),TextureScale=0.30,DrawPivot=DP_LowerLeft,PosX=0.15,PosY=1.0,OffsetX=0,OffsetY=-8,ScaleMode=SM_Left,Scale=1.0,RenderStyle=STY_Alpha,Tints[0]=(R=255,G=255,B=255,A=255),Tints[1]=(R=255,G=255,B=255,A=255))
