@@ -344,11 +344,18 @@ simulated function DisplayVehicleMessage(int MessageNumber, optional Pawn P, opt
 
 // Modified to use APCDamageModifier, & to remove code preventing players damaging own team's gun that hasn't been entered (only designed to protect vehicles in spawn)
 // Also removes other stuff not relevant to a static AT gun (engine & tread stuff & stopping 'vehicle' giving itself impact damage)
-function TakeDamage(int Damage, Pawn InstigatedBy, Vector HitLocation, Vector Momentum, class<DamageType> DamageType, optional int HitIndex)
+function TakeDamage(
+    int Damage,
+    Pawn InstigatedBy,
+    Vector HitLocation,
+    Vector Momentum,
+    class<DamageType> DamageType,
+    optional int HitIndex
+    )
 {
     local DHVehicleWeaponPawn VWP;
     local float DamageModifier;
-    local int   i, w;
+    local int i, w;
 
     ServerExitRotation();
 
@@ -359,7 +366,7 @@ function TakeDamage(int Damage, Pawn InstigatedBy, Vector HitLocation, Vector Mo
 
         return;
     }
-    
+
     // Apply damage modifier from the DamageType, plus a little damage randomisation
     if (class<ROWeaponDamageType>(DamageType) != none)
     {
@@ -376,12 +383,12 @@ function TakeDamage(int Damage, Pawn InstigatedBy, Vector HitLocation, Vector Mo
             for (w = 0; w < WeaponPawns.Length; w++)
             {
                 VWP = DHVehicleWeaponPawn(WeaponPawns[w]);
-                
+
                 if (VWP == none || (Damage < 1 && !NewVehHitpoints[i].bAllCalibersDamage))
                 {
                     continue;
                 }
-                
+
                 switch (NewVehHitpoints[i].NewHitPointType)
                 {
                     case NHP_PeriscopeOptics:
@@ -435,18 +442,19 @@ simulated function Vector GetNewHitPointLocation(int Index)
     local Coords HitPointCoords;
     local Vector HitPointLocation;
     local DHMountedMGPawn MGP;
-    local int             i;
+    local int i;
 
     for (i = 0; i < WeaponPawns.Length; i++)
     {
-        MGP = DHMountedMGPawn(WeaponPawns[i]);    
-        
-        if (MGP != none && (NewVehHitpoints[Index].bIsGun || NewVehHitpoints[Index].PointBone == MGP.GunsightCameraBone))
+        MGP = DHMountedMGPawn(WeaponPawns[i]);
+
+        if (MGP != none
+            && (NewVehHitpoints[Index].bIsGun || NewVehHitpoints[Index].PointBone == MGP.GunsightCameraBone))
         {
             HitPointCoords = MGP.Gun.GetBoneCoords(NewVehHitpoints[Index].PointBone);
         }
-    }        
-    
+    }
+
     if (HitPointCoords.Origin == vect(0.0, 0.0, 0.0))
     {
         if (Cannon != none && (NewVehHitpoints[Index].bIsGun || NewVehHitpoints[Index].PointBone == Cannon.YawBone))
@@ -456,7 +464,7 @@ simulated function Vector GetNewHitPointLocation(int Index)
         else
         {
             HitPointCoords = GetBoneCoords(NewVehHitpoints[Index].PointBone);
-        }   
+        }
     }
 
     HitPointLocation = HitPointCoords.Origin;
@@ -1092,7 +1100,7 @@ function PickUpMountedWeapon(DHPawn Pawn)
     for (i = 0; i < WeaponPawns.Length; ++i)
     {
         MGP = DHMountedMGPawn(WeaponPawns[i]);
-        
+
         MG = DHMountedMG(MGP.Gun);
 
         if (MG != none)
@@ -1105,7 +1113,7 @@ function PickUpMountedWeapon(DHPawn Pawn)
             MG.BarrelBundle = none;
         }
 
-        if (MGP != none )
+        if (MGP != none)
         {
             MountedWeapon.bIsMGSightDestroyed = MGP.bGunsightOpticsDestroyed;
         }

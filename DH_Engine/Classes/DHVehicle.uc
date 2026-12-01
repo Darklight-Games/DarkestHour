@@ -138,17 +138,17 @@ enum ENewHitPointType
 
 struct NewHitpoint
 {
-    var   float             PointRadius;
-    var   name              PointBone;
-    var   Vector            PointOffset;
-    var   ENewHitPointType  NewHitPointType;
-    var   bool              bIsGun;
-    
+    var float PointRadius;
+    var name PointBone;
+    var Vector PointOffset;
+    var ENewHitPointType NewHitPointType;
+    var bool bIsGun;
+
     // Some hitpoint actions should happen even if we are shooting it with a caliber that does no damage to the vehicle (e.g. MMG optics).
-    var   bool              bAllCalibersDamage; 
+    var bool bAllCalibersDamage;
 };
 
-var array<NewHitpoint>  NewVehHitpoints;
+var array<NewHitpoint> NewVehHitpoints;
 var float FrontLeftAngle, FrontRightAngle, RearRightAngle, RearLeftAngle; // used by the hit detection system to determine which side of the vehicle was hit
 var float HeavyEngineDamageThreshold; // proportion of remaining engine health below which the engine is so badly damaged it limits speed
 var bool bCanCrash; // vehicle can be damaged by static geometry during impacts (damages the engine)
@@ -3035,7 +3035,7 @@ function bool IsPointShot(
 function bool IsNewPointShot(Vector HitLocation, Vector LineCheck, int Index, optional float CheckDistance)
 {
     local Vector HitPointLocation, Difference;
-    local float  t, DotMM, ClosestDistance;
+    local float t, DotMM, ClosestDistance;
 
     if (NewVehHitpoints[Index].PointBone == '')
     {
