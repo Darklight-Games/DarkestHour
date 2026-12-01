@@ -285,7 +285,8 @@ simulated function HideShell()
     }
 }
 
-// Make mortar shell visible in world animations. May be called by animation notifies.
+// Make mortar shell visible in world animations. Called by animation notifies.
+// usagi:ignore[unused-function]
 simulated function ShowShell()
 {
     if (PrimaryShellBone != '')
