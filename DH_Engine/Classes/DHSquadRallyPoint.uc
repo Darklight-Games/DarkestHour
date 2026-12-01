@@ -92,6 +92,7 @@ function PostBeginPlay()
         if (SRI == none)
         {
             Destroy();
+            return;
         }
 
         PlaySound(CreationSound, SLOT_None, 4.0,, 60.0,, true);
