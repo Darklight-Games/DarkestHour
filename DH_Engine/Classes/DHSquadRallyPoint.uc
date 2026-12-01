@@ -452,7 +452,7 @@ function TakeDamage(
     optional int HitIndex
     )
 {
-    if (EventInstigator == none || EventInstigator.GetTeamNum() == GetTeamIndex())
+    if (EventInstigator != none && EventInstigator.GetTeamNum() == GetTeamIndex())
     {
         // You cannot damage your own rally points.
         return;
