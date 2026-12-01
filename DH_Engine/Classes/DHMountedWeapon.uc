@@ -519,17 +519,21 @@ function ServerDeployEnd(Actor GroundActor, Vector Location, Rotator Rotation, i
 
         MGP = DHMountedMGPawn(Vehicle.WeaponPawns[i]);
 
-        MG = DHMountedMG(MGP.Gun);
-
-        if (MG != none && i < WeaponBarrelBundles.Length && WeaponBarrelBundles[i] != none)
+        if (MGP == none)
         {
-            MG.SetBarrelBundle(WeaponBarrelBundles[i]);
-            WeaponBarrelBundles[i] = none;
+            continue;
         }
 
-        if (MGP != none)
+        MG = DHMountedMG(MGP.Gun);
+
+        if (MG != none)
         {
             MGP.bGunsightOpticsDestroyed = bIsMGSightDestroyed;
+            if (i < WeaponBarrelBundles.Length && WeaponBarrelBundles[i] != none)
+            {
+                MG.SetBarrelBundle(WeaponBarrelBundles[i]);
+                WeaponBarrelBundles[i] = none;
+            }
         }
     }
 

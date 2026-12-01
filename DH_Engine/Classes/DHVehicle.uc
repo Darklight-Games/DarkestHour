@@ -3083,15 +3083,29 @@ simulated function Vector GetNewHitPointLocation(int Index)
 {
     local Coords HitPointCoords;
     local Vector HitPointLocation;
+    local DHVehicleWeaponPawn VWP;
+    local int i;
 
-    // Get location of the hit point we're going to check (with option to handle turret's yaw bone being specified, so hit point rotates with turret)
-    if (Cannon != none && (NewVehHitpoints[Index].bIsGun || NewVehHitpoints[Index].PointBone == Cannon.YawBone))
+    for (i = 0; i < WeaponPawns.Length; i++)
     {
-        HitPointCoords = Cannon.GetBoneCoords(NewVehHitpoints[Index].PointBone);
+        VWP = DHVehicleWeaponPawn(WeaponPawns[i]);
+
+        if (VWP != none && NewVehHitpoints[Index].bIsGun)
+        {
+            HitPointCoords = VWP.Gun.GetBoneCoords(NewVehHitpoints[Index].PointBone);
+        }
     }
-    else
+
+    if (HitPointCoords.Origin == vect(0.0, 0.0, 0.0))
     {
-        HitPointCoords = GetBoneCoords(NewVehHitpoints[Index].PointBone);
+        if (Cannon != none && (NewVehHitpoints[Index].bIsGun || NewVehHitpoints[Index].PointBone == Cannon.YawBone))
+        {
+            HitPointCoords = Cannon.GetBoneCoords(NewVehHitpoints[Index].PointBone);
+        }
+        else
+        {
+            HitPointCoords = GetBoneCoords(NewVehHitpoints[Index].PointBone);
+        }
     }
 
     HitPointLocation = HitPointCoords.Origin;

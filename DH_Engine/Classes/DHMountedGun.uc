@@ -378,35 +378,37 @@ function TakeDamage(
     // Check additional DH NewVehHitPoints
     for (i = 0; i < NewVehHitpoints.Length; ++i)
     {
-        if (IsNewPointShot(HitLocation, Momentum, i))
+        if (!IsNewPointShot(HitLocation, Momentum, i))
         {
-            for (w = 0; w < WeaponPawns.Length; w++)
+            continue;
+        }
+
+        for (w = 0; w < WeaponPawns.Length; w++)
+        {
+            VWP = DHVehicleWeaponPawn(WeaponPawns[w]);
+
+            if (VWP == none || (Damage < 1 && !NewVehHitpoints[i].bAllCalibersDamage))
             {
-                VWP = DHVehicleWeaponPawn(WeaponPawns[w]);
+                continue;
+            }
 
-                if (VWP == none || (Damage < 1 && !NewVehHitpoints[i].bAllCalibersDamage))
-                {
-                    continue;
-                }
+            switch (NewVehHitpoints[i].NewHitPointType)
+            {
+                case NHP_PeriscopeOptics:
+                    VWP.DamagePeriscopeOptics();
+                    break;
 
-                switch (NewVehHitpoints[i].NewHitPointType)
-                {
-                    case NHP_PeriscopeOptics:
-                        VWP.DamagePeriscopeOptics();
-                        break;
+                case NHP_GunOptics:
+                    VWP.DamageGunsightOptics();
+                    break;
 
-                    case NHP_GunOptics:
-                        VWP.DamageGunsightOptics();
-                        break;
+                case NHP_Traverse:
+                    VWP.bTraverseDamaged = true;
+                    break;
 
-                    case NHP_Traverse:
-                        VWP.bTraverseDamaged = true;
-                        break;
-
-                    case NHP_Elevation:
-                        VWP.bElevationDamaged = true;
-                        break;
-                }
+                case NHP_Elevation:
+                    VWP.bElevationDamaged = true;
+                    break;
             }
         }
     }
@@ -434,47 +436,6 @@ function TakeDamage(
 
     // Call the Super from Vehicle (skip over others)
     super(Vehicle).TakeDamage(Damage, InstigatedBy, HitLocation, Momentum, DamageType);
-}
-
-// Overriden to support MMGs features.
-simulated function Vector GetNewHitPointLocation(int Index)
-{
-    local Coords HitPointCoords;
-    local Vector HitPointLocation;
-    local DHMountedMGPawn MGP;
-    local int i;
-
-    for (i = 0; i < WeaponPawns.Length; i++)
-    {
-        MGP = DHMountedMGPawn(WeaponPawns[i]);
-
-        if (MGP != none
-            && (NewVehHitpoints[Index].bIsGun || NewVehHitpoints[Index].PointBone == MGP.GunsightCameraBone))
-        {
-            HitPointCoords = MGP.Gun.GetBoneCoords(NewVehHitpoints[Index].PointBone);
-        }
-    }
-
-    if (HitPointCoords.Origin == vect(0.0, 0.0, 0.0))
-    {
-        if (Cannon != none && (NewVehHitpoints[Index].bIsGun || NewVehHitpoints[Index].PointBone == Cannon.YawBone))
-        {
-            HitPointCoords = Cannon.GetBoneCoords(NewVehHitpoints[Index].PointBone);
-        }
-        else
-        {
-            HitPointCoords = GetBoneCoords(NewVehHitpoints[Index].PointBone);
-        }
-    }
-
-    HitPointLocation = HitPointCoords.Origin;
-
-    if (NewVehHitpoints[Index].PointOffset != vect(0.0, 0.0, 0.0))
-    {
-        HitPointLocation += NewVehHitpoints[Index].PointOffset >> Rotator(HitPointCoords.XAxis);
-    }
-
-    return HitPointLocation;
 }
 
 function Died(Controller Killer, class<DamageType> DamageType, Vector HitLocation)
@@ -1101,6 +1062,11 @@ function PickUpMountedWeapon(DHPawn Pawn)
     {
         MGP = DHMountedMGPawn(WeaponPawns[i]);
 
+        if (MGP == none)
+        {
+            continue;
+        }
+
         MG = DHMountedMG(MGP.Gun);
 
         if (MG != none)
@@ -1108,14 +1074,10 @@ function PickUpMountedWeapon(DHPawn Pawn)
             MountedWeapon.WeaponBarrelBundles[i] = MG.BarrelBundle;
             MountedWeapon.WeaponBarrelBundles[i].SetOwner(MountedWeapon);
             MountedWeapon.WeaponBarrelBundles[i].ClearCallbacks();
+            MountedWeapon.bIsMGSightDestroyed = MGP.bGunsightOpticsDestroyed;
 
             // Critical to null this since we destroy it indirectly below.
             MG.BarrelBundle = none;
-        }
-
-        if (MGP != none)
-        {
-            MountedWeapon.bIsMGSightDestroyed = MGP.bGunsightOpticsDestroyed;
         }
     }
 
