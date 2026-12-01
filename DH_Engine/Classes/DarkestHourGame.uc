@@ -1039,14 +1039,7 @@ function ScoreATReload(Controller Loader, Controller Gunner)
 // Give radio operator points for teaming up with artillery officer to call in arty
 function ScoreRadioUsed(Controller Radioman)
 {
-    local int RadioUsedAward;
-
-    if (DHPlayerReplicationInfo(Radioman.PlayerReplicationInfo) != none
-        && DHPlayerReplicationInfo(Radioman.PlayerReplicationInfo).RoleInfo != none)
-    {
-        RadioUsedAward = 5;
-        ScoreEvent(Radioman.PlayerReplicationInfo, RadioUsedAward, "Radioman_used");
-    }
+    SendScoreEvent(Radioman, Class'DHScoreEvent_RadioUsed'.static.Create());
 }
 
 // Give player two points for resupplying a mortar operator

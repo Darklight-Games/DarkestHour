@@ -278,6 +278,12 @@ state Responding extends Busy
             // "Artillery strike confirmed."
             Request.Sender.ReceiveLocalizedMessage(Class'DHArtilleryMessage', 1,,, Request.GetArtilleryClass());
             ResponseSound = GetConfirmSound(Request.TeamIndex, LI);
+
+            // Reward the radio operator carrying this radio.
+            if (Carrier != none)
+            {
+                DarkestHourGame(Level.Game).ScoreRadioUsed(Carrier.Controller);
+            }
         }
         else
         {
