@@ -3,7 +3,7 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_DT29Attachment extends DHHighROFWeaponAttachment;
+class DH_DT29Attachment extends DHWeaponAttachment;
 
 defaultproperties
 {
@@ -13,10 +13,6 @@ defaultproperties
     ROShellCaseClass=Class'RO3rdShellEject762x54mm'
     bSpawnShellsOutBottom=true
 
-    ClientProjectileClass=Class'DH_DT29Bullet'
-    bUsesTracers=true
-    TracerFrequency=5
-    ClientTracerClass=Class'DH_DT29TracerBullet'
 
     WA_Idle="idle_DP28"
     WA_IdleEmpty="idle_DP28"
