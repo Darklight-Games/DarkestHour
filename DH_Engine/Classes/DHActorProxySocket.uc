@@ -15,7 +15,7 @@ var private DHActorProxy Proxy; // The proxy actor that is snapped to this socke
 
 replication
 {
-    reliable if (Role == ROLE_Authority)
+    reliable if (bNetDirty && Role == ROLE_Authority)
         Occupant;
 }
 

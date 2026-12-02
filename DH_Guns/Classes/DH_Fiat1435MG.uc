@@ -90,7 +90,7 @@ var() float ReloadCameraTweenTime; // The time that the camera will tween back t
 
 replication
 {
-    reliable if (Role == ROLE_Authority)
+    reliable if (bNetDirty && Role == ROLE_Authority)
         RangeIndex;
 }
 
