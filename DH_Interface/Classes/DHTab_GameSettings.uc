@@ -5,6 +5,9 @@
 
 class DHTab_GameSettings extends Settings_Tabs;
 
+const UNCONFIGURED_NET_SPEED = 9636; // Engine default for ConfiguredInternetSpeed, meaning the player has never chosen one.
+const RECOMMENDED_NET_SPEED_INDEX = 3; // Index into NetSpeedValues of the 'Recommended' option.
+
 var automated GUISectionBackground i_BG1, i_BG2, i_BG3;
 
 var automated DHmoEditBox ed_PlayerName;
@@ -18,6 +21,7 @@ var automated DHGUIButton b_CopyPlayerROID; // button to copy player's ROID to c
 var automated DHmoCheckBox ch_DynamicNetSpeed;
 var automated DHmoComboBox co_Netspeed, co_PurgeCacheDays, co_AutomaticVehicleAlerts;
 
+var bool bNetSpeedUnconfigured; // true if the net speed was never configured, so the recommended one is saved even if left alone
 var int OriginalNetSpeed, OriginalPurgeCacheDays; // save initial values so can tell later if they have changed & need to be saved
 var int PurgeCacheDaysValues[3]; // deliberately one less than PurgeCacheDaysText array size, as highest text in list is for possible custom value
 
@@ -229,6 +233,14 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
             else
             {
                 i = Class'Player'.default.ConfiguredInternetSpeed;
+            }
+
+            // If the player has never configured a speed, start them on the recommended one.
+            bNetSpeedUnconfigured = i == UNCONFIGURED_NET_SPEED;
+
+            if (bNetSpeedUnconfigured)
+            {
+                i = NetSpeedValues[RECOMMENDED_NET_SPEED_INDEX];
             }
 
             // Remove any 'user defined' option left over from a previous load, since its speed may have changed.
@@ -466,8 +478,7 @@ function SaveSettings()
     }
 
     // No change if the list index remains in the highest position, which is the 'user defined' option.
-    if (NetSpeed < arraycount(NetSpeedValues)
-        && (NetSpeed != OriginalNetSpeed || Class'Player'.default.ConfiguredInternetSpeed == 9636))
+    if (NetSpeed < arraycount(NetSpeedValues) && (NetSpeed != OriginalNetSpeed || bNetSpeedUnconfigured))
     {
         if (PC.Player != none)
         {
