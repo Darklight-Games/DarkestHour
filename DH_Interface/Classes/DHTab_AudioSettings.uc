@@ -368,6 +368,7 @@ defaultproperties
         ComponentJustification=TXTA_Left
         Hint="Number of sound channels the game can use at once"
         OnLoadINI=DHTab_AudioSettings.InternalOnLoadINI
+        OnChange=DHTab_AudioSettings.InternalOnChange
         INIOption="@Internal"
         bAutoSizeCaption=true
         TabOrder=29
