@@ -40,7 +40,7 @@ defaultproperties
     InitialTertiaryAmmo=20
 
     // Weapon fire
-    FireInterval=0.2
+    FireInterval=0.147 // 450 rpm
     WeaponFireOffset=5.0
     AddedPitch=35 // tricky one as has no range settings & AddedPitch varies widely between ranges (35/44/32/17/-5 for 500/800/1000/1200/1500m) - this global adjustment works well up to 1000m
     ShellCaseEmitterClass=Class'DH_20mmShellCaseEmitter'

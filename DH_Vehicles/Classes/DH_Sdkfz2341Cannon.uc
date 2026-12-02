@@ -67,7 +67,7 @@ defaultproperties
     TracerFrequency=7
 
     // Weapon fire
-    FireInterval=0.2
+    FireInterval=0.147 // 450 rpm
     WeaponFireOffset=2.5 // 8.5
     AltFireInterval=0.055 // 1200 rpm
     AltFireOffset=(X=-65.0,Y=-24.0,Z=-3.0)

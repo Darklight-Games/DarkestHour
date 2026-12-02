@@ -54,7 +54,7 @@ defaultproperties
     HudAltAmmoIcon=Texture'InterfaceArt_tex.dp27_ammo'
 
     // Weapon fire
-    FireInterval=0.12 //500-750 rpm
+    FireInterval=0.094 // 700 rpm
     WeaponFireOffset=65.0
     AltFireOffset=(X=-30.0,Y=-20.0,Z=0.0)
 
