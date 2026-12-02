@@ -124,9 +124,6 @@ var bool bLockJump;
 var bool bMantleDebug;
 var int MantleLoopCount;
 
-// Debug
-var bool bDebugFireRate; // single player flag for logging this player's automatic weapon rates of fire (see DebugFireRate exec)
-
 // Spawning
 var int SpawnPointIndex;
 var int VehiclePoolIndex;
@@ -4094,27 +4091,6 @@ exec function DebugLockWeapons(int Seconds)
 function ServerLockWeapons(int Seconds)
 {
     LockWeapons(Seconds);
-}
-
-// New debug exec to toggle logging of this player's automatic weapon shots & measured rates of fire (single player only).
-// Each round is written to the log & a summary of each full-auto burst is also sent to the player's console.
-exec function DebugFireRate()
-{
-    if (Level.NetMode != NM_Standalone)
-    {
-        return;
-    }
-
-    bDebugFireRate = !bDebugFireRate;
-
-    if (bDebugFireRate)
-    {
-        ClientMessage("Fire rate debugging enabled");
-    }
-    else
-    {
-        ClientMessage("Fire rate debugging disabled");
-    }
 }
 
 // Modified to work in debug mode, as well as in single player
