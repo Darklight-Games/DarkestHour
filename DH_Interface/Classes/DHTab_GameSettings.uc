@@ -491,6 +491,10 @@ function SaveSettings()
             Class'Player'.default.ConfiguredInternetSpeed = NetSpeedValues[NetSpeed];
             Class'Player'.static.StaticSaveConfig();
         }
+
+        // The speed is now saved, so later saves must not treat it as unconfigured or changed.
+        bNetSpeedUnconfigured = false;
+        OriginalNetSpeed = NetSpeed;
     }
 
     // Purge cache
