@@ -411,7 +411,6 @@ simulated function UpdateClip()
 
 simulated function UpdateClipDriver(int Ammo)
 {
-    const CLIP_PER_MAG = 10;
     const CLIP_DRIVER_FRAMES = 11;
 
     local float ClipFrame;

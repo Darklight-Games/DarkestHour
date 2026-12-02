@@ -2661,7 +2661,6 @@ function DrawPlayerNames(Canvas C)
         C.TextSize(PlayerName, TextSize.X, TextSize.Y);
 
         const ELEMENT_MARGIN = 8.0;
-        const CHEVRON_SIZE = 16.0;
         const CHEVRON_HALF_SIZE = 8.0;
         const BADGE_SIZE = 24.0;
         const BADGE_HALF_SIZE = 12.0;

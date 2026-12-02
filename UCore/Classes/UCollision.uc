@@ -22,7 +22,6 @@ private final static function byte ComputeOutCode(float X, float Y, Box Viewport
 {
     local byte Code;
 
-    const CODE_INSIDE = 0;
     const CODE_LEFT = 1;
     const CODE_RIGHT = 2;
     const CODE_BOTTOM = 4;
