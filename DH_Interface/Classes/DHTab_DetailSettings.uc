@@ -293,6 +293,10 @@ function InternalOnChange(GUIComponent Sender)
             case sl_Gamma:
             case sl_Brightness:
             case ch_FullScreen:
+            case ch_UseVSync:
+            case ch_DynamicFogRatio:
+            case nu_MinDesiredFPS:
+            case sl_CorpseStayTime:
                 break;
             default:
                 co_GlobalDetails.SilentSetIndex(MAX_DETAIL_OPTIONS - 1);
