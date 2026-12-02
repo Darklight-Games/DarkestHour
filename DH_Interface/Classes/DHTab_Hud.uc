@@ -124,11 +124,27 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
             ch_ShowCompass.SetComponentValue(bShowCompass, true);
             break;
         case sl_Opacity:
-            fOpacity = (PlayerOwner().myHUD.HudOpacity / 255) * 100;
+            if (PlayerOwner().myHUD != none)
+            {
+                fOpacity = (PlayerOwner().myHUD.HudOpacity / 255) * 100;
+            }
+            else
+            {
+                fOpacity = (Class'DHHud'.default.HudOpacity / 255) * 100;
+            }
+
             sl_Opacity.SetValue(fOpacity);
             break;
         case sl_Scale:
-            fScale = PlayerOwner().myHUD.HudScale * 100;
+            if (PlayerOwner().myHUD != none)
+            {
+                fScale = PlayerOwner().myHUD.HudScale * 100;
+            }
+            else
+            {
+                fScale = Class'DHHud'.default.HudScale * 100;
+            }
+
             sl_Scale.SetValue(fScale);
             break;
         case co_Hints:
