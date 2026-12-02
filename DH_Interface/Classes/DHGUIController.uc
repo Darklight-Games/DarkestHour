@@ -17,6 +17,19 @@ event InitializeController()
     LastGameType = "DH_Engine.DarkestHourGame";
 }
 
+// Stops tooltips from expiring while the mouse is still over their component.
+// Tooltip instances copy their settings from the template in each component's defaultproperties, so changing the class default is not enough.
+// Instead, every existing tooltip object is updated, which covers both the templates and the instances.
+function DisableToolTipExpiration()
+{
+    local GUIToolTip ToolTip;
+
+    foreach AllObjects(Class'GUIToolTip', ToolTip)
+    {
+        ToolTip.ExpirationSeconds = 0.0;
+    }
+}
+
 function bool ShouldSkipResetInput()
 {
     local DHPlayer PC;
@@ -107,6 +120,8 @@ protected event PushMenu(int Index, GUIPage NewMenu, optional string Param1, opt
     NewMenu.HandleParameters(Param1, Param2);
 
     bForceMouseCheck = true;
+
+    DisableToolTipExpiration();
 
     NewMenu.OnOpen();
 }
