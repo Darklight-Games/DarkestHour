@@ -4,8 +4,6 @@
 //==============================================================================
 class DHSpawnPoint_Objective extends DHSpawnPoint;
 
-var DHObjective Objective;
-
 var bool bHasVehicleLocationHints;
 
 replication

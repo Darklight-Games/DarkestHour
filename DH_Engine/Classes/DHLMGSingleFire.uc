@@ -13,9 +13,6 @@ var name BipodDeployFireLoopAnim;
 var name BipodDeployFireEndAnim;
 var name BipodDeployFireLastAnim;
 
-var bool bHasSemiAutoFireRate;
-var float SemiAutoFireRate;
-
 // Modified to handle different bipod firing animations
 function PlayFiring()
 {

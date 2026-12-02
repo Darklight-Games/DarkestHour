@@ -354,9 +354,6 @@ function PostBeginPlay()
         GRI.OverheadOffset = 0;
     }
 
-    GRI.AxisNationID = int(DHLevelInfo.AxisNation);
-    GRI.AlliedNationID = int(DHLevelInfo.AlliedNation);
-
     // Find the location of the map bounds
     foreach AllActors(Class'ROMapBoundsNE', NE)
     {
@@ -4300,7 +4297,6 @@ function UpdateObjectiveSpawns()
 
                 // Setup the properties of the new spawn point.
                 SpawnPoint.SetTeamIndex(Team);
-                SpawnPoint.Objective = Obj;
                 SpawnPoint.InfantryLocationHintTag = Obj.SpawnPointHintTags[Team];
                 SpawnPoint.VehicleLocationHintTag = Obj.VehicleSpawnPointHintTags[Team];
                 SpawnPoint.BuildLocationHintsArrays();

@@ -13,10 +13,7 @@ simulated function Fire(float F);
 simulated event ClientStartFire(int Mode);
 simulated event StopFire(int Mode);
 simulated function bool IsFiring();
-function bool FillAmmo();
-function bool ResupplyAmmo();
 exec simulated function ROManualReload();
-simulated function bool IsBusy(); // not busy in the idle state because we never fire
 simulated function bool ShouldUseFreeAim();
 
 simulated state RaisingWeapon

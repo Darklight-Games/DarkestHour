@@ -7,8 +7,6 @@ class DH_Kz8cmGrW42Attachment extends DHWeaponAttachment;
 
 defaultproperties
 {
-    PA_MortarDeployAnim="deploy_GrW42"
-    WA_MortarDeployAnim="Deploy"
     WA_Idle="Idle"
     WA_Fire="Idle"
     PA_MovementAnims(0)="stand_jogF_GrW42"

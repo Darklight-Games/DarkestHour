@@ -11,7 +11,6 @@ class DH_ObjSatchel extends DHObjective // was ROObjSatchel, but had to extend f
 function DoSpawnPointAction(SpawnPointAction SPA);
 function DoVehiclePoolAction(VehiclePoolAction VPA);
 function DoObjectiveAction(ObjOperationAction OOA);
-function HandleContestedActions(int Team, bool bStarted);
 function HandleGroupActions(int Team);
 function UpdateCompressedCapProgress();
 function DisableCapBarsForThisObj();

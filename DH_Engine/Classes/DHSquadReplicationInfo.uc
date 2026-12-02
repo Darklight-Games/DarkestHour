@@ -2575,7 +2575,6 @@ function DHSquadRallyPoint SpawnRallyPoint(DHPlayer PC)
 
     RP.SetTeamIndex(PC.GetTeamNum());
     RP.SquadIndex = PC.GetSquadIndex();
-    RP.RallyPointIndex = RallyPointIndex;
     RP.SpawnsRemaining = GetSquadRallyPointInitialSpawns(RP);
     RP.InstigatorController = PC;
 

@@ -9,7 +9,6 @@ class DHSignal_Fire extends DHSignal
 defaultproperties
 {
     SignalName="Fire"
-    MenuIconMaterial=Texture'DH_InterfaceArt2_tex.fire'
     WorldIconMaterial=TexOscillator'DH_InterfaceArt2_tex.fire_pulse'
     MyColor=(R=178,G=34,B=34,A=255)
     bIsUnique=true

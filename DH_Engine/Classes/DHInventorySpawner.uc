@@ -31,7 +31,6 @@ var() int UsesMax; // -1 = infinite
 var name CloseAnimation;
 var name ClosedAnimation;
 var name OpenAnimation;
-var name OpenedAnimation;
 
 var() bool bShouldGeneratePickups;
 var() int PickupGenerationRatePerMinute;
@@ -39,7 +38,6 @@ var float NextPickupGenerationTimeSeconds;
 
 var array<Actor> Proxies;
 var class<Actor> ProxyClass;
-var StaticMesh ProxyStaticMesh;
 
 var localized string MenuNoun;
 var localized string MenuNameFormat;
@@ -387,7 +385,6 @@ defaultproperties
     MenuNameFormat="{name} {noun}"
     OpenAnimation="open"
     CloseAnimation="close"
-    OpenedAnimation="opened"
     ClosedAnimation="closed"
     SavedPickupCount=-1
     TeamOwner=TEAM_Neutral

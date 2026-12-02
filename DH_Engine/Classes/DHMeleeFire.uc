@@ -451,16 +451,6 @@ function PlayFireEnd()
     }
 }
 
-function float GetTraceRange()
-{
-    if (Weapon != none && Weapon.bBayonetMounted)
-    {
-        return BayonetTraceRange;
-    }
-
-    return TraceRange;
-}
-
 // Returns the trace range squared for cheaper comparisons
 function float GetTraceRangeSquared()
 {

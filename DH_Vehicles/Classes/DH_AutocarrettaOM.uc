@@ -72,7 +72,6 @@ defaultproperties
     HealthMax=1500.0
     DamagedEffectHealthFireFactor=0.95
     EngineHealth=10
-    DamagedWheelSpeedFactor=0.3
     VehHitpoints(0)=(PointRadius=21.0,PointBone="body",PointOffset=(X=84,Y=0,Z=55),DamageMultiplier=1.0,HitPointType=HP_Engine)
     EngineDamageFromGrenadeModifier=0.125
     DirectHEImpactDamageMult=10.0

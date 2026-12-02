@@ -11,7 +11,6 @@ var name SelectFireEmptyAnim;
 var name SelectFireIronAnim;
 var name SelectFireIronEmptyAnim;
 var name SelectFireBipodIronAnim;
-var name SelectFireBipodIronEmptyAnim;
 
 // Sound effect for the fire selector switch (in case it's not handled by the animation).
 var Sound SelectFireSound;
