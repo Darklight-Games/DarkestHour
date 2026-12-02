@@ -28,17 +28,6 @@ var float IronLoopFireAnimRate; // The rate to play the looped fire animation wh
 var DHHighROFWeaponAttachment HiROFWeaponAttachment; // Cached high ROF weapon attachment that shot info is packed into
 var bool bHasCheckedForHiROFWeaponAttachment; // True once the weapon attachment has been checked for being a high ROF one
 
-// Fire rate debugging (turned on per player with the DebugFireRate exec)
-var int LoggedBurstShotCount; // Rounds fired in the current burst
-var float LoggedLastShotTime; // Game time of the last round fired
-var int LoggedLastShotClockMs; // System clock time of the last round fired (ms since midnight)
-var float LoggedRateStartTime; // Game time of the 2nd round, where rate measurement starts
-var int LoggedRateStartClockMs; // System clock time of the 2nd round (ms since midnight)
-var float LoggedMinInterval; // Shortest gap between rounds (game seconds, from the 3rd round)
-var float LoggedMaxInterval; // Longest gap between rounds (game seconds, from the 3rd round)
-var int LoggedLateShotCount; // Rounds fired later than one FireRate after they were due
-var float LoggedLostTime; // Total lateness discarded by ModeDoFire (game seconds)
-
 // Returns true if this fire mode auto fires using the FireLoop state & a looping ambient fire sound.
 simulated function bool UsesFireLoop()
 {
@@ -138,8 +127,6 @@ simulated function UpdateMagazineDriver()
 event ModeDoFire()
 {
     local ROWeapon W;
-    local int AmmoBefore;
-    local float LateBy;
 
     if (UsesFireLoop())
     {
@@ -153,249 +140,7 @@ event ModeDoFire()
         UpdateMagazineDriver();
     }
 
-    if (!IsFireRateDebugEnabled())
-    {
-        super.ModeDoFire();
-
-        return;
-    }
-
-    AmmoBefore = Weapon.AmmoAmount(ThisModeNum);
-
-    // How much later than its allowed time this shot is. ModeDoFire discards any lateness beyond one FireRate.
-    LateBy = Level.TimeSeconds - (NextFireTime + FireRate);
-
     super.ModeDoFire();
-
-    LogShotFired(AmmoBefore, LateBy);
-}
-
-//==============================================================================
-// Fire rate debugging, turned on with the DebugFireRate exec (single player only).
-//==============================================================================
-
-// Returns true if fire rate debugging is turned on for the instigating player. Single player only.
-function bool IsFireRateDebugEnabled()
-{
-    local DHPlayer PC;
-
-    if (Level.NetMode != NM_Standalone || Weapon == none || Instigator == none)
-    {
-        return false;
-    }
-
-    PC = DHPlayer(Instigator.Controller);
-
-    return PC != none && PC.bDebugFireRate;
-}
-
-// Resets the fire log's burst tracking.
-function ResetFireLog()
-{
-    LoggedBurstShotCount = 0;
-    LoggedMinInterval = 0.0;
-    LoggedMaxInterval = 0.0;
-    LoggedLateShotCount = 0;
-    LoggedLostTime = 0.0;
-}
-
-// Returns the system clock time of the current tick, in milliseconds since midnight.
-function int GetFireLogClockMs()
-{
-    return ((Level.Hour * 60 + Level.Minute) * 60 + Level.Second) * 1000 + Level.Millisecond;
-}
-
-// Formats a float with a fixed number of decimal places (1 or more), e.g. 0.064 with 3 decimals is "0.064".
-function string FormatFireLogFloat(float Value, int Decimals)
-{
-    local int Scale, Scaled, i;
-    local string Sign, Fraction;
-
-    Scale = 1;
-
-    for (i = 0; i < Decimals; ++i)
-    {
-        Scale *= 10;
-    }
-
-    if (Value < 0.0)
-    {
-        Sign = "-";
-        Value = -Value;
-    }
-
-    Scaled = int(Value * Scale + 0.5);
-    Fraction = string(Scaled % Scale);
-
-    while (Len(Fraction) < Decimals)
-    {
-        Fraction = "0" $ Fraction;
-    }
-
-    return Sign $ string(Scaled / Scale) $ "." $ Fraction;
-}
-
-// Logs a shot fired & updates the burst's rate statistics.
-// AmmoBefore is the magazine ammo before ModeDoFire, used to detect whether a round was actually fired.
-// LateBy is how much later than allowed the shot was, in game seconds (lateness above zero is lost time).
-function LogShotFired(int AmmoBefore, float LateBy)
-{
-    local int AmmoAfter, ClockMs;
-    local float Interval;
-
-    AmmoAfter = Weapon.AmmoAmount(ThisModeNum);
-
-    if (AmmoAfter >= AmmoBefore)
-    {
-        return; // no round was fired
-    }
-
-    ClockMs = GetFireLogClockMs();
-
-    // Semi-auto shots are each counted as a burst of one.
-    if (bWaitForRelease)
-    {
-        ResetFireLog();
-    }
-
-    Interval = Level.TimeSeconds - LoggedLastShotTime;
-    LoggedBurstShotCount += AmmoBefore - AmmoAfter;
-
-    // The rate is measured from the 2nd shot, so the 1st shot's tick timing doesn't skew short bursts.
-    if (LoggedBurstShotCount <= 2)
-    {
-        LoggedRateStartTime = Level.TimeSeconds;
-        LoggedRateStartClockMs = ClockMs;
-    }
-    else
-    {
-        if (LoggedMinInterval == 0.0 || Interval < LoggedMinInterval)
-        {
-            LoggedMinInterval = Interval;
-        }
-
-        if (Interval > LoggedMaxInterval)
-        {
-            LoggedMaxInterval = Interval;
-        }
-    }
-
-    if (LoggedBurstShotCount > 1 && LateBy > 0.0)
-    {
-        LoggedLateShotCount++;
-        LoggedLostTime += LateBy;
-    }
-    else
-    {
-        LateBy = 0.0;
-    }
-
-    Log("FireLog:" @ Weapon.ItemName
-        @ "shot" @ LoggedBurstShotCount
-        @ "dt=" $ FormatFireLogFloat(Interval / Level.TimeDilation, 3) $ "s"
-        @ "late=" $ FormatFireLogFloat(LateBy / Level.TimeDilation, 3) $ "s"
-        @ "ammo=" $ AmmoAfter $ "/" $ Weapon.MaxAmmo(ThisModeNum)
-        @ "used=" $ (AmmoBefore - AmmoAfter)
-        @ "loop=" $ IsInState('FireLoop'));
-
-    LoggedLastShotTime = Level.TimeSeconds;
-    LoggedLastShotClockMs = ClockMs;
-}
-
-// Logs a summary of a completed fire loop burst, including measured rates of fire, & sends it to the shooter's console.
-// All times are in real seconds. Rates are measured from the 2nd shot onwards.
-function LogBurstSummary()
-{
-    local string Summary;
-    local int Intervals, ClockDurationMs;
-    local float NominalRpm, WallClockRpm, GameTimeRpm, GameTimeDuration;
-
-    if (LoggedBurstShotCount == 0)
-    {
-        return;
-    }
-
-    // Debugging was turned off during the burst.
-    if (!IsFireRateDebugEnabled())
-    {
-        ResetFireLog();
-
-        return;
-    }
-
-    // Semi-auto shots have no burst to summarise.
-    if (bWaitForRelease)
-    {
-        ResetFireLog();
-
-        return;
-    }
-
-    // Level.TimeSeconds is game time, which runs at TimeDilation times real time.
-    NominalRpm = 60.0 * Level.TimeDilation / FireRate;
-
-    Summary = "FireLog:" @ Weapon.ItemName
-        @ "burst=" $ LoggedBurstShotCount
-        @ "nominal=" $ int(NominalRpm + 0.5) $ "rpm";
-
-    Intervals = LoggedBurstShotCount - 2;
-
-    if (Intervals > 0)
-    {
-        ClockDurationMs = LoggedLastShotClockMs - LoggedRateStartClockMs;
-
-        if (ClockDurationMs < 0)
-        {
-            ClockDurationMs += 86400000; // the system clock passed midnight
-        }
-
-        GameTimeDuration = (LoggedLastShotTime - LoggedRateStartTime) / Level.TimeDilation;
-
-        if (ClockDurationMs > 0)
-        {
-            WallClockRpm = Intervals / (ClockDurationMs / 1000.0) * 60.0;
-
-            Summary = Summary
-                @ "wallclock=" $ int(WallClockRpm + 0.5) $ "rpm"
-                @ "(" $ FormatFireLogFloat((WallClockRpm - NominalRpm) / NominalRpm * 100.0, 1) $ "%)";
-        }
-
-        if (GameTimeDuration > 0.0)
-        {
-            GameTimeRpm = Intervals / GameTimeDuration * 60.0;
-
-            Summary = Summary
-                @ "gametime=" $ int(GameTimeRpm + 0.5) $ "rpm"
-                @ "interval min/avg/max=" $ FormatFireLogFloat(LoggedMinInterval / Level.TimeDilation, 3)
-                $ "/" $ FormatFireLogFloat(GameTimeDuration / Intervals, 3)
-                $ "/" $ FormatFireLogFloat(LoggedMaxInterval / Level.TimeDilation, 3) $ "s";
-        }
-    }
-    else
-    {
-        Summary = Summary @ "(3+ rounds needed to measure rate)";
-    }
-
-    Summary = Summary
-        @ "late=" $ LoggedLateShotCount
-        @ "lost=" $ FormatFireLogFloat(LoggedLostTime / Level.TimeDilation, 3) $ "s"
-        @ "ammo=" $ Weapon.AmmoAmount(ThisModeNum) $ "/" $ Weapon.MaxAmmo(ThisModeNum);
-
-    Log(Summary);
-
-    if (Instigator != none && PlayerController(Instigator.Controller) != none)
-    {
-        PlayerController(Instigator.Controller).ClientMessage(Summary);
-    }
-
-    ResetFireLog();
-}
-
-// Implemented to log the fire rate debug burst summary when a weapon that doesn't use the fire loop stops firing.
-// Weapons using the fire loop log it when leaving the FireLoop state instead.
-function StopFiring()
-{
-    LogBurstSummary();
 }
 
 // New state to handle looping the firing animations & ambient fire sounds as well as firing rounds.
@@ -443,8 +188,6 @@ state FireLoop
         {
             HiROFWeaponAttachment.FlushShot();
         }
-
-        LogBurstSummary();
 
         PlayAmbientSound(none);
 
