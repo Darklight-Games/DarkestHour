@@ -31,7 +31,7 @@ defaultproperties
     BinocPositionIndex=3
     AmmoShellTexture=Texture'DH_FiatL640_tex.breda2065_ammo_icon'
     AmmoShellReloadTexture=Texture'DH_FiatL640_tex.breda2065_ammo_reload'
-    FireImpulse=(X=-5000.0)
+    FireImpulse=(X=-3500.0)
     FPCamPos=(X=0,Y=0,Z=0)
     CameraBone="GUN_CAMERA"
     UnbuttonedPositionIndex=0
