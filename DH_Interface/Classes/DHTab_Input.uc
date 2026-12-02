@@ -73,7 +73,7 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
 
 function ResetClicked()
 {
-    local DHPlayer DHP;
+    local DHPlayer PC;
 
     Class'PlayerInput'.static.ResetConfig("MouseSamplingTime");
     Class'DHPlayer'.static.ResetConfig("DHISTurnSpeedFactor");
@@ -82,14 +82,14 @@ function ResetClicked()
     Class'DHPlayer'.static.ResetConfig("bKeepMovingWhileTyping");
 
     // Resetting the config doesn't affect existing instances, so update the player's immediately.
-    DHP = DHPlayer(PlayerOwner());
+    PC = DHPlayer(PlayerOwner());
 
-    if (DHP != none)
+    if (PC != none)
     {
-        DHP.DHISTurnSpeedFactor = Class'DHPlayer'.default.DHISTurnSpeedFactor;
-        DHP.DHBipodTurnSpeedFactor = Class'DHPlayer'.default.DHBipodTurnSpeedFactor;
-        DHP.DHScopeTurnSpeedFactor = Class'DHPlayer'.default.DHScopeTurnSpeedFactor;
-        DHP.bKeepMovingWhileTyping = Class'DHPlayer'.default.bKeepMovingWhileTyping;
+        PC.DHISTurnSpeedFactor = Class'DHPlayer'.default.DHISTurnSpeedFactor;
+        PC.DHBipodTurnSpeedFactor = Class'DHPlayer'.default.DHBipodTurnSpeedFactor;
+        PC.DHScopeTurnSpeedFactor = Class'DHPlayer'.default.DHScopeTurnSpeedFactor;
+        PC.bKeepMovingWhileTyping = Class'DHPlayer'.default.bKeepMovingWhileTyping;
     }
 
     super.ResetClicked();
