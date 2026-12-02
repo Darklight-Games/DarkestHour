@@ -268,28 +268,28 @@ function SaveSettings()
         if (H.bShowCompass != bShowCompass)
         {
             H.bShowCompass = bShowCompass;
-            PC.ConsoleCommand("set ROEngine.ROHud bShowCompass" @ string(bShowCompass));
+            PlayerOwner().ConsoleCommand("set ROEngine.ROHud bShowCompass" @ string(bShowCompass));
             bSave = true;
         }
 
         if (H.bSimpleColours != bSimpleColours)
         {
             H.bSimpleColours = bSimpleColours;
-            PC.ConsoleCommand("set DH_Engine.DHHud bSimpleColours" @ string(bSimpleColours));
+            PlayerOwner().ConsoleCommand("set DH_Engine.DHHud bSimpleColours" @ string(bSimpleColours));
             bSave = true;
         }
 
         if (H.bShowDeathMessages != bShowDeathMessages)
         {
             H.bShowDeathMessages = bShowDeathMessages;
-            PC.ConsoleCommand("set DH_Engine.DHHud bShowDeathMessages" @ string(bShowDeathMessages));
+            PlayerOwner().ConsoleCommand("set DH_Engine.DHHud bShowDeathMessages" @ string(bShowDeathMessages));
             bSave = true;
         }
 
         if (H.bUseTechnicalAmmoNames != bUseTechnicalAmmoNames)
         {
             H.bUseTechnicalAmmoNames = bUseTechnicalAmmoNames;
-            PC.ConsoleCommand("set DH_Engine.DHHud bUseTechnicalAmmoNames" @ string(bUseTechnicalAmmoNames));
+            PlayerOwner().ConsoleCommand("set DH_Engine.DHHud bUseTechnicalAmmoNames" @ string(bUseTechnicalAmmoNames));
             bSave = true;
         }
 
