@@ -14,7 +14,7 @@ var automated moCheckBox ch_UseNativeItemNames;
 var bool bSimpleColours;
 var bool bShowChatMessages;
 var bool bShowDeathMessages;
-var bool bUseTechnicalAmmoNames, bUseTechnicalAmmoNamesD;
+var bool bUseTechnicalAmmoNames;
 var bool bUseNativeItemNames, bUseNativeItemNamesD;
 
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
@@ -101,7 +101,7 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
             break;
 
         case ch_UseNativeItemNames:
-            if (H != none)
+            if (DHP != none)
             {
                 bUseNativeItemNames = DHP.bUseNativeItemNames;
             }
@@ -109,6 +109,7 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
             {
                 bUseNativeItemNames = Class'DHPlayer'.default.bUseNativeItemNames;
             }
+            bUseNativeItemNamesD = bUseNativeItemNames;
             ch_UseNativeItemNames.SetComponentValue(bUseNativeItemNames, true);
             break;
         case ch_ShowCompass:
@@ -273,13 +274,6 @@ function SaveSettings()
         {
             H.bUseTechnicalAmmoNames = bUseTechnicalAmmoNames;
             PC.ConsoleCommand("set DH_Engine.DHHud bUseTechnicalAmmoNames" @ string(bUseTechnicalAmmoNames));
-            bSave = true;
-        }
-
-        if (PC != none && PC.bUseNativeItemNames != bUseNativeItemNames)
-        {
-            PC.bUseNativeItemNames = bUseNativeItemNames;
-            PC.ConsoleCommand("set DH_Engine.DHPlayer bUseNativeItemNames" @ string(bUseNativeItemNames));
             bSave = true;
         }
 
