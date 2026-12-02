@@ -261,6 +261,12 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
         case co_PurgeCacheDays:
             OriginalPurgeCacheDays = int(PlayerOwner().ConsoleCommand("get Core.System PurgeCacheDays", false));
 
+            // Remove any 'custom days' option left over from a previous load, since the setting may have changed.
+            if (co_PurgeCacheDays.ItemCount() > arraycount(PurgeCacheDaysValues))
+            {
+                co_PurgeCacheDays.RemoveItem(arraycount(PurgeCacheDaysValues));
+            }
+
             // Try to match player's current config file setting to one our our pre-set list values & set the list index to that position
             // But if player has a non-standard setting, the list index ends up being the highest position, which is the 'custom days' option
             // The custom days option doesn't change the player's setting, unless he actively selects another option from the pre-set list
@@ -272,8 +278,8 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
                 }
             }
 
-            // If we didn't find a match, set the text for the extra 'custom days' option in the list, if we haven't already done so (check size of list array)
-            if (i == arraycount(PurgeCacheDaysValues) && co_PurgeCacheDays.ItemCount() < arraycount(PurgeCacheDaysText))
+            // If we didn't find a match, add the extra 'custom days' option to the list.
+            if (i == arraycount(PurgeCacheDaysValues))
             {
                 co_PurgeCacheDays.AddItem(Repl(PurgeCacheDaysText[i], "%NumDays%", OriginalPurgeCacheDays));
             }
