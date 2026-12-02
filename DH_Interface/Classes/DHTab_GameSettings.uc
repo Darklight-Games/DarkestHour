@@ -65,7 +65,8 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
         co_ViewFOV.AddItem(string(ViewFOVSetting) @ DegreesText);
     }
 
-    for (i = 0; i < arraycount(NetSpeedValues); ++i) // deliberately using NetSpeedValues array size, as highest list text is reserved for possible custom value
+    // Deliberately using the NetSpeedValues array size, as the highest list text is reserved for a possible custom value.
+    for (i = 0; i < arraycount(NetSpeedValues); ++i)
     {
         co_Netspeed.AddItem(Repl(NetSpeedText[i], "{0}", NetSpeedValues[i]));
     }
@@ -516,6 +517,7 @@ function SaveSettings()
 
 function ResetClicked()
 {
+    local PlayerController PC;
     local DHPlayer DHP;
     local int i;
 
@@ -530,9 +532,12 @@ function ResetClicked()
     Class'DHPlayer'.static.ResetConfig("bIsIncognito");
     Class'PlayerController'.static.ResetConfig("bDynamicNetSpeed");
     Class'Player'.static.ResetConfig("ConfiguredInternetSpeed");
-    PlayerOwner().ConsoleCommand("set Core.System PurgeCacheDays" @ PurgeCacheDaysValues[0]);
 
-    DHP = DHPlayer(PlayerOwner());
+    PC = PlayerOwner();
+
+    PC.ConsoleCommand("set Core.System PurgeCacheDays" @ PurgeCacheDaysValues[0]);
+
+    DHP = DHPlayer(PC);
 
     // Added so the reset values for the these properties actually get reset immediately if reset in game
     // Before they didn't take effect until the player had exited the game
@@ -547,13 +552,13 @@ function ResetClicked()
     }
 
     // The net speed options are loaded from the live objects, so update those as well.
-    if (PlayerOwner() != none)
+    if (PC != none)
     {
-        PlayerOwner().bDynamicNetSpeed = Class'PlayerController'.default.bDynamicNetSpeed;
+        PC.bDynamicNetSpeed = Class'PlayerController'.default.bDynamicNetSpeed;
 
-        if (PlayerOwner().Player != none)
+        if (PC.Player != none)
         {
-            PlayerOwner().Player.ConfiguredInternetSpeed = Class'Player'.default.ConfiguredInternetSpeed;
+            PC.Player.ConfiguredInternetSpeed = Class'Player'.default.ConfiguredInternetSpeed;
         }
     }
 
