@@ -73,11 +73,24 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
 
 function ResetClicked()
 {
+    local DHPlayer PC;
+
     Class'PlayerInput'.static.ResetConfig("MouseSamplingTime");
     Class'DHPlayer'.static.ResetConfig("DHISTurnSpeedFactor");
     Class'DHPlayer'.static.ResetConfig("DHBipodTurnSpeedFactor");
     Class'DHPlayer'.static.ResetConfig("DHScopeTurnSpeedFactor");
     Class'DHPlayer'.static.ResetConfig("bKeepMovingWhileTyping");
+
+    // Resetting the config doesn't affect existing instances, so update the player's immediately.
+    PC = DHPlayer(PlayerOwner());
+
+    if (PC != none)
+    {
+        PC.DHISTurnSpeedFactor = Class'DHPlayer'.default.DHISTurnSpeedFactor;
+        PC.DHBipodTurnSpeedFactor = Class'DHPlayer'.default.DHBipodTurnSpeedFactor;
+        PC.DHScopeTurnSpeedFactor = Class'DHPlayer'.default.DHScopeTurnSpeedFactor;
+        PC.bKeepMovingWhileTyping = Class'DHPlayer'.default.bKeepMovingWhileTyping;
+    }
 
     super.ResetClicked();
 }
@@ -95,46 +108,6 @@ function OnInputChange(GUIComponent Sender)
         SampleRateString = Left(SampleRateString, InStr(SampleRateString, "."));
         SampleRateString = "0.00" $ SampleRateString;
         PC.ConsoleCommand("set Engine.PlayerInput MouseSamplingTime" @ SampleRateString);
-    }
-    else if (Sender == fl_IronSightFactor)
-    {
-        PC.ConsoleCommand("set DH_Engine.DHPlayer DHISTurnSpeedFactor" @ fl_IronSightFactor.GetValue());
-
-        if (DHPlayer(PC) != none)
-        {
-            DHPlayer(PC).DHISTurnSpeedFactor = fl_IronSightFactor.GetValue();
-            DHPlayer(PC).SaveConfig();
-        }
-    }
-    else if (Sender == fl_BipodFactor)
-    {
-        PC.ConsoleCommand("set DH_Engine.DHPlayer DHBipodTurnSpeedFactor" @ fl_BipodFactor.GetValue());
-
-        if (DHPlayer(PC) != none)
-        {
-            DHPlayer(PC).DHBipodTurnSpeedFactor = fl_BipodFactor.GetValue();
-            DHPlayer(PC).SaveConfig();
-        }
-    }
-    else if (Sender == fl_ScopedFactor)
-    {
-        PC.ConsoleCommand("set DH_Engine.DHPlayer DHScopeTurnSpeedFactor" @ fl_ScopedFactor.GetValue());
-
-        if (DHPlayer(PC) != none)
-        {
-            DHPlayer(PC).DHScopeTurnSpeedFactor = fl_ScopedFactor.GetValue();
-            DHPlayer(PC).SaveConfig();
-        }
-    }
-    else if (Sender == ch_KeepMovingWhileTyping)
-    {
-        PC.ConsoleCommand("set DH_Engine.DHPlayer KeepMovingWhileTyping" @ ch_KeepMovingWhileTyping.IsChecked());
-
-        if (DHPlayer(PC) != none)
-        {
-            DHPlayer(PC).bKeepMovingWhileTyping = ch_KeepMovingWhileTyping.IsChecked();
-            DHPlayer(PC).SaveConfig();
-        }
     }
 }
 
@@ -174,6 +147,22 @@ function SaveSettings()
             Class'DHPlayer'.default.bKeepMovingWhileTyping = bKeepMovingWhileTyping;
             bPlayerSave = true;
         }
+    }
+
+    // The set command updates every instance of the class and saves the config.
+    if (fl_IronSightFactor.GetValue() != Class'DHPlayer'.default.DHISTurnSpeedFactor)
+    {
+        PC.ConsoleCommand("set DH_Engine.DHPlayer DHISTurnSpeedFactor" @ fl_IronSightFactor.GetValue());
+    }
+
+    if (fl_BipodFactor.GetValue() != Class'DHPlayer'.default.DHBipodTurnSpeedFactor)
+    {
+        PC.ConsoleCommand("set DH_Engine.DHPlayer DHBipodTurnSpeedFactor" @ fl_BipodFactor.GetValue());
+    }
+
+    if (fl_ScopedFactor.GetValue() != Class'DHPlayer'.default.DHScopeTurnSpeedFactor)
+    {
+        PC.ConsoleCommand("set DH_Engine.DHPlayer DHScopeTurnSpeedFactor" @ fl_ScopedFactor.GetValue());
     }
 
     if (bool(PC.ConsoleCommand("get ini:Engine.Engine.ViewportManager UseJoystick")) != bJoystick)
@@ -269,7 +258,7 @@ function SaveSettings()
 
     if (bPlayerSave)
     {
-        Class'Player'.static.StaticSaveConfig();
+        Class'DHPlayer'.static.StaticSaveConfig();
     }
 
     if (bInputSave)
@@ -519,7 +508,7 @@ defaultproperties
         WinWidth=0.421875
         WinHeight=0.045352
         TabOrder=11
-        OnChange=OnInputChange
+        OnChange=DHTab_Input.InternalOnChange
         OnLoadIni=InternalOnLoadINI
     End Object
     fl_IronSightFactor=InputIronSightFactor
@@ -538,7 +527,7 @@ defaultproperties
         WinWidth=0.421875
         WinHeight=0.045352
         TabOrder=12
-        OnChange=OnInputChange
+        OnChange=DHTab_Input.InternalOnChange
         OnLoadIni=InternalOnLoadINI
     End Object
     fl_BipodFactor=InputIronSightBipodFactor
@@ -557,7 +546,7 @@ defaultproperties
         WinWidth=0.421875
         WinHeight=0.045352
         TabOrder=13
-        OnChange=OnInputChange
+        OnChange=DHTab_Input.InternalOnChange
         OnLoadIni=InternalOnLoadINI
     End Object
     fl_ScopedFactor=InputScopedFactor

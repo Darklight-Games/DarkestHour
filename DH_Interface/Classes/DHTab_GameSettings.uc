@@ -5,6 +5,9 @@
 
 class DHTab_GameSettings extends Settings_Tabs;
 
+const UNCONFIGURED_NET_SPEED = 9636; // Engine default for ConfiguredInternetSpeed, meaning the player has never chosen one.
+const RECOMMENDED_NET_SPEED_INDEX = 3; // Index into NetSpeedValues of the 'Recommended' option.
+
 var automated GUISectionBackground i_BG1, i_BG2, i_BG3;
 
 var automated DHmoEditBox ed_PlayerName;
@@ -18,16 +21,16 @@ var automated DHGUIButton b_CopyPlayerROID; // button to copy player's ROID to c
 var automated DHmoCheckBox ch_DynamicNetSpeed;
 var automated DHmoComboBox co_Netspeed, co_PurgeCacheDays, co_AutomaticVehicleAlerts;
 
+var bool bNetSpeedUnconfigured; // true if the net speed was never configured, so the recommended one is saved even if left alone
 var int OriginalNetSpeed, OriginalPurgeCacheDays; // save initial values so can tell later if they have changed & need to be saved
 var int PurgeCacheDaysValues[3]; // deliberately one less than PurgeCacheDaysText array size, as highest text in list is for possible custom value
 
-var localized string UserDefinedNetSpeedText;
 var localized string PurgeCacheDaysText[4];
 var localized string IDText, NoROIDText;
 var localized string DegreesText;
 
 var localized string NetSpeedText[7];
-var int NetSpeedValues[7];
+var int NetSpeedValues[6]; // deliberately one less than NetSpeedText array size, as highest text in list is for possible user defined value
 
 var localized string AutomaticVehicleAlertsText[3];
 
@@ -62,7 +65,8 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
         co_ViewFOV.AddItem(string(ViewFOVSetting) @ DegreesText);
     }
 
-    for (i = 0; i < arraycount(NetSpeedText); ++i)
+    // Deliberately using the NetSpeedValues array size, as the highest list text is reserved for a possible custom value.
+    for (i = 0; i < arraycount(NetSpeedValues); ++i)
     {
         co_Netspeed.AddItem(Repl(NetSpeedText[i], "{0}", NetSpeedValues[i]));
     }
@@ -232,29 +236,49 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
                 i = Class'Player'.default.ConfiguredInternetSpeed;
             }
 
-            // Remove the NetSpeed User Defined value (last value), we will add it back only if it is actually defined by the user
-            co_Netspeed.RemoveItem(arraycount(NetSpeedText) - 1);
+            // If the player has never configured a speed, start them on the recommended one.
+            bNetSpeedUnconfigured = i == UNCONFIGURED_NET_SPEED;
 
-            // Select the setting based on the NetSpeed value
+            if (bNetSpeedUnconfigured)
+            {
+                i = NetSpeedValues[RECOMMENDED_NET_SPEED_INDEX];
+            }
+
+            // Remove any 'user defined' option left over from a previous load, since its speed may have changed.
+            if (co_Netspeed.ItemCount() > arraycount(NetSpeedValues))
+            {
+                co_Netspeed.RemoveItem(arraycount(NetSpeedValues));
+            }
+
+            // Try to match the configured speed to one of the pre-set list values & set the list index to that position.
+            // If the player has a non-standard speed, the index ends up being the highest position, which is the 'user defined' option.
             for (j = 0; j < arraycount(NetSpeedValues); ++j)
             {
                 if (i == NetSpeedValues[j])
                 {
-                    if (j == arraycount(NetSpeedValues) - 1)
-                    {
-                        co_Netspeed.AddItem(Repl(default.NetSpeedText[arraycount(NetSpeedText) - 1], "%NetSpeed%", i));
-                    }
-
-                    OriginalNetSpeed = j;
+                    break;
                 }
             }
 
+            // If we didn't find a match, add the extra 'user defined' option to the list.
+            if (j == arraycount(NetSpeedValues))
+            {
+                co_Netspeed.AddItem(Repl(NetSpeedText[j], "%NetSpeed%", i));
+            }
+
+            OriginalNetSpeed = j;
             co_Netspeed.SetIndex(OriginalNetSpeed);
             break;
 
         // Purge cache
         case co_PurgeCacheDays:
             OriginalPurgeCacheDays = int(PlayerOwner().ConsoleCommand("get Core.System PurgeCacheDays", false));
+
+            // Remove any 'custom days' option left over from a previous load, since the setting may have changed.
+            if (co_PurgeCacheDays.ItemCount() > arraycount(PurgeCacheDaysValues))
+            {
+                co_PurgeCacheDays.RemoveItem(arraycount(PurgeCacheDaysValues));
+            }
 
             // Try to match player's current config file setting to one our our pre-set list values & set the list index to that position
             // But if player has a non-standard setting, the list index ends up being the highest position, which is the 'custom days' option
@@ -267,8 +291,8 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
                 }
             }
 
-            // If we didn't find a match, set the text for the extra 'custom days' option in the list, if we haven't already done so (check size of list array)
-            if (i == arraycount(PurgeCacheDaysValues) && co_PurgeCacheDays.ItemCount() < arraycount(PurgeCacheDaysText))
+            // If we didn't find a match, add the extra 'custom days' option to the list.
+            if (i == arraycount(PurgeCacheDaysValues))
             {
                 co_PurgeCacheDays.AddItem(Repl(PurgeCacheDaysText[i], "%NumDays%", OriginalPurgeCacheDays));
             }
@@ -454,7 +478,8 @@ function SaveSettings()
         bSaveConfig = true;
     }
 
-    if (NetSpeed != OriginalNetSpeed || Class'Player'.default.ConfiguredInternetSpeed == 9636)
+    // No change if the list index remains in the highest position, which is the 'user defined' option.
+    if (NetSpeed < arraycount(NetSpeedValues) && (NetSpeed != OriginalNetSpeed || bNetSpeedUnconfigured))
     {
         if (PC.Player != none)
         {
@@ -467,6 +492,10 @@ function SaveSettings()
             Class'Player'.default.ConfiguredInternetSpeed = NetSpeedValues[NetSpeed];
             Class'Player'.static.StaticSaveConfig();
         }
+
+        // The speed is now saved, so later saves must not treat it as unconfigured or changed.
+        bNetSpeedUnconfigured = false;
+        OriginalNetSpeed = NetSpeed;
     }
 
     // Purge cache
@@ -488,6 +517,7 @@ function SaveSettings()
 
 function ResetClicked()
 {
+    local PlayerController PC;
     local DHPlayer DHP;
     local int i;
 
@@ -502,9 +532,12 @@ function ResetClicked()
     Class'DHPlayer'.static.ResetConfig("bIsIncognito");
     Class'PlayerController'.static.ResetConfig("bDynamicNetSpeed");
     Class'Player'.static.ResetConfig("ConfiguredInternetSpeed");
-    PlayerOwner().ConsoleCommand("set Core.System PurgeCacheDays" @ PurgeCacheDaysValues[0]);
 
-    DHP = DHPlayer(PlayerOwner());
+    PC = PlayerOwner();
+
+    PC.ConsoleCommand("set Core.System PurgeCacheDays" @ PurgeCacheDaysValues[0]);
+
+    DHP = DHPlayer(PC);
 
     // Added so the reset values for the these properties actually get reset immediately if reset in game
     // Before they didn't take effect until the player had exited the game
@@ -516,6 +549,17 @@ function ResetClicked()
         DHP.bLockTankOnEntry = Class'DHPlayer'.default.bLockTankOnEntry;
         DHP.AutomaticVehicleAlerts = Class'DHPlayer'.default.AutomaticVehicleAlerts;
         DHP.bIsIncognito = Class'DHPlayer'.default.bIsIncognito;
+    }
+
+    // The net speed options are loaded from the live objects, so update those as well.
+    if (PC != none)
+    {
+        PC.bDynamicNetSpeed = Class'PlayerController'.default.bDynamicNetSpeed;
+
+        if (PC.Player != none)
+        {
+            PC.Player.ConfiguredInternetSpeed = Class'Player'.default.ConfiguredInternetSpeed;
+        }
     }
 
     for (i = 0; i < Components.Length; ++i)
@@ -545,7 +589,6 @@ defaultproperties
     NetSpeedValues(3)=20000
     NetSpeedValues(4)=30000
     NetSpeedValues(5)=50000
-    NetSpeedValues(6)=0
 
     NetSpeedText(0)="Lowest ({0})"
     NetSpeedText(1)="Low ({0})"

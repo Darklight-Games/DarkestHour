@@ -21,6 +21,10 @@ var bool bIsUpdatingGameDetails; // When true, we are in the process of updating
 
 var localized string NoneText;
 
+const DEFAULT_DECAL_INDEX = 2;
+
+var float DecalStayScales[6]; // The decal stay scale of each option in the decal combo box.
+
 function SetupPositions()
 {
     super.SetupPositions();
@@ -108,6 +112,7 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
     local PlayerController PC;
     local string TempStr;
     local bool bPlayerShadows, bBlobShadows;
+    local int i;
 
     PC = PlayerOwner();
 
@@ -234,33 +239,24 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
     switch (Sender)
     {
         case co_Decal:
-            switch (Class'LevelInfo'.default.DecalStayScale)
+            // Find the option matching the configured scale, falling back to the default option.
+            for (i = 0; i < arraycount(DecalStayScales); ++i)
             {
-                case 0.0:
-                    iDecal = 0;
+                if (Class'LevelInfo'.default.DecalStayScale == DecalStayScales[i])
+                {
                     break;
-                case 1.0:
-                    iDecal = 1;
-                    break;
-                case 2.0:
-                    iDecal = 2;
-                    break;
-                case 4.0:
-                    iDecal = 3;
-                    break;
-                case 8.0:
-                    iDecal = 4;
-                    break;
-                case 16.0:
-                    iDecal = 5;
-                    break;
-                default:
-                    iDecal = 2;
-                    break;
+                }
             }
 
+            if (i == arraycount(DecalStayScales))
+            {
+                i = DEFAULT_DECAL_INDEX;
+            }
+
+            // iDecal holds the decal stay scale rather than the option index, just like it does when changed and saved.
+            iDecal = DecalStayScales[i];
             iDecalD = iDecal;
-            co_Decal.SilentSetIndex(iDecal);
+            co_Decal.SilentSetIndex(i);
             break;
 
         case co_RenderDevice:
@@ -274,6 +270,28 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
 
             break;
     }
+}
+
+// Resets the DH-specific display options, which the parent class does not know about.
+function ResetClicked()
+{
+    local DHPlayer DHP;
+
+    Class'DHPlayer'.static.ResetConfig("CorpseStayTime");
+    Class'DHPlayer'.static.ResetConfig("bDynamicFogRatio");
+    Class'DHPlayer'.static.ResetConfig("MinDesiredFPS");
+
+    // Resetting the config doesn't affect existing instances, so update the player's immediately.
+    DHP = DHPlayer(PlayerOwner());
+
+    if (DHP != none)
+    {
+        DHP.CorpseStayTime = Class'DHPlayer'.default.CorpseStayTime;
+        DHP.bDynamicFogRatio = Class'DHPlayer'.default.bDynamicFogRatio;
+        DHP.MinDesiredFPS = Class'DHPlayer'.default.MinDesiredFPS;
+    }
+
+    super.ResetClicked();
 }
 
 function InternalOnChange(GUIComponent Sender)
@@ -293,6 +311,10 @@ function InternalOnChange(GUIComponent Sender)
             case sl_Gamma:
             case sl_Brightness:
             case ch_FullScreen:
+            case ch_UseVSync:
+            case ch_DynamicFogRatio:
+            case nu_MinDesiredFPS:
+            case sl_CorpseStayTime:
                 break;
             default:
                 co_GlobalDetails.SilentSetIndex(MAX_DETAIL_OPTIONS - 1);
@@ -340,27 +362,13 @@ function InternalOnChange(GUIComponent Sender)
             break;
 
         case co_Decal:
-            switch (co_Decal.GetIndex())
+            i = co_Decal.GetIndex();
+
+            if (i >= 0 && i < arraycount(DecalStayScales))
             {
-                case 0:
-                    iDecal = 0.0;
-                    break;
-                case 1:
-                    iDecal = 1.0;
-                    break;
-                case 2:
-                    iDecal = 2.0;
-                    break;
-                case 3:
-                    iDecal = 4.0;
-                    break;
-                case 4:
-                    iDecal = 8.0;
-                    break;
-                case 5:
-                    iDecal = 16.0;
-                    break;
+                iDecal = DecalStayScales[i];
             }
+
             break;
 
         case sl_CorpseStayTime:
@@ -832,6 +840,13 @@ function bool RenderDeviceClick(byte Btn)
 defaultproperties
 {
     PerformanceWarningMenu="DH_Interface.DHPerformanceWarning"
+
+    DecalStayScales(0)=0.0
+    DecalStayScales(1)=1.0
+    DecalStayScales(2)=2.0
+    DecalStayScales(3)=4.0
+    DecalStayScales(4)=8.0
+    DecalStayScales(5)=16.0
     DisplayPromptMenu="DH_Interface.DHVideoChangePrompt"
 
     RelaunchQuestion="The graphics mode has been successfully changed.  However, it will not take effect until the next time the game is started.  Would you like to restart the game right now?"
