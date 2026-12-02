@@ -36,28 +36,24 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
     }
 }
 
-function InternalOnChange(GUIComponent Sender)
-{
-    super.InternalOnChange(Sender);
-
-    switch (Sender)
-    {
-        case nu_AudioChannels:
-            NumberOfChannels = nu_AudioChannels.GetValue();
-            PlayerOwner().ConsoleCommand("set ini:Engine.Engine.AudioDevice Channels" @ NumberOfChannels);
-            // PlayerOwner().ConsoleCommand("SetMusicVolume"@fMusic);
-            break;
-    }
-}
-
 function SaveSettings()
 {
-    if (NumberOfChannels != nu_AudioChannels.GetValue())
-    {
-        PlayerOwner().ConsoleCommand("set ini:Engine.Engine.AudioDevice Channels" @ NumberOfChannels);
-    }
+    local int Channels;
 
     super.SaveSettings();
+
+    Channels = nu_AudioChannels.GetValue();
+
+    if (Channels == NumberOfChannels)
+    {
+        return;
+    }
+
+    NumberOfChannels = Channels;
+
+    // The audio device only reads the channel count when it is initialized, so it needs to be restarted.
+    PlayerOwner().ConsoleCommand("set ini:Engine.Engine.AudioDevice Channels" @ NumberOfChannels);
+    PlayerOwner().ConsoleCommand("SOUND_REBOOT");
 }
 
 defaultproperties
@@ -372,7 +368,6 @@ defaultproperties
         ComponentJustification=TXTA_Left
         Hint="Number of sound channels the game can use at once"
         OnLoadINI=DHTab_AudioSettings.InternalOnLoadINI
-        OnChange=DHTab_AudioSettings.InternalOnChange
         INIOption="@Internal"
         bAutoSizeCaption=true
         TabOrder=29
