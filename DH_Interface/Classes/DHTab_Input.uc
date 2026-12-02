@@ -112,32 +112,14 @@ function OnInputChange(GUIComponent Sender)
     else if (Sender == fl_IronSightFactor)
     {
         PC.ConsoleCommand("set DH_Engine.DHPlayer DHISTurnSpeedFactor" @ fl_IronSightFactor.GetValue());
-
-        if (DHPlayer(PC) != none)
-        {
-            DHPlayer(PC).DHISTurnSpeedFactor = fl_IronSightFactor.GetValue();
-            DHPlayer(PC).SaveConfig();
-        }
     }
     else if (Sender == fl_BipodFactor)
     {
         PC.ConsoleCommand("set DH_Engine.DHPlayer DHBipodTurnSpeedFactor" @ fl_BipodFactor.GetValue());
-
-        if (DHPlayer(PC) != none)
-        {
-            DHPlayer(PC).DHBipodTurnSpeedFactor = fl_BipodFactor.GetValue();
-            DHPlayer(PC).SaveConfig();
-        }
     }
     else if (Sender == fl_ScopedFactor)
     {
         PC.ConsoleCommand("set DH_Engine.DHPlayer DHScopeTurnSpeedFactor" @ fl_ScopedFactor.GetValue());
-
-        if (DHPlayer(PC) != none)
-        {
-            DHPlayer(PC).DHScopeTurnSpeedFactor = fl_ScopedFactor.GetValue();
-            DHPlayer(PC).SaveConfig();
-        }
     }
 }
 
