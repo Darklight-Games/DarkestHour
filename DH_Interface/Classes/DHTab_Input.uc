@@ -126,16 +126,6 @@ function OnInputChange(GUIComponent Sender)
             DHPlayer(PC).SaveConfig();
         }
     }
-    else if (Sender == ch_KeepMovingWhileTyping)
-    {
-        PC.ConsoleCommand("set DH_Engine.DHPlayer KeepMovingWhileTyping" @ ch_KeepMovingWhileTyping.IsChecked());
-
-        if (DHPlayer(PC) != none)
-        {
-            DHPlayer(PC).bKeepMovingWhileTyping = ch_KeepMovingWhileTyping.IsChecked();
-            DHPlayer(PC).SaveConfig();
-        }
-    }
 }
 
 // Override to fix Epic Games setting save bug
@@ -269,7 +259,7 @@ function SaveSettings()
 
     if (bPlayerSave)
     {
-        Class'Player'.static.StaticSaveConfig();
+        Class'DHPlayer'.static.StaticSaveConfig();
     }
 
     if (bInputSave)
