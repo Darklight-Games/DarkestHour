@@ -5044,6 +5044,8 @@ simulated function ClientMantleFail()
 
 simulated state Mantling
 {
+    simulated function bool AllowSprint();
+
     simulated function Timer()
     {
         if (bMantleDebug)
@@ -5118,8 +5120,6 @@ simulated state Mantling
             }
         }
     }
-
-    simulated function bool WeaponAllowSprint();
 }
 
 simulated function MantleLowerWeapon()
