@@ -226,6 +226,17 @@ function InternalOnChange(GUIComponent Sender)
     }
 }
 
+// Returns true if the profile at the given index has the same number of keys as commands.
+function bool IsProfileValid(int Index)
+{
+    if (Index < 0 || Index >= CONTROL_PROFILE_AMOUNT)
+    {
+        return false;
+    }
+
+    return ControlProfileKeys[Index].Keys.Length == ControlProfileCommands[Index].Cmds.Length;
+}
+
 function SetUpProfileControls(int Index)
 {
     local int i;
@@ -239,16 +250,16 @@ function SetUpProfileControls(int Index)
     // Always rebuild & set common controls (defaults)
     if (Controller != none)
     {
-        Controller.ResetKeyboard(); // UT/RO defaults (not DH defaults!)
-
-        // Integrity check
-        if (ControlProfileKeys[Index].Keys.Length != ControlProfileCommands[Index].Cmds.Length)
+        // Integrity check. This must happen before the keyboard is reset, otherwise a bad profile leaves the player with no bindings.
+        if (!IsProfileValid(0) || !IsProfileValid(1) || !IsProfileValid(Index))
         {
             Warn(
                 "A control profile doesn't have the same number of keys as commands, exiting control profile setup!!!"
                 );
             return;
         }
+
+        Controller.ResetKeyboard(); // UT/RO defaults (not DH defaults!)
 
         // DH Basic Defaults (always apply)
         for (i = 0; i < ControlProfileKeys[0].Keys.Length; ++i)
