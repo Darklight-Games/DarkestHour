@@ -21,13 +21,12 @@ var automated DHmoComboBox co_Netspeed, co_PurgeCacheDays, co_AutomaticVehicleAl
 var int OriginalNetSpeed, OriginalPurgeCacheDays; // save initial values so can tell later if they have changed & need to be saved
 var int PurgeCacheDaysValues[3]; // deliberately one less than PurgeCacheDaysText array size, as highest text in list is for possible custom value
 
-var localized string UserDefinedNetSpeedText;
 var localized string PurgeCacheDaysText[4];
 var localized string IDText, NoROIDText;
 var localized string DegreesText;
 
 var localized string NetSpeedText[7];
-var int NetSpeedValues[7];
+var int NetSpeedValues[6]; // deliberately one less than NetSpeedText array size, as highest text in list is for possible user defined value
 
 var localized string AutomaticVehicleAlertsText[3];
 
@@ -62,7 +61,7 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
         co_ViewFOV.AddItem(string(ViewFOVSetting) @ DegreesText);
     }
 
-    for (i = 0; i < arraycount(NetSpeedText); ++i)
+    for (i = 0; i < arraycount(NetSpeedValues); ++i) // deliberately using NetSpeedValues array size, as highest list text is reserved for possible custom value
     {
         co_Netspeed.AddItem(Repl(NetSpeedText[i], "{0}", NetSpeedValues[i]));
     }
@@ -232,23 +231,29 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
                 i = Class'Player'.default.ConfiguredInternetSpeed;
             }
 
-            // Remove the NetSpeed User Defined value (last value), we will add it back only if it is actually defined by the user
-            co_Netspeed.RemoveItem(arraycount(NetSpeedText) - 1);
+            // Remove any 'user defined' option left over from a previous load, since its speed may have changed.
+            if (co_Netspeed.ItemCount() > arraycount(NetSpeedValues))
+            {
+                co_Netspeed.RemoveItem(arraycount(NetSpeedValues));
+            }
 
-            // Select the setting based on the NetSpeed value
+            // Try to match the configured speed to one of the pre-set list values & set the list index to that position.
+            // If the player has a non-standard speed, the index ends up being the highest position, which is the 'user defined' option.
             for (j = 0; j < arraycount(NetSpeedValues); ++j)
             {
                 if (i == NetSpeedValues[j])
                 {
-                    if (j == arraycount(NetSpeedValues) - 1)
-                    {
-                        co_Netspeed.AddItem(Repl(default.NetSpeedText[arraycount(NetSpeedText) - 1], "%NetSpeed%", i));
-                    }
-
-                    OriginalNetSpeed = j;
+                    break;
                 }
             }
 
+            // If we didn't find a match, add the extra 'user defined' option to the list.
+            if (j == arraycount(NetSpeedValues))
+            {
+                co_Netspeed.AddItem(Repl(NetSpeedText[j], "%NetSpeed%", i));
+            }
+
+            OriginalNetSpeed = j;
             co_Netspeed.SetIndex(OriginalNetSpeed);
             break;
 
@@ -454,7 +459,9 @@ function SaveSettings()
         bSaveConfig = true;
     }
 
-    if (NetSpeed != OriginalNetSpeed || Class'Player'.default.ConfiguredInternetSpeed == 9636)
+    // No change if the list index remains in the highest position, which is the 'user defined' option.
+    if (NetSpeed < arraycount(NetSpeedValues)
+        && (NetSpeed != OriginalNetSpeed || Class'Player'.default.ConfiguredInternetSpeed == 9636))
     {
         if (PC.Player != none)
         {
@@ -545,7 +552,6 @@ defaultproperties
     NetSpeedValues(3)=20000
     NetSpeedValues(4)=30000
     NetSpeedValues(5)=50000
-    NetSpeedValues(6)=0
 
     NetSpeedText(0)="Lowest ({0})"
     NetSpeedText(1)="Low ({0})"
