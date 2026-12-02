@@ -331,6 +331,7 @@ function ResetClicked()
         DHP.bUseNativeRoleNames = Class'DHPlayer'.default.bUseNativeRoleNames;
         DHP.bUseNativeItemNames = Class'DHPlayer'.default.bUseNativeItemNames;
         DHP.bShowHints = Class'DHPlayer'.default.bShowHints;
+        DHP.UpdateHintManagement(DHP.bShowHints);
 
         H = DHHud(DHP.myHUD);
     }
