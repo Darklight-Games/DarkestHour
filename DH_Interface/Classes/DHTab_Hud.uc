@@ -292,6 +292,50 @@ function SaveSettings()
     }
 }
 
+// Resets the DH-specific HUD options, which the parent class does not know about.
+function ResetClicked()
+{
+    local DHPlayer DHP;
+    local DHHud H;
+    local ROHud ROH;
+
+    Class'DHHud'.static.ResetConfig("bSimpleColours");
+    Class'DHHud'.static.ResetConfig("bShowDeathMessages");
+    Class'DHHud'.static.ResetConfig("bUseTechnicalAmmoNames");
+    Class'ROHud'.static.ResetConfig("bShowCompass");
+    Class'DHPlayer'.static.ResetConfig("bUseNativeRoleNames");
+    Class'DHPlayer'.static.ResetConfig("bUseNativeItemNames");
+    Class'DHPlayer'.static.ResetConfig("bShowHints");
+
+    // Resetting the config doesn't affect existing instances, which the options are loaded from, so update them here.
+    DHP = DHPlayer(PlayerOwner());
+
+    if (DHP != none)
+    {
+        DHP.bUseNativeRoleNames = Class'DHPlayer'.default.bUseNativeRoleNames;
+        DHP.bUseNativeItemNames = Class'DHPlayer'.default.bUseNativeItemNames;
+        DHP.bShowHints = Class'DHPlayer'.default.bShowHints;
+
+        H = DHHud(DHP.myHUD);
+    }
+
+    if (H != none)
+    {
+        H.bSimpleColours = Class'DHHud'.default.bSimpleColours;
+        H.bShowDeathMessages = Class'DHHud'.default.bShowDeathMessages;
+        H.bUseTechnicalAmmoNames = Class'DHHud'.default.bUseTechnicalAmmoNames;
+    }
+
+    ROH = ROHud(PlayerOwner().myHUD);
+
+    if (ROH != none)
+    {
+        ROH.bShowCompass = Class'ROHud'.default.bShowCompass;
+    }
+
+    super.ResetClicked();
+}
+
 function InternalOnChange(GUIComponent Sender)
 {
     switch (Sender)

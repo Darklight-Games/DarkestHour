@@ -276,6 +276,28 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
     }
 }
 
+// Resets the DH-specific display options, which the parent class does not know about.
+function ResetClicked()
+{
+    local DHPlayer DHP;
+
+    Class'DHPlayer'.static.ResetConfig("CorpseStayTime");
+    Class'DHPlayer'.static.ResetConfig("bDynamicFogRatio");
+    Class'DHPlayer'.static.ResetConfig("MinDesiredFPS");
+
+    // Resetting the config doesn't affect existing instances, so update the player's immediately.
+    DHP = DHPlayer(PlayerOwner());
+
+    if (DHP != none)
+    {
+        DHP.CorpseStayTime = Class'DHPlayer'.default.CorpseStayTime;
+        DHP.bDynamicFogRatio = Class'DHPlayer'.default.bDynamicFogRatio;
+        DHP.MinDesiredFPS = Class'DHPlayer'.default.MinDesiredFPS;
+    }
+
+    super.ResetClicked();
+}
+
 function InternalOnChange(GUIComponent Sender)
 {
     local bool bGoingUp;

@@ -531,6 +531,17 @@ function ResetClicked()
         DHP.bIsIncognito = Class'DHPlayer'.default.bIsIncognito;
     }
 
+    // The net speed options are loaded from the live objects, so update those as well.
+    if (PlayerOwner() != none)
+    {
+        PlayerOwner().bDynamicNetSpeed = Class'PlayerController'.default.bDynamicNetSpeed;
+
+        if (PlayerOwner().Player != none)
+        {
+            PlayerOwner().Player.ConfiguredInternetSpeed = Class'Player'.default.ConfiguredInternetSpeed;
+        }
+    }
+
     for (i = 0; i < Components.Length; ++i)
     {
         Components[i].LoadINI();
