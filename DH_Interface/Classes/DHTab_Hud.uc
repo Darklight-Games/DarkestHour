@@ -268,28 +268,28 @@ function SaveSettings()
         if (H.bShowCompass != bShowCompass)
         {
             H.bShowCompass = bShowCompass;
-            PlayerOwner().ConsoleCommand("set ROEngine.ROHud bShowCompass" @ string(bShowCompass));
+            PC.ConsoleCommand("set ROEngine.ROHud bShowCompass" @ string(bShowCompass));
             bSave = true;
         }
 
         if (H.bSimpleColours != bSimpleColours)
         {
             H.bSimpleColours = bSimpleColours;
-            PlayerOwner().ConsoleCommand("set DH_Engine.DHHud bSimpleColours" @ string(bSimpleColours));
+            PC.ConsoleCommand("set DH_Engine.DHHud bSimpleColours" @ string(bSimpleColours));
             bSave = true;
         }
 
         if (H.bShowDeathMessages != bShowDeathMessages)
         {
             H.bShowDeathMessages = bShowDeathMessages;
-            PlayerOwner().ConsoleCommand("set DH_Engine.DHHud bShowDeathMessages" @ string(bShowDeathMessages));
+            PC.ConsoleCommand("set DH_Engine.DHHud bShowDeathMessages" @ string(bShowDeathMessages));
             bSave = true;
         }
 
         if (H.bUseTechnicalAmmoNames != bUseTechnicalAmmoNames)
         {
             H.bUseTechnicalAmmoNames = bUseTechnicalAmmoNames;
-            PlayerOwner().ConsoleCommand("set DH_Engine.DHHud bUseTechnicalAmmoNames" @ string(bUseTechnicalAmmoNames));
+            PC.ConsoleCommand("set DH_Engine.DHHud bUseTechnicalAmmoNames" @ string(bUseTechnicalAmmoNames));
             bSave = true;
         }
 
@@ -311,7 +311,7 @@ function SaveSettings()
 // Resets the DH-specific HUD options, which the parent class does not know about.
 function ResetClicked()
 {
-    local DHPlayer DHP;
+    local DHPlayer PC;
     local DHHud H;
     local ROHud ROH;
 
@@ -324,16 +324,16 @@ function ResetClicked()
     Class'DHPlayer'.static.ResetConfig("bShowHints");
 
     // Resetting the config doesn't affect existing instances, which the options are loaded from, so update them here.
-    DHP = DHPlayer(PlayerOwner());
+    PC = DHPlayer(PlayerOwner());
 
-    if (DHP != none)
+    if (PC != none)
     {
-        DHP.bUseNativeRoleNames = Class'DHPlayer'.default.bUseNativeRoleNames;
-        DHP.bUseNativeItemNames = Class'DHPlayer'.default.bUseNativeItemNames;
-        DHP.bShowHints = Class'DHPlayer'.default.bShowHints;
-        DHP.UpdateHintManagement(DHP.bShowHints);
+        PC.bUseNativeRoleNames = Class'DHPlayer'.default.bUseNativeRoleNames;
+        PC.bUseNativeItemNames = Class'DHPlayer'.default.bUseNativeItemNames;
+        PC.bShowHints = Class'DHPlayer'.default.bShowHints;
+        PC.UpdateHintManagement(PC.bShowHints);
 
-        H = DHHud(DHP.myHUD);
+        H = DHHud(PC.myHUD);
     }
 
     if (H != none)
