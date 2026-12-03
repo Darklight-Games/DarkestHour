@@ -49,11 +49,13 @@ simulated function PostBeginPlay()
     }
 }
 
-// Sets the time between shots, given in real seconds.
-// FireRate is scaled by TimeDilation because the next fire time is measured in game time, which runs faster than real time.
+// Sets the time between shots, given in real seconds at normal game speed.
+// FireRate is scaled by the default TimeDilation because the next fire time is measured in game time, which normally
+// runs faster than real time. The default is used rather than the current TimeDilation, so a game speed change
+// (e.g. slomo) still speeds up or slows down the rate of fire, like everything else.
 simulated function SetFireRate(float RealTimeFireRate)
 {
-    FireRate = RealTimeFireRate * Level.TimeDilation;
+    FireRate = RealTimeFireRate * Class'LevelInfo'.default.TimeDilation;
 }
 
 simulated function InitEffects()
