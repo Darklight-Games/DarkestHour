@@ -16,6 +16,9 @@ This repository is written in UnrealScript.
 * Use `usagi lint --format=concise` to find lint errors and warnings.
 * Use `usagi format` to automatically format the entire codebase.
 
+# Engine Source Code
+* Depending on the user's environment, you may have access to the engine's source code. This source code would likely be located at `../UT2k4_v3369` relative to the `Red Orchestra` directory. This engine code will differ only very slightly from the shipped binaries.
+
 # Pull Requests
 * Always `lint` and `format` before opening a PR or making any commits.
 
