@@ -22,5 +22,5 @@ defaultproperties
     DestroyedGunsightOverlay=Texture'DH_VehicleOpticsDestroyed_tex.PZ4_sight_destroyed'
     AmmoShellTexture=Texture'DH_InterfaceArt_tex.2341Mag'
     AmmoShellReloadTexture=Texture'DH_InterfaceArt_tex.2341Mag_reload'
-    FireImpulse=(X=-15000.0)
+    FireImpulse=(X=-3500.0)
 }

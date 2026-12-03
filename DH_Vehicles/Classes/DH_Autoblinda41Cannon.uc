@@ -63,13 +63,13 @@ defaultproperties
     NumSecondaryMags=10
 
     WeaponFireAttachmentBone="MUZZLE"
-    FireInterval=0.25   // 240 rounds per minute
+    FireInterval=0.25 // 240 rpm
 
     // Coaxial MG ammo
     AltFireProjectileClass=Class'DH_Breda38Bullet'
     InitialAltAmmo=24
     NumMGMags=10
-    AltFireInterval=0.109  // 550 rounds per minute
+    AltFireInterval=0.1091 // 550 rpm
     TracerProjectileClass=Class'DH_Breda38BulletTracer'
     TracerFrequency=7
 

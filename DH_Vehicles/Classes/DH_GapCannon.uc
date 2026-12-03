@@ -169,8 +169,8 @@ defaultproperties
 
     Spread=0.01
     AltFireSpread=0.01
-    FireInterval=10
-    AltFireInterval=1
+    FireInterval=9.0909
+    AltFireInterval=0.9091
 
     // Weapon fire
     WeaponFireAttachmentBone="tip2"

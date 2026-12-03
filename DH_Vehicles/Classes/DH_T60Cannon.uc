@@ -48,13 +48,13 @@ defaultproperties
     AltFireProjectileClass=Class'DH_DP27Bullet'
     InitialAltAmmo=63
     NumMGMags=15
-    AltFireInterval=0.105
+    AltFireInterval=0.1 // 600 rpm
     TracerProjectileClass=Class'DH_DP27TracerBullet'
     TracerFrequency=5
     HudAltAmmoIcon=Texture'InterfaceArt_tex.dp27_ammo'
 
     // Weapon fire
-    FireInterval=0.12 //500-750 rpm
+    FireInterval=0.0857 // 700 rpm
     WeaponFireOffset=65.0
     AltFireOffset=(X=-30.0,Y=-20.0,Z=0.0)
 

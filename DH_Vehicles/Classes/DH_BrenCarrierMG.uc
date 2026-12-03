@@ -26,7 +26,7 @@ defaultproperties
     ProjectileClass=Class'DH_BrenBullet'
     InitialPrimaryAmmo=30
     NumMGMags=20
-    FireInterval=0.13
+    FireInterval=0.1182 // 508 rpm
     TracerProjectileClass=Class'DH_BrenTracerBullet'
     TracerFrequency=5
     HudAltAmmoIcon=Texture'DH_InterfaceArt_tex.Bren_ammo'

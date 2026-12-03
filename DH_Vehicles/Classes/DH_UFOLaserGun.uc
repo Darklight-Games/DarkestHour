@@ -87,7 +87,7 @@ defaultproperties
 
     Spread=0.12 //very wide
     AltFireSpread=0.03
-    FireInterval=0.1
+    FireInterval=0.0909
 
     // Weapon fire
     WeaponFireAttachmentBone="tip"
@@ -109,7 +109,7 @@ defaultproperties
     AltFireProjectileClass=Class'DH_UFOLaserBulletBlue'
     InitialAltAmmo=43000
     NumMGMags=150
-    AltFireInterval=0.15
+    AltFireInterval=0.1364
     TracerProjectileClass=Class'DH_UFOLaserBulletYellow'
     TracerFrequency=2
 

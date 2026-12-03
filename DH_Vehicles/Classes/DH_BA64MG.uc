@@ -41,7 +41,7 @@ defaultproperties
     ProjectileClass=Class'DH_DP27Bullet'
     InitialPrimaryAmmo=63
     NumMGMags=15
-    FireInterval=0.105
+    FireInterval=0.1 // 600 rpm
     TracerProjectileClass=Class'DH_DP27TracerBullet'
     TracerFrequency=5
     HudAltAmmoIcon=Texture'InterfaceArt_tex.dp27_ammo'

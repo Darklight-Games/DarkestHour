@@ -35,7 +35,7 @@ defaultproperties
     ProjectileClass=Class'DH_MG34Bullet'
     InitialPrimaryAmmo=50
     NumMGMags=15
-    FireInterval=0.08
+    FireInterval=0.0706 // 850 rpm
     TracerProjectileClass=Class'DH_MG34TracerBullet'
     TracerFrequency=7
 

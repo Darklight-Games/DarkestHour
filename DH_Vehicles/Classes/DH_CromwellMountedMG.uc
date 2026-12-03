@@ -24,7 +24,7 @@ defaultproperties
     ProjectileClass=Class'DH_BesaVehicleBullet'
     InitialPrimaryAmmo=225
     NumMGMags=10
-    FireInterval=0.092
+    FireInterval=0.1091 // 550 rpm
     TracerProjectileClass=Class'DH_BesaVehicleTracerBullet'
     TracerFrequency=5
 

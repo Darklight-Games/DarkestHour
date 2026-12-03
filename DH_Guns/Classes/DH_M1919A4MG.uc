@@ -46,7 +46,7 @@ defaultproperties
 
     // Ammo
     ProjectileClass=Class'DH_30CalBullet'
-    FireInterval=0.135
+    FireInterval=0.1227 // 489 rpm
     TracerProjectileClass=Class'DH_30CalTracerBullet'
     TracerFrequency=5
 

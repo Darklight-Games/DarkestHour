@@ -33,7 +33,7 @@ defaultproperties
 
     //Traverse & Fire
     bManualTraverseOnly=true
-    FireImpulse=(X=-10000,Y=0.0,Z=0.0)
+    FireImpulse=(X=-3500.0)
 
     //HUD
     AmmoShellTexture=Texture'InterfaceArt_tex.t60shell'

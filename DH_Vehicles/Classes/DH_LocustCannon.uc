@@ -57,7 +57,7 @@ defaultproperties
     AltFireProjectileClass=Class'DH_30CalBullet'
     InitialAltAmmo=250
     NumMGMags=9
-    AltFireInterval=0.12
+    AltFireInterval=0.12 // 500 rpm
     TracerProjectileClass=Class'DH_30CalTracerBullet'
     TracerFrequency=5
 

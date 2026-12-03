@@ -35,7 +35,7 @@ defaultproperties
 
     Spread=0.01
     AltFireSpread=0.33
-    FireInterval=0.55
+    FireInterval=0.5
 
     // Weapon fire
     WeaponFireAttachmentBone="tip"
@@ -57,7 +57,7 @@ defaultproperties
     AltFireProjectileClass=Class'DH_UfoBubbleRed'
     InitialAltAmmo=43000
     NumMGMags=150
-    AltFireInterval=0.06
+    AltFireInterval=0.0545
     TracerProjectileClass=Class'DH_BatBullet'
     TracerFrequency=2
 

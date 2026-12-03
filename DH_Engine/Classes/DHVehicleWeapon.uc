@@ -602,12 +602,15 @@ event bool AttemptFire(Controller C, bool bAltFire)
 }
 
 // Starts the countdown to an automatic weapon's next shot.
+// Interval is in real seconds at normal game speed, so it's scaled by the default TimeDilation because FireCountdown
+// counts down in game time, which normally runs faster than real time. The default is used rather than the current
+// TimeDilation, so a game speed change (e.g. slomo) still speeds up or slows down the rate of fire, like everything else.
 // Any time the previous countdown ran past zero is carried over, so the average rate of fire matches the fire interval
 // instead of every interval being rounded up to a whole number of ticks. Native code only lowers FireCountdown while
 // it's above zero, so the carried over time is always less than one tick & can't build up while not firing.
 simulated function StartFireCountdown(float Interval)
 {
-    FireCountdown = FMin(FireCountdown, 0.0) + Interval;
+    FireCountdown = FMin(FireCountdown, 0.0) + Interval * Class'LevelInfo'.default.TimeDilation;
 }
 
 // Fire functions moved out of state 'ProjectileFireMode', which is deprecated as unnecessary in DH
