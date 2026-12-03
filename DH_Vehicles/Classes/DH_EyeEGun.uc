@@ -87,7 +87,7 @@ defaultproperties
 
     Spread=0.02
     AltFireSpread=0.3
-    FireInterval=0.3
+    FireInterval=0.2727
 
     // Weapon fire
     WeaponFireAttachmentBone="tip"
@@ -109,7 +109,7 @@ defaultproperties
     AltFireProjectileClass=Class'DH_KunaiRed'
     InitialAltAmmo=43000
     NumMGMags=150
-    AltFireInterval=0.07
+    AltFireInterval=0.0636
     TracerProjectileClass=Class'DH_KunaiBlue'
     TracerFrequency=9
 

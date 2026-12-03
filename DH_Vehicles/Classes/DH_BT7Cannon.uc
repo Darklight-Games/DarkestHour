@@ -70,7 +70,7 @@ defaultproperties
     AltFireProjectileClass=Class'DH_DP27Bullet'
     InitialAltAmmo=63
     NumMGMags=15
-    AltFireInterval=0.11 // 600 rpm
+    AltFireInterval=0.1 // 600 rpm
     TracerProjectileClass=Class'DH_DP27TracerBullet'
     TracerFrequency=5
     HudAltAmmoIcon=Texture'InterfaceArt_tex.dp27_ammo'

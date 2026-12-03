@@ -22,7 +22,7 @@ defaultproperties
     ProjectileClass=Class'DH_Breda38Bullet'
     InitialPrimaryAmmo=24
     NumMGMags=20
-    FireInterval=0.12 // 550 rpm
+    FireInterval=0.1091 // 550 rpm
     TracerProjectileClass=Class'DH_Breda38BulletTracer'
     TracerFrequency=7
 

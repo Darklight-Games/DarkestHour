@@ -64,7 +64,7 @@ defaultproperties
     AltFireProjectileClass=Class'DH_MG34Bullet'
     InitialAltAmmo=150
     NumMGMags=5
-    AltFireInterval=0.0776 // 850 rpm
+    AltFireInterval=0.0706 // 850 rpm
     TracerProjectileClass=Class'DH_MG34TracerBullet'
     TracerFrequency=7
 

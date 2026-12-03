@@ -86,7 +86,7 @@ defaultproperties
     NumPrimaryMags=200
 
     Spread=0.02
-    FireInterval=0.2
+    FireInterval=0.1818
 
     // Weapon fire
     WeaponFireAttachmentBone="tip2"
@@ -105,7 +105,7 @@ defaultproperties
     AltFireProjectileClass=Class'DH_MG34Bullet'
     InitialAltAmmo=43000
     NumMGMags=150
-    AltFireInterval=0.08
+    AltFireInterval=0.0727
     TracerProjectileClass=Class'DH_MG34TracerBullet'
     TracerFrequency=4
 

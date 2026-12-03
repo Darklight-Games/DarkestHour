@@ -67,7 +67,7 @@ defaultproperties
     InitialSecondaryAmmo=8
 
     // Weapon fire
-    FireInterval=0.5
+    FireInterval=0.4545 // 132 rpm
     WeaponFireOffset=2.0
     AddedPitch=40 // results in shell hitting exactly where tip of sight is, at point blank range
 }

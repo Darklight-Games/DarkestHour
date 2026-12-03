@@ -108,7 +108,7 @@ defaultproperties
     ProjectileClass=Class'DH_50CalVehicleBullet'
     InitialPrimaryAmmo=200 // 200 rounds in each ammo chest, so 800 rounds loaded in total - each trigger pull fires 4 rounds, 1 from each ammo cheat
     NumMGMags=2 // means we can reload 4 times & each reload is 4 ammo chests, so really the weapon starts with 20 ammo chests, including the 4 that are loaded
-    FireInterval=0.139 // 475 rpm
+    FireInterval=0.1263 // 475 rpm
     TracerFrequency=5
     TracerProjectileClass=Class'DH_50CalVehicleTracerBullet'
     HudAltAmmoIcon=Texture'DH_Artillery_tex.m45_ammo'

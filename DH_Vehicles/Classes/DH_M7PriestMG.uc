@@ -27,7 +27,7 @@ defaultproperties
     ProjectileClass=Class'DH_50CalVehicleBullet'
     InitialPrimaryAmmo=105
     NumMGMags=3
-    FireInterval=0.139 // 475 rpm
+    FireInterval=0.1263 // 475 rpm
     TracerProjectileClass=Class'DH_50CalVehicleTracerBullet'
     TracerFrequency=5
 //  HudAltAmmoIcon=Texture'InterfaceArt_tex.50cal_ammo' // TODO: get this ammo icon made for a 50 cal ammo tin (with matching '50cal_ammo_reload' VehicleMGReloadTexture in MG pawn)

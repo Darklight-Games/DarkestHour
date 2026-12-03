@@ -522,7 +522,7 @@ defaultproperties
 
     // Ammo
     ProjectileClass=Class'DH_Fiat1435Bullet'
-    FireInterval=0.11 // 600 rpm
+    FireInterval=0.1 // 600 rpm
     TracerProjectileClass=Class'DH_Fiat1435TracerBullet'
     TracerFrequency=7
 

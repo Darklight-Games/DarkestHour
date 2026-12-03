@@ -20,7 +20,7 @@ defaultproperties
     ProjectileClass=Class'DH_MG34Bullet' // replace: fiat 35 bullet & properties
     InitialPrimaryAmmo=150
     NumMGMags=5
-    FireInterval=0.11 // 600 rpm
+    FireInterval=0.1 // 600 rpm
     TracerProjectileClass=Class'DH_Breda30TracerBullet'
     TracerFrequency=7
 

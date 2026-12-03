@@ -2322,7 +2322,7 @@ defaultproperties
     bMultipleRoundTypes=true
     ProjectileDescriptions(0)="APCBC"
     ProjectileDescriptions(1)="HE"
-    AltFireInterval=0.12 // just a fallback default
+    AltFireInterval=0.1091 // just a fallback default
     AltFireSpread=0.002
     bUsesTracers=true
     bAltFireTracersOnly=true

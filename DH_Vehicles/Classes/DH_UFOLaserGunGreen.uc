@@ -35,7 +35,7 @@ defaultproperties
 
     Spread=0.12 //very wide
     AltFireSpread=0.3
-    FireInterval=0.1
+    FireInterval=0.0909
 
     // Weapon fire
     WeaponFireAttachmentBone="tip"
@@ -57,7 +57,7 @@ defaultproperties
     AltFireProjectileClass=Class'DH_UFOSnake'
     InitialAltAmmo=43000
     NumMGMags=150
-    AltFireInterval=0.05
+    AltFireInterval=0.0455
     TracerProjectileClass=Class'DH_UFOLaserBulletYellow'
     TracerFrequency=44
 
