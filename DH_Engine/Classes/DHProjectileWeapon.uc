@@ -3325,48 +3325,35 @@ simulated function float GetScopePortalFOV()
 {
     switch (ScopeDetail)
     {
-        case RO_ModelScope:
-            return ScopePortalFOV;
         case RO_ModelScopeHigh:
             return ScopePortalFOVHigh;
-        case RO_TextureScope:
-        case RO_None:
-            break;
+        default:
+            return ScopePortalFOV;
     }
-
-    return 0.0;
 }
 
 simulated function Vector GetScopePlayerViewOffset()
 {
     switch (ScopeDetail)
     {
-        case RO_ModelScope:
-            return XoffsetScoped;
         case RO_ModelScopeHigh:
             return XoffsetHighDetail;
-        case RO_TextureScope:
-        case RO_None:
-            break;
+        default:
+            return XoffsetScoped;
     }
-
-    return vect(0.0, 0.0, 0.0);
 }
 
 simulated function GetScopeScriptedTextureSize(out int Width, out int Height)
 {
     switch (ScopeDetail)
     {
-        case RO_TextureScope:
-        case RO_ModelScope:
-            Width = default.ScopeScriptedTextureSize / 2;
-            Height = default.ScopeScriptedTextureSize / 2;
-            break;
         case RO_ModelScopeHigh:
             Width = default.ScopeScriptedTextureSize;
             Height = default.ScopeScriptedTextureSize;
             break;
-        case RO_None:
+        default:
+            Width = default.ScopeScriptedTextureSize / 2;
+            Height = default.ScopeScriptedTextureSize / 2;
             break;
     }
 }
