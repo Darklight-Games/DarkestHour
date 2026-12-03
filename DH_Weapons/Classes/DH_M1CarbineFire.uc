@@ -17,7 +17,7 @@ defaultproperties
     ShellEjectClass=Class'ShellEject1st556mm'
     ShellRotOffsetHip=(Pitch=-3000,Yaw=-3000)
 
-    FireRate=0.18
+    FireRate=0.1636
     MuzzleBone="MuzzleNew2"
 
     RecoilRate=0.06

@@ -26,9 +26,12 @@ var bool bIgnoresWeaponLock;
 
 var Vector MuzzleOffset;
 
+// Modified so FireRate can be set in real seconds (see SetFireRate).
 simulated function PostBeginPlay()
 {
     super.PostBeginPlay();
+
+    SetFireRate(default.FireRate);
 
     if (Level.NetMode != NM_DedicatedServer)
     {
@@ -44,6 +47,15 @@ simulated function PostBeginPlay()
             ShellEjectors[0].RotOffsetHip = ShellRotOffsetHip;
         }
     }
+}
+
+// Sets the time between shots, given in real seconds at normal game speed.
+// FireRate is scaled by the default TimeDilation because the next fire time is measured in game time, which normally
+// runs faster than real time. The default is used rather than the current TimeDilation, so a game speed change
+// (e.g. slomo) still speeds up or slows down the rate of fire, like everything else.
+simulated function SetFireRate(float RealTimeFireRate)
+{
+    FireRate = RealTimeFireRate * Class'LevelInfo'.default.TimeDilation;
 }
 
 simulated function InitEffects()
@@ -268,4 +280,5 @@ simulated function EjectShell()
 defaultproperties
 {
     SpreadStyle=SS_Random // this is actually assumed & hard-coded into spread functionality
+    FireRate=0.4545 // in real seconds, keeps WeaponFire's 0.5 game seconds for fire modes that don't set their own
 }

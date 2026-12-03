@@ -74,11 +74,11 @@ simulated function UpdateFireRate()
 
     if (UsingAutoFire() || !AF.bHasSemiAutoFireRate)
     {
-        FireMode[0].FireRate = FireMode[0].default.FireRate;
+        AF.SetFireRate(AF.default.FireRate);
     }
-    else if (AF.bHasSemiAutoFireRate)
+    else
     {
-        FireMode[0].FireRate = AF.default.SemiAutoFireRate;
+        AF.SetFireRate(AF.default.SemiAutoFireRate);
     }
 }
 

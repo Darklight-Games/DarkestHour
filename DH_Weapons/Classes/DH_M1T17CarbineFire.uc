@@ -34,7 +34,7 @@ defaultproperties
     RecoilFallOffFactor=18.0
 
 
-    FireRate=0.09 // 739 rpm (value had to be found experimentally due to an engine bug)
+    FireRate=0.0818 // 733 rpm
     bHasSemiAutoFireRate=true
-    SemiAutoFireRate=0.18
+    SemiAutoFireRate=0.1636
 }

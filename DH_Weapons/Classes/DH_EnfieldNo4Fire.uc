@@ -9,7 +9,7 @@ defaultproperties
 {
     ProjectileClass=Class'DH_EnfieldNo4Bullet'
     AmmoClass=Class'DH_EnfieldNo4Ammo'
-    FireRate=2.6
+    FireRate=2.364
     Spread=30.0
     FAProjSpawnOffset=(X=-30.0)
     FireSounds(0)=SoundGroup'DH_WeaponSounds.EnfieldRifle_Fire01'

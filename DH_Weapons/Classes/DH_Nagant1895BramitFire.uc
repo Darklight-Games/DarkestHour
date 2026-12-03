@@ -9,7 +9,7 @@ defaultproperties
 {
     ProjectileClass=Class'DH_Nagant1895BramitBullet'
     AmmoClass=Class'DH_Nagant1895BramitAmmo'
-    FireRate=0.3
+    FireRate=0.2727
 
     Spread=220
     MaxVerticalRecoilAngle=700

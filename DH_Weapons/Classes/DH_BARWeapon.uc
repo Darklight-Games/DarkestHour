@@ -7,15 +7,25 @@ class DH_BARWeapon extends DHAutoWeapon;
 
 var bool bSlowFireRate; // flags that the slower firing rate is currently selected
 
+// Modified as the BAR switches between slow & fast auto fire rates instead of semi & full auto.
 simulated function UpdateFireRate()
 {
+    local DHWeaponFire WF;
+
+    WF = DHWeaponFire(FireMode[0]);
+
+    if (WF == none)
+    {
+        return;
+    }
+
     if (bSlowFireRate)
     {
-        FireMode[0].FireRate = 0.2; // slow rate ~330rpm (? to be tested)
+        WF.SetFireRate(0.1818); // 330 rpm
     }
     else
     {
-        FireMode[0].FireRate = 0.12; // fast rate ~550rpm
+        WF.SetFireRate(0.1091); // 550 rpm
     }
 }
 

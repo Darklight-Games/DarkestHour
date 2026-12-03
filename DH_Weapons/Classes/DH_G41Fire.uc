@@ -9,7 +9,7 @@ defaultproperties
 {
     ProjectileClass=Class'DH_G41Bullet'
     AmmoClass=Class'DH_G41Ammo'
-    FireRate=0.215
+    FireRate=0.1955
     Spread=50.0
 
     //Recoil

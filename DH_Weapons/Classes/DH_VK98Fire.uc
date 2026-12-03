@@ -7,7 +7,7 @@ class DH_VK98Fire extends DH_Kar98Fire;
 
 defaultproperties
 {
-    FireRate=2.8
+    FireRate=2.545
 
     Spread=60.0
     FireSounds(0)=SoundGroup'DH_WeaponSounds.VK98_fire01'

@@ -12,7 +12,7 @@ defaultproperties
     bUsesTracers=true
     TracerFrequency=5
     AmmoClass=Class'DH_BrenAmmo'
-    FireRate=0.13 // ~512 rpm (value had to be found experimentally due to an engine bug)
+    FireRate=0.1182 // 508 rpm
     FAProjSpawnOffset=(X=-28.0)
 
     Spread=70.0

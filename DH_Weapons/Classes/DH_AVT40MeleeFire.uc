@@ -8,7 +8,7 @@ class DH_AVT40MeleeFire extends DHMeleeFire;
 defaultproperties
 {
     BayonetTraceRange=147.0   // +7, SVT-40 was ~100mm longer than k98k
-    FireRate=0.29 // +0.04
+    FireRate=0.2636 // +0.0363
     DamageType=Class'DH_AVT40BashDamType'
     BayonetDamageType=Class'DH_AVT40BayonetDamType'
     BayoBackAnim="stab_pullback"

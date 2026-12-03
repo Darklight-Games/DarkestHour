@@ -24,5 +24,5 @@ defaultproperties
 
     MuzzleBone="MuzzleNew"
 
-    FireRate=0.18
+    FireRate=0.1636
 }

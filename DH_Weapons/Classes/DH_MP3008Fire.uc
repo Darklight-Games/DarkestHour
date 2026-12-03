@@ -9,7 +9,7 @@ defaultproperties
 {
     ProjectileClass=Class'DH_MP3008Bullet'
     AmmoClass=Class'DH_MP40Ammo'
-    FireRate=0.115 // ~575 rpm (value had to be found experimentally due to an engine bug)
+    FireRate=0.1045 // 574 rpm
     Spread=148.0
 
     // Recoil

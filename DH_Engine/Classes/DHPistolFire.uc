@@ -21,7 +21,7 @@ event ModeDoFire()
 defaultproperties
 {
     bWaitForRelease=true
-    FireRate=0.20
+    FireRate=0.1818
     FAProjSpawnOffset=(X=-15.0)
     FlashEmitterClass=Class'MuzzleFlash1stPistol'
     SmokeEmitterClass=Class'ROPistolMuzzleSmoke'

@@ -90,7 +90,7 @@ event ModeDoFire()
 defaultproperties
 {
     bWaitForRelease=true
-    FireRate=2.4
+    FireRate=2.182
     FAProjSpawnOffset=(X=-35.0)
     SmokeEmitterClass=Class'ROMuzzleSmoke'
     bAnimNotifiedShellEjects=true

@@ -483,7 +483,7 @@ defaultproperties
     bFireOnRelease=true
     AmmoPerFire=0
 
-    FireRate=0.25
+    FireRate=0.2273
     MinHoldTime=0.1
     FullHeldTime=0.3
     TraceRange=85.0

@@ -9,7 +9,7 @@ defaultproperties
 {
     ProjectileClass=Class'DH_GeratPIIBullet'
     AmmoClass=Class'DH_GeratPAmmo'
-    FireRate=0.14 //
+    FireRate=0.1273 //
     Spread=190.0
 
     // Recoil

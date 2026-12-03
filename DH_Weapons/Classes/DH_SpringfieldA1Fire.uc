@@ -15,7 +15,7 @@ defaultproperties
     FireSounds(0)=SoundGroup'DH_WeaponSounds.Springfield_Fire01'
     FireSounds(1)=SoundGroup'DH_WeaponSounds.Springfield_Fire02'
     FireSounds(2)=SoundGroup'DH_WeaponSounds.Springfield_Fire03'
-    FireRate=2.6
+    FireRate=2.364
     FAProjSpawnOffset=(X=-30.0)
 
     ShellRotOffsetIron=(Pitch=14000)

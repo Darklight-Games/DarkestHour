@@ -8,7 +8,7 @@ class DH_CarcanoM9138CarbineMeleeFire extends DHMeleeFire;
 defaultproperties
 {
     BayonetTraceRange=118.0 // -23% from Fucile mod. 91
-    FireRate=0.23 // -0.02
+    FireRate=0.2091 // -0.0182
     DamageType=Class'DH_Weapons.DH_CarcanoM9138CarbineBashDamType'
     BayonetDamageType=Class'DH_Weapons.DH_CarcanoM9138CarbineBayonetDamType'
     BayoBackAnim="stab_pullback"

@@ -7,7 +7,7 @@ class DH_M44MeleeFire extends DHMeleeFire;
 
 defaultproperties
 {
-    FireRate=0.23 // -0.02
+    FireRate=0.2091 // -0.0182
     BayonetDamageType=Class'DH_M44BayonetDamType'
     BayoBackAnim="stab_pullback"
     BayoHoldAnim="stab_hold"

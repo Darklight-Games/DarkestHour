@@ -9,7 +9,7 @@ defaultproperties
 {
     ProjectileClass=Class'DH_BARBullet'
     AmmoClass=Class'DH_BARAmmo'
-    FireRate=0.2
+    FireRate=0.1818
     FAProjSpawnOffset=(X=-28.0)
 
     MuzzleBone=MuzzleNew

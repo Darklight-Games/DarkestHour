@@ -14,7 +14,7 @@ var name BipodDeployFireEndAnim;
 var name BipodDeployFireLastAnim;
 
 var bool bHasSemiAutoFireRate;
-var float SemiAutoFireRate;
+var float SemiAutoFireRate; // in real seconds, like FireRate
 
 // Looping fire (used instead of per-shot fire sounds when AmbientFireSound is set)
 var Sound AmbientFireSound; // The looping sound played while auto firing
@@ -461,7 +461,7 @@ defaultproperties
     AimError=1200.0
     BotRefireRate=0.99
 
-    SemiAutoFireRate=0.18
+    SemiAutoFireRate=0.1636
 
     AmbientFireVolume=255
     AmbientFireSoundRadius=750.0
