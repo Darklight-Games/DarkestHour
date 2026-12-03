@@ -9,7 +9,7 @@ defaultproperties
 {
     ProjectileClass=Class'DH_StenMkIIBullet'
     AmmoClass=Class'DH_StenMkIIAmmo'
-    FireRate=0.12 // ~553 rpm (value had to be found experimentally due to an engine bug)
+    FireRate=0.1091 // 550 rpm
     Spread=148.0
 
     // Recoil

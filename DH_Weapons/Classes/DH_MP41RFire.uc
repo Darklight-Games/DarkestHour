@@ -9,7 +9,7 @@ defaultproperties
 {
     ProjectileClass=Class'DH_MP41RBullet'
     AmmoClass=Class'DH_MP40Ammo'
-    FireRate=0.08 // ~861 rpm (value had to be found experimentally due to an engine bug), assuming it fires a little bit slower than PPSh in 7.62 + gives me an excuse to use slightly different slowed down fire sound
+    FireRate=0.0727 // 825 rpm, assuming it fires a little bit slower than PPSh in 7.62 + gives me an excuse to use slightly different slowed down fire sound
     Spread=135.0
 
     // Recoil

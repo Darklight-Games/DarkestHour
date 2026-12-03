@@ -8,7 +8,7 @@ class DH_CarcanoM9138ShortRifleMeleeFire extends DHMeleeFire;
 defaultproperties
 {
     BayonetTraceRange=153.0   // +13 (~1600mm total length)
-    FireRate=0.29 // +0.04
+    FireRate=0.2636 // +0.0363
     DamageType=Class'DH_Weapons.DH_CarcanoM9138ShortRifleBashDamType'
     BayonetDamageType=Class'DH_Weapons.DH_CarcanoM9138ShortRifleBayonetDamType'
     BayoBackAnim="stab_pullback"

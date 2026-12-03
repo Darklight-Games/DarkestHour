@@ -10,7 +10,7 @@ defaultproperties
     ProjectileClass=Class'DH_MG34Bullet'
     TracerProjectileClass=Class'DH_MG34TracerBullet'
     AmmoClass=Class'MG50Rd792x57DrumAmmo'
-    FireRate=0.08
+    FireRate=0.0727
     TracerFrequency=7
     Spread=75.0
     RecoilRate=0.04

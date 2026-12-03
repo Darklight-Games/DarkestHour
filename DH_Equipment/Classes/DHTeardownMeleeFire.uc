@@ -32,5 +32,5 @@ function Sound GetGroundBashSound(Actor HitActor, Material HitMaterial)
 
 defaultproperties
 {
-    FireRate=0.21
+    FireRate=0.1909
 }

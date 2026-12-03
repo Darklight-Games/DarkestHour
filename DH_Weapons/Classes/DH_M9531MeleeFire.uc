@@ -8,7 +8,7 @@ class DH_M9531MeleeFire extends DHMeleeFire;
 defaultproperties
 {
     BayonetTraceRange=135.0   // -5 (~100mm less than kar98k)
-    FireRate=0.23 // -0.02
+    FireRate=0.2091 // -0.0182
     DamageType=Class'DH_M9531BashDamType'
     BayonetDamageType=Class'DH_M9531BayonetDamType'
     BayoBackAnim="stab_pullback"

@@ -9,7 +9,7 @@ defaultproperties
 {
     ProjectileClass=Class'DH_Vz24Bullet'
     AmmoClass=Class'DH_Kar98Ammo'
-    FireRate=2.6
+    FireRate=2.364
     FAProjSpawnOffset=(X=-30.0)
     Spread=30.0
     FireSounds(0)=SoundGroup'DH_CC_Inf_Weapons.vz24_shootA'

@@ -12,7 +12,7 @@ defaultproperties
     bUsesTracers=true
     TracerFrequency=5
     AmmoClass=Class'DH_Breda30Ammo'
-    FireRate=0.13 // ~500 rpm
+    FireRate=0.1182 // 508 rpm
     FAProjSpawnOffset=(X=-28.0)
 
     AddedPitch=15.0

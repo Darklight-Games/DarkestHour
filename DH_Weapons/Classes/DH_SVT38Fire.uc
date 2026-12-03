@@ -12,7 +12,7 @@ defaultproperties
     Spread=55.0
     MaxVerticalRecoilAngle=510
     MaxHorizontalRecoilAngle=190
-    FireRate=0.215
+    FireRate=0.1955
 
     //Recoil
     RecoilRate=0.06

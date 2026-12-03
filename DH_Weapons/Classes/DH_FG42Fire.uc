@@ -33,10 +33,10 @@ defaultproperties
 {
     ProjectileClass=Class'DH_FG42Bullet'
     AmmoClass=Class'DH_FG42Ammo'
-    FireRate=0.075 // 888 rpm (value had to be found experimentally due to an engine bug)
+    FireRate=0.0682 // 880 rpm
     bHasSemiAutoFireRate=true
     bWaitForRelease=true    // semi-automatic by default
-    SemiAutoFireRate=0.2
+    SemiAutoFireRate=0.1818
     FAProjSpawnOffset=(X=-28.0)
 
     // Spread

@@ -98,7 +98,7 @@ defaultproperties
 {
     ProjectileClass=Class'DH_M1GarandBullet'
     AmmoClass=Class'DH_M1GarandAmmo'
-    FireRate=0.215
+    FireRate=0.1955
     Spread=50.0
     MaxVerticalRecoilAngle=760
     MaxHorizontalRecoilAngle=200

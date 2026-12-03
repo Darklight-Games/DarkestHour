@@ -9,7 +9,7 @@ defaultproperties
 {
     ProjectileClass=Class'DH_TT33Bullet'
     AmmoClass=Class'TT33Ammo'
-    FireRate=0.2
+    FireRate=0.1818
 
     Spread=210
     MaxVerticalRecoilAngle=500

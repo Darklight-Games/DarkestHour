@@ -9,7 +9,7 @@ defaultproperties
 {
     ProjectileClass=Class'DH_ThompsonBullet'
     AmmoClass=Class'DH_ThompsonAmmo'
-    FireRate=0.085 // ~800rpm (value had to be found experimentally due to an engine bug)
+    FireRate=0.0773 // 776 rpm
     Spread=140.0
 
     // Recoil

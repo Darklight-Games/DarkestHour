@@ -9,9 +9,9 @@ defaultproperties
 {
     ProjectileClass=Class'DH_AVT40Bullet'
     AmmoClass=Class'SVT40Ammo'
-    FireRate=0.095 // ~700rpm (value had to be found experimentally due to an engine bug)
+    FireRate=0.0864 // 694 rpm
     bHasSemiAutoFireRate=true
-    SemiAutoFireRate=0.215
+    SemiAutoFireRate=0.1955
     Spread=60.0
     bWaitForRelease=true // set to semi-auto by default
 

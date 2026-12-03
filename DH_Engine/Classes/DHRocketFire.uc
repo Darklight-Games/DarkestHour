@@ -154,7 +154,7 @@ defaultproperties
     bUsePreLaunchTrace=false
     FAProjSpawnOffset=(X=-25.0)
     bWaitForRelease=true
-    FireRate=2.6
+    FireRate=2.364
 
     Spread=450.0
     MaxVerticalRecoilAngle=800

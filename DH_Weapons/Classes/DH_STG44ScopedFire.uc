@@ -10,7 +10,7 @@ defaultproperties
     ProjectileClass=Class'DH_STG44ScopedBullet'
     AmmoClass=Class'STG44Ammo'
     FAProjSpawnOffset=(X=-28.0)
-    FireRate=0.135 // ~491rpm  (value had to be found experimentally due to an engine bug)
+    FireRate=0.1227 // 489 rpm
 
     AddedPitch=20.0
     Spread=60.0

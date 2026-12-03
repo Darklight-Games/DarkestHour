@@ -9,7 +9,7 @@ defaultproperties
 {
     ProjectileClass=Class'DH_G98Bullet'
     AmmoClass=Class'DH_Kar98Ammo'
-    FireRate=2.6
+    FireRate=2.364
     FAProjSpawnOffset=(X=-30.0)
     Spread=45.0   //worn-out barrel
     FireSounds(0)=SoundGroup'DH_CC_Inf_Weapons.G98_shootA'

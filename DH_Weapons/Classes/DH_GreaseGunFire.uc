@@ -9,7 +9,7 @@ defaultproperties
 {
     ProjectileClass=Class'DH_GreaseGunBullet'
     AmmoClass=Class'DH_GreaseGunAmmo'
-    FireRate=0.15 // ~441rpm (value had to be found experimentally due to an engine bug)
+    FireRate=0.1364 // 440 rpm
     Spread=148.0
 
     // Recoil

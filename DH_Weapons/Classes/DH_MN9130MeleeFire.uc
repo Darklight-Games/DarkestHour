@@ -8,7 +8,7 @@ class DH_MN9130MeleeFire extends DHMeleeFire;
 defaultproperties
 {
     BayonetTraceRange=155.0   // +15 because 91/30 mosin with bayonet was significantly longer than other rifles
-    FireRate=0.29 // +0.04
+    FireRate=0.2636 // +0.0363
     DamageType=Class'DH_MN9130BashDamType'
     BayonetDamageType=Class'DH_MN9130BayonetDamType'
     BayoBackAnim="stab_pullback"

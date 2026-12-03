@@ -10,7 +10,7 @@ defaultproperties
     ProjectileClass=Class'DH_DT29Bullet'
     TracerProjectileClass=Class'DH_DT29TracerBullet'
     AmmoClass=Class'DH_DT29Ammo'
-    FireRate=0.105 // 632 rpm (value had to be found experimentally due to an engine bug)
+    FireRate=0.0955 // 628 rpm
     bUsesTracers=true
     TracerFrequency=5
     FAProjSpawnOffset=(X=-20.000000)

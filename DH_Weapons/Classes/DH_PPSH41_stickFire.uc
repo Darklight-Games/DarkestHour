@@ -9,7 +9,7 @@ defaultproperties
 {
     ProjectileClass=Class'DH_PPSH41_stickBullet'
     AmmoClass=Class'DH_PPS43Ammo'
-    FireRate=0.075 // 913 rpm (value had to be found experimentally due to an engine bug)
+    FireRate=0.0682 // 880 rpm
     Spread=135.0
 
     // Recoil

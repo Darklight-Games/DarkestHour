@@ -9,7 +9,7 @@ class DHSemiAutoFire extends DHProjectileFire
 defaultproperties
 {
     bWaitForRelease=true
-    FireRate=0.2
+    FireRate=0.1818
     FAProjSpawnOffset=(X=-30.0)
     FlashEmitterClass=Class'MuzzleFlash1stSVT'
     SmokeEmitterClass=Class'ROMuzzleSmoke'

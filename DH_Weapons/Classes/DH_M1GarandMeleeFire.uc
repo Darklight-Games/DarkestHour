@@ -7,7 +7,7 @@ class DH_M1GarandMeleeFire extends DHMeleeFire;
 
 defaultproperties
 {
-    FireRate=0.31 // +0.06
+    FireRate=0.2818 // +0.0545
     DamageType=Class'DH_M1GarandBashDamType'
     BayonetDamageType=Class'DH_M1GarandBayonetDamType'
 

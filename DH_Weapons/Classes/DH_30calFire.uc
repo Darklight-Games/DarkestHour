@@ -10,7 +10,7 @@ defaultproperties
     ProjectileClass=Class'DH_30calBullet'
     TracerProjectileClass=Class'DH_30CalTracerBullet'
     AmmoClass=Class'DH_30CalAmmo'
-    FireRate=0.135 // ~500 rpm (value had to be found experimentally due to an engine bug)
+    FireRate=0.1227 // 489 rpm
     TracerFrequency=5
     Spread=75.0
     AddedPitch=25

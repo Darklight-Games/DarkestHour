@@ -41,7 +41,7 @@ defaultproperties
 {
     bWaitForRelease=true
     bUsesTracers=true
-    FireRate=0.2
+    FireRate=0.1818
     FAProjSpawnOffset=(X=-20.0)
     FlashEmitterClass=Class'MuzzleFlash1stMG'
     SmokeEmitterClass=Class'ROMuzzleSmoke'

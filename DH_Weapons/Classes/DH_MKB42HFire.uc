@@ -10,7 +10,7 @@ defaultproperties
     ProjectileClass=Class'DH_MKB42HBullet'
     AmmoClass=Class'STG44Ammo'
     FAProjSpawnOffset=(X=-28.0)
-    FireRate=0.135 // ~491rpm  (value had to be found experimentally due to an engine bug)
+    FireRate=0.1227 // 489 rpm
 
     Spread=75.0 //worse single shot accuracy than stg (open bolt design)
 

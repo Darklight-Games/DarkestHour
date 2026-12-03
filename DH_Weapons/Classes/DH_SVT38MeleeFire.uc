@@ -8,7 +8,7 @@ class DH_SVT38MeleeFire extends DHMeleeFire;
 defaultproperties
 {
     BayonetTraceRange=155.0   // +15, SVT-38 had a longer bayonet
-    FireRate=0.34 // +0.09
+    FireRate=0.3091 // +0.0818
     DamageType=Class'DH_SVT38BashDamType'
     BayonetDamageType=Class'DH_SVT38BayonetDamType'
     BayoBackAnim="stab_pullback"

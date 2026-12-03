@@ -11,7 +11,7 @@ defaultproperties
     GroundBashSound=SoundGroup'Inf_Weapons_Foley.pistol_hit_ground'
 
     BayonetTraceRange=120.0   // -20
-    FireRate=0.23 // -0.02
+    FireRate=0.2091 // -0.0182
 
     BayoBackAnim="stab_pullback"
     BayoHoldAnim="stab_hold"
