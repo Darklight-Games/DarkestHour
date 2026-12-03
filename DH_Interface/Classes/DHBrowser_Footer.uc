@@ -17,10 +17,10 @@ function UpdateActiveButtons(UT2K4Browser_Page CurrentPanel)
         return;
     }
 
-    UpdateButtonState(b_Join, CurrentPanel.IsJoinAvailable(b_Join.default.Caption));
-    UpdateButtonState(b_Refresh, CurrentPanel.IsRefreshAvailable(b_Refresh.default.Caption));
-    UpdateButtonState(b_Spectate, CurrentPanel.IsSpectateAvailable(b_Spectate.default.Caption));
-    UpdateButtonState(b_Filter, CurrentPanel.IsFilterAvailable(b_Filter.default.Caption));
+    UpdateButtonState(b_Join, CurrentPanel.IsJoinAvailable(b_Join.Caption));
+    UpdateButtonState(b_Refresh, CurrentPanel.IsRefreshAvailable(b_Refresh.Caption));
+    UpdateButtonState(b_Spectate, CurrentPanel.IsSpectateAvailable(b_Spectate.Caption));
+    UpdateButtonState(b_Filter, CurrentPanel.IsFilterAvailable(b_Filter.Caption));
 
     if (b_Filter.MenuState == MSAT_Disabled)
     {
