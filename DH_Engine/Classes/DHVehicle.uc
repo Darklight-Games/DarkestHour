@@ -143,7 +143,7 @@ struct NewHitpoint
     var Vector PointOffset;
     var ENewHitPointType NewHitPointType;
     var bool bIsGun;
-    var int WeaponIndex;
+    var byte WeaponIndex;
 
     // Some hitpoint actions should happen even if we are shooting it with a caliber that does no damage to the vehicle (e.g. MMG optics).
     var bool bAllCalibersDamage;
@@ -3097,7 +3097,7 @@ simulated function Vector GetNewHitPointLocation(int Index)
         VW = DHVehicleWeapon(VWP.Gun);
     }
 
-    if (VW != none && NewVehHitpoints[Index].bIsGun)
+    if (VW != none && (NewVehHitpoints[Index].bIsGun || NewVehHitpoints[Index].PointBone == VW.YawBone))
     {
         HitPointCoords = VW.GetBoneCoords(NewVehHitpoints[Index].PointBone);
     }
