@@ -1829,24 +1829,27 @@ function DrawVehicleIcon(Canvas Canvas, ROVehicle Vehicle, optional ROVehicleWea
                 if (SL != none && SL.default.bShowHUDInfo)
                 {
                     // Draw smoke launcher ammo icon
-                    VehicleSmokeLauncherAmmoIcon.WidgetTexture = SL.default.HUDAmmoIcon;
+                    VehicleSmokeLauncherAmmoIcon.WidgetTexture = SL.static.GetHUDAmmoIcon(Cannon.SmokeLauncherAmmoIndex);
                     DrawSpriteWidget(Canvas, VehicleSmokeLauncherAmmoIcon);
 
                     // Draw smoke launcher reload progress (if needed)
-                    if (SL.default.HUDAmmoReloadTexture != none)
+                    VehicleSmokeLauncherAmmoReloadIcon.WidgetTexture = SL.static.GetHUDAmmoReloadTexture(
+                        Cannon.SmokeLauncherAmmoIndex
+                        );
+
+                    if (VehicleSmokeLauncherAmmoReloadIcon.WidgetTexture != none)
                     {
                         ProportionOfReloadRemaining = CannonPawn.GetSmokeLauncherAmmoReloadState();
 
                         if (ProportionOfReloadRemaining > 0.0)
                         {
-                            VehicleSmokeLauncherAmmoReloadIcon.WidgetTexture = SL.default.HUDAmmoReloadTexture;
                             VehicleSmokeLauncherAmmoReloadIcon.Scale = ProportionOfReloadRemaining;
                             DrawSpriteWidget(Canvas, VehicleSmokeLauncherAmmoReloadIcon);
                         }
                     }
 
                     // Draw smoke launcher ammo amount
-                    VehicleSmokeLauncherAmmoAmount.Value = Cannon.NumSmokeLauncherRounds;
+                    VehicleSmokeLauncherAmmoAmount.Value = Cannon.GetSmokeLauncherRounds();
                     DrawNumericWidget(Canvas, VehicleSmokeLauncherAmmoAmount, Digits);
 
                     // If smoke launcher can be rotated to aim it, draw the aim indicator

@@ -545,6 +545,15 @@ exec function DecreaseSmokeLauncherSetting()
     }
 }
 
+// New function to switch to the next ammo type of a smoke launcher that has multiple ammo types
+exec function SwitchSmokeLauncherAmmo()
+{
+    if (Cannon != none)
+    {
+        Cannon.SwitchSmokeLauncherAmmo();
+    }
+}
+
 simulated function bool HasPeriscopeCameraBone()
 {
     return PeriscopeCameraBone != '';
@@ -1346,8 +1355,8 @@ exec function LogCannon() // DEBUG (Matt: please use & report the logged result 
     {
         Log(
             "SmokeLauncherReloadState =" @ GetEnum(Enum'EReloadState', Cannon.SmokeLauncherReloadState)
-                @ " bSmokeLauncherReloadPaused =" @ Cannon.bSmokeLauncherReloadPaused @ " NumSmokeLauncherRounds ="
-                @ Cannon.NumSmokeLauncherRounds
+                @ " bSmokeLauncherReloadPaused =" @ Cannon.bSmokeLauncherReloadPaused @ " SmokeLauncherAmmoIndex ="
+                @ Cannon.SmokeLauncherAmmoIndex @ " NumSmokeLauncherRounds =" @ Cannon.GetSmokeLauncherRounds()
             );
     }
 }

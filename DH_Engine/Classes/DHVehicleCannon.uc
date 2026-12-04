@@ -61,8 +61,10 @@ var bool bNewOrResumedAltReload; // tells Timer we're starting new coaxial MG re
 
 // Smoke launcher
 const SMOKELAUNCHER_AMMO_INDEX = 4; // ammo index for smoke launcher fire
+const SMOKELAUNCHER_MAX_AMMO_TYPES = 4; // maximum no. of ammo types a smoke launcher can have
 var class<DHVehicleSmokeLauncher> SmokeLauncherClass; // class containing the properties of the smoke launcher
-var byte NumSmokeLauncherRounds; // no. of current smoke rounds
+var byte NumSmokeLauncherRounds[SMOKELAUNCHER_MAX_AMMO_TYPES]; // no. of current rounds of each smoke launcher ammo type
+var byte SmokeLauncherAmmoIndex; // the selected smoke launcher ammo type, which is the type loaded or being loaded
 var array<Vector> SmokeLauncherFireOffset; // positional offset(s) for spawning smoke projectiles - can be multiple for external launchers
 var byte SmokeLauncherAdjustmentSetting; // current setting for either the rotation or range setting of smoke launcher
 var EReloadState SmokeLauncherReloadState; // the stage of smoke launcher reload or readiness
@@ -96,7 +98,7 @@ replication
 {
     // Variables the server will replicate to the client that owns this actor
     reliable if (bNetOwner && bNetDirty && Role == ROLE_Authority)
-        MainAmmoChargeExtra, NumSmokeLauncherRounds, SmokeLauncherAdjustmentSetting;
+        MainAmmoChargeExtra, NumSmokeLauncherRounds, SmokeLauncherAmmoIndex, SmokeLauncherAdjustmentSetting;
 
     // Variables the server will replicate to all clients
     reliable if (bNetDirty && Role == ROLE_Authority)
@@ -104,7 +106,8 @@ replication
 
     // Functions a client can call on the server
     reliable if (Role < ROLE_Authority)
-        ServerManualReload, ServerSetPendingAmmo, ServerFireSmokeLauncher, ServerAdjustSmokeLauncher;
+        ServerManualReload, ServerSetPendingAmmo, ServerFireSmokeLauncher, ServerAdjustSmokeLauncher,
+        ServerSwitchSmokeLauncherAmmo;
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////
@@ -657,8 +660,10 @@ function ServerFireSmokeLauncher()
             (Vector(FireRotation) >> VehicleRotation) + (VRand() * FRand() * SmokeLauncherClass.default.Spread)
             );
 
-        // Spawn the smoke projectile
-        Projectile = Spawn(SmokeLauncherClass.default.ProjectileClass, none,, FireLocation, FireRotation);
+        // Spawn the projectile
+        Projectile = Spawn(
+            SmokeLauncherClass.static.GetProjectileClass(SmokeLauncherAmmoIndex), none,, FireLocation, FireRotation
+            );
 
         if (Projectile != none)
         {
@@ -680,6 +685,12 @@ function ServerFireSmokeLauncher()
     if (bSpawnedProjectile)
     {
         PlaySound(SmokeLauncherClass.default.FireSound, SLOT_None, 1.0);
+
+        // If the selected ammo type has run out, switch to another type that has ammo
+        if (!HasAmmo(SMOKELAUNCHER_AMMO_INDEX) && GetNextSmokeLauncherAmmoIndex() != -1)
+        {
+            SmokeLauncherAmmoIndex = GetNextSmokeLauncherAmmoIndex();
+        }
 
         if (SmokeLauncherClass.default.bCanBeReloaded)
         {
@@ -710,10 +721,115 @@ simulated function Vector GetSmokeLauncherFireLocation(
     // For a single internal launcher the index no. remains default zero
     if (SmokeLauncherClass.static.GetNumberOfLauncherTubes() > 1)
     {
-        LauncherIndex = SmokeLauncherClass.static.GetNumberOfLauncherTubes() - NumSmokeLauncherRounds;
+        LauncherIndex = SmokeLauncherClass.static.GetNumberOfLauncherTubes() - GetTotalSmokeLauncherRounds();
     }
 
     return Location + (SmokeLauncherFireOffset[LauncherIndex] >> VehicleRotation);
+}
+
+// New function to switch to the next smoke launcher ammo type that has ammo - called from a keybound exec function in the cannon pawn class
+simulated function SwitchSmokeLauncherAmmo()
+{
+    local int NewAmmoIndex;
+
+    if (SmokeLauncherClass == none)
+    {
+        return;
+    }
+
+    NewAmmoIndex = GetNextSmokeLauncherAmmoIndex();
+
+    if (NewAmmoIndex != -1)
+    {
+        PlayClickSound();
+        ServerSwitchSmokeLauncherAmmo(NewAmmoIndex);
+    }
+}
+
+// New serverside function to switch the smoke launcher ammo type
+// For a reloadable launcher this unloads the current round (it just goes back into its ammo stock) & starts loading the new ammo type
+function ServerSwitchSmokeLauncherAmmo(byte NewAmmoIndex)
+{
+    if (SmokeLauncherClass == none
+        || Role != ROLE_Authority
+        || NewAmmoIndex == SmokeLauncherAmmoIndex
+        || NewAmmoIndex >= GetNumSmokeLauncherAmmoTypes()
+        || NumSmokeLauncherRounds[NewAmmoIndex] == 0)
+    {
+        return;
+    }
+
+    SmokeLauncherAmmoIndex = NewAmmoIndex;
+
+    if (!SmokeLauncherClass.default.bCanBeReloaded)
+    {
+        return;
+    }
+
+    // Any reload in progress was loading the old ammo type, so it has to start again
+    if (SmokeLauncherReloadState != RL_ReadyToFire)
+    {
+        SmokeLauncherReloadState = RL_Waiting;
+        bSmokeLauncherReloadPaused = false;
+    }
+
+    AttemptSmokeLauncherReload();
+    PassReloadStateToClient(); // make sure client is updated, even if the new reload state is the same as the old one
+}
+
+// New function to get the next smoke launcher ammo type (after the selected one) that has ammo, or -1 if there isn't one
+simulated function int GetNextSmokeLauncherAmmoIndex()
+{
+    local int NumAmmoTypes, AmmoIndex, i;
+
+    NumAmmoTypes = GetNumSmokeLauncherAmmoTypes();
+
+    for (i = 1; i < NumAmmoTypes; ++i)
+    {
+        AmmoIndex = (SmokeLauncherAmmoIndex + i) % NumAmmoTypes;
+
+        if (NumSmokeLauncherRounds[AmmoIndex] > 0)
+        {
+            return AmmoIndex;
+        }
+    }
+
+    return -1;
+}
+
+// New function to get the no. of smoke launcher ammo types, limited to how many the cannon can hold
+simulated function int GetNumSmokeLauncherAmmoTypes()
+{
+    if (SmokeLauncherClass == none)
+    {
+        return 0;
+    }
+
+    return Min(SmokeLauncherClass.static.GetNumAmmoTypes(), arraycount(NumSmokeLauncherRounds));
+}
+
+// New function to get the no. of rounds of the selected smoke launcher ammo type
+simulated function int GetSmokeLauncherRounds()
+{
+    if (SmokeLauncherAmmoIndex < arraycount(NumSmokeLauncherRounds))
+    {
+        return NumSmokeLauncherRounds[SmokeLauncherAmmoIndex];
+    }
+
+    return 0;
+}
+
+// New function to get the total no. of smoke launcher rounds of all ammo types
+simulated function int GetTotalSmokeLauncherRounds()
+{
+    local int Total, i;
+
+    for (i = 0; i < arraycount(NumSmokeLauncherRounds); ++i)
+    {
+        Total += NumSmokeLauncherRounds[i];
+    }
+
+    return Total;
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////
@@ -898,34 +1014,40 @@ function ServerAdjustSmokeLauncher(bool bIncrease)
 // Modified to use extended ammo types
 function bool GiveInitialAmmo()
 {
+    local bool bDidGiveAmmo;
+    local int i;
+
     if (MainAmmoChargeExtra[0] != InitialPrimaryAmmo
         || MainAmmoChargeExtra[1] != InitialSecondaryAmmo
         || MainAmmoChargeExtra[2] != InitialTertiaryAmmo
         || AltAmmoCharge != InitialAltAmmo
-        || NumMGMags != default.NumMGMags
-        || (SmokeLauncherClass != none && NumSmokeLauncherRounds != SmokeLauncherClass.default.InitialAmmo))
+        || NumMGMags != default.NumMGMags)
     {
         MainAmmoChargeExtra[0] = InitialPrimaryAmmo;
         MainAmmoChargeExtra[1] = InitialSecondaryAmmo;
         MainAmmoChargeExtra[2] = InitialTertiaryAmmo;
         AltAmmoCharge = InitialAltAmmo;
         NumMGMags = default.NumMGMags;
-
-        if (SmokeLauncherClass != none)
-        {
-            NumSmokeLauncherRounds = SmokeLauncherClass.default.InitialAmmo;
-        }
-
-        return true;
+        bDidGiveAmmo = true;
     }
 
-    return false;
+    for (i = 0; i < GetNumSmokeLauncherAmmoTypes(); ++i)
+    {
+        if (NumSmokeLauncherRounds[i] != SmokeLauncherClass.static.GetInitialAmmo(i))
+        {
+            NumSmokeLauncherRounds[i] = SmokeLauncherClass.static.GetInitialAmmo(i);
+            bDidGiveAmmo = true;
+        }
+    }
+
+    return bDidGiveAmmo;
 }
 
 // Modified to incrementally resupply all extended ammo types (only resupplies spare rounds & mags; doesn't reload the weapons)
 function bool ResupplyAmmo()
 {
-    local bool bDidResupply;
+    local bool bDidResupply, bDidResupplySmokeLauncher;
+    local int i;
 
     if (Level.TimeSeconds > LastResupplyTimestamp + ResupplyInterval)
     {
@@ -976,10 +1098,20 @@ function bool ResupplyAmmo()
             }
         }
 
-        // Smoke launcher
-        if (SmokeLauncherClass != none && NumSmokeLauncherRounds < SmokeLauncherClass.default.InitialAmmo)
+        // Smoke launcher (one round of each ammo type)
+        bDidResupplySmokeLauncher = false;
+
+        for (i = 0; i < GetNumSmokeLauncherAmmoTypes(); ++i)
         {
-            ++NumSmokeLauncherRounds;
+            if (NumSmokeLauncherRounds[i] < SmokeLauncherClass.static.GetInitialAmmo(i))
+            {
+                ++NumSmokeLauncherRounds[i];
+                bDidResupplySmokeLauncher = true;
+            }
+        }
+
+        if (bDidResupplySmokeLauncher)
+        {
             bDidResupply = true;
 
             // If smoke launcher is out of ammo & waiting to reload & we have a player, try to start a reload
@@ -1064,7 +1196,7 @@ simulated function bool ConsumeAmmo(int AmmoIndex)
     }
     else if (AmmoIndex == SMOKELAUNCHER_AMMO_INDEX)
     {
-        NumSmokeLauncherRounds--;
+        NumSmokeLauncherRounds[SmokeLauncherAmmoIndex]--;
     }
     else
     {
@@ -1084,7 +1216,7 @@ simulated function bool HasAmmo(int AmmoIndex)
 
     if (AmmoIndex == SMOKELAUNCHER_AMMO_INDEX)
     {
-        return NumSmokeLauncherRounds > 0;
+        return GetSmokeLauncherRounds() > 0;
     }
 
     if (GetProjectileClass(AmmoIndex) == none)
@@ -1466,7 +1598,7 @@ simulated function ClientSetReloadState(byte NewState)
             // So just just make sure it isn't set to paused, which is only relevant if it's mid-reload
             else if (bSmokeLauncherReloadPaused)
             {
-                bAltReloadPaused = false;
+                bSmokeLauncherReloadPaused = false;
             }
         }
     }
