@@ -1274,13 +1274,13 @@ simulated function bool HasAmmoToReload(byte AmmoIndex)
 
 // New helper function to check if player uses manual reloading - implement functionality in subclasses as required
 simulated function bool PlayerUsesManualReloading();
+
 ///////////////////////////////////////////////////////////////////////////////////////
 //  **************************  HIT DETECTION & DAMAGE  ***************************  //
 ///////////////////////////////////////////////////////////////////////////////////////
-// Emptied out as suicide stuff is irrelevant & never called here, & because as shell & bullet's ProcessTouch now call TakeDamage directly on 'Driver' if he was hit
+// Overriden as suicide stuff is irrelevant & never called here, & because as shell & bullet's ProcessTouch now call TakeDamage directly on 'Driver' if he was hit
 // Note that shell's ProcessTouch also now calls TakeDamage on VehicleWeapon instead of Vehicle itself, so this function decides what to do with that damage
-// Add here if want to pass damage on to vehicle (& if DamageType is bDelayedDamage, need to call SetDelayedDamageInstigatorController(InstigatedBy.Controller) on relevant pawn)
-// Can also add any desired functionality in subclasses, e.g. a shell impact could wreck an exposed MG
+// We want to call damage on vehicle base to support new DH vehicle hit points which are attached to the weapon.
 function TakeDamage(
     int Damage,
     Pawn InstigatedBy,
@@ -1288,7 +1288,18 @@ function TakeDamage(
     Vector Momentum,
     class<DamageType> DamageType,
     optional int HitIndex
-    );
+    )
+{
+    local DHVehicle V;
+
+    V = DHVehicle(Base);
+
+    if (V != none)
+    {
+        V.TakeDamage(Damage, InstigatedBy, HitLocation, Momentum, DamageType, HitIndex);
+    }
+}
+
 // Deprecated functions - return false just in case they get called
 simulated function bool HitDriverArea(Vector HitLocation, Vector Momentum);
 simulated function bool HitDriver(Vector HitLocation, Vector Momentum);

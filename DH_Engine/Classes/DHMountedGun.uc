@@ -353,8 +353,9 @@ function TakeDamage(
     optional int HitIndex
     )
 {
+    local DHVehicleWeaponPawn VWP;
     local float DamageModifier;
-    local int i;
+    local int i, w;
 
     ServerExitRotation();
 
@@ -373,6 +374,44 @@ function TakeDamage(
     }
 
     Damage *= DamageModifier;
+
+    // Check additional DH NewVehHitPoints
+    for (i = 0; i < NewVehHitpoints.Length; ++i)
+    {
+        if (!IsNewPointShot(HitLocation, Momentum, i))
+        {
+            continue;
+        }
+
+        for (w = 0; w < WeaponPawns.Length; w++)
+        {
+            VWP = DHVehicleWeaponPawn(WeaponPawns[w]);
+
+            if (VWP == none || (Damage < 1 && !NewVehHitpoints[i].bAllCalibersDamage))
+            {
+                continue;
+            }
+
+            switch (NewVehHitpoints[i].NewHitPointType)
+            {
+                case NHP_PeriscopeOptics:
+                    VWP.DamagePeriscopeOptics();
+                    break;
+
+                case NHP_GunOptics:
+                    VWP.DamageGunsightOptics();
+                    break;
+
+                case NHP_Traverse:
+                    VWP.bTraverseDamaged = true;
+                    break;
+
+                case NHP_Elevation:
+                    VWP.bElevationDamaged = true;
+                    break;
+            }
+        }
+    }
 
     // Exit if no damage
     if (Damage < 1)
@@ -975,6 +1014,7 @@ function PickUpMountedWeapon(DHPawn Pawn)
 {
     local DHMountedWeapon MountedWeapon;
     local DHMountedMG MG;
+    local DHMountedMGPawn MGP;
     local int i;
 
     if (Role != ROLE_Authority || Pawn == none || MountedWeaponClass == none)
@@ -1020,13 +1060,21 @@ function PickUpMountedWeapon(DHPawn Pawn)
     // Transfer the barrel bundles to the weapon.
     for (i = 0; i < WeaponPawns.Length; ++i)
     {
-        MG = DHMountedMG(WeaponPawns[i].Gun);
+        MGP = DHMountedMGPawn(WeaponPawns[i]);
+
+        if (MGP == none)
+        {
+            continue;
+        }
+
+        MG = DHMountedMG(MGP.Gun);
 
         if (MG != none)
         {
             MountedWeapon.WeaponBarrelBundles[i] = MG.BarrelBundle;
             MountedWeapon.WeaponBarrelBundles[i].SetOwner(MountedWeapon);
             MountedWeapon.WeaponBarrelBundles[i].ClearCallbacks();
+            MountedWeapon.bIsMGSightDestroyed = MGP.bGunsightOpticsDestroyed;
 
             // Critical to null this since we destroy it indirectly below.
             MG.BarrelBundle = none;

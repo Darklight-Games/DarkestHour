@@ -127,6 +127,29 @@ var int DriverAnimationChannel; // animation channel index for driver camera bon
 var name DriverAnimationChannelBone; // animation channel bone for driver camera
 
 // Damage
+enum ENewHitPointType
+{
+    NHP_Normal,
+    NHP_GunOptics,
+    NHP_PeriscopeOptics,
+    NHP_Traverse,
+    NHP_Elevation,
+};
+
+struct NewHitpoint
+{
+    var float PointRadius;
+    var name PointBone;
+    var Vector PointOffset;
+    var ENewHitPointType NewHitPointType;
+    var bool bIsGun;
+    var byte WeaponIndex;
+
+    // Some hitpoint actions should happen even if we are shooting it with a caliber that does no damage to the vehicle (e.g. MMG optics).
+    var bool bAllCalibersDamage;
+};
+
+var array<NewHitpoint> NewVehHitpoints;
 var float FrontLeftAngle, FrontRightAngle, RearRightAngle, RearLeftAngle; // used by the hit detection system to determine which side of the vehicle was hit
 var float HeavyEngineDamageThreshold; // proportion of remaining engine health below which the engine is so badly damaged it limits speed
 var bool bCanCrash; // vehicle can be damaged by static geometry during impacts (damages the engine)
@@ -3009,6 +3032,90 @@ function bool IsPointShot(
     ClosestDistance = Sqrt(Difference dot Difference);
 
     return ClosestDistance < (VehHitpoints[Index].PointRadius * AdditionalScale);
+}
+
+// New function to check if something hit a certain DH NewVehHitpoints (the same as IsPointShot checks for hits on VehHitpoints)
+function bool IsNewPointShot(Vector HitLocation, Vector LineCheck, int Index, optional float CheckDistance)
+{
+    local Vector HitPointLocation, Difference;
+    local float t, DotMM, ClosestDistance;
+
+    if (NewVehHitpoints[Index].PointBone == '')
+    {
+        return false;
+    }
+
+    HitPointLocation = GetNewHitPointLocation(Index);
+
+    // Set the hit line to check
+    if (CheckDistance > 0.0)
+    {
+        LineCheck = Normal(LineCheck) * CheckDistance;
+    }
+    else
+    {
+        LineCheck *= 150.0;
+    }
+
+    // Find closest distance of line check to hit point (all squared for now, for efficiency)
+    Difference = HitPointLocation - HitLocation;
+    t = LineCheck dot Difference;
+
+    if (t > 0.0) // if not positive it means line check is heading away from hit point, so distance is simply based on HitLocation as that's the closest point
+    {
+        DotMM = LineCheck dot LineCheck;
+
+        if (t < DotMM)
+        {
+            t /= DotMM;
+            Difference -= t * LineCheck;
+        }
+        else
+        {
+            Difference -= LineCheck;
+        }
+    }
+
+    // Convert distance back from squared & return true if within the hit point's radius (including any scaling)
+    ClosestDistance = Sqrt(Difference dot Difference);
+
+    return ClosestDistance < NewVehHitpoints[Index].PointRadius;
+}
+
+simulated function Vector GetNewHitPointLocation(int Index)
+{
+    local Coords HitPointCoords;
+    local Vector HitPointLocation;
+    local DHVehicleWeaponPawn VWP;
+    local DHVehicleWeapon VW;
+
+    if (NewVehHitpoints[Index].WeaponIndex < WeaponPawns.Length)
+    {
+        VWP = DHVehicleWeaponPawn(WeaponPawns[NewVehHitpoints[Index].WeaponIndex]);
+    }
+
+    if (VWP != none)
+    {
+        VW = DHVehicleWeapon(VWP.Gun);
+    }
+
+    if (VW != none && (NewVehHitpoints[Index].bIsGun || NewVehHitpoints[Index].PointBone == VW.YawBone))
+    {
+        HitPointCoords = VW.GetBoneCoords(NewVehHitpoints[Index].PointBone);
+    }
+    else
+    {
+        HitPointCoords = GetBoneCoords(NewVehHitpoints[Index].PointBone);
+    }
+
+    HitPointLocation = HitPointCoords.Origin;
+
+    if (NewVehHitpoints[Index].PointOffset != vect(0.0, 0.0, 0.0))
+    {
+        HitPointLocation += NewVehHitpoints[Index].PointOffset >> Rotator(HitPointCoords.XAxis);
+    }
+
+    return HitPointLocation;
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////
