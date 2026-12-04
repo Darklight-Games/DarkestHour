@@ -99,8 +99,9 @@ defaultproperties
     ExplodeMidAirEffectClass=Class'DHGrenadeEffect_Airburst'
     FireEmitterClass=Class'DHMortarFireEffect'
 
-    StaticMesh=StaticMesh'IndustrySM.Barrel_Green' // PLACEHOLDER
-    DrawScale3D=(X=0.038,Y=0.038,Z=0.121) // scales the barrel to the size of the real projectile (1 inch wide & 5 inches long)
+    StaticMesh=StaticMesh'WeaponPickupSM.shells.85mm_shell' // stand-in, as the projectile is barely visible
+    DrawScale3D=(X=0.254,Y=0.192,Z=0.192) // scales the shell to the size of the real projectile (1 inch wide & 5 inches long)
+    bOrientToVelocity=true // flies nose first, instead of with the random spin given to thrown grenades
     ExplosionSound(0)=SoundGroup'Inf_Weapons.f1_explode01'
     ExplosionSound(1)=SoundGroup'Inf_Weapons.f1_explode02'
     ExplosionSound(2)=SoundGroup'Inf_Weapons.f1_explode03'
