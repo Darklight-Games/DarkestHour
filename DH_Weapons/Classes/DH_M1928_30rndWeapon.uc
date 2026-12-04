@@ -3,36 +3,7 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_M1928_30rndWeapon extends DHFastAutoWeapon;
-
-simulated function bool StartFire(int Mode)
-{
-    if (super(DHProjectileWeapon).StartFire(Mode))
-    {
-        if (FireMode[Mode].bMeleeMode)
-        {
-            return true;
-        }
-
-        AnimStopLooping();
-
-        // single
-        if (FireMode[0].bWaitForRelease)
-        {
-            return true;
-        }
-        else // auto
-        {
-            if (!FireMode[Mode].IsInState('FireLoop'))
-            {
-                FireMode[Mode].StartFiring();
-                return true;
-            }
-        }
-    }
-
-    return false;
-}
+class DH_M1928_30rndWeapon extends DHAutoWeapon;
 
 defaultproperties
 {

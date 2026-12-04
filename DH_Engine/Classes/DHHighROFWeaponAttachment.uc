@@ -23,7 +23,6 @@ struct DualShotInfo
 // Internal shot replication and tracking vars
 var DualShotInfo SavedDualShot; // last dualshot info recieved on the client
 var ShotInfo LastShot; // last single shotinfo saved server side
-var bool bFirstShot; // flags whether this is the first or second shot
 var bool bUnReplicatedShot; // we have a shot we haven't replicated the info for yet
 var byte DualShotCount; // when this byte is incremented the DualShotInfo will be replicated.
 var byte SavedDualShotCount; // the last DualShot Count
@@ -188,6 +187,64 @@ simulated function SpawnClientRounds(bool bFirstRoundOnly)
             Spawn(ClientProjectileClass,,, ProjectileLoc, ProjectileDir);
         }
     }
+}
+
+// Adds a shot fired on the server, to be replicated to net clients.
+// When bPairShots is true the shot is held until it can be sent together with the next one, otherwise it's sent on its own.
+function AddShot(Vector Start, Rotator Dir, bool bPairShots)
+{
+    if (!bUnReplicatedShot)
+    {
+        LastShot = MakeShotInfo(Start, Dir);
+        bUnReplicatedShot = true;
+
+        if (!bPairShots)
+        {
+            FlushShot();
+        }
+
+        return;
+    }
+
+    SavedDualShot.FirstShot = LastShot;
+    SavedDualShot.Secondshot = MakeShotInfo(Start, Dir);
+    bUnReplicatedShot = false;
+
+    // Values of 254 & 255 are reserved to signal a single shot.
+    if (DualShotCount < 253)
+    {
+        DualShotCount++;
+    }
+    else
+    {
+        DualShotCount = 1;
+    }
+
+    NetUpdateTime = Level.TimeSeconds - 1.0;
+}
+
+// Replicates any held shot to net clients as a single shot.
+function FlushShot()
+{
+    if (!bUnReplicatedShot)
+    {
+        return;
+    }
+
+    SavedDualShot.FirstShot = LastShot;
+    bUnReplicatedShot = false;
+
+    // Toggle between the two single shot values so net clients always see a change.
+    if (DualShotCount == 255)
+    {
+        DualShotCount = 254;
+    }
+    else
+    {
+        DualShotCount = 255;
+    }
+
+    NetUpdateTime = Level.TimeSeconds - 1.0;
 }
 
 // This function will take the information about a shot and turn it into a shotinfo struct
