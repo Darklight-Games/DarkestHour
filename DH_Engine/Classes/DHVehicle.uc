@@ -143,6 +143,7 @@ struct NewHitpoint
     var Vector PointOffset;
     var ENewHitPointType NewHitPointType;
     var bool bIsGun;
+    var int WeaponIndex;
 
     // Some hitpoint actions should happen even if we are shooting it with a caliber that does no damage to the vehicle (e.g. MMG optics).
     var bool bAllCalibersDamage;
@@ -3084,28 +3085,25 @@ simulated function Vector GetNewHitPointLocation(int Index)
     local Coords HitPointCoords;
     local Vector HitPointLocation;
     local DHVehicleWeaponPawn VWP;
-    local int i;
+    local DHVehicleWeapon VW;
 
-    for (i = 0; i < WeaponPawns.Length; i++)
+    if (NewVehHitpoints[Index].WeaponIndex < WeaponPawns.Length)
     {
-        VWP = DHVehicleWeaponPawn(WeaponPawns[i]);
-
-        if (VWP != none && NewVehHitpoints[Index].bIsGun)
-        {
-            HitPointCoords = VWP.Gun.GetBoneCoords(NewVehHitpoints[Index].PointBone);
-        }
+        VWP = DHVehicleWeaponPawn(WeaponPawns[NewVehHitpoints[Index].WeaponIndex]);
     }
 
-    if (HitPointCoords.Origin == vect(0.0, 0.0, 0.0))
+    if (VWP != none)
     {
-        if (Cannon != none && (NewVehHitpoints[Index].bIsGun || NewVehHitpoints[Index].PointBone == Cannon.YawBone))
-        {
-            HitPointCoords = Cannon.GetBoneCoords(NewVehHitpoints[Index].PointBone);
-        }
-        else
-        {
-            HitPointCoords = GetBoneCoords(NewVehHitpoints[Index].PointBone);
-        }
+        VW = DHVehicleWeapon(VWP.Gun);
+    }
+
+    if (VW != none && NewVehHitpoints[Index].bIsGun)
+    {
+        HitPointCoords = VW.GetBoneCoords(NewVehHitpoints[Index].PointBone);
+    }
+    else
+    {
+        HitPointCoords = GetBoneCoords(NewVehHitpoints[Index].PointBone);
     }
 
     HitPointLocation = HitPointCoords.Origin;
