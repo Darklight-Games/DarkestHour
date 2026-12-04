@@ -21,6 +21,7 @@ struct DHHitEffectData
 // overwritten from ROHitEffect to expand array to 50 from 20
 var() DHHitEffectData HitEffects[50];
 
+var() bool bShouldPlayHitSound; // whether the surface's hit sound is played
 var() float MinSoundRadius;
 var() float MaxSoundRadius;
 
@@ -52,7 +53,7 @@ simulated function PostNetBeginPlay()
         return;
     }
 
-    if (HitEffects[ST].HitSound != none)
+    if (bShouldPlayHitSound && HitEffects[ST].HitSound != none)
     {
         PlaySound(
             HitEffects[ST].HitSound, SLOT_None, TransientSoundVolume, false, RandRange(MinSoundRadius, MaxSoundRadius),,
@@ -88,6 +89,7 @@ defaultproperties
     bNetTemporary=true
     LifeSpan=0.5
     DrawType=DT_None
+    bShouldPlayHitSound=true
     MinSoundRadius=200
     MaxSoundRadius=300
     SoundVolume=1.0
