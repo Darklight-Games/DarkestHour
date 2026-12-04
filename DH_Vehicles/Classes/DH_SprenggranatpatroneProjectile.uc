@@ -10,6 +10,29 @@
 class DH_SprenggranatpatroneProjectile extends DHGrenadeProjectile;
 
 var float RealisticGravity; // gravity (in UU/s^2) this projectile falls with, ignoring the map's gravity (712.5 matches thrown grenades)
+var class<Emitter> FireEmitterClass; // launch effect spawned at the launcher
+
+// Modified to spawn a launch effect at the launcher, like the smoke rounds fired from it.
+// We use the launcher's own fire location, as the vehicle's location can differ between server & net client.
+simulated function PostNetBeginPlay()
+{
+    local DHVehicleCannonPawn CannonPawn;
+
+    super.PostNetBeginPlay();
+
+    CannonPawn = DHVehicleCannonPawn(Instigator);
+
+    if (Level.NetMode == NM_DedicatedServer
+        || FireEmitterClass == none
+        || CannonPawn == none
+        || CannonPawn.Cannon == none
+        || CannonPawn.Cannon.SmokeLauncherClass == none)
+    {
+        return;
+    }
+
+    Spawn(FireEmitterClass,,, CannonPawn.Cannon.GetSmokeLauncherFireLocation(), Rotation);
+}
 
 // Modified to make the projectile fall with real world gravity, instead of the lighter gravity of thrown grenades, so that it bursts at the correct distance.
 simulated function PostBeginPlay()
@@ -74,6 +97,7 @@ defaultproperties
     FuzeLengthRange=(Min=1.3,Max=1.3)
 
     ExplodeMidAirEffectClass=Class'DHGrenadeEffect_Airburst'
+    FireEmitterClass=Class'DHMortarFireEffect'
 
     StaticMesh=StaticMesh'IndustrySM.Barrel_Green' // PLACEHOLDER
     DrawScale3D=(X=0.038,Y=0.038,Z=0.121) // scales the barrel to the size of the real projectile (1 inch wide & 5 inches long)
