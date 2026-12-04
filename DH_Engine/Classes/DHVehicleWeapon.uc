@@ -557,7 +557,7 @@ event bool AttemptFire(Controller C, bool bAltFire)
     if (bAltFire)
     {
         AltFire(C);
-        FireCountdown = AltFireInterval;
+        StartFireCountdown(AltFireInterval);
     }
     // Main weapon fire
     else
@@ -566,7 +566,7 @@ event bool AttemptFire(Controller C, bool bAltFire)
 
         if (bUsesMags)
         {
-            FireCountdown = FireInterval;
+            StartFireCountdown(FireInterval);
         }
     }
 
@@ -599,6 +599,15 @@ event bool AttemptFire(Controller C, bool bAltFire)
     }
 
     return true;
+}
+
+// Starts the countdown to an automatic weapon's next shot.
+// Any time the previous countdown ran past zero is carried over, so the average rate of fire matches the fire interval
+// instead of every interval being rounded up to a whole number of ticks. Native code only lowers FireCountdown while
+// it's above zero, so the carried over time is always less than one tick & can't build up while not firing.
+simulated function StartFireCountdown(float Interval)
+{
+    FireCountdown = FMin(FireCountdown, 0.0) + Interval;
 }
 
 // Fire functions moved out of state 'ProjectileFireMode', which is deprecated as unnecessary in DH
@@ -866,7 +875,7 @@ simulated function OwnerEffects()
             SoundRadius = AltFireSoundRadius;
             AmbientSoundScaling = AltFireSoundScaling;
 
-            FireCountdown = AltFireInterval;
+            StartFireCountdown(AltFireInterval);
         }
         // Main weapon
         else
@@ -878,7 +887,7 @@ simulated function OwnerEffects()
 
             if (bUsesMags)
             {
-                FireCountdown = FireInterval;
+                StartFireCountdown(FireInterval);
             }
             // After firing a non-automatic weapon, i.e. a normal cannon, server will begin a reload & replicate that to net client (providing we have some ammo)
             // But there's a slight replication delay, so we'll set client to state waiting, otherwise player can press fire again very quickly & get repeat phantom firing effects
