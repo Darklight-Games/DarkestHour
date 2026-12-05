@@ -12,9 +12,10 @@ var int NumFragmentHitSounds; // no. of fragment hits that play a sound
 var float FragmentRange; // how far (in UU) fragments travel
 var class<DHHitEffect> FragmentHitEffectClass; // hit effect for fragments that play a sound
 var class<DHHitEffect> SilentFragmentHitEffectClass; // hit effect for the remaining fragments
+var bool bShouldCheckVehicles; // whether fragments can hit vehicles, for explosions that will often be next to one
 var class<DHVehicleHitEffect> VehicleFragmentHitEffectClass; // hit effect for fragments that hit a vehicle
 
-// Modified to trace fragments in random directions & spawn a hit effect wherever they hit the world or a vehicle.
+// Modified to trace fragments in random directions & spawn a hit effect wherever they hit the world, or a vehicle if enabled.
 // Vehicles are checked individually, as that's cheaper than tracing against all actors.
 simulated function PostBeginPlay()
 {
@@ -33,11 +34,14 @@ simulated function PostBeginPlay()
     }
 
     // Vehicle weapons (e.g. turrets) are separate collision actors from their vehicle, so we need to check them too.
-    foreach CollidingActors(Class'Actor', A, FragmentRange)
+    if (bShouldCheckVehicles)
     {
-        if (Vehicle(A) != none || ROVehicleWeapon(A) != none)
+        foreach CollidingActors(Class'Actor', A, FragmentRange)
         {
-            Vehicles[Vehicles.Length] = A;
+            if (Vehicle(A) != none || ROVehicleWeapon(A) != none)
+            {
+                Vehicles[Vehicles.Length] = A;
+            }
         }
     }
 

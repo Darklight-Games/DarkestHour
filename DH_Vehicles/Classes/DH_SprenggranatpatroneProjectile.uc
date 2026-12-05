@@ -96,7 +96,7 @@ defaultproperties
     FuzeType=FT_Timed
     FuzeLengthRange=(Min=1.3,Max=1.3)
 
-    ExplodeMidAirEffectClass=Class'DHGrenadeEffect_Airburst'
+    ExplodeMidAirEffectClass=Class'DHGrenadeEffect_LauncherAirburst'
     FireEmitterClass=Class'DHMortarFireEffect'
 
     StaticMesh=StaticMesh'WeaponPickupSM.shells.85mm_shell' // stand-in, as the projectile is barely visible
