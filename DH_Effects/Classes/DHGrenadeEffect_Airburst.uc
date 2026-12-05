@@ -74,6 +74,7 @@ simulated function PostBeginPlay()
             if (VehicleHitEffect != none)
             {
                 VehicleHitEffect.bShouldPlayHitSound = NumHits < NumFragmentHitSounds;
+                VehicleHitEffect.EffectScale = FragmentHitEffectClass.default.EffectScale; // match the size of the other fragment hits
                 VehicleHitEffect.InitHitEffects(TraceEnd, HitNormal);
             }
         }
@@ -99,7 +100,7 @@ defaultproperties
     NumFragments=20
     NumFragmentHitSounds=4
     FragmentRange=700.0
-    FragmentHitEffectClass=Class'DHBulletHitEffect'
-    SilentFragmentHitEffectClass=Class'DHFragmentHitEffect'
+    FragmentHitEffectClass=Class'DHFragmentHitEffect'
+    SilentFragmentHitEffectClass=Class'DHFragmentHitEffect_Silent'
     VehicleFragmentHitEffectClass=Class'DHVehicleHitEffect'
 }

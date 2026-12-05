@@ -3,10 +3,10 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-// A silent bullet hit effect for explosion fragments, as playing a hit sound for every fragment would be too noisy.
+// A bullet hit effect for explosion fragments, scaled down to match the size of the fragment hits shown by ground explosions.
 class DHFragmentHitEffect extends DHBulletHitEffect;
 
 defaultproperties
 {
-    bShouldPlayHitSound=false
+    EffectScale=0.3
 }
