@@ -12,12 +12,18 @@ var int NumFragmentHitSounds; // no. of fragment hits that play a sound
 var float FragmentRange; // how far (in UU) fragments travel
 var class<DHHitEffect> FragmentHitEffectClass; // hit effect for fragments that play a sound
 var class<DHHitEffect> SilentFragmentHitEffectClass; // hit effect for the remaining fragments
+var class<DHVehicleHitEffect> VehicleFragmentHitEffectClass; // hit effect for fragments that hit a vehicle
 
-// Modified to trace fragments in random directions & spawn a hit effect wherever they hit the world.
+// Modified to trace fragments in random directions & spawn a hit effect wherever they hit the world or a vehicle.
+// Vehicles are checked individually, as that's cheaper than tracing against all actors.
 simulated function PostBeginPlay()
 {
-    local Vector HitLocation, HitNormal;
-    local int NumHits, i;
+    local array<Actor> Vehicles;
+    local Actor A;
+    local DHVehicleHitEffect VehicleHitEffect;
+    local Vector TraceEnd, HitLocation, HitNormal, VehicleHitLocation, VehicleHitNormal;
+    local bool bHitWorld, bHitVehicle;
+    local int NumHits, i, j;
 
     super.PostBeginPlay();
 
@@ -26,14 +32,52 @@ simulated function PostBeginPlay()
         return;
     }
 
+    // Vehicle weapons (e.g. turrets) are separate collision actors from their vehicle, so we need to check them too.
+    foreach CollidingActors(Class'Actor', A, FragmentRange)
+    {
+        if (Vehicle(A) != none || ROVehicleWeapon(A) != none)
+        {
+            Vehicles[Vehicles.Length] = A;
+        }
+    }
+
     for (i = 0; i < NumFragments; ++i)
     {
-        if (Trace(HitLocation, HitNormal, Location + (FragmentRange * VRand()), Location, false) == none)
+        TraceEnd = Location + (FragmentRange * VRand());
+        bHitVehicle = false;
+        bHitWorld = Trace(HitLocation, HitNormal, TraceEnd, Location, false) != none;
+
+        if (bHitWorld)
         {
-            continue;
+            TraceEnd = HitLocation; // vehicles beyond the world hit are blocked
         }
 
-        if (NumHits < NumFragmentHitSounds)
+        // Find the nearest vehicle hit, shortening the trace each time so that only nearer vehicles are hit after it.
+        for (j = 0; j < Vehicles.Length; ++j)
+        {
+            if (Vehicles[j] != none && !Vehicles[j].TraceThisActor(VehicleHitLocation, VehicleHitNormal, TraceEnd, Location))
+            {
+                TraceEnd = VehicleHitLocation;
+                HitNormal = VehicleHitNormal;
+                bHitVehicle = true;
+            }
+        }
+
+        if (bHitVehicle)
+        {
+            VehicleHitEffect = Spawn(VehicleFragmentHitEffectClass,,, TraceEnd, Rotator(-HitNormal));
+
+            if (VehicleHitEffect != none)
+            {
+                VehicleHitEffect.bShouldPlayHitSound = NumHits < NumFragmentHitSounds;
+                VehicleHitEffect.InitHitEffects(TraceEnd, HitNormal);
+            }
+        }
+        else if (!bHitWorld)
+        {
+            continue; // didn't hit anything
+        }
+        else if (NumHits < NumFragmentHitSounds)
         {
             Spawn(FragmentHitEffectClass,,, HitLocation, Rotator(-HitNormal));
         }
@@ -53,4 +97,5 @@ defaultproperties
     FragmentRange=700.0
     FragmentHitEffectClass=Class'DHBulletHitEffect'
     SilentFragmentHitEffectClass=Class'DHFragmentHitEffect'
+    VehicleFragmentHitEffectClass=Class'DHVehicleHitEffect'
 }
