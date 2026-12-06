@@ -4,6 +4,7 @@
 //==============================================================================
 
 class DHVehicleWeapon extends ROVehicleWeapon
+    dependson(DHShotPacking)
     abstract;
 
 // Vehicle weapon & weapon pawn
@@ -77,6 +78,11 @@ const ALTFIRE_AMMO_INDEX = 3; // ammo index for alt fire (coaxial MG)
 var byte NumMGMags; // number of mags/belts for an MG (using byte for more efficient replication)
 var class<Projectile> TracerProjectileClass; // replaces DummyTracerClass as tracer is now a real bullet that damages, not just a client-only effect, so old name was misleading
 var byte TracerFrequency; // how often a tracer is loaded in, as in 1 in X (deprecates mTracerInterval & mLastTracerTime)
+
+// Bullet replication (see DHShotPacking)
+var DHShotPacking.ShotPacket ShotPacket; // bullets fired on the server, packed for replication to net clients
+var DHShotPacking.ShotPackState ShotPackState;
+var bool bHasReceivedInitialReplication; // net client has finished receiving this actor's initial replication
 
 // Reloading
 struct ReloadStage
@@ -160,6 +166,10 @@ replication
     // Variables the server will replicate to the client that owns this actor
     reliable if (bNetOwner && bNetDirty && Role == ROLE_Authority)
         NumMGMags;
+
+    // Variables the server will replicate to all clients
+    reliable if (bNetDirty && Role == ROLE_Authority)
+        ShotPacket;
 
     // Functions the server can call on the client that owns this actor
     reliable if (Role == ROLE_Authority)
@@ -399,10 +409,13 @@ simulated function AttachCollisionMeshes()
 
 // Modified to stop us entering state 'ProjectileFireMode', which is deprecated as unnecessary in DH & should never be entered
 // Fire functions now work out of state, so projectile fire is effectively the default, non-state condition for all DHVehicleWeapon
+// Also to record when a net client has received its initial replication, so it ignores any old hit effect in it
 simulated function PostNetBeginPlay()
 {
     InitEffects();
     MaxRange();
+
+    bHasReceivedInitialReplication = true;
 }
 
 // No longer use Tick, as hatch fire effects & manual/powered turret are now triggered on net client from Vehicle's PostNetReceive()
@@ -415,8 +428,11 @@ simulated function Tick(float DeltaTime)
 // Modified to call set up functionality that requires the Vehicle actor (just after vehicle spawns via replication)
 // This controls common and sometimes critical problems caused by unpredictability of when & in which order a net client receives replicated actor references
 // Functionality is moved to series of InitializeX functions, for clarity & to allow easy subclassing for anything that is vehicle-specific
+// Also to spawn our own bullets for shots packed & replicated by the server
 simulated function PostNetReceive()
 {
+    local int NewShotCount;
+
     // Initialize anything we need to do from the Vehicle actor, or in that actor
     if (!bInitializedVehicleBase)
     {
@@ -435,6 +451,19 @@ simulated function PostNetReceive()
 
     UpdateGunWheels();
     UpdateAnimationDrivers();
+
+    // Spawn our own bullets for any new shots fired on the server
+    NewShotCount = Class'DHShotPacking'.static.GetNewShotCount(ShotPacket, ShotPackState);
+
+    if (NewShotCount > 0)
+    {
+        SpawnClientBullet(ShotPacket.FirstShot);
+    }
+
+    if (NewShotCount > 1)
+    {
+        SpawnClientBullet(ShotPacket.SecondShot);
+    }
 }
 
 function OnReloadFinished(int AmmoIndex);
@@ -618,6 +647,7 @@ simulated function StartFireCountdown(float Interval)
 // Modified to spawn either normal bullet OR tracer, based on proper shot count, not simply time elapsed since last shot
 // Modulo operator (%) divides rounds previously fired by tracer frequency & returns the remainder - if it divides evenly then it's time to fire a tracer
 // Also added a fix for bug where listen server host watching another player fire didn't see the firing effects from any AmbientEffectEmitter
+// A dedicated server doesn't spawn tracers for packed bullets, as net clients choose their own tracers when spawning bullets from packed shots
 function Fire(Controller C)
 {
     local DarkestHourGame G;
@@ -625,7 +655,8 @@ function Fire(Controller C)
     if (bUsesTracers
         && !bAltFireTracersOnly
         && ((InitialPrimaryAmmo - PrimaryAmmoCount() - 1) % TracerFrequency == 0.0)
-        && TracerProjectileClass != none)
+        && TracerProjectileClass != none
+        && !(Level.NetMode == NM_DedicatedServer && ShouldPackShot(TracerProjectileClass)))
     {
         SpawnProjectile(TracerProjectileClass, false);
     }
@@ -658,7 +689,8 @@ function AltFire(Controller C)
 {
     if (bUsesTracers
         && ((InitialAltAmmo - AltAmmoCharge - 1) % TracerFrequency == 0.0)
-        && TracerProjectileClass != none)
+        && TracerProjectileClass != none
+        && !(Level.NetMode == NM_DedicatedServer && ShouldPackShot(TracerProjectileClass)))
     {
         SpawnProjectile(TracerProjectileClass, true);
     }
@@ -679,48 +711,230 @@ function AltFire(Controller C)
 // Modified to calculate weapon's firing location & direction, including any random spread, instead of doing it in AttemptFire()
 // Advantages are that spread can be applied separately for each projectile for weapons that fire multiple projectiles,
 // and also WeaponFireRotation is preserved as the direction the weapon is aimed (spread is only relevant to one specific projectile, not the weapon's aim)
+// Also to do a pre-launch trace for bullets, & to pack bullets for replication to net clients instead of replicating each bullet actor
+// Returns none if the pre-launch trace handled the shot, as no projectile is spawned
 function Projectile SpawnProjectile(class<Projectile> ProjClass, bool bAltFire)
 {
     local Projectile P;
+    local Vector Start;
+    local Rotator Dir;
 
-    P = Spawn(ProjClass, none,, GetProjectileFireLocation(ProjClass), GetProjectileFireRotation(bAltFire));
+    Start = GetProjectileFireLocation(ProjClass);
+    Dir = GetProjectileFireRotation(bAltFire);
 
-    if (P != none)
+    if (!PreLaunchTrace(ProjClass, Start, Dir))
     {
-        // Play firing effect & sound (unless flagged not to because we're firing multiple projectiles & only want to do this once)
-        if (!bSkipFiringEffects)
-        {
-            FlashMuzzleFlash(bAltFire);
+        P = Spawn(ProjClass, none,, Start, Dir);
 
-            if (bAltFire)
+        if (P == none)
+        {
+            return none;
+        }
+
+        if (ShouldPackShot(ProjClass) && DHBullet(P) != none)
+        {
+            DHBullet(P).SetAsServerBullet();
+
+            // Automatic fire is sent in pairs, with any unpaired shot sent when the weapon ceases fire
+            if (Class'DHShotPacking'.static.AddShot(ShotPacket, ShotPackState, Start, Dir, bAltFire || bUsesMags))
             {
-                if (bAmbientAltFireSound)
-                {
-                    AmbientSound = AltFireSoundClass;
-                    SoundVolume = AltFireSoundVolume;
-                    SoundRadius = AltFireSoundRadius;
-                    AmbientSoundScaling = AltFireSoundScaling;
-                }
-                else
-                {
-                    PlayOwnedSound(AltFireSoundClass, SLOT_None, FireSoundVolume / 255.0,, AltFireSoundRadius,, false);
-                }
+                NetUpdateTime = Level.TimeSeconds - 1.0;
+            }
+        }
+    }
+
+    // Play firing effect & sound (unless flagged not to because we're firing multiple projectiles & only want to do this once)
+    if (!bSkipFiringEffects)
+    {
+        FlashMuzzleFlash(bAltFire);
+
+        if (bAltFire)
+        {
+            if (bAmbientAltFireSound)
+            {
+                AmbientSound = AltFireSoundClass;
+                SoundVolume = AltFireSoundVolume;
+                SoundRadius = AltFireSoundRadius;
+                AmbientSoundScaling = AltFireSoundScaling;
             }
             else
             {
-                if (bAmbientFireSound)
-                {
-                    AmbientSound = FireSoundClass;
-                }
-                else
-                {
-                    PlayOwnedSound(GetFireSound(), SLOT_None, FireSoundVolume / 255.0,, FireSoundRadius,, false);
-                }
+                PlayOwnedSound(AltFireSoundClass, SLOT_None, FireSoundVolume / 255.0,, AltFireSoundRadius,, false);
+            }
+        }
+        else
+        {
+            if (bAmbientFireSound)
+            {
+                AmbientSound = FireSoundClass;
+            }
+            else
+            {
+                PlayOwnedSound(GetFireSound(), SLOT_None, FireSoundVolume / 255.0,, FireSoundRadius,, false);
             }
         }
     }
 
     return P;
+}
+
+// New function to check whether a projectile is replicated to net clients as a packed shot, instead of as a projectile actor
+// Bullets are packed in multiplayer, so net clients spawn their own bullets from the replicated shots
+function bool ShouldPackShot(class<Projectile> ProjClass)
+{
+    return Level.NetMode != NM_Standalone && class<DHBullet>(ProjClass) != none;
+}
+
+// New function to do a pre-launch trace for a bullet, to see if it hits something close enough that ballistics aren't a factor
+// Returns true if it did, in which case damage has been handled & we don't need to spawn a bullet (saving CPU & replication)
+// Tracers always spawn, so they're seen even when firing at something close
+function bool PreLaunchTrace(class<Projectile> ProjClass, Vector Start, Rotator Dir)
+{
+    local Actor HitEffectActor;
+    local Vector HitLocation, HitNormal;
+
+    if (class<DHBullet>(ProjClass) == none
+        || ProjClass == TracerProjectileClass
+        || !Class'DHBullet'.static.PreLaunchTrace(
+            self,
+            Instigator,
+            ProjClass,
+            Start,
+            Vector(Dir),
+            Class'DHProjectileFire'.default.PreLaunchTraceLengthFactor * ProjClass.default.Speed,
+            HitEffectActor,
+            HitLocation,
+            HitNormal,
+            Base
+            ))
+    {
+        return false;
+    }
+
+    if (HitEffectActor != none)
+    {
+        // Replicate the hit location to net clients, where a changed HitCount makes native code call ClientSpawnHitEffects()
+        // HitCount skips zero, as native code ignores a change to zero
+        LastHitLocation = HitLocation;
+        HitCount = (HitCount % 255) + 1;
+        NetUpdateTime = Level.TimeSeconds - 1.0;
+
+        if (Level.NetMode != NM_DedicatedServer)
+        {
+            SpawnBulletHitEffect(HitEffectActor, HitLocation, HitNormal);
+        }
+    }
+
+    return true;
+}
+
+// Implemented to spawn the hit effect for a bullet handled by a pre-launch trace on the server, using the replicated hit location
+// Ignored when it arrives with the actor's initial replication, as the hit is old
+simulated event ClientSpawnHitEffects()
+{
+    local Actor HitActor;
+    local Vector HitLocation, HitNormal, Offset;
+
+    if (Role == ROLE_Authority || !bHasReceivedInitialReplication)
+    {
+        return;
+    }
+
+    // Do a very short trace spanning the replicated hit location, to check what we hit, so we know what hit effect to spawn
+    Offset = 20.0 * Normal(Location - LastHitLocation);
+    HitActor = Trace(HitLocation, HitNormal, LastHitLocation - Offset, LastHitLocation + Offset, true);
+
+    if (DHCollisionMeshActor(HitActor) != none)
+    {
+        HitActor = HitActor.Owner;
+    }
+
+    SpawnBulletHitEffect(HitActor, LastHitLocation, HitNormal);
+}
+
+// New function to spawn the hit effect for a bullet handled by a pre-launch trace, as a weapon attachment does for infantry weapons
+simulated function SpawnBulletHitEffect(Actor HitActor, Vector HitLocation, Vector HitNormal)
+{
+    local PlayerController PC;
+    local DHVehicleHitEffect VehicleHitEffect;
+    local Actor TraceActor;
+    local Vector SplashLocation, SplashNormal;
+
+    PC = Level.GetLocalPlayerController();
+
+    // Only relevant to the player who fired, or if the effect is within 4000 units (66m) of the player
+    if (PC == none
+        || PC.ViewTarget == none
+        || (!(Instigator != none && Instigator.Controller == PC)
+            && VSizeSquared(PC.ViewTarget.Location - HitLocation) >= 16000000.0))
+    {
+        return;
+    }
+
+    if (Vehicle(HitActor) != none || ROVehicleWeapon(HitActor) != none)
+    {
+        VehicleHitEffect = Spawn(Class'DHVehicleHitEffect',,, HitLocation, Rotator(-HitNormal));
+
+        if (VehicleHitEffect != none)
+        {
+            VehicleHitEffect.InitHitEffects(HitLocation, HitNormal);
+        }
+
+        return;
+    }
+
+    Spawn(Class'DHBullet'.default.ImpactEffect,,, HitLocation, Rotator(-HitNormal));
+
+    // Check whether the bullet passed through water on its way, & if so play a splash
+    if (Level.bDropDetail || Level.DetailMode == DM_Low || (PhysicsVolume != none && PhysicsVolume.bWaterVolume))
+    {
+        return;
+    }
+
+    bTraceWater = true;
+    TraceActor = Trace(SplashLocation, SplashNormal, HitLocation, Location, false);
+    bTraceWater = false;
+
+    if ((PhysicsVolume(TraceActor) != none && PhysicsVolume(TraceActor).bWaterVolume)
+        || FluidSurfaceInfo(TraceActor) != none)
+    {
+        PlaySound(Class'DHBullet'.default.WaterHitSound);
+        Spawn(Class'DHBullet'.default.SplashEffect,,, SplashLocation, rot(16384, 0, 0));
+    }
+}
+
+// New function for a net client to spawn its own bullet for a shot packed & replicated by the server
+simulated function SpawnClientBullet(DHShotPacking.ShotInfo Shot)
+{
+    local class<Projectile> BulletClass;
+
+    BulletClass = GetPackedShotClass(Class'DHShotPacking'.static.ShouldSpawnTracer(ShotPackState, TracerFrequency));
+
+    if (BulletClass != none)
+    {
+        Spawn(BulletClass,,, Shot.ShotLocation, Class'DHShotPacking'.static.GetShotRotation(Shot));
+    }
+}
+
+// New function to get the bullet class a net client spawns for a packed shot
+// Only automatic bullets are packed, which for a vehicle weapon is its main fire (subclassed for a cannon's coaxial MG)
+simulated function class<Projectile> GetPackedShotClass(bool bTracer)
+{
+    if (bTracer && bUsesTracers && !bAltFireTracersOnly && TracerProjectileClass != none)
+    {
+        return TracerProjectileClass;
+    }
+
+    return ProjectileClass;
+}
+
+// New function to replicate any held, unpaired shot to net clients
+function FlushShot()
+{
+    if (Class'DHShotPacking'.static.FlushShot(ShotPacket, ShotPackState))
+    {
+        NetUpdateTime = Level.TimeSeconds - 1.0;
+    }
 }
 
 // New function to calculate the firing location for a projectile (allows easy subclassing)
@@ -948,11 +1162,14 @@ simulated function UpdateTracer();
 // Modified to avoid resetting FlashCount immediately, instead briefly entering a new state 'ServerCeaseFire', to use state timing to introduce a slight delay
 // This gives time for the changed value of FlashCount to be replicated to non-owning net clients, triggering 3rd person firing effects in their FlashMuzzleFlash()
 // This is needed as our slightly modified cease fire process (to optimise replication) means CeaseFire() gets called on the server as soon as the only/last shot is fired
-// Also removed similar reset of HitCount as that is only relevant to instant fire weapons, which aren't used in DH (makes no difference but it's tidier)
+// Also removed similar reset of HitCount, which now triggers hit effects for pre-launch traces, so must only change when there's a new hit
+// And to replicate any unpaired shot left over from automatic fire
 function CeaseFire(Controller C, bool bWasAltFire)
 {
     //  FlashCount = 0;
     //  HitCount = 0;
+
+    FlushShot();
 
     if (AmbientEffectEmitter != none)
     {
