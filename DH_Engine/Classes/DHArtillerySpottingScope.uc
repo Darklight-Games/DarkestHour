@@ -25,6 +25,7 @@ struct STargetInfo
     var int MarkerIndex; // index in the array of fire requests sorted by squad index
     var int MarkersTotal; // how many on-map fire support requests are there
     var int Distance; // distance between the player and the target
+    var int HeightDifference; // [m] height of the target above the weapon, rounded to the contour interval
     var int YawCorrection; // how many ticks on the dial is the target deflected from current aiming direction
     var string SquadName; // name of the squad that requests fire support
     var DHGameReplicationInfo.MapMarker Marker; // Fire_Support or Ruler
@@ -56,6 +57,12 @@ var localized string ElevationString;
 var localized string LeftString, RightString;
 var localized string CorrectionString;
 var localized string DistanceString;
+var localized string HeightString;
+var localized string HeightCorrectionHeaderString;
+
+// [m] The height interval that target heights are rounded to, like the contour interval of a map. The range table's
+// height correction column also gives the pitch change for each interval of height.
+var int ContourInterval;
 var Texture SpottingScopeOverlay; // Periscope overlay texture
 
 var float YawScaleStep; // The step of the yaw dial in the angle units.
@@ -110,6 +117,7 @@ enum ETargetWidgetLineType
     TWLT_ExpiryTime,
     TWLT_Distance,
     TWLT_Correction,
+    TWLT_Height,
 };
 
 struct STargetWidgetLayout
@@ -118,7 +126,7 @@ struct STargetWidgetLayout
     var int HeaderOffsetX; // [px]
     var int IconOffsetX; // [px]
     var int IconOffsetY; // [px]
-    var ETargetWidgetLineType LineConfig[5]; // add more lines?
+    var ETargetWidgetLineType LineConfig[6]; // add more lines?
 };
 
 var STargetWidgetLayout TargetWidgetLayout;
@@ -131,6 +139,7 @@ var string ToggleButtonText;
 function CreateRenderTable(Canvas C)
 {
     local int i;
+    local float XL, YL;
 
     if (RenderTable != none)
     {
@@ -140,7 +149,7 @@ function CreateRenderTable(Canvas C)
     RenderTable = new Class'DHDataTable';
 
     RenderTable.Font = Class'DHHud'.static.GetTinyFont(C);
-    RenderTable.Columns.Insert(0, 2);
+    RenderTable.Columns.Insert(0, 3);
 
     RenderTable.Columns[0].Header = RangeHeaderString @ "("
         $ Class'DHUnits'.static.GetDistanceUnitSymbol(DistanceUnit) $ ")";
@@ -154,17 +163,90 @@ function CreateRenderTable(Canvas C)
     RenderTable.Columns[1].Width = 80;
     RenderTable.Columns[1].HeaderJustification = 0;
     RenderTable.Columns[1].RowJustification = 0;
+    RenderTable.Columns[2].Header = Repl(HeightCorrectionHeaderString, "{0}", ContourInterval
+        $ Class'DHUnits'.static.GetDistanceUnitSymbol(DU_Meters));
+    RenderTable.Columns[2].TextColor = Class'UColor'.default.White;
+    RenderTable.Columns[2].Width = 80;
+    RenderTable.Columns[2].HeaderJustification = 0;
+    RenderTable.Columns[2].RowJustification = 0;
+
+    // Widen any column whose header would otherwise be cut off.
+    C.Font = RenderTable.Font;
+
+    for (i = 0; i < RenderTable.Columns.Length; ++i)
+    {
+        C.TextSize(RenderTable.Columns[i].Header, XL, YL);
+        RenderTable.Columns[i].Width = Max(RenderTable.Columns[i].Width, XL + (RenderTable.PaddingHorizontal * 2));
+    }
 
     RenderTable.Rows.Insert(0, RangeTable.Length);
 
     for (i = 0; i < RangeTable.Length; ++i)
     {
-        RenderTable.Rows[i].Columns.Insert(0, 2);
+        RenderTable.Rows[i].Columns.Insert(0, 3);
         RenderTable.Rows[i].Columns[0].Value = string(RangeTable[i].Range);
         RenderTable.Rows[i].Columns[0].TextColor = Class'UColor'.default.Green;
         RenderTable.Rows[i].Columns[1].Value = Class'UFloat'.static.Format(RangeTable[i].Pitch, PitchDecimalsTable);
         RenderTable.Rows[i].Columns[1].TextColor = Class'UColor'.default.White;
+        RenderTable.Rows[i].Columns[2].Value = GetHeightCorrectionString(RangeTable[i]);
+        RenderTable.Rows[i].Columns[2].TextColor = Class'UColor'.default.LightGray;
     }
+}
+
+// Gets the pitch change needed for a target one contour interval higher than the weapon, or "-" if there is none.
+// It is estimated from the record by assuming a trajectory without drag.
+function string GetHeightCorrectionString(SRangeTableRecord Record)
+{
+    local float Theta, X, A, Discriminant, TanTheta, Correction;
+
+    Theta = Class'UUnits'.static.ConvertAngleUnit(Record.Pitch, PitchAngleUnit, AU_Radians);
+    X = float(Record.Range);
+
+    if (Theta <= 0.0 || Theta >= Pi * 0.5 || X <= 0.0)
+    {
+        return "-";
+    }
+
+    // A trajectory through (X, Height) satisfies A * Tan^2 - X * Tan + (A + Height) = 0, where A = X^2 / (2 * V^2 / g),
+    // and V^2 / g = X / Sin(2 * Theta) for a record on level ground.
+    A = X * Sin(2.0 * Theta) * 0.5;
+    Discriminant = Square(X) - (4.0 * A * (A + float(ContourInterval)));
+
+    if (A <= 0.0 || Discriminant < 0.0)
+    {
+        return "-"; // The higher target is out of reach.
+    }
+
+    // Use the high angle solution for high angle fire, and the low angle one otherwise.
+    if (Theta > Pi * 0.25)
+    {
+        TanTheta = (X + Sqrt(Discriminant)) / (2.0 * A);
+    }
+    else
+    {
+        TanTheta = (X - Sqrt(Discriminant)) / (2.0 * A);
+    }
+
+    Correction = Class'UUnits'.static.ConvertAngleUnit(Atan(TanTheta, 1.0) - Theta, AU_Radians, PitchAngleUnit);
+
+    return GetSignedString(Correction);
+}
+
+// Gets the value with an explicit sign, rounded to one decimal place.
+static function string GetSignedString(float Value)
+{
+    local string Sign;
+
+    if (Value < 0.0)
+    {
+        Sign = "-";
+    }
+    else
+    {
+        Sign = "+";
+    }
+
+    return Sign $ Class'UFloat'.static.Format(Abs(Value) + 0.05, 1);
 }
 
 function CalculateShadingAndCurvature()
@@ -235,6 +317,7 @@ function array<STargetInfo> PrepareTargetInfo(DHPlayer PC, VehicleWeapon VW)
     local array<DHGameReplicationInfo.MapMarker> TargetMapMarkers, GlobalArtilleryRequests, PersonalMapMarkers;
     local Rotator WeaponRotation;
     local Vector WeaponLocation;
+    local float WeaponHeight;
 
     if (PC == none || PC.SquadReplicationInfo == none || VW == none)
     {
@@ -249,6 +332,7 @@ function array<STargetInfo> PrepareTargetInfo(DHPlayer PC, VehicleWeapon VW)
     }
 
     WeaponLocation = VW.Location;
+    WeaponHeight = WeaponLocation.Z;
     WeaponLocation.Z = 0.0;
 
     WeaponRotation = VW.Rotation;
@@ -332,6 +416,7 @@ function array<STargetInfo> PrepareTargetInfo(DHPlayer PC, VehicleWeapon VW)
         }
 
         TargetInfo.Distance = Distance;
+        TargetInfo.HeightDifference = GetRoundedHeight(MapMarker.WorldLocation.Z - WeaponHeight);
         TargetInfo.MarkerIndex = MarkerIndex;
         TargetInfo.MarkersTotal = MarkersTotal;
         TargetInfo.SquadName = SquadName;
@@ -342,6 +427,16 @@ function array<STargetInfo> PrepareTargetInfo(DHPlayer PC, VehicleWeapon VW)
     }
 
     return Targets;
+}
+
+// Rounds a height difference [UU] to the nearest contour interval [m], as a gunner reading a map would.
+function int GetRoundedHeight(float HeightDifference)
+{
+    local int Interval;
+
+    Interval = Max(ContourInterval, 1);
+
+    return Round(Class'DHUnits'.static.UnrealToMeters(HeightDifference) / Interval) * Interval;
 }
 
 function Draw(DHPlayer PC, Canvas C, DHVehicleWeaponPawn VWP)
@@ -561,6 +656,26 @@ function DrawTargetWidget(
                 if (TargetInfo.Marker.MapMarkerClass.static.IsMarkerActive(PC, TargetInfo.Marker))
                 {
                     Labels[1] = TargetInfo.Marker.MapMarkerClass.static.GetDistanceString(PC, TargetInfo.Marker);
+                    LabelColors[1] = Green;
+                }
+                else
+                {
+                    Labels[1] = TargetInfo.Marker.MapMarkerClass.default.CalculatingString;
+                    LabelColors[1] = Orange;
+                }
+                break;
+            case TWLT_Height:
+                Labels[0] = default.HeightString $ ": ";
+
+                if (TargetInfo.Marker.MapMarkerClass.static.IsMarkerActive(PC, TargetInfo.Marker))
+                {
+                    if (TargetInfo.HeightDifference > 0)
+                    {
+                        Labels[1] = "+";
+                    }
+
+                    Labels[1] = Labels[1] $ TargetInfo.HeightDifference
+                        $ Class'DHUnits'.static.GetDistanceUnitSymbol(DU_Meters);
                     LabelColors[1] = Green;
                 }
                 else
@@ -1171,6 +1286,9 @@ defaultproperties
     RightString="Right"
     CorrectionString="Correction"
     DistanceString="Distance"
+    HeightString="Height"
+    HeightCorrectionHeaderString="Per +{0}"
+    ContourInterval=10
 
     LargeSizeTickLength=30.0
     MiddleSizeTickLength=15.0
@@ -1186,7 +1304,7 @@ defaultproperties
     Orange=(R=255,G=165,B=0,A=255)
     Red=(R=255,G=0,B=0,A=255)
 
-    TargetWidgetLayout=(LineHeight=15,HeaderOffsetX=50,IconOffsetX=41,IconOffsetY=20,LineConfig[0]=TWLT_Header,LineConfig[1]=TWLT_MarkerType,LineConfig[2]=TWLT_Correction,LineConfig[3]=TWLT_Distance,LineConfig[4]=TWLT_ExpiryTime)
+    TargetWidgetLayout=(LineHeight=15,HeaderOffsetX=50,IconOffsetX=41,IconOffsetY=20,LineConfig[0]=TWLT_Header,LineConfig[1]=TWLT_MarkerType,LineConfig[2]=TWLT_Correction,LineConfig[3]=TWLT_Distance,LineConfig[4]=TWLT_Height,LineConfig[5]=TWLT_ExpiryTime)
     TargetToggleHint="Change Target"
     SelectTargetHint="Select Target"
     ToggleButtonText="[%TOGGLESELECTEDARTILLERYTARGET%]"
