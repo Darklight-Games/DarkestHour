@@ -45,6 +45,8 @@ var int TeamIndex;
 var Vector TeamOffset;
 
 var private int WeatherIndex;
+var private float NoiseLevel; // How much artillery fire there has been recently, as of NoiseTime.
+var private float NoiseTime;
 var private array<CounterBatteryPlot> Plots;
 var private array<Registration> Registrations;
 var private array<PendingReport> PendingReports;
@@ -65,10 +67,18 @@ var config float RegisteredDeviationScale; // Impact deviation multiplier once a
 var config float PlotFullResetDistance; // [m] A gun moving this far resets its plot. Shorter moves reduce the plot's weight.
 var config float PlotTimeout; // [s] Plots and registrations are dropped if the gun stops firing for this long.
 
+// Heavy artillery fire drowns out sound ranging. Above the threshold, reports start being dropped, with the chance
+// growing until it reaches MaxNoiseDropChance at twice the threshold.
+var config float NoiseWeights[4]; // How much noise each shot adds, indexed by ECounterBatteryReport.
+var config float NoiseDecayTime; // [s] How long it takes for noise to fade to about a third.
+var config float NoiseThreshold;
+var config float MaxNoiseDropChance;
+
 // Multipliers indexed by DH_LevelInfo.EWeather.
 var config float WeatherOffsetScales[3];
 var config float WeatherDeviationScales[3];
 var config float WeatherDelayScales[3];
+var config float WeatherNoiseThresholdScales[3];
 
 function PostBeginPlay()
 {
@@ -87,6 +97,7 @@ function Reset()
     Plots.Length = 0;
     Registrations.Length = 0;
     PendingReports.Length = 0;
+    NoiseLevel = 0.0;
     RollTeamOffset();
 }
 
@@ -153,6 +164,33 @@ function float GetReportDelay(float Progress)
     return Lerp(Progress, ReportDelayMax, ReportDelayMin) * WeatherDelayScales[WeatherIndex];
 }
 
+// Adds the noise of an artillery shot fired by either team.
+function AddNoise(DHVehicleWeapon VehicleWeapon)
+{
+    NoiseLevel = GetNoiseLevel() + NoiseWeights[GetReportSize(VehicleWeapon)];
+    NoiseTime = Level.TimeSeconds;
+}
+
+function float GetNoiseLevel()
+{
+    return NoiseLevel * Exp(-(Level.TimeSeconds - NoiseTime) / FMax(NoiseDecayTime, 1.0));
+}
+
+// Randomly determines whether a sound is lost in the noise of other artillery fire.
+function bool IsDrownedOut()
+{
+    local float Threshold;
+
+    Threshold = NoiseThreshold * WeatherNoiseThresholdScales[WeatherIndex];
+
+    if (Threshold <= 0.0)
+    {
+        return false;
+    }
+
+    return FRand() < FMin((GetNoiseLevel() - Threshold) / Threshold, MaxNoiseDropChance);
+}
+
 // Queues a counter-battery report for an enemy gun that has fired, and updates its plot.
 function OnArtilleryFired(DHVehicleWeapon VehicleWeapon, Vector GunLocation)
 {
@@ -162,7 +200,7 @@ function OnArtilleryFired(DHVehicleWeapon VehicleWeapon, Vector GunLocation)
 
     ReportSize = GetReportSize(VehicleWeapon);
 
-    if (VehicleWeapon == none || ReportSize == CBR_None)
+    if (VehicleWeapon == none || ReportSize == CBR_None || IsDrownedOut())
     {
         return;
     }
@@ -222,7 +260,7 @@ function OnArtilleryImpact(DHVehicleWeapon VehicleWeapon, DHPlayerReplicationInf
 
     ReportSize = GetReportSize(VehicleWeapon);
 
-    if (ReportSize == CBR_None)
+    if (ReportSize == CBR_None || IsDrownedOut())
     {
         return;
     }
@@ -378,18 +416,29 @@ defaultproperties
     PlotFullResetDistance=150.0
     PlotTimeout=120.0
 
+    NoiseWeights(0)=0.0
+    NoiseWeights(1)=0.5
+    NoiseWeights(2)=1.0
+    NoiseWeights(3)=1.5
+    NoiseDecayTime=10.0
+    NoiseThreshold=6.0
+    MaxNoiseDropChance=0.9
+
     // Clear
     WeatherOffsetScales(0)=1.0
     WeatherDeviationScales(0)=1.0
     WeatherDelayScales(0)=1.0
+    WeatherNoiseThresholdScales(0)=1.0
 
     // Rainy
     WeatherOffsetScales(1)=1.75
     WeatherDeviationScales(1)=1.5
     WeatherDelayScales(1)=1.25
+    WeatherNoiseThresholdScales(1)=0.75
 
     // Snowy
     WeatherOffsetScales(2)=1.25
     WeatherDeviationScales(2)=1.25
     WeatherDelayScales(2)=1.0
+    WeatherNoiseThresholdScales(2)=1.0
 }
