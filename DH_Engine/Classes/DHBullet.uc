@@ -7,8 +7,16 @@ class DHBullet extends DHBallisticProjectile
     abstract
     config;
 
+// A player who would be whizzed by a shot, saved by PreLaunchTrace() & only whizzed if the trace hits something
+struct WhizInfo
+{
+    var DHPawn Player;
+    var Vector SoundLocation;
+    var byte Type;
+};
+
 // General
-var int WhizType; // sent in HitPointTrace to indicate whiz or snap sound to play (0 = none, 1 = close supersonic bullet, 2 = subsonic or distant bullet)
+var int WhizType;// sent in HitPointTrace to indicate whiz or snap sound to play (0 = none, 1 = close supersonic bullet, 2 = subsonic or distant bullet)
 var Actor SavedTouchActor; // added (same as shell) to prevent recurring ProcessTouch on same actor (e.g. was screwing up tracer ricochets from turrets)
 var Sound WaterHitSound; // sound of this bullet hitting water
 var bool bHitBulletProofColMesh; // bullet has hit a collision mesh actor that is bullet proof, so we can handle vehicle hits accordingly
@@ -708,6 +716,268 @@ simulated static function GetWhizType(
             TraceWhizType = 2;
         }
     }
+}
+
+// New helper function to do a pre-launch trace for a weapon about to fire a bullet, to see if it hits something fairly close,
+// where ballistics aren't a factor & a simple trace gives an accurate hit result.
+// If it hits something valid, damage is handled here & the weapon doesn't need to spawn a bullet (saving CPU & replication).
+// In multiplayer this only happens on the server, so players who would have been whizzed are saved & only whizzed if the trace hits.
+// Tracer is the actor used to do the traces (its own collision is ignored). Returns true if the shot was handled & no bullet should be spawned.
+// HitEffectActor is set when the caller should spawn a hit effect, which isn't needed for a player hit (blood effects are handled by damage).
+// IgnoredVehicle is the vehicle a vehicle weapon is fired from, which is ignored along with anything attached to it, like a bullet fired from inside it.
+static function bool PreLaunchTrace(
+    Actor Tracer,
+    Pawn Instigator,
+    class<Projectile> ProjectileClass,
+    Vector Start,
+    Vector Direction,
+    float Distance,
+    out Actor HitEffectActor,
+    out Vector HitLocation,
+    out Vector HitNormal,
+    optional Actor IgnoredVehicle
+    )
+{
+    local Actor Other, A;
+    local Pawn InstigatorPlayer;
+    local DHPawn HitPlayer, WhizzedPlayer;
+    local Vector HitPlayerLocation, TempHitLocation;
+    local int WhizType, i;
+    local array<int> HitPoints;
+    local array<WhizInfo> SavedWhizzes;
+    local bool bTraceHitBulletProofColMesh, bSavedUseCollisionStaticMesh;
+
+    HitEffectActor = none;
+
+    if (Tracer == none || Instigator == none || ProjectileClass == none)
+    {
+        return false;
+    }
+
+    // When firing a vehicle weapon, the Instigator is the VehicleWeaponPawn, so we use its Driver to ignore the player's own bullet whip attachment (as ProcessTouch does)
+    if (VehicleWeaponPawn(Instigator) != none && VehicleWeaponPawn(Instigator).Driver != none)
+    {
+        InstigatorPlayer = VehicleWeaponPawn(Instigator).Driver;
+    }
+    else
+    {
+        InstigatorPlayer = Instigator;
+    }
+
+    // Temporarily match the tracer's bUseCollisionStaticMesh to the bullet's, meaning the trace detects collision meshes on vehicles
+    // The tracer can't be our Instigator pawn, as it has bBlockHitPointTraces=false, meaning it won't detect hits on bullet whip attachments, which we need
+    bSavedUseCollisionStaticMesh = Tracer.bUseCollisionStaticMesh;
+    Tracer.bUseCollisionStaticMesh = ProjectileClass.default.bUseCollisionStaticMesh;
+
+    foreach Tracer.TraceActors(Class'Actor', A, HitLocation, HitNormal, Start + (Distance * Direction), Start)
+    {
+        // Ignore this traced actor, as it's not something that would trigger HitWall or ProcessTouch for a bullet (i.e. a possible hit)
+        if (!A.bWorldGeometry
+            && (A.Physics != PHYS_Karma && A.Physics != PHYS_MovingBrush)
+            && !((A.bBlockActors || A.bProjTarget) && A.bBlockHitPointTraces))
+        {
+            continue;
+        }
+
+        // If hit collision mesh actor, we switch hit actor to col mesh's owner & proceed as if we'd hit that actor
+        if (A.IsA('DHCollisionMeshActor'))
+        {
+            // But if col mesh doesn't stop bullets, we ignore it & continue the trace iteration
+            if (DHCollisionMeshActor(A).bWontStopBullet)
+            {
+                continue;
+            }
+
+            // If col mesh is bullet proof then set a flag, so we can handle vehicle hits accordingly
+            if (DHCollisionMeshActor(A).bIsBulletProof)
+            {
+                bTraceHitBulletProofColMesh = true;
+            }
+
+            A = A.Owner;
+        }
+
+        // Ignore anything a bullet's ProcessTouch would normally ignore, & the firing vehicle
+        if (A == InstigatorPlayer
+            || A.Base == InstigatorPlayer
+            || A.Owner == InstigatorPlayer
+            || A.Owner == Instigator
+            || (IgnoredVehicle != none && (A == IgnoredVehicle || A.Base == IgnoredVehicle))
+            || A.bDeleteMe
+            || (A.IsA('Projectile') && !A.bProjTarget))
+        {
+            bTraceHitBulletProofColMesh = false; // reset
+            continue;
+        }
+
+        // Hit bullet whip attachment around player, which isn't itself a valid hit actor, but now need to Trace to see if bullet actually hits one of player's various body hit points
+        // We also need to handle whiz effects for the player
+        if (A.IsA('ROBulletWhipAttachment'))
+        {
+            WhizzedPlayer = DHPawn(A.Base);
+
+            // If we've already traced a player hit, ignore any further whip attachments, as their players must be further away & aren't going to be hit or whizzed
+            // Also ignore any whip attachment that doesn't have a live DHPawn
+            if (HitPlayer != none || WhizzedPlayer == none || WhizzedPlayer.bDeleteMe)
+            {
+                continue;
+            }
+
+            WhizType = 0; // reset for this player - WhizType 0 means no whiz (native code won't calculate WhizLocation or trigger PawnWhizzed)
+
+            // Player needs to be whizzed, so determine WhizType to use in HitPointTrace
+            // Passing 'true' means skip IsLocallyControlled check, as server also needs to do this so it can get whiz info to replicate to net client
+            if (WhizzedPlayer.ShouldBeWhizzed(true))
+            {
+                // Get default WhizType for our projectile (1 is supersonic 'snap', 2 is subsonic whiz)
+                if (class<DHBullet>(ProjectileClass) != none)
+                {
+                    WhizType = class<DHBullet>(ProjectileClass).default.WhizType;
+                }
+                else if (class<DHBullet_ArmorPiercing>(ProjectileClass) != none)
+                {
+                    WhizType = class<DHBullet_ArmorPiercing>(ProjectileClass).default.WhizType;
+                }
+
+                GetWhizType(WhizType, WhizzedPlayer, Instigator, Start);
+
+                // Server saves player & whiz info, to replicate to net client later if pre-launch trace is successful & we don't spawn a bullet
+                // Server doesn't actually play whiz locally
+                if (!WhizzedPlayer.IsLocallyControlled()) // doesn't include listen server whizzing the local player, i.e. the listen server operator
+                {
+                    i = SavedWhizzes.Length;
+                    SavedWhizzes.Length = i + 1;
+                    SavedWhizzes[i].Player = WhizzedPlayer;
+                    SavedWhizzes[i].Type = byte(WhizType);
+                    WhizType = 255; // special WhizType 255 makes native code trigger PawnWhizzed event, so we can grab its WhizLocation, but doesn't try to play whiz effects on server
+                }
+            }
+
+            // Trace to see if bullet path will actually hit one of the player pawn's various body hit points
+            // HitPointTraces don't work well with short traces, so we have to do long trace first, then if we hit player we check whether he was within the whip attachment
+            A = Tracer.HitPointTrace(
+                TempHitLocation, HitNormal, HitLocation + (65535.0 * Direction), HitPoints, HitLocation,, WhizType
+                );
+
+            // If we've set WhizType 255, server needs to replicate whiz to owning net client
+            // So as soon as we've done HitPointTrace, we grab WhizLocation calculated by native code for 'dummy' PawnWhizzed event we triggered
+            if (WhizType == 255)
+            {
+                SavedWhizzes[i].SoundLocation = WhizzedPlayer.LastWhizLocation;
+            }
+
+            // We're primarily interested if we hit a player, but also need to check if hit an awkward collision or destroyable mesh that doesn't stop a bullet
+            if (DHPawn(A) != none
+                || (DHCollisionMeshActor(A) != none && DHCollisionMeshActor(A).bWontStopBullet)
+                || (RODestroyableStaticMesh(A) != none && RODestroyableStaticMesh(A).bWontStopBullets))
+            {
+                // Only count hit if traced actor is within extent of bullet whip (we had to do an artificially long HitPointTrace, so may have traced something far away)
+                if (VSizeSquared(TempHitLocation - HitLocation) <= 180000.0) // 180k is square of max distance across whip 'diagonally'
+                {
+                    // We hit a player, so record it - but we'll let the TraceActors iteration continue so we can make sure there's no blocking actor in front of player
+                    if (DHPawn(A) != none)
+                    {
+                        HitPlayer = DHPawn(A);
+                        HitPlayerLocation = TempHitLocation;
+                    }
+                    // Otherwise, must have hit a special collision mesh or destroyable mesh (e.g. glass) that doesn't stop bullets
+                    // This really complicates the trace as it ought to continue (in the case of glass, having broken it)
+                    // These are very rare & cause too many complications to be worth handling in pre-launch trace, so we'll just exit & let bullet spawn & handle things
+                    else
+                    {
+                        Other = A; // makes certain we'll return false & exit
+                        break;
+                    }
+                }
+            }
+        }
+        // We hit a valid actor, so that's what we'll register for our pre-launch trace result
+        else
+        {
+            // Except if we've already recorded a possible player hit, we need to check whether that player is closer than this blocking actor
+            if (HitPlayer != none)
+            {
+                // This actor is closer than previously traced player, so it's in front of player & will block the shot
+                // Ignore false player hit & we'll register a pre-launch trace hit on this actor
+                if (VSizeSquared(HitLocation - Start) < VSizeSquared(HitPlayerLocation - Start))
+                {
+                    HitPlayer = none;
+                }
+                // This actor is behind player, so player his is valid & we'll allow the pre-launch trace hit on player
+                else
+                {
+                    break;
+                }
+            }
+
+            Other = A;
+
+            break;
+        }
+    }
+
+    Tracer.bUseCollisionStaticMesh = bSavedUseCollisionStaticMesh; // reset, now we've finished using the tracer to do traces
+
+    // We didn't trace a valid hit on anything within pre-launch trace range, so return false & spawn a projectile as normal
+    if (Other == none && HitPlayer == none)
+    {
+        return false;
+    }
+
+    // We hit a special collision mesh or destroyable mesh (e.g. glass) that doesn't stop bullets
+    // These are very rare & cause too many complications to be worth handling in pre-launch trace, so we'll just exit & let bullet spawn & handle things
+    if ((DHCollisionMeshActor(A) != none && DHCollisionMeshActor(A).bWontStopBullet)
+        || (RODestroyableStaticMesh(Other) != none && RODestroyableStaticMesh(Other).bWontStopBullets)
+        || (DHThrowableExplosiveProjectile(Other) != none))
+    {
+        return false;
+    }
+
+    // This is a bit of a hack, but it prevents bots from killing other players in most instances (by preventing the shot from taking place)
+    if (!Instigator.IsHumanControlled()
+        && Instigator.Controller != none
+        && Pawn(Other) != none
+        && Instigator.Controller.SameTeamAs(Pawn(Other).Controller))
+    {
+        return true;
+    }
+
+    // We traced a hit on something valid & aren't going to spawn bullet, so now loop through any SavedWhizzes and play the whiz effects for that player
+    for (i = 0; i < SavedWhizzes.Length; ++i)
+    {
+        SavedWhizzes[i].Player.ClientPawnWhizzed(SavedWhizzes[i].SoundLocation, SavedWhizzes[i].Type);
+    }
+
+    // Hit effect (not if we hit a player, as blood effects etc get handled in ProcessLocationalDamage/TakeDamage)
+    if (HitPlayer == none
+        && Other != none
+        && (Other.bWorldGeometry
+            || Other.IsA('Vehicle')
+            || Other.IsA('VehicleWeapon')
+            || Other.Physics == PHYS_MovingBrush))
+    {
+        HitEffectActor = Other;
+    }
+
+    // Finally handle damage on whatever we've hit
+    if (HitPlayer != none)
+    {
+        HitPlayer.ProcessLocationalDamage(
+            ProjectileClass.default.Damage, Instigator, HitPlayerLocation,
+            ProjectileClass.default.MomentumTransfer * Direction, ProjectileClass.default.MyDamageType, HitPoints
+            );
+    }
+    else if (Other != none
+        && (!Other.bWorldGeometry || Other.IsA('RODestroyableStaticMesh'))
+        && !bTraceHitBulletProofColMesh)
+    {
+        Other.TakeDamage(
+            ProjectileClass.default.Damage, Instigator, HitLocation,
+            ProjectileClass.default.MomentumTransfer * Direction, ProjectileClass.default.MyDamageType
+            );
+    }
+
+    return true;
 }
 
 // Modified to fix UT2004 bug affecting non-owning net players in any vehicle with bPCRelativeFPRotation (nearly all), often causing effects to be skipped
