@@ -1448,7 +1448,7 @@ defaultproperties
     CorrectionString="Correction"
     DistanceString="Distance"
     HeightString="Height"
-    HeightCorrectionHeaderString="Per ±{0}"
+    HeightCorrectionHeaderString="Pitch per +{0}"
     ContourInterval=10
 
     LargeSizeTickLength=30.0
