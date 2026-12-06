@@ -41,7 +41,13 @@ struct ShotPackState
 
 // Adds a shot fired on the server, returning true if the packet has changed & needs to be replicated.
 // When bPairShots is true the shot is held until it can be sent together with the next one, otherwise it's sent on its own.
-static function bool AddShot(out ShotPacket Packet, out ShotPackState PackState, Vector Start, Rotator Dir, bool bPairShots)
+static function bool AddShot(
+    out ShotPacket Packet,
+    out ShotPackState PackState,
+    Vector Start,
+    Rotator Dir,
+    bool bPairShots
+    )
 {
     if (!PackState.bHasHeldShot)
     {

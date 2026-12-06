@@ -320,7 +320,8 @@ function bool PreLaunchTrace(Vector Start, Vector Direction)
 
     // Weapon is used to do the traces, as we aren't an actor & so can't do them ourselves
     if (!Class'DHBullet'.static.PreLaunchTrace(
-        Weapon, Instigator, ProjectileClass, Start, Direction, PreLaunchTraceDistance, HitEffectActor, HitLocation, HitNormal
+        Weapon, Instigator, ProjectileClass, Start, Direction, PreLaunchTraceDistance, HitEffectActor, HitLocation,
+        HitNormal
         ))
     {
         return false;

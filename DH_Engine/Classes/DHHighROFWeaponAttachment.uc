@@ -4,8 +4,8 @@
 //==============================================================================
 
 class DHHighROFWeaponAttachment extends DHWeaponAttachment
-    dependson(DHShotPacking)
-    abstract;
+    abstract
+    dependson(DHShotPacking);
 
 var DHShotPacking.ShotPacket ShotPacket; // shots fired on the server, packed for replication to net clients
 var DHShotPacking.ShotPackState ShotPackState;

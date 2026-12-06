@@ -4,8 +4,8 @@
 //==============================================================================
 
 class DHVehicleWeapon extends ROVehicleWeapon
-    dependson(DHShotPacking)
-    abstract;
+    abstract
+    dependson(DHShotPacking);
 
 // Vehicle weapon & weapon pawn
 var DHVehicleWeaponPawn WeaponPawn; // convenient reference to VehicleWeaponPawn actor
@@ -796,16 +796,9 @@ function bool PreLaunchTrace(class<Projectile> ProjClass, Vector Start, Rotator 
     if (class<DHBullet>(ProjClass) == none
         || ProjClass == TracerProjectileClass
         || !Class'DHBullet'.static.PreLaunchTrace(
-            self,
-            Instigator,
-            ProjClass,
-            Start,
-            Vector(Dir),
-            Class'DHProjectileFire'.default.PreLaunchTraceLengthFactor * ProjClass.default.Speed,
-            HitEffectActor,
-            HitLocation,
-            HitNormal,
-            Base
+            self, Instigator, ProjClass, Start, Vector(Dir),
+            Class'DHProjectileFire'.default.PreLaunchTraceLengthFactor * ProjClass.default.Speed, HitEffectActor,
+            HitLocation, HitNormal, Base
             ))
     {
         return false;
