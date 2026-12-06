@@ -629,7 +629,7 @@ function Fire(Controller C)
 
         if (G != none)
         {
-            G.OnArtilleryFired(WeaponPawn.VehicleBase.GetTeamNum(), Class, Location);
+            G.OnArtilleryFired(WeaponPawn.VehicleBase.GetTeamNum(), self, Location);
         }
     }
 

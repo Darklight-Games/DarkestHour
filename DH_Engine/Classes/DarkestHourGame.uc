@@ -6003,7 +6003,7 @@ function bool HandleDeath(ROPlayer Player)
 }
 
 // Event for when on-map artillery is fired. Used to feed the enemy team's sound ranging manager.
-simulated function OnArtilleryFired(int TeamIndex, class<DHVehicleWeapon> VehicleWeaponClass, Vector FireLocation)
+simulated function OnArtilleryFired(int TeamIndex, DHVehicleWeapon VehicleWeapon, Vector FireLocation)
 {
     if (TeamIndex < 0 || TeamIndex >= arraycount(SoundRangingManagers) || SoundRangingManagers[TeamIndex] == none)
     {
@@ -6011,7 +6011,7 @@ simulated function OnArtilleryFired(int TeamIndex, class<DHVehicleWeapon> Vehicl
     }
 
     // Send the OnArtilleryFired call to the enemy team's sound ranging manager.
-    SoundRangingManagers[int(!bool(TeamIndex))].OnArtilleryFired(VehicleWeaponClass, FireLocation);
+    SoundRangingManagers[int(!bool(TeamIndex))].OnArtilleryFired(VehicleWeapon, FireLocation);
 }
 
 // Event for when an on-map artillery shell hits without being observed. Used to feed the firing team's sound ranging manager.

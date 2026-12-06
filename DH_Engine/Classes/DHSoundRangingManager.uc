@@ -5,13 +5,26 @@
 // Simulates a team's sound ranging, which locates enemy guns firing
 // (counter-battery) and the impacts of the team's own unobserved shells. Reports
 // are less accurate than observation and share a systematic error for the round.
+// Both become faster and more accurate the more a gun keeps firing.
 //==============================================================================
 
 class DHSoundRangingManager extends Actor
     dependson(DHVehicleWeapon)
     notplaceable;
 
-// Tracks how long a gun has been firing into the same area, which shortens the report delay.
+// The estimated location of an enemy gun, refined by each shot it fires.
+struct CounterBatteryPlot
+{
+    var DHVehicleWeapon VehicleWeapon; // None once the gun has moved away to a new plot.
+    var Vector LastGunLocation; // The gun's true location at its last shot, used to detect it moving.
+    var Vector EstimatedLocation;
+    var float Weight; // How many fixes the estimate is effectively built from.
+    var float LastShotTime;
+    var float LastReportTime;
+    var DHMapIconAttachment_CounterBatteryPlot Icon;
+};
+
+// Tracks how long a gun has been firing into the same area, which makes its impact reports faster and more accurate.
 struct Registration
 {
     var DHVehicleWeapon VehicleWeapon;
@@ -20,11 +33,15 @@ struct Registration
     var int RoundCount;
 };
 
-struct PendingImpactReport
+struct PendingReport
 {
+    var bool bIsCounterBattery;
     var Vector Location;
     var DHPlayerReplicationInfo Author;
     var float ReportTime;
+    var DHMapIconAttachment_CounterBatteryPlot PlotIcon;
+    var Vector PlotLocation;
+    var float PlotErrorMeters;
 };
 
 // The index of the team who will be notified of the sound ranging reports.
@@ -34,8 +51,9 @@ var int TeamIndex;
 var Vector TeamOffset;
 
 var private int WeatherIndex;
+var private array<CounterBatteryPlot> Plots;
 var private array<Registration> Registrations;
-var private array<PendingImpactReport> PendingImpactReports;
+var private array<PendingReport> PendingReports;
 
 // Maximum random deviations [m], indexed by ECounterBatteryReport.
 var config float CounterBatteryDeviations[4];
@@ -43,13 +61,15 @@ var config float ImpactDeviations[4];
 
 var config float MaxTeamOffset; // [m]
 
-// Impact report delays [s]. The delay shortens as a gun keeps firing into the same area.
-var config float ImpactReportDelayMax;
-var config float ImpactReportDelayMin;
-var config int ImpactRoundsToMinDelay;
+// Report delays [s]. The delay shortens as a gun keeps firing.
+var config float ReportDelayMax;
+var config float ReportDelayMin;
+var config int RoundsToMinDelay;
 
 var config float RegistrationRadius; // [m] Impacts within this distance of the gun's previous impact keep its registration.
-var config float RegistrationTimeout; // [s] Registration is lost if the gun stops firing for this long.
+var config float RegisteredDeviationScale; // Impact deviation multiplier once a gun is fully registered.
+var config float PlotFullResetDistance; // [m] A gun moving this far starts a new plot. Shorter moves reduce the plot's confidence.
+var config float PlotTimeout; // [s] Plots and registrations are dropped if the gun stops firing for this long.
 
 // Multipliers indexed by DH_LevelInfo.EWeather.
 var config float WeatherOffsetScales[3];
@@ -68,10 +88,21 @@ function PostBeginPlay()
 // Modified to clear all sound ranging data and roll a new team offset for the new round.
 function Reset()
 {
+    local int i;
+
     super.Reset();
 
+    for (i = 0; i < Plots.Length; ++i)
+    {
+        if (Plots[i].Icon != none)
+        {
+            Plots[i].Icon.Destroy();
+        }
+    }
+
+    Plots.Length = 0;
     Registrations.Length = 0;
-    PendingImpactReports.Length = 0;
+    PendingReports.Length = 0;
     RollTeamOffset();
 }
 
@@ -113,69 +144,144 @@ function Vector GetRandomOffset(float RadiusMeters)
 // Gets the location that sound ranging would report for something at the true location.
 function Vector GetReportLocation(Vector TrueLocation, float DeviationMeters)
 {
-    return TrueLocation + TeamOffset + GetRandomOffset(DeviationMeters * WeatherDeviationScales[WeatherIndex]);
+    return TrueLocation + TeamOffset + GetRandomOffset(DeviationMeters);
 }
 
 // Gets how loud the weapon is, which also indexes the deviation arrays.
-function DHVehicleWeapon.ECounterBatteryReport GetReportSize(class<DHVehicleWeapon> VehicleWeaponClass)
+function DHVehicleWeapon.ECounterBatteryReport GetReportSize(DHVehicleWeapon VehicleWeapon)
 {
-    if (VehicleWeaponClass == none)
+    if (VehicleWeapon == none)
     {
         return CBR_Medium; // Fallback value, mainly for debugging.
     }
 
-    return VehicleWeaponClass.default.CounterBatteryReport;
+    return VehicleWeapon.CounterBatteryReport;
 }
 
-function OnArtilleryFired(class<DHVehicleWeapon> VehicleWeaponClass, Vector WorldLocation)
+// Gets how far sound ranging is towards its fastest and most accurate, from 0 (first round) to 1.
+function float GetProgress(float PriorRounds)
 {
-    local Controller C;
-    local DHPlayer PC;
-    local Vector MarkerLocation;
+    return FMin(PriorRounds / float(Max(RoundsToMinDelay, 1)), 1.0);
+}
 
-    MarkerLocation = GetReportLocation(WorldLocation, CounterBatteryDeviations[GetReportSize(VehicleWeaponClass)]);
+function float GetReportDelay(float Progress)
+{
+    return Lerp(Progress, ReportDelayMax, ReportDelayMin) * WeatherDelayScales[WeatherIndex];
+}
 
-    for (C = Level.ControllerList; C != none; C = C.NextController)
+// Queues a counter-battery report for an enemy gun that has fired, and refines its plot.
+function OnArtilleryFired(DHVehicleWeapon VehicleWeapon, Vector GunLocation)
+{
+    local PendingReport Report;
+    local DHVehicleWeapon.ECounterBatteryReport ReportSize;
+    local float DeviationMeters, PriorWeight;
+    local int i;
+
+    ReportSize = GetReportSize(VehicleWeapon);
+
+    if (VehicleWeapon == none || ReportSize == CBR_None)
     {
-        PC = DHPlayer(C);
+        return;
+    }
 
-        if (PC == none || PC.GetTeamNum() != TeamIndex)
+    DeviationMeters = CounterBatteryDeviations[ReportSize] * WeatherDeviationScales[WeatherIndex];
+
+    Report.bIsCounterBattery = true;
+    Report.Location = GetReportLocation(GunLocation, DeviationMeters);
+
+    i = UpdatePlot(VehicleWeapon, GunLocation, Report.Location, PriorWeight);
+
+    Report.PlotIcon = Plots[i].Icon;
+    Report.PlotLocation = Plots[i].EstimatedLocation;
+    Report.PlotErrorMeters = DeviationMeters / Sqrt(Plots[i].Weight);
+
+    // Never report before the plot's previous report, so that its estimate can't go backwards.
+    Report.ReportTime = FMax(Level.TimeSeconds + GetReportDelay(GetProgress(PriorWeight)), Plots[i].LastReportTime);
+    Plots[i].LastReportTime = Report.ReportTime;
+
+    PendingReports[PendingReports.Length] = Report;
+}
+
+// Adds a fix to the gun's plot and returns the plot's index. PriorWeight is the plot's weight before the fix.
+function int UpdatePlot(DHVehicleWeapon VehicleWeapon, Vector GunLocation, Vector Fix, out float PriorWeight)
+{
+    local CounterBatteryPlot NewPlot;
+    local Vector Delta;
+    local float MoveDistance, FullResetDistance;
+    local int i;
+
+    for (i = 0; i < Plots.Length; ++i)
+    {
+        if (Plots[i].VehicleWeapon == VehicleWeapon)
         {
-            continue;
+            break;
+        }
+    }
+
+    if (i < Plots.Length)
+    {
+        Delta = GunLocation - Plots[i].LastGunLocation;
+        Delta.Z = 0.0;
+        MoveDistance = VSize(Delta);
+        FullResetDistance = Class'DHUnits'.static.MetersToUnreal(PlotFullResetDistance);
+
+        if (MoveDistance >= FullResetDistance)
+        {
+            // The gun has relocated. Its old plot lingers until it goes stale.
+            Plots[i].VehicleWeapon = none;
+            i = Plots.Length;
+        }
+        else
+        {
+            Plots[i].Weight *= 1.0 - (MoveDistance / FullResetDistance);
+        }
+    }
+
+    if (i == Plots.Length)
+    {
+        NewPlot.VehicleWeapon = VehicleWeapon;
+        NewPlot.Icon = Spawn(Class'DHMapIconAttachment_CounterBatteryPlot', self);
+
+        if (NewPlot.Icon != none)
+        {
+            NewPlot.Icon.SetTeamIndex(TeamIndex);
         }
 
-        PC.ClientAddPersonalMapMarker(Class'DHMapMarker_CounterBattery', MarkerLocation);
+        Plots[i] = NewPlot;
     }
+
+    PriorWeight = Plots[i].Weight;
+    Plots[i].EstimatedLocation = ((Plots[i].EstimatedLocation * PriorWeight) + Fix) / (PriorWeight + 1.0);
+    Plots[i].Weight = PriorWeight + 1.0;
+    Plots[i].LastGunLocation = GunLocation;
+    Plots[i].LastShotTime = Level.TimeSeconds;
+
+    return i;
 }
 
 // Queues a report for an unobserved impact of this team's artillery.
 function OnArtilleryImpact(DHVehicleWeapon VehicleWeapon, DHPlayerReplicationInfo Author, Vector HitLocation)
 {
-    local PendingImpactReport Report;
-    local class<DHVehicleWeapon> VehicleWeaponClass;
+    local PendingReport Report;
     local DHVehicleWeapon.ECounterBatteryReport ReportSize;
-    local float Delay, Progress;
+    local float Progress, DeviationMeters;
 
-    if (VehicleWeapon != none)
-    {
-        VehicleWeaponClass = VehicleWeapon.Class;
-    }
-
-    ReportSize = GetReportSize(VehicleWeaponClass);
+    ReportSize = GetReportSize(VehicleWeapon);
 
     if (ReportSize == CBR_None)
     {
         return;
     }
 
-    Progress = FMin(float(UpdateRegistration(VehicleWeapon, HitLocation)) / float(Max(ImpactRoundsToMinDelay, 1)), 1.0);
-    Delay = ImpactReportDelayMax - ((ImpactReportDelayMax - ImpactReportDelayMin) * Progress);
+    Progress = GetProgress(float(UpdateRegistration(VehicleWeapon, HitLocation)));
+    DeviationMeters = ImpactDeviations[ReportSize] * WeatherDeviationScales[WeatherIndex];
+    DeviationMeters *= Lerp(Progress, 1.0, RegisteredDeviationScale);
 
-    Report.Location = GetReportLocation(HitLocation, ImpactDeviations[ReportSize]);
+    Report.Location = GetReportLocation(HitLocation, DeviationMeters);
     Report.Author = Author;
-    Report.ReportTime = Level.TimeSeconds + (Delay * WeatherDelayScales[WeatherIndex]);
+    Report.ReportTime = Level.TimeSeconds + GetReportDelay(Progress);
 
-    PendingImpactReports[PendingImpactReports.Length] = Report;
+    PendingReports[PendingReports.Length] = Report;
 }
 
 // Updates the gun's registration with a new impact and returns how many prior rounds it had registered in the area.
@@ -194,7 +300,7 @@ function int UpdateRegistration(DHVehicleWeapon VehicleWeapon, Vector HitLocatio
     for (i = Registrations.Length - 1; i >= 0; --i)
     {
         if (Registrations[i].VehicleWeapon == none
-            || Level.TimeSeconds - Registrations[i].LastImpactTime > RegistrationTimeout)
+            || Level.TimeSeconds - Registrations[i].LastImpactTime > PlotTimeout)
         {
             Registrations.Remove(i, 1);
             continue;
@@ -230,28 +336,59 @@ function int UpdateRegistration(DHVehicleWeapon VehicleWeapon, Vector HitLocatio
     return PriorRoundCount;
 }
 
-// Sends any impact reports whose delay has elapsed.
+// Sends any reports whose delay has elapsed and drops plots that have gone stale.
 function Timer()
 {
     local int i;
 
-    for (i = PendingImpactReports.Length - 1; i >= 0; --i)
+    for (i = PendingReports.Length - 1; i >= 0; --i)
     {
-        if (Level.TimeSeconds < PendingImpactReports[i].ReportTime)
+        if (Level.TimeSeconds < PendingReports[i].ReportTime)
         {
             continue;
         }
 
-        SendImpactReport(PendingImpactReports[i].Location, PendingImpactReports[i].Author);
-        PendingImpactReports.Remove(i, 1);
+        SendReport(PendingReports[i]);
+        PendingReports.Remove(i, 1);
+    }
+
+    for (i = Plots.Length - 1; i >= 0; --i)
+    {
+        if (Level.TimeSeconds - Plots[i].LastShotTime <= PlotTimeout)
+        {
+            continue;
+        }
+
+        if (Plots[i].Icon != none)
+        {
+            Plots[i].Icon.Destroy();
+        }
+
+        Plots.Remove(i, 1);
     }
 }
 
-// Sends an impact report to the gunner who fired it, and to all squad leaders and radiomen on the team.
-function SendImpactReport(Vector Location, DHPlayerReplicationInfo Author)
+// Updates the report's plot and marks the report on the map. Counter-battery reports go to the whole team. Impact
+// reports go to the gunner who fired, and to all squad leaders and radiomen.
+function SendReport(PendingReport Report)
 {
     local Controller C;
     local DHPlayer PC;
+    local class<DHMapMarker> MarkerClass;
+
+    if (Report.PlotIcon != none)
+    {
+        Report.PlotIcon.SetPlot(Report.PlotLocation, Report.PlotErrorMeters);
+    }
+
+    if (Report.bIsCounterBattery)
+    {
+        MarkerClass = Class'DHMapMarker_CounterBattery';
+    }
+    else
+    {
+        MarkerClass = Class'DHMapMarker_SoundRangedHit';
+    }
 
     for (C = Level.ControllerList; C != none; C = C.NextController)
     {
@@ -262,12 +399,15 @@ function SendImpactReport(Vector Location, DHPlayerReplicationInfo Author)
             continue;
         }
 
-        if (PC.PlayerReplicationInfo != Author && !PC.IsSLorASL() && !PC.IsRadioman())
+        if (!Report.bIsCounterBattery
+            && PC.PlayerReplicationInfo != Report.Author
+            && !PC.IsSLorASL()
+            && !PC.IsRadioman())
         {
             continue;
         }
 
-        PC.ClientAddPersonalMapMarker(Class'DHMapMarker_SoundRangedHit', Location, Author);
+        PC.ClientAddPersonalMapMarker(MarkerClass, Report.Location, Report.Author);
     }
 }
 
@@ -287,12 +427,14 @@ defaultproperties
 
     MaxTeamOffset=15.0
 
-    ImpactReportDelayMax=15.0
-    ImpactReportDelayMin=4.0
-    ImpactRoundsToMinDelay=4
+    ReportDelayMax=15.0
+    ReportDelayMin=4.0
+    RoundsToMinDelay=4
 
     RegistrationRadius=150.0
-    RegistrationTimeout=120.0
+    RegisteredDeviationScale=0.5
+    PlotFullResetDistance=150.0
+    PlotTimeout=120.0
 
     // Clear
     WeatherOffsetScales(0)=1.0
