@@ -201,7 +201,9 @@ static function Color GetIconColor(DHPlayer PC, DHGameReplicationInfo.MapMarker 
         return FadedColor;
     }
 
-    FadedColor.A = byte(float(FadedColor.A) * FClamp(float(Marker.ExpiryTime - GRI.ElapsedTime) / float(Lifetime), 0.0, 1.0));
+    FadedColor.A = byte(
+        float(FadedColor.A) * FClamp(float(Marker.ExpiryTime - GRI.ElapsedTime) / float(Lifetime), 0.0, 1.0)
+        );
 
     return FadedColor;
 }

@@ -291,8 +291,7 @@ function int UpdateRegistration(DHVehicleWeapon VehicleWeapon, Vector HitLocatio
     // Find the gun's registration, removing any that have gone stale along the way.
     for (i = Registrations.Length - 1; i >= 0; --i)
     {
-        if (Registrations[i].VehicleWeapon == none
-            || Level.TimeSeconds - Registrations[i].LastImpactTime > PlotTimeout)
+        if (Registrations[i].VehicleWeapon == none || Level.TimeSeconds - Registrations[i].LastImpactTime > PlotTimeout)
         {
             Registrations.Remove(i, 1);
             continue;

@@ -6030,7 +6030,12 @@ simulated function OnArtilleryFired(int TeamIndex, DHVehicleWeapon VehicleWeapon
 }
 
 // Event for when an on-map artillery shell hits without being observed. Used to feed the firing team's sound ranging manager.
-function OnArtilleryImpact(int TeamIndex, DHVehicleWeapon VehicleWeapon, DHPlayerReplicationInfo Author, Vector HitLocation)
+function OnArtilleryImpact(
+    int TeamIndex,
+    DHVehicleWeapon VehicleWeapon,
+    DHPlayerReplicationInfo Author,
+    Vector HitLocation
+    )
 {
     if (TeamIndex < 0 || TeamIndex >= arraycount(SoundRangingManagers) || SoundRangingManagers[TeamIndex] == none)
     {
