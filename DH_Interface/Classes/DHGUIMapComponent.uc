@@ -21,7 +21,6 @@ var Vector MapClickLocation;
 var array<class<DHMapMarker> > MapMarkerMenuItems;
 var int MapMarkerIndexToRemove;
 var bool bRemoveMapMarker;
-var bool bClearAllMapMarkers;
 
 var Box Viewport;
 var Box ViewportInterpStart;
@@ -42,7 +41,6 @@ var bool bIsViewportInterpolating;
 var localized string SquadRallyPointDestroyText;
 var localized string SquadRallyPointSetAsSecondaryText;
 var localized string RemoveText;
-var localized string ClearAllText;
 var localized string ActiveTargetSelectText;
 var localized string ActiveTargetDeselectText;
 
@@ -510,7 +508,6 @@ function bool InternalOnOpen(GUIContextMenu Sender)
     MapMarkerMenuItems.Length = 0;
     MapMarkerIndexToRemove = -1;
     bRemoveMapMarker = false;
-    bClearAllMapMarkers = false;
     ElapsedTime = GRI.ElapsedTime;
     bDeselectArtilleryTarget = false;
     bSelectArtilleryTarget = false;
@@ -531,14 +528,6 @@ function bool InternalOnOpen(GUIContextMenu Sender)
             MapMarkerIndexToRemove = i;
             Sender.AddItem(Repl(RemoveText, "{0}", PersonalMapMarkers[i].MapMarkerClass.default.MarkerName));
             MapMarkerMenuItems[MapMarkerMenuItems.Length] = PersonalMapMarkers[i].MapMarkerClass;
-
-            if (PersonalMapMarkers[i].MapMarkerClass.default.bCanClearAll)
-            {
-                bClearAllMapMarkers = true;
-                Sender.AddItem(Repl(ClearAllText, "{0}", PersonalMapMarkers[i].MapMarkerClass.default.MarkerName));
-                MapMarkerMenuItems[MapMarkerMenuItems.Length] = PersonalMapMarkers[i].MapMarkerClass;
-            }
-
             break;
         }
     }
@@ -727,10 +716,6 @@ function InternalOnSelect(GUIContextMenu Sender, int ClickIndex)
     if (bRemoveMapMarker && ClickIndex == 0 && MapMarkerMenuItems[ClickIndex] != none)
     {
         PC.RemoveMarker(MapMarkerMenuItems[ClickIndex], MapMarkerIndexToRemove);
-    }
-    else if (bClearAllMapMarkers && ClickIndex == 1)
-    {
-        PC.RemovePersonalMarkersOfClass(MapMarkerMenuItems[ClickIndex]);
     }
     else
     {
@@ -947,7 +932,6 @@ defaultproperties
     AdminDestroySpawnText="ADMIN: Destroy spawn"
     AdminTeleportText="ADMIN: Teleport here"
     RemoveText="Remove {0}"
-    ClearAllText="Clear All ({0})"
     ActiveTargetSelectText="Select as Active Target"
     ActiveTargetDeselectText="Deselect Active Target"
     TargetSquadIndex=-1;

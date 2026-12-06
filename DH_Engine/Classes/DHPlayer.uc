@@ -6630,20 +6630,6 @@ function RemovePersonalMarker(int Index)
     PersonalMapMarkers.Remove(Index, 1);
 }
 
-// Removes all of the player's personal markers of the given class.
-function RemovePersonalMarkersOfClass(class<DHMapMarker> MapMarkerClass)
-{
-    local int i;
-
-    for (i = PersonalMapMarkers.Length - 1; i >= 0; --i)
-    {
-        if (PersonalMapMarkers[i].MapMarkerClass == MapMarkerClass)
-        {
-            RemovePersonalMarker(i);
-        }
-    }
-}
-
 simulated function ClientSignal(class<DHSignal> SignalClass, Vector L, optional Object OptionalObject)
 {
     local int i;
@@ -8770,7 +8756,6 @@ defaultproperties
 
     PersonalMapMarkerClasses(0)=Class'DHMapMarker_Ruler'
     PersonalMapMarkerClasses(1)=Class'DHMapMarker_AdminParadrop'
-    PersonalMapMarkerClasses(2)=Class'DHMapMarker_SoundFix'
 
     MinIQToGrowHead=100
     ArtillerySupportSquadIndex=255

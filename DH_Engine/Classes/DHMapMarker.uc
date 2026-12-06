@@ -59,7 +59,6 @@ var IntBox IconCoords;
 var Color IconColor;
 var int LifetimeSeconds; // Lifetime, in seconds, of the marker, or -1 for infinite
 var bool bShouldFadeOut; // If true, the icon fades out over the marker's lifetime.
-var bool bCanClearAll; // If true, removing one of these personal markers also offers to remove all of them.
 var int GroupIndex; // Used for grouping map markers (e.g. in the context menu when placing them).
 var bool bShouldShowOnCompass; // Whether or not this marker is displayed on the compass
 var bool bShouldDrawBeeLine; // If true, draw a line from the player to this marker on the situation map.
