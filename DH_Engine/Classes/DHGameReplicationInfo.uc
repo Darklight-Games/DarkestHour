@@ -2212,7 +2212,14 @@ simulated function int GetTerrainSearchRadius(TerrainInfo TI)
 }
 
 // Adds the heights of the visible quads in a square ring around a terrain quad to Sum, counting them in Count.
-simulated function AddVisibleTerrainRingHeights(TerrainInfo TI, int X, int Y, int Radius, out float Sum, out int Count)
+simulated function AddVisibleTerrainRingHeights(
+    TerrainInfo TI,
+    int X,
+    int Y,
+    int Radius,
+    out float Sum,
+    out int Count
+    )
 {
     local int OffsetX, OffsetY, QuadX, QuadY;
 
@@ -2229,7 +2236,10 @@ simulated function AddVisibleTerrainRingHeights(TerrainInfo TI, int X, int Y, in
             QuadY = Y + OffsetY;
 
             if (Max(Abs(OffsetX), Abs(OffsetY)) != Radius
-                || QuadX < 0 || QuadY < 0 || QuadX > TI.HeightmapX - 2 || QuadY > TI.HeightmapY - 2
+                || QuadX < 0
+                || QuadY < 0
+                || QuadX > TI.HeightmapX - 2
+                || QuadY > TI.HeightmapY - 2
                 || !IsTerrainQuadVisible(TI, QuadX, QuadY))
             {
                 continue;

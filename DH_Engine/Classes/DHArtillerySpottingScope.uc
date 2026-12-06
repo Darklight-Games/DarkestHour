@@ -183,8 +183,11 @@ function CreateRenderTable(Canvas C)
     RenderTable.Columns[1].Width = 80;
     RenderTable.Columns[1].HeaderJustification = 0;
     RenderTable.Columns[1].RowJustification = 0;
-    RenderTable.Columns[2].Header = Repl(HeightCorrectionHeaderString, "{0}", ContourInterval
-        $ Class'DHUnits'.static.GetDistanceUnitSymbol(DU_Meters));
+    RenderTable.Columns[2].Header = Repl(
+        HeightCorrectionHeaderString,
+        "{0}",
+        ContourInterval $ Class'DHUnits'.static.GetDistanceUnitSymbol(DU_Meters)
+        );
     RenderTable.Columns[2].TextColor = Class'UColor'.default.White;
     RenderTable.Columns[2].Width = 80;
     RenderTable.Columns[2].HeaderJustification = 0;
@@ -1389,7 +1392,7 @@ function DrawPitch(Canvas C, DHVehicleWeaponPawn VWP)
         NotchIndex = FClamp(NotchIndex, 0.0, VisiblePitchSegmentsNumber - 1);
         TickPosition = IndicatorTopLeftCornerY
             + Class'UInterp'.static.DialRounding(NotchIndex / VisiblePitchSegmentsNumber, PitchDialSpan)
-            * PitchIndicatorLength;
+                * PitchIndicatorLength;
 
         C.DrawColor = PitchNotchColor;
         C.CurX = IndicatorTopLeftCornerX + 2;
