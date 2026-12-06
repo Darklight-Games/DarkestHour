@@ -3974,8 +3974,7 @@ function DrawMapIconAttachments(
         MapIconAttachmentIcon.Tints[AXIS_TEAM_INDEX] = MIA.GetIconColor(PC);
 
         DHDrawIconOnMap(
-            C, SubCoords, MapIconAttachmentIcon, MyMapScale, MIA.GetWorldCoords(DHGRI), MapCenter, Viewport,,
-            MIA.GetCaption(PC)
+            C, SubCoords, MapIconAttachmentIcon, MyMapScale, MIA.GetWorldCoords(DHGRI), MapCenter, Viewport
             );
         // HACK: This stops the engine from "instancing" the texture,
         // resulting in the bizarre bug where all the icons share the same

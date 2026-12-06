@@ -362,9 +362,6 @@ simulated function float GetIconScale(DHPlayer PC)
     return default.IconScale;
 }
 
-// Override this to have a caption accompany the icon.
-simulated function string GetCaption(DHPlayer PC);
-
 defaultproperties
 {
     RemoteRole=ROLE_DumbProxy

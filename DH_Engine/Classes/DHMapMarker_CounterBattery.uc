@@ -15,7 +15,7 @@ defaultproperties
     Type=MT_CounterBattery
     OverwritingRule=OFF
     Scope=PERSONAL
-    LifetimeSeconds=30
+    LifetimeSeconds=60
     bShouldFadeOut=true
     Permissions_CanSee(0)=(LevelSelector=TEAM,RoleSelector=ERS_ALL)
     Permissions_CanPlace(0)=ERS_ALL
