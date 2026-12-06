@@ -12,6 +12,8 @@ class DHSoundRangingManager extends Actor
     dependson(DHVehicleWeapon)
     notplaceable;
 
+const MAX_PENDING_REPORTS = 32; // Beyond this, the map is already full of reports, so new ones are dropped.
+
 // Tracks how long an enemy gun has been firing from the same position, which makes its counter-battery reports faster.
 struct CounterBatteryPlot
 {
@@ -38,6 +40,23 @@ struct PendingReport
     var float ReportTime;
 };
 
+// Settings for how loud a gun is, indexed by DHVehicleWeapon.ECounterBatteryReport.
+struct ReportSizeValues
+{
+    var float CounterBatteryDeviationMeters; // Maximum random deviation of counter-battery reports.
+    var float ImpactDeviationMeters; // Maximum random deviation of impact reports.
+    var float NoiseWeight; // How much noise each shot adds to the noise level.
+};
+
+// Multipliers for the effect of the weather, indexed by DH_LevelInfo.EWeather.
+struct WeatherEffect
+{
+    var float OffsetScale;
+    var float DeviationScale;
+    var float DelayScale;
+    var float NoiseThresholdScale;
+};
+
 // The index of the team who will be notified of the sound ranging reports.
 var int TeamIndex;
 
@@ -45,21 +64,20 @@ var int TeamIndex;
 var Vector TeamOffset;
 
 var private int WeatherIndex;
-var private float NoiseLevel; // How much artillery fire there has been recently, as of NoiseTime.
-var private float NoiseTime;
+// How much artillery fire there has been recently, as a count of shots weighted by their NoiseWeight. It has no unit,
+// and decays over NoiseDecayTime from the value it had at NoiseLevelTimeSeconds.
+var private float NoiseLevel;
+var private float NoiseLevelTimeSeconds; // The Level.TimeSeconds when NoiseLevel was last updated.
 var private array<CounterBatteryPlot> Plots;
 var private array<Registration> Registrations;
 var private array<PendingReport> PendingReports;
 
-// Maximum random deviations [m], indexed by ECounterBatteryReport.
-var config float CounterBatteryDeviations[4];
-var config float ImpactDeviations[4];
+var config ReportSizeValues ReportSizes[4]; // Indexed by DHVehicleWeapon.ECounterBatteryReport.
 
 var config float MaxTeamOffset; // [m]
 
-// Report delays [s]. The delay shortens as a gun keeps firing.
-var config float ReportDelayMax;
-var config float ReportDelayMin;
+// Report delays [s]. The delay shortens from the maximum to the minimum as a gun keeps firing.
+var config Range ReportDelaySeconds;
 var config int RoundsToMinDelay;
 
 var config float RegistrationRadius; // [m] Impacts within this distance of the gun's previous impact keep its registration.
@@ -69,16 +87,11 @@ var config float PlotTimeout; // [s] Plots and registrations are dropped if the 
 
 // Heavy artillery fire drowns out sound ranging. Above the threshold, reports start being dropped, with the chance
 // growing until it reaches MaxNoiseDropChance at twice the threshold.
-var config float NoiseWeights[4]; // How much noise each shot adds, indexed by ECounterBatteryReport.
 var config float NoiseDecayTime; // [s] How long it takes for noise to fade to about a third.
-var config float NoiseThreshold;
+var config float NoiseThreshold; // In the same weighted shot count as NoiseLevel.
 var config float MaxNoiseDropChance;
 
-// Multipliers indexed by DH_LevelInfo.EWeather.
-var config float WeatherOffsetScales[3];
-var config float WeatherDeviationScales[3];
-var config float WeatherDelayScales[3];
-var config float WeatherNoiseThresholdScales[3];
+var config WeatherEffect WeatherEffects[3]; // Indexed by DH_LevelInfo.EWeather.
 
 function PostBeginPlay()
 {
@@ -113,15 +126,15 @@ function int GetWeatherIndex()
         return 0; // WEATHER_Clear
     }
 
-    return Clamp(int(LI.Weather), 0, arraycount(WeatherOffsetScales) - 1);
+    return Clamp(int(LI.Weather), 0, arraycount(WeatherEffects) - 1);
 }
 
 function RollTeamOffset()
 {
-    TeamOffset = GetRandomOffset(MaxTeamOffset * WeatherOffsetScales[WeatherIndex]);
+    TeamOffset = GetRandomOffset(MaxTeamOffset * WeatherEffects[WeatherIndex].OffsetScale);
 }
 
-// Gets a random horizontal offset, uniformly distributed within a circle of the given radius.
+// Gets a random offset, uniformly distributed within a circle of the given radius [m].
 function Vector GetRandomOffset(float RadiusMeters)
 {
     local Vector Offset;
@@ -142,7 +155,7 @@ function Vector GetReportLocation(Vector TrueLocation, float DeviationMeters)
     return TrueLocation + TeamOffset + GetRandomOffset(DeviationMeters);
 }
 
-// Gets how loud the weapon is, which also indexes the deviation arrays.
+// Gets how loud the weapon is, which indexes ReportSizes.
 function DHVehicleWeapon.ECounterBatteryReport GetReportSize(DHVehicleWeapon VehicleWeapon)
 {
     if (VehicleWeapon == none)
@@ -161,19 +174,20 @@ function float GetProgress(float PriorRounds)
 
 function float GetReportDelay(float Progress)
 {
-    return Lerp(Progress, ReportDelayMax, ReportDelayMin) * WeatherDelayScales[WeatherIndex];
+    return Lerp(Progress, ReportDelaySeconds.Max, ReportDelaySeconds.Min) * WeatherEffects[WeatherIndex].DelayScale;
 }
 
 // Adds the noise of an artillery shot fired by either team.
 function AddNoise(DHVehicleWeapon VehicleWeapon)
 {
-    NoiseLevel = GetNoiseLevel() + NoiseWeights[GetReportSize(VehicleWeapon)];
-    NoiseTime = Level.TimeSeconds;
+    NoiseLevel = GetNoiseLevel() + ReportSizes[GetReportSize(VehicleWeapon)].NoiseWeight;
+    NoiseLevelTimeSeconds = Level.TimeSeconds;
 }
 
+// Gets the noise level, decayed to the current time.
 function float GetNoiseLevel()
 {
-    return NoiseLevel * Exp(-(Level.TimeSeconds - NoiseTime) / FMax(NoiseDecayTime, 1.0));
+    return NoiseLevel * Exp(-(Level.TimeSeconds - NoiseLevelTimeSeconds) / FMax(NoiseDecayTime, 1.0));
 }
 
 // Randomly determines whether a sound is lost in the noise of other artillery fire.
@@ -181,7 +195,7 @@ function bool IsDrownedOut()
 {
     local float Threshold;
 
-    Threshold = NoiseThreshold * WeatherNoiseThresholdScales[WeatherIndex];
+    Threshold = NoiseThreshold * WeatherEffects[WeatherIndex].NoiseThresholdScale;
 
     if (Threshold <= 0.0)
     {
@@ -205,13 +219,41 @@ function OnArtilleryFired(DHVehicleWeapon VehicleWeapon, Vector GunLocation)
         return;
     }
 
-    DeviationMeters = CounterBatteryDeviations[ReportSize] * WeatherDeviationScales[WeatherIndex];
+    DeviationMeters = ReportSizes[ReportSize].CounterBatteryDeviationMeters
+        * WeatherEffects[WeatherIndex].DeviationScale;
 
     Report.bIsCounterBattery = true;
     Report.Location = GetReportLocation(GunLocation, DeviationMeters);
     Report.ReportTime = Level.TimeSeconds + GetReportDelay(GetProgress(UpdatePlot(VehicleWeapon, GunLocation)));
 
+    QueueReport(Report);
+}
+
+// Adds a report to be sent once its delay has elapsed, unless too many are already waiting.
+function QueueReport(PendingReport Report)
+{
+    if (PendingReports.Length >= MAX_PENDING_REPORTS)
+    {
+        return;
+    }
+
     PendingReports[PendingReports.Length] = Report;
+}
+
+// Gets the index of the gun's plot, or -1 if it has none.
+function int GetPlotIndex(DHVehicleWeapon VehicleWeapon)
+{
+    local int i;
+
+    for (i = 0; i < Plots.Length; ++i)
+    {
+        if (Plots[i].VehicleWeapon == VehicleWeapon)
+        {
+            return i;
+        }
+    }
+
+    return -1;
 }
 
 // Adds a fix to the gun's plot and returns the plot's weight before the fix.
@@ -222,15 +264,9 @@ function float UpdatePlot(DHVehicleWeapon VehicleWeapon, Vector GunLocation)
     local float MoveDistance, PriorWeight;
     local int i;
 
-    for (i = 0; i < Plots.Length; ++i)
-    {
-        if (Plots[i].VehicleWeapon == VehicleWeapon)
-        {
-            break;
-        }
-    }
+    i = GetPlotIndex(VehicleWeapon);
 
-    if (i < Plots.Length)
+    if (i != -1)
     {
         Delta = GunLocation - Plots[i].LastGunLocation;
         Delta.Z = 0.0;
@@ -239,6 +275,7 @@ function float UpdatePlot(DHVehicleWeapon VehicleWeapon, Vector GunLocation)
     }
     else
     {
+        i = Plots.Length;
         NewPlot.VehicleWeapon = VehicleWeapon;
         Plots[i] = NewPlot;
     }
@@ -266,14 +303,14 @@ function OnArtilleryImpact(DHVehicleWeapon VehicleWeapon, DHPlayerReplicationInf
     }
 
     Progress = GetProgress(float(UpdateRegistration(VehicleWeapon, HitLocation)));
-    DeviationMeters = ImpactDeviations[ReportSize] * WeatherDeviationScales[WeatherIndex];
+    DeviationMeters = ReportSizes[ReportSize].ImpactDeviationMeters * WeatherEffects[WeatherIndex].DeviationScale;
     DeviationMeters *= Lerp(Progress, 1.0, RegisteredDeviationScale);
 
     Report.Location = GetReportLocation(HitLocation, DeviationMeters);
     Report.Author = Author;
     Report.ReportTime = Level.TimeSeconds + GetReportDelay(Progress);
 
-    PendingReports[PendingReports.Length] = Report;
+    QueueReport(Report);
 }
 
 // Updates the gun's registration with a new impact and returns how many prior rounds it had registered in the area.
@@ -373,20 +410,15 @@ function SendReport(PendingReport Report)
     {
         PC = DHPlayer(C);
 
-        if (PC == none || PC.GetTeamNum() != TeamIndex)
+        if (PC != none
+            && PC.GetTeamNum() == TeamIndex
+            && (Report.bIsCounterBattery
+                || PC.PlayerReplicationInfo == Report.Author
+                || PC.IsSLorASL()
+                || PC.IsRadioman()))
         {
-            continue;
+            PC.ClientAddPersonalMapMarker(MarkerClass, Report.Location, Report.Author);
         }
-
-        if (!Report.bIsCounterBattery
-            && PC.PlayerReplicationInfo != Report.Author
-            && !PC.IsSLorASL()
-            && !PC.IsRadioman())
-        {
-            continue;
-        }
-
-        PC.ClientAddPersonalMapMarker(MarkerClass, Report.Location, Report.Author);
     }
 }
 
@@ -394,20 +426,14 @@ defaultproperties
 {
     RemoteRole=ROLE_None
 
-    CounterBatteryDeviations(0)=0.0
-    CounterBatteryDeviations(1)=50.0
-    CounterBatteryDeviations(2)=37.0
-    CounterBatteryDeviations(3)=25.0
-
-    ImpactDeviations(0)=0.0
-    ImpactDeviations(1)=75.0
-    ImpactDeviations(2)=50.0
-    ImpactDeviations(3)=35.0
+    ReportSizes(0)=(CounterBatteryDeviationMeters=0.0,ImpactDeviationMeters=0.0,NoiseWeight=0.0) // CBR_None
+    ReportSizes(1)=(CounterBatteryDeviationMeters=50.0,ImpactDeviationMeters=75.0,NoiseWeight=0.5) // CBR_Small
+    ReportSizes(2)=(CounterBatteryDeviationMeters=37.0,ImpactDeviationMeters=50.0,NoiseWeight=1.0) // CBR_Medium
+    ReportSizes(3)=(CounterBatteryDeviationMeters=25.0,ImpactDeviationMeters=35.0,NoiseWeight=1.5) // CBR_Large
 
     MaxTeamOffset=15.0
 
-    ReportDelayMax=15.0
-    ReportDelayMin=4.0
+    ReportDelaySeconds=(Min=4.0,Max=15.0)
     RoundsToMinDelay=4
 
     RegistrationRadius=150.0
@@ -415,29 +441,11 @@ defaultproperties
     PlotFullResetDistance=150.0
     PlotTimeout=120.0
 
-    NoiseWeights(0)=0.0
-    NoiseWeights(1)=0.5
-    NoiseWeights(2)=1.0
-    NoiseWeights(3)=1.5
     NoiseDecayTime=10.0
     NoiseThreshold=6.0
     MaxNoiseDropChance=0.9
 
-    // Clear
-    WeatherOffsetScales(0)=1.0
-    WeatherDeviationScales(0)=1.0
-    WeatherDelayScales(0)=1.0
-    WeatherNoiseThresholdScales(0)=1.0
-
-    // Rainy
-    WeatherOffsetScales(1)=1.75
-    WeatherDeviationScales(1)=1.5
-    WeatherDelayScales(1)=1.25
-    WeatherNoiseThresholdScales(1)=0.75
-
-    // Snowy
-    WeatherOffsetScales(2)=1.25
-    WeatherDeviationScales(2)=1.25
-    WeatherDelayScales(2)=1.0
-    WeatherNoiseThresholdScales(2)=1.0
+    WeatherEffects(0)=(OffsetScale=1.0,DeviationScale=1.0,DelayScale=1.0,NoiseThresholdScale=1.0) // Clear
+    WeatherEffects(1)=(OffsetScale=1.75,DeviationScale=1.5,DelayScale=1.25,NoiseThresholdScale=0.75) // Rainy
+    WeatherEffects(2)=(OffsetScale=1.25,DeviationScale=1.25,DelayScale=1.0,NoiseThresholdScale=1.0) // Snowy
 }
