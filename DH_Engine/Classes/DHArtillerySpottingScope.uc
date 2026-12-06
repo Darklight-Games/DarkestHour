@@ -92,6 +92,7 @@ var Color Green;
 var Color White;
 var Color Orange;
 var Color Red;
+var Color HeightColor; // Used for both the target's height and the range table's height correction column.
 
 var Texture GradientOverlayX; // used for dimming the dials
 var Texture GradientOverlayY; // used for dimming the dials
@@ -130,6 +131,15 @@ struct STargetWidgetLayout
 };
 
 var STargetWidgetLayout TargetWidgetLayout;
+
+// An elevation that the player has marked on the pitch dial, so they can return to it.
+var bool bHasPitchNotch;
+var float PitchNotch; // In the dial's angle unit.
+var Color PitchNotchColor;
+var localized string SetPitchNotchHint;
+var localized string ClearPitchNotchHint;
+var string SetPitchNotchButtonText;
+var string ClearPitchNotchButtonText;
 
 var localized string TargetToggleHint;
 var localized string SelectTargetHint;
@@ -189,7 +199,7 @@ function CreateRenderTable(Canvas C)
         RenderTable.Rows[i].Columns[1].Value = Class'UFloat'.static.Format(RangeTable[i].Pitch, PitchDecimalsTable);
         RenderTable.Rows[i].Columns[1].TextColor = Class'UColor'.default.White;
         RenderTable.Rows[i].Columns[2].Value = GetHeightCorrectionString(RangeTable[i]);
-        RenderTable.Rows[i].Columns[2].TextColor = Class'UColor'.default.LightGray;
+        RenderTable.Rows[i].Columns[2].TextColor = HeightColor;
     }
 }
 
@@ -229,13 +239,14 @@ function string GetHeightCorrectionString(SRangeTableRecord Record)
 
     Correction = Class'UUnits'.static.ConvertAngleUnit(Atan(TanTheta, 1.0) - Theta, AU_Radians, PitchAngleUnit);
 
-    return GetSignedString(Correction);
+    return GetSignedString(Correction, 1);
 }
 
-// Gets the value with an explicit sign, rounded to one decimal place.
-static function string GetSignedString(float Value)
+// Gets the value with an explicit sign, rounded to the given number of decimal places.
+static function string GetSignedString(float Value, int Decimals)
 {
-    local string Sign;
+    local string Sign, Fraction;
+    local int Scale, Scaled, Whole;
 
     if (Value < 0.0)
     {
@@ -246,7 +257,26 @@ static function string GetSignedString(float Value)
         Sign = "+";
     }
 
-    return Sign $ Class'UFloat'.static.Format(Abs(Value) + 0.05, 1);
+    Scale = 10 ** Max(Decimals, 0);
+    Scaled = Round(Abs(Value) * Scale);
+
+    if (Scale == 1)
+    {
+        return Sign $ Scaled;
+    }
+
+    // UnrealScript only has a float modulo, so the remainder is calculated with integers instead.
+    Whole = Scaled / Scale;
+    Fraction = string(Scaled - (Whole * Scale));
+
+    // Pad the fractional part with leading zeros (e.g., 0.05 rather than 0.5).
+
+    while (Len(Fraction) < Decimals)
+    {
+        Fraction = "0" $ Fraction;
+    }
+
+    return Sign $ Whole $ "." $ Fraction;
 }
 
 function CalculateShadingAndCurvature()
@@ -676,7 +706,7 @@ function DrawTargetWidget(
 
                     Labels[1] = Labels[1] $ TargetInfo.HeightDifference
                         $ Class'DHUnits'.static.GetDistanceUnitSymbol(DU_Meters);
-                    LabelColors[1] = Green;
+                    LabelColors[1] = HeightColor;
                 }
                 else
                 {
@@ -1095,6 +1125,38 @@ function float GetPitchUpperBound(float CurrentPitch)
     return CurrentPitch + PitchScaleStep * NumberOfPitchSegments * PitchSegmentSchema.Length * 0.5;
 }
 
+// Gets the weapon's pitch as shown on the pitch dial, before it is rounded down to the dial's step.
+function float GetDialPitch(DHVehicleWeaponPawn VWP)
+{
+    if (VWP == none || VWP.VehicleBase == none)
+    {
+        return 0.0;
+    }
+
+    return Class'UUnits'.static.ConvertAngleUnit(
+        VWP.GetGunPitch() + Normalize(VWP.VehicleBase.Rotation).Pitch,
+        AU_Unreal,
+        PitchAngleUnit
+        );
+}
+
+// Marks the weapon's current elevation on the pitch dial, replacing any previous mark.
+function SetPitchNotch(DHVehicleWeaponPawn VWP)
+{
+    if (VWP == none)
+    {
+        return;
+    }
+
+    bHasPitchNotch = true;
+    PitchNotch = GetDialPitch(VWP);
+}
+
+function ClearPitchNotch()
+{
+    bHasPitchNotch = false;
+}
+
 function DrawPitch(Canvas C, DHVehicleWeaponPawn VWP)
 {
     local float CurrentPitch, GunPitchOffset;
@@ -1106,7 +1168,8 @@ function DrawPitch(Canvas C, DHVehicleWeaponPawn VWP)
     local int Quotient, Index, VisiblePitchSegmentsNumber, PitchSegmentSchemaIndex;
     local int StrikeThroughStart, StrikeThroughEnd;
     local int StrikeThroughEndIndex, StrikeThroughStartIndex, TickPosition;
-    local float CurvatureConstant;
+    local float CurvatureConstant, NotchIndex;
+    local PlayerController PC;
     local string Label;
 
     if (C == none || VWP == none || VWP.VehicleBase == none)
@@ -1114,13 +1177,12 @@ function DrawPitch(Canvas C, DHVehicleWeaponPawn VWP)
         return;
     }
 
-    CurrentPitch = Class'UUnits'.static.ConvertAngleUnit(VWP.GetGunPitch(), AU_Unreal, PitchAngleUnit);
     GunPitchOffset = Class'UUnits'.static.ConvertAngleUnit(
         Normalize(VWP.VehicleBase.Rotation).Pitch,
         AU_Unreal,
         PitchAngleUnit
         );
-    CurrentPitch = Class'UMath'.static.Floor(CurrentPitch + GunPitchOffset, PitchScaleStep);
+    CurrentPitch = Class'UMath'.static.Floor(GetDialPitch(VWP), PitchScaleStep);
 
     GunPitchMin = Class'UUnits'.static.ConvertAngleUnit(VWP.GetGunPitchMin(), AU_Unreal, PitchAngleUnit)
         + GunPitchOffset;
@@ -1260,6 +1322,40 @@ function DrawPitch(Canvas C, DHVehicleWeaponPawn VWP)
     CurvatureConstant = PitchTicksCurvature[0.5 * VisiblePitchSegmentsNumber - 1];
     TickPosition = IndicatorTopLeftCornerY + CurvatureConstant * PitchIndicatorLength;
     C.DrawHorizontal(TickPosition, SmallSizeTickLength);
+
+    // Draw the elevation notch, pinned to the end of the dial if it is out of view.
+    if (bHasPitchNotch && VisiblePitchSegmentsNumber > 0)
+    {
+        NotchIndex = VisiblePitchSegmentsNumber - ((PitchNotch - PitchLowerBound) / PitchScaleStep) - 1;
+        NotchIndex = FClamp(NotchIndex, 0.0, VisiblePitchSegmentsNumber - 1);
+        TickPosition = IndicatorTopLeftCornerY
+            + Class'UInterp'.static.DialRounding(NotchIndex / VisiblePitchSegmentsNumber, PitchDialSpan)
+            * PitchIndicatorLength;
+
+        C.DrawColor = PitchNotchColor;
+        C.CurX = IndicatorTopLeftCornerX + 2;
+        C.DrawHorizontal(TickPosition, MiddleSizeTickLength);
+        C.CurX = IndicatorTopLeftCornerX + 2;
+        C.DrawHorizontal(TickPosition + 1, MiddleSizeTickLength);
+    }
+
+    // Draw the control hints for setting and clearing the notch below the dial.
+    PC = PlayerController(VWP.Controller);
+    Label = Class'ROTeamGame'.static.ParseLoadingHintNoColor(SetPitchNotchButtonText, PC) @ SetPitchNotchHint;
+
+    if (bHasPitchNotch)
+    {
+        Label = Label $ "   " $ Class'ROTeamGame'.static.ParseLoadingHintNoColor(ClearPitchNotchButtonText, PC)
+            @ ClearPitchNotchHint;
+    }
+
+    C.DrawColor = White;
+    C.StrLen(Label, TextWidthFloat, TextHeightFloat);
+    C.SetPos(
+        IndicatorTopLeftCornerX - TextWidthFloat * 0.5,
+        IndicatorTopLeftCornerY + PitchIndicatorLength + 2 * LargeSizeTickLength
+        );
+    C.DrawText(Label);
 }
 
 defaultproperties
@@ -1287,7 +1383,7 @@ defaultproperties
     CorrectionString="Correction"
     DistanceString="Distance"
     HeightString="Height"
-    HeightCorrectionHeaderString="Per +{0}"
+    HeightCorrectionHeaderString="Per ±{0}"
     ContourInterval=10
 
     LargeSizeTickLength=30.0
@@ -1303,8 +1399,15 @@ defaultproperties
     White=(R=255,G=255,B=255,A=255)
     Orange=(R=255,G=165,B=0,A=255)
     Red=(R=255,G=0,B=0,A=255)
+    HeightColor=(R=150,G=150,B=150,A=255)
 
     TargetWidgetLayout=(LineHeight=15,HeaderOffsetX=50,IconOffsetX=41,IconOffsetY=20,LineConfig[0]=TWLT_Header,LineConfig[1]=TWLT_MarkerType,LineConfig[2]=TWLT_Correction,LineConfig[3]=TWLT_Distance,LineConfig[4]=TWLT_Height,LineConfig[5]=TWLT_ExpiryTime)
+    PitchNotchColor=(R=180,G=90,B=255,A=255)
+    SetPitchNotchHint="Mark Elevation"
+    ClearPitchNotchHint="Clear Mark"
+    SetPitchNotchButtonText="[%LEANRIGHT%]"
+    ClearPitchNotchButtonText="[%LEANLEFT%]"
+
     TargetToggleHint="Change Target"
     SelectTargetHint="Select Target"
     ToggleButtonText="[%TOGGLESELECTEDARTILLERYTARGET%]"
