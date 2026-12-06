@@ -217,6 +217,10 @@ var ERoundEndReason DelayedRoundEndReason;
 var bool bIsSurrenderVoteEnabled;
 var private byte SurrenderVotesInProgress[2];
 
+var private array<TerrainInfo> Terrains; // The level's terrains, found when first needed.
+var private bool bHasFoundTerrains;
+var float GroundSearchRadius; // [m] How far to look for visible terrain around an invisible terrain quad.
+
 replication
 {
     // Variables the server will replicate to all clients
@@ -1981,10 +1985,17 @@ simulated function Vector GetWorldCoords(float X, float Y)
 // Gets surface location from map coordinates
 simulated function Vector GetWorldSurfaceCoords(float X, float Y, float TraceHeight)
 {
+    return GetSurfaceLocation(GetWorldCoords(X, Y), TraceHeight);
+}
+
+// Gets the first static surface found by tracing down through the world location, from TraceHeight above it to
+// TraceHeight below it, or a zero vector if there is none.
+simulated function Vector GetSurfaceLocation(Vector WorldLocation, float TraceHeight)
+{
     local Vector TraceStart, TraceEnd, HitNormal, HitLocation;
     local Actor HitActor;
 
-    TraceStart = GetWorldCoords(X, Y);
+    TraceStart = WorldLocation;
     TraceStart.Z += TraceHeight;
 
     TraceEnd = TraceStart + vect(0, 0, -1) * TraceHeight * 2;
@@ -1998,6 +2009,266 @@ simulated function Vector GetWorldSurfaceCoords(float X, float Y, float TraceHei
     }
 
     return vect(0.0, 0.0, 0.0);
+}
+
+// Gets the height of the ground at a world location from the level's terrain heightmaps, ignoring anything built on
+// top of it, like a contour map would. Where terrains overlap, the highest visible one is used. If the location is on
+// invisible quads (e.g., under buildings), the average height of the nearest visible quads is used instead. Returns
+// false if no terrain covers the location.
+simulated function bool GetTerrainHeight(Vector WorldLocation, out float Height)
+{
+    local array<int> CellXs, CellYs;
+    local array<float> AlphaXs, AlphaYs;
+    local int i, X, Y, Radius, MaxRadius, Count;
+    local float AlphaX, AlphaY, QuadHeight, Sum;
+    local bool bIsCovered, bIsVisibleFound;
+
+    FindTerrains();
+
+    // Find where the location is on each terrain, and use the highest visible terrain there.
+    for (i = 0; i < Terrains.Length; ++i)
+    {
+        CellXs[i] = -1;
+
+        if (!GetTerrainCell(Terrains[i], WorldLocation, X, Y, AlphaX, AlphaY))
+        {
+            continue;
+        }
+
+        CellXs[i] = X;
+        CellYs[i] = Y;
+        AlphaXs[i] = AlphaX;
+        AlphaYs[i] = AlphaY;
+        bIsCovered = true;
+
+        if (IsTerrainQuadVisible(Terrains[i], X, Y))
+        {
+            QuadHeight = GetTerrainQuadHeight(Terrains[i], X, Y, AlphaX, AlphaY);
+
+            if (!bIsVisibleFound || QuadHeight > Height)
+            {
+                Height = QuadHeight;
+                bIsVisibleFound = true;
+            }
+        }
+    }
+
+    if (bIsVisibleFound)
+    {
+        return true;
+    }
+
+    if (!bIsCovered)
+    {
+        return false;
+    }
+
+    // Search outwards in square rings for visible quads on any of the terrains.
+    for (i = 0; i < Terrains.Length; ++i)
+    {
+        if (CellXs[i] >= 0)
+        {
+            MaxRadius = Max(MaxRadius, GetTerrainSearchRadius(Terrains[i]));
+        }
+    }
+
+    for (Radius = 1; Radius <= MaxRadius; ++Radius)
+    {
+        Sum = 0.0;
+        Count = 0;
+
+        for (i = 0; i < Terrains.Length; ++i)
+        {
+            if (CellXs[i] >= 0 && Radius <= GetTerrainSearchRadius(Terrains[i]))
+            {
+                AddVisibleTerrainRingHeights(Terrains[i], CellXs[i], CellYs[i], Radius, Sum, Count);
+            }
+        }
+
+        if (Count > 0)
+        {
+            Height = Sum / Count;
+
+            return true;
+        }
+    }
+
+    // There is no visible terrain nearby, so use the highest invisible terrain's own height.
+    bIsVisibleFound = false;
+
+    for (i = 0; i < Terrains.Length; ++i)
+    {
+        if (CellXs[i] < 0)
+        {
+            continue;
+        }
+
+        QuadHeight = GetTerrainQuadHeight(Terrains[i], CellXs[i], CellYs[i], AlphaXs[i], AlphaYs[i]);
+
+        if (!bIsVisibleFound || QuadHeight > Height)
+        {
+            Height = QuadHeight;
+            bIsVisibleFound = true;
+        }
+    }
+
+    return true;
+}
+
+// Finds the level's terrains the same way native traces do, from the terrain zones, but leaving out skybox terrains.
+simulated function FindTerrains()
+{
+    local ZoneInfo Zone;
+    local int i;
+
+    if (bHasFoundTerrains)
+    {
+        return;
+    }
+
+    foreach AllActors(Class'ZoneInfo', Zone)
+    {
+        if (!Zone.bTerrainZone || Zone.IsA('SkyZoneInfo'))
+        {
+            continue;
+        }
+
+        for (i = 0; i < Zone.Terrains.Length; ++i)
+        {
+            if (Zone.Terrains[i] != none)
+            {
+                Terrains[Terrains.Length] = Zone.Terrains[i];
+            }
+        }
+    }
+
+    bHasFoundTerrains = true;
+}
+
+// Gets the terrain quad that a world location is on, and the location's position within it, from 0 to 1. Returns false
+// if the terrain does not cover the location.
+simulated function bool GetTerrainCell(
+    TerrainInfo TI,
+    Vector WorldLocation,
+    out int X,
+    out int Y,
+    out float AlphaX,
+    out float AlphaY
+    )
+{
+    local int SizeX, SizeY;
+    local float StepX, StepY, CellX, CellY;
+
+    if (TI == none)
+    {
+        return false;
+    }
+
+    SizeX = TI.HeightmapX;
+    SizeY = TI.HeightmapY;
+
+    if (SizeX < 2 || SizeY < 2 || TI.Vertices.Length < SizeX * SizeY)
+    {
+        return false;
+    }
+
+    StepX = TI.Vertices[1].X - TI.Vertices[0].X;
+    StepY = TI.Vertices[SizeX].Y - TI.Vertices[0].Y;
+
+    if (StepX == 0.0 || StepY == 0.0)
+    {
+        return false;
+    }
+
+    CellX = (WorldLocation.X - TI.Vertices[0].X) / StepX;
+    CellY = (WorldLocation.Y - TI.Vertices[0].Y) / StepY;
+
+    if (CellX < 0.0 || CellY < 0.0 || CellX > SizeX - 1 || CellY > SizeY - 1)
+    {
+        return false;
+    }
+
+    X = Min(int(CellX), SizeX - 2);
+    Y = Min(int(CellY), SizeY - 2);
+    AlphaX = CellX - X;
+    AlphaY = CellY - Y;
+
+    return true;
+}
+
+// Gets how many quads out from a location to search for visible quads on a terrain.
+simulated function int GetTerrainSearchRadius(TerrainInfo TI)
+{
+    local float QuadSize;
+
+    if (TI == none || TI.HeightmapX < 2 || TI.Vertices.Length < 2)
+    {
+        return 0;
+    }
+
+    QuadSize = FMax(Abs(TI.Vertices[1].X - TI.Vertices[0].X), 1.0);
+
+    return Ceil(Class'DHUnits'.static.MetersToUnreal(GroundSearchRadius) / QuadSize);
+}
+
+// Adds the heights of the visible quads in a square ring around a terrain quad to Sum, counting them in Count.
+simulated function AddVisibleTerrainRingHeights(TerrainInfo TI, int X, int Y, int Radius, out float Sum, out int Count)
+{
+    local int OffsetX, OffsetY, QuadX, QuadY;
+
+    if (TI == none)
+    {
+        return;
+    }
+
+    for (OffsetY = -Radius; OffsetY <= Radius; ++OffsetY)
+    {
+        for (OffsetX = -Radius; OffsetX <= Radius; ++OffsetX)
+        {
+            QuadX = X + OffsetX;
+            QuadY = Y + OffsetY;
+
+            if (Max(Abs(OffsetX), Abs(OffsetY)) != Radius
+                || QuadX < 0 || QuadY < 0 || QuadX > TI.HeightmapX - 2 || QuadY > TI.HeightmapY - 2
+                || !IsTerrainQuadVisible(TI, QuadX, QuadY))
+            {
+                continue;
+            }
+
+            Sum += GetTerrainQuadHeight(TI, QuadX, QuadY, 0.5, 0.5);
+            ++Count;
+        }
+    }
+}
+
+// Interpolates the height within a terrain quad, where Alpha is the position within the quad, from 0 to 1.
+simulated function float GetTerrainQuadHeight(TerrainInfo TI, int X, int Y, float AlphaX, float AlphaY)
+{
+    local int SizeX;
+
+    SizeX = TI.HeightmapX;
+
+    return Lerp(
+        AlphaY,
+        Lerp(AlphaX, TI.Vertices[X + Y * SizeX].Z, TI.Vertices[X + 1 + Y * SizeX].Z),
+        Lerp(AlphaX, TI.Vertices[X + (Y + 1) * SizeX].Z, TI.Vertices[X + 1 + (Y + 1) * SizeX].Z)
+        );
+}
+
+// Matches ATerrainInfo::GetQuadVisibilityBitmap in native code.
+simulated function bool IsTerrainQuadVisible(TerrainInfo TI, int X, int Y)
+{
+    local int BitIndex, WordIndex;
+
+    BitIndex = X + Y * TI.HeightmapX;
+    WordIndex = BitIndex >>> 5;
+
+    if (WordIndex < 0 || WordIndex >= TI.QuadVisibilityBitmap.Length)
+    {
+        return true;
+    }
+
+    return (TI.QuadVisibilityBitmap[WordIndex] & (1 << (BitIndex & 31))) != 0;
 }
 
 // This function will adjust a hud map location based on the rotation offset of
@@ -2439,6 +2710,7 @@ function ResetTeamScores()
 
 defaultproperties
 {
+    GroundSearchRadius=50.0
     bNetNotify=true
     bAllChatEnabled=true
     AlliesVictoryMusicIndex=-1

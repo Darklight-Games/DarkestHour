@@ -52,7 +52,6 @@ var array<class<DHMapMarker> > PersonalMapMarkerClasses;
 var private array<DHGameReplicationInfo.MapMarker> PersonalMapMarkers;
 
 const MAX_MAP_MARKER_COOLDOWNS = 8;
-const MAP_MARKER_SURFACE_TRACE_HEIGHT = 10000; // [UU] How far above and below the map to look for the ground.
 var private MapMarkerCooldown MapMarkerCooldowns[MAX_MAP_MARKER_COOLDOWNS];
 
 var input float aBaseFire;
@@ -8296,13 +8295,7 @@ function AddMarker(class<DHMapMarker> MarkerClass, float MapLocationX, float Map
     // NOTE: Using vect(0,0,0) as a "null" value might be unreliable.
     if (GRI != none && L == vect(0, 0, 0))
     {
-        // Place the marker on the ground, so that its height is known (e.g., for artillery height corrections).
-        WorldLocation = GRI.GetWorldSurfaceCoords(MapLocationX, MapLocationY, MAP_MARKER_SURFACE_TRACE_HEIGHT);
-
-        if (WorldLocation == vect(0, 0, 0))
-        {
-            WorldLocation = GRI.GetWorldCoords(MapLocationX, MapLocationY);
-        }
+        WorldLocation = GRI.GetWorldCoords(MapLocationX, MapLocationY);
     }
     else
     {

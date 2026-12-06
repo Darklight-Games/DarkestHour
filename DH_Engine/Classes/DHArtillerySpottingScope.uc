@@ -7,6 +7,8 @@ class DHArtillerySpottingScope extends Object
     abstract
     dependson(DHUnits);
 
+const GROUND_TRACE_HEIGHT = 10000; // [UU] How far above and below the map's center to trace for the ground if there is no terrain.
+
 // Range table
 struct SRangeTableRecord
 {
@@ -26,6 +28,7 @@ struct STargetInfo
     var int MarkersTotal; // how many on-map fire support requests are there
     var int Distance; // distance between the player and the target
     var int HeightDifference; // [m] height of the target above the weapon, rounded to the contour interval
+    var bool bIsHeightKnown;
     var int YawCorrection; // how many ticks on the dial is the target deflected from current aiming direction
     var string SquadName; // name of the squad that requests fire support
     var DHGameReplicationInfo.MapMarker Marker; // Fire_Support or Ruler
@@ -59,6 +62,13 @@ var localized string CorrectionString;
 var localized string DistanceString;
 var localized string HeightString;
 var localized string HeightCorrectionHeaderString;
+
+// The ground height of the player's measurement marker, which is placed on the map and so has no height of its own.
+// It is cached because finding it can be expensive.
+var bool bHasMeasurementHeight;
+var bool bIsMeasurementHeightKnown;
+var Vector MeasurementLocation;
+var float MeasurementHeight;
 
 // [m] The height interval that target heights are rounded to, like the contour interval of a map. The range table's
 // height correction column also gives the pitch change for each interval of height.
@@ -347,7 +357,7 @@ function array<STargetInfo> PrepareTargetInfo(DHPlayer PC, VehicleWeapon VW)
     local array<DHGameReplicationInfo.MapMarker> TargetMapMarkers, GlobalArtilleryRequests, PersonalMapMarkers;
     local Rotator WeaponRotation;
     local Vector WeaponLocation;
-    local float WeaponHeight;
+    local float WeaponHeight, TargetHeight;
 
     if (PC == none || PC.SquadReplicationInfo == none || VW == none)
     {
@@ -446,7 +456,8 @@ function array<STargetInfo> PrepareTargetInfo(DHPlayer PC, VehicleWeapon VW)
         }
 
         TargetInfo.Distance = Distance;
-        TargetInfo.HeightDifference = GetRoundedHeight(MapMarker.WorldLocation.Z - WeaponHeight);
+        TargetInfo.bIsHeightKnown = GetTargetHeight(GRI, MapMarker, TargetHeight);
+        TargetInfo.HeightDifference = GetRoundedHeight(TargetHeight - WeaponHeight);
         TargetInfo.MarkerIndex = MarkerIndex;
         TargetInfo.MarkersTotal = MarkersTotal;
         TargetInfo.SquadName = SquadName;
@@ -457,6 +468,48 @@ function array<STargetInfo> PrepareTargetInfo(DHPlayer PC, VehicleWeapon VW)
     }
 
     return Targets;
+}
+
+// Gets the height [UU] of the ground at a target. Fire support requests are placed by looking at the target, so they
+// already have its height. Measurement markers are placed on the map, so their height is found from the terrain, or
+// by tracing for the ground if there is no terrain. Returns false if the height cannot be found.
+function bool GetTargetHeight(DHGameReplicationInfo GRI, DHGameReplicationInfo.MapMarker Marker, out float Height)
+{
+    local Vector SurfaceLocation;
+
+    if (Marker.MapMarkerClass == none || Marker.MapMarkerClass.default.Type != MT_Measurement)
+    {
+        Height = Marker.WorldLocation.Z;
+
+        return true;
+    }
+
+    if (bHasMeasurementHeight && MeasurementLocation == Marker.WorldLocation)
+    {
+        Height = MeasurementHeight;
+
+        return bIsMeasurementHeightKnown;
+    }
+
+    if (GRI == none)
+    {
+        return false;
+    }
+
+    bHasMeasurementHeight = true;
+    MeasurementLocation = Marker.WorldLocation;
+    bIsMeasurementHeightKnown = GRI.GetTerrainHeight(Marker.WorldLocation, MeasurementHeight);
+
+    if (!bIsMeasurementHeightKnown)
+    {
+        SurfaceLocation = GRI.GetSurfaceLocation(Marker.WorldLocation, GROUND_TRACE_HEIGHT);
+        bIsMeasurementHeightKnown = SurfaceLocation != vect(0, 0, 0);
+        MeasurementHeight = SurfaceLocation.Z;
+    }
+
+    Height = MeasurementHeight;
+
+    return bIsMeasurementHeightKnown;
 }
 
 // Rounds a height difference [UU] to the nearest contour interval [m], as a gunner reading a map would.
@@ -697,7 +750,17 @@ function DrawTargetWidget(
             case TWLT_Height:
                 Labels[0] = default.HeightString $ ": ";
 
-                if (TargetInfo.Marker.MapMarkerClass.static.IsMarkerActive(PC, TargetInfo.Marker))
+                if (!TargetInfo.Marker.MapMarkerClass.static.IsMarkerActive(PC, TargetInfo.Marker))
+                {
+                    Labels[1] = TargetInfo.Marker.MapMarkerClass.default.CalculatingString;
+                    LabelColors[1] = Orange;
+                }
+                else if (!TargetInfo.bIsHeightKnown)
+                {
+                    Labels[1] = "?";
+                    LabelColors[1] = HeightColor;
+                }
+                else
                 {
                     if (TargetInfo.HeightDifference > 0)
                     {
@@ -707,11 +770,6 @@ function DrawTargetWidget(
                     Labels[1] = Labels[1] $ TargetInfo.HeightDifference
                         $ Class'DHUnits'.static.GetDistanceUnitSymbol(DU_Meters);
                     LabelColors[1] = HeightColor;
-                }
-                else
-                {
-                    Labels[1] = TargetInfo.Marker.MapMarkerClass.default.CalculatingString;
-                    LabelColors[1] = Orange;
                 }
                 break;
         }
@@ -1168,8 +1226,9 @@ function DrawPitch(Canvas C, DHVehicleWeaponPawn VWP)
     local int Quotient, Index, VisiblePitchSegmentsNumber, PitchSegmentSchemaIndex;
     local int StrikeThroughStart, StrikeThroughEnd;
     local int StrikeThroughEndIndex, StrikeThroughStartIndex, TickPosition;
-    local float CurvatureConstant, NotchIndex;
+    local float CurvatureConstant, NotchIndex, ClearTextWidth, ClearTextHeight, HintX, HintY;
     local PlayerController PC;
+    local string ClearLabel;
     local string Label;
 
     if (C == none || VWP == none || VWP.VehicleBase == none)
@@ -1339,23 +1398,26 @@ function DrawPitch(Canvas C, DHVehicleWeaponPawn VWP)
         C.DrawHorizontal(TickPosition + 1, MiddleSizeTickLength);
     }
 
-    // Draw the control hints for setting and clearing the notch below the dial.
+    // Draw the control hints for setting and clearing the notch below the dial, stacked and left aligned. The block is
+    // centered using both hints, so that it doesn't shift when the clear hint appears.
     PC = PlayerController(VWP.Controller);
     Label = Class'ROTeamGame'.static.ParseLoadingHintNoColor(SetPitchNotchButtonText, PC) @ SetPitchNotchHint;
+    ClearLabel = Class'ROTeamGame'.static.ParseLoadingHintNoColor(ClearPitchNotchButtonText, PC) @ ClearPitchNotchHint;
+
+    C.StrLen(Label, TextWidthFloat, TextHeightFloat);
+    C.StrLen(ClearLabel, ClearTextWidth, ClearTextHeight);
+    HintX = IndicatorTopLeftCornerX - FMax(TextWidthFloat, ClearTextWidth) * 0.5;
+    HintY = IndicatorTopLeftCornerY + PitchIndicatorLength + 2 * LargeSizeTickLength;
+
+    C.DrawColor = White;
+    C.SetPos(HintX, HintY);
+    C.DrawText(Label);
 
     if (bHasPitchNotch)
     {
-        Label = Label $ "   " $ Class'ROTeamGame'.static.ParseLoadingHintNoColor(ClearPitchNotchButtonText, PC)
-            @ ClearPitchNotchHint;
+        C.SetPos(HintX, HintY + TextHeightFloat);
+        C.DrawText(ClearLabel);
     }
-
-    C.DrawColor = White;
-    C.StrLen(Label, TextWidthFloat, TextHeightFloat);
-    C.SetPos(
-        IndicatorTopLeftCornerX - TextWidthFloat * 0.5,
-        IndicatorTopLeftCornerY + PitchIndicatorLength + 2 * LargeSizeTickLength
-        );
-    C.DrawText(Label);
 }
 
 defaultproperties
