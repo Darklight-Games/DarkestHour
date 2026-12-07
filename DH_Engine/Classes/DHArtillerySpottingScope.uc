@@ -492,6 +492,12 @@ function array<STargetInfo> PrepareTargetInfo(DHPlayer PC, VehicleWeapon VW)
 
         TargetInfo.Distance = Distance;
         TargetInfo.bIsHeightKnown = GetTargetHeight(GRI, MapMarker, TargetHeight);
+
+        if (TargetInfo.bIsHeightKnown)
+        {
+            PC.QueueHint(70, false); // Height correction, once a target with a known height is shown.
+        }
+
         TargetInfo.HeightDifference = GetRoundedHeight(TargetHeight - WeaponHeight);
         TargetInfo.MarkerIndex = MarkerIndex;
         TargetInfo.MarkersTotal = MarkersTotal;

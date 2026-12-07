@@ -256,26 +256,17 @@ simulated function DrawBinocsOverlay(Canvas C)
 
 simulated function DrawSpottingScopeOverlay(Canvas C)
 {
-    local DHPlayer PC;
-
     if (Role == ROLE_Authority && Level.NetMode == NM_DedicatedServer)
     {
         return;
     }
 
-    PC = DHPlayer(Controller);
-
     if (ArtillerySpottingScope == none)
     {
         ArtillerySpottingScope = new ArtillerySpottingScopeClass;
-
-        if (PC != none)
-        {
-            PC.QueueHint(70, false); // Height correction.
-        }
     }
 
-    ArtillerySpottingScope.Draw(PC, C, self);
+    ArtillerySpottingScope.Draw(DHPlayer(Controller), C, self);
 }
 
 // These values are for easily grabbing the range and current value of pitch and yaw values.
