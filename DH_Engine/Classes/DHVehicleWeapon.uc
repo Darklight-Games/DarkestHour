@@ -800,6 +800,8 @@ simulated function bool IsMuzzleObstructed()
 // Modified to prevent firing if weapon uses a multi-stage reload & is not loaded, & to only apply FireCountdown check to automatic weapons
 simulated function ClientStartFire(Controller C, bool bAltFire)
 {
+    local DHPlayer PC;
+
     if (bMultiStageReload && ReloadState != RL_ReadyToFire && !bAltFire) // multi-stage reload weapon can't fire unless loaded
     {
         return;
@@ -819,6 +821,13 @@ simulated function ClientStartFire(Controller C, bool bAltFire)
         {
             WeaponPawn.DisplayVehicleMessage(31);
             return;
+        }
+
+        PC = DHPlayer(C);
+
+        if (PC != none && CounterBatteryReport != CBR_None)
+        {
+            PC.QueueHint(68, false); // Counter-battery fire.
         }
     }
 
