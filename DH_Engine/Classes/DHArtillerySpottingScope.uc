@@ -95,8 +95,15 @@ var int TargetTickLength;
 var bool bIsTableInitialized;
 var DHDataTable RenderTable;
 
+// Range table column headers. A "|" starts a new line, and {0} is replaced with the unit or step.
 var localized string RangeHeaderString;
 var localized string PitchHeaderString;
+
+// Unit names for the range table's column headers.
+var localized string MetersUnitName;
+var localized string YardsUnitName;
+var localized string DegreesUnitName;
+var localized string MilsUnitName;
 
 var Color Green;
 var Color White;
@@ -159,7 +166,6 @@ var string ToggleButtonText;
 function CreateRenderTable(Canvas C)
 {
     local int i;
-    local float XL, YL;
 
     if (RenderTable != none)
     {
@@ -171,14 +177,12 @@ function CreateRenderTable(Canvas C)
     RenderTable.Font = Class'DHHud'.static.GetTinyFont(C);
     RenderTable.Columns.Insert(0, 3);
 
-    RenderTable.Columns[0].Header = RangeHeaderString @ "("
-        $ Class'DHUnits'.static.GetDistanceUnitSymbol(DistanceUnit) $ ")";
+    RenderTable.Columns[0].Header = Repl(RangeHeaderString, "{0}", GetDistanceUnitName(DistanceUnit));
     RenderTable.Columns[0].TextColor = Class'UColor'.default.White;
     RenderTable.Columns[0].Width = 80;
     RenderTable.Columns[0].HeaderJustification = 2;
     RenderTable.Columns[0].RowJustification = 2;
-    RenderTable.Columns[1].Header = PitchHeaderString @ "(" $ Class'UUnits'.static.GetAngleUnitString(PitchAngleUnit)
-        $ ")";
+    RenderTable.Columns[1].Header = Repl(PitchHeaderString, "{0}", GetAngleUnitName(PitchAngleUnit));
     RenderTable.Columns[1].TextColor = Class'UColor'.default.White;
     RenderTable.Columns[1].Width = 80;
     RenderTable.Columns[1].HeaderJustification = 0;
@@ -194,12 +198,12 @@ function CreateRenderTable(Canvas C)
     RenderTable.Columns[2].RowJustification = 0;
 
     // Widen any column whose header would otherwise be cut off.
-    C.Font = RenderTable.Font;
-
     for (i = 0; i < RenderTable.Columns.Length; ++i)
     {
-        C.TextSize(RenderTable.Columns[i].Header, XL, YL);
-        RenderTable.Columns[i].Width = Max(RenderTable.Columns[i].Width, XL + (RenderTable.PaddingHorizontal * 2));
+        RenderTable.Columns[i].Width = Max(
+            RenderTable.Columns[i].Width,
+            RenderTable.GetHeaderWidth(C, i) + (RenderTable.PaddingHorizontal * 2)
+            );
     }
 
     RenderTable.Rows.Insert(0, RangeTable.Length);
@@ -290,6 +294,34 @@ static function string GetSignedString(float Value, int Decimals)
     }
 
     return Sign $ Whole $ "." $ Fraction;
+}
+
+// Gets the name of a distance unit for the range table's headers, or its symbol if it has no name here.
+function string GetDistanceUnitName(DHUnits.EDistanceUnit Unit)
+{
+    switch (Unit)
+    {
+        case DU_Meters:
+            return MetersUnitName;
+        case DU_Yards:
+            return YardsUnitName;
+        default:
+            return Class'DHUnits'.static.GetDistanceUnitSymbol(Unit);
+    }
+}
+
+// Gets the name of an angle unit for the range table's headers, or its symbol if it has no name here.
+function string GetAngleUnitName(UUnits.EAngleUnit Unit)
+{
+    switch (Unit)
+    {
+        case AU_Degrees:
+            return DegreesUnitName;
+        case AU_Milliradians:
+            return MilsUnitName;
+        default:
+            return Class'UUnits'.static.GetAngleUnitString(Unit);
+    }
 }
 
 function CalculateShadingAndCurvature()
@@ -1441,14 +1473,18 @@ defaultproperties
     WidgetsPanelHintOffsetY=30
     WidgetsPanelEntryHeight=100
 
-    RangeHeaderString="Range"
-    PitchHeaderString="Pitch"
+    RangeHeaderString="Range,|{0}"
+    PitchHeaderString="Pitch,|{0}"
+    MetersUnitName="meters"
+    YardsUnitName="yards"
+    DegreesUnitName="degrees"
+    MilsUnitName="mils"
     LeftString="Left"
     RightString="Right"
     CorrectionString="Correction"
     DistanceString="Distance"
     HeightString="Height"
-    HeightCorrectionHeaderString="Pitch per +{0}"
+    HeightCorrectionHeaderString="Pitch,|per {0}"
     ContourInterval=10
 
     LargeSizeTickLength=30.0
