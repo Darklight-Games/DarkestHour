@@ -217,6 +217,6 @@ defaultproperties
 
     Hints(67)=(Title="Sending Messages On The Move",Text="You will continue moving autonomously if you open the chat prompt while walking on foot or accelerating in a vehicle. You can disable this option in \"Input\" settings.")
 
-    Hints(68)=(Title="Counter-Battery Fire",Text="The enemy can locate your gun from the sound of it firing. Every shot from the same position helps them plot its location on the map faster and more precisely, especially rapid fire. Relocate after firing a few salvos.")
+    Hints(68)=(Title="Counter-Battery Fire",Text="The enemy can locate your gun from the sound of it firing. Every shot from the same position helps them plot its location on the map faster and more precisely, especially rapid fire.")
     Hints(69)=(Title="Sound Ranging",Text="Shell impacts that land outside the radius of fire support requests are located by sound and shown on the map. These reports arrive after a delay and are less accurate than observed impacts, and can be lost when lots of artillery is firing.")
 }
