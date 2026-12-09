@@ -9,44 +9,64 @@ class DHMapData_Caen_Advance extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
-    AlliedNation=NATION_Canada
     // Date (high confidence): Level description: July 9, 1944, Caen.
     Year=1944
     Month=7
+    AlliedNation=NATION_Canada
+
+    // --- Briefing ---
     AxisUnitName="12th SS Hitlerjugend"
     AlliesUnitName="3rd Canadian Infantry"
     AxisUnitDescription="Anglo-American bombing has reduced the greater part of our defensive area to a mass of individual strongpoints against their infantry advance. They must be prevented at all cost from securing the bridgeheads at the canal by using all the firepower at our disposal.||If forward positions fail, withdrawal to a final defensive point near the abbatoirs is recommended to stave off their final advance."
     AlliesUnitDescription="Relentless bombing has crushed any organized German resistance in Caen, reducing the area into a warren of individual defensive positions.  The enemy is resilient and will harrass us at every turn so speed and thoroughness will be the key to keeping the momentum of this advance.||Our only chance to secure the bridgeheads at the river Orne is to push the Germans out of this sector and across the canal, where a concentration of resistance is expected near the abbatoirs in the Vaucelles district."
+
+    // --- Round ---
+    RoundDuration=0 // No time limit.
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=10
-    RoundDuration=0
     AlliesToAxisRatio=0.55
+
+    // --- Environment ---
     TempFahrenheit=75
-    TeamConstructionLoadoutClasses(1)=Class'DHConstructionLoadout_Britain'
+
+    // --- Constructions ---
+    TeamConstructionLoadoutClasses(1)=Class'DHConstructionLoadout_Britain' // Allies.
+    RestrictedConstructions(0)=Class'DHConstruction_Watchtower'
+    RestrictedConstructions(1)=Class'DH_Pak43ATGunConstruction'
+
+    // Axis constructions
     Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DH_Flak88GunConstruction',Limit=2,MaxActive=1)
     Constructions(1)=(TeamIndex=0,ConstructionClass=Class'DH_Flak38GunConstruction',Limit=2,MaxActive=1)
     Constructions(2)=(TeamIndex=0,ConstructionClass=Class'DH_LeIG18GunConstruction',Limit=2,MaxActive=1)
     Constructions(3)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=2,MaxActive=2)
     Constructions(4)=(TeamIndex=0,ConstructionClass=Class'DH_Pak38ATGunConstruction',Limit=3,MaxActive=2)
     Constructions(5)=(TeamIndex=0,ConstructionClass=Class'DH_Pak40ATGunConstruction',Limit=2,MaxActive=1)
-    RestrictedConstructions(0)=Class'DHConstruction_Watchtower'
-    RestrictedConstructions(1)=Class'DH_Pak43ATGunConstruction'
+
+    // --- Setup phase ---
     SetupPhaseDuration=110
     PhaseEndReinforcements=(AxisReinforcements=26,AlliesReinforcements=23)
-    MaxTeamVehicles(0)=2
-    MaxTeamVehicles(1)=2
-    VehiclePools(0)=(Tag=Cromwell,VehicleClass=Class'DH_CromwellTank',RespawnTime=150.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(1)=(Tag=Sherman,VehicleClass=Class'DH_ShermanTank_British',RespawnTime=120.0,MaxSpawns=10,MaxActive=1)
-    VehiclePools(2)=(VehicleClass=Class'DH_ShermanFireflyTank',bIsInitiallyActive=true,RespawnTime=380.0,MaxSpawns=2,MaxActive=1)
-    VehiclePools(3)=(VehicleClass=Class'DH_BrenCarrierTransport',bIsInitiallyActive=true,RespawnTime=240.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(4)=(VehicleClass=Class'DH_GMCTruckSupport_LL',bIsInitiallyActive=true,RespawnTime=50.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(5)=(VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(6)=(Tag=sdkfz,VehicleClass=Class'DH_Sdkfz251Transport_CamoThree',RespawnTime=500.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(7)=(VehicleClass=Class'DH_Sdkfz251Transport_Allies',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
-    VehiclePools(8)=(VehicleClass=Class'DH_GermanCarrierTransport',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=2 // Axis.
+    MaxTeamVehicles(1)=2 // Allies.
+
+    // Axis vehicles
+    VehiclePools(0)=(VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true) // Respawn 3:20, unlimited spawns.
+    VehiclePools(1)=(Tag=sdkfz,VehicleClass=Class'DH_Sdkfz251Transport_CamoThree',RespawnTime=500.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 8:20, unlimited spawns.
+    VehiclePools(2)=(VehicleClass=Class'DH_GermanCarrierTransport',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
+
+    // Allies vehicles
+    VehiclePools(3)=(Tag=Cromwell,VehicleClass=Class'DH_CromwellTank',RespawnTime=150.0,MaxSpawns=255,MaxActive=2) // Respawn 2:30, unlimited spawns.
+    VehiclePools(4)=(Tag=Sherman,VehicleClass=Class'DH_ShermanTank_British',RespawnTime=120.0,MaxSpawns=10,MaxActive=1) // Respawn 2:00.
+    VehiclePools(5)=(VehicleClass=Class'DH_ShermanFireflyTank',bIsInitiallyActive=true,RespawnTime=380.0,MaxSpawns=2,MaxActive=1) // Respawn 6:20.
+    VehiclePools(6)=(VehicleClass=Class'DH_BrenCarrierTransport',bIsInitiallyActive=true,RespawnTime=240.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true) // Respawn 4:00, unlimited spawns.
+    VehiclePools(7)=(VehicleClass=Class'DH_GMCTruckSupport_LL',bIsInitiallyActive=true,RespawnTime=50.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 50 seconds, unlimited spawns.
+    VehiclePools(8)=(VehicleClass=Class'DH_Sdkfz251Transport_Allies',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
+
+    // --- Roles ---
     // DH_12thSSAntiTank: Tank Hunter
     RoleItems(0)=(Role=Class'DH_12thSSAntiTank',Slot=SLOT_Primary,Index=0,Item=None,Attachment=Class'ROKar98AmmoPouch')
     RoleItems(1)=(Role=Class'DH_12thSSAntiTank',Slot=SLOT_Secondary,Index=0,Item=None)

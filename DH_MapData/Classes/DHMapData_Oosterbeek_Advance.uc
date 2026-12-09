@@ -9,44 +9,62 @@ class DHMapData_Oosterbeek_Advance extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
-    AlliedNation=NATION_Britain
     // Date (high confidence): 1st Airborne at Oosterbeek.
     Year=1944
     Month=9
+    AlliedNation=NATION_Britain
+
+    // --- Briefing ---
     AxisUnitName="SS mixed Infantry Battalion (Kampfgruppe Harder & Kampfgruppe Allworden)"
     AlliesUnitName="1st Airborne Divsion"
     AxisUnitDescription="Axis"
     AlliesUnitDescription="Allies"
+
+    // --- Round ---
+    RoundDuration=0 // No time limit.
     AxisReinforcementInterval=14
     AlliesReinforcementInterval=20
-    RoundDuration=0
     AlliesToAxisRatio=0.45
     bHardTeamRatio=true
-    BaseMunitionPercentages(0)=70.0
-    BaseMunitionPercentages(1)=80.0
+    BaseMunitionPercentages(0)=70.0 // Axis.
+    BaseMunitionPercentages(1)=80.0 // Allies.
+
+    // --- Environment ---
     TempFahrenheit=85
+
+    // --- Constructions ---
     RestrictedConstructions(0)=Class'DHConstruction_VehiclePool'
+
+    // --- Setup phase ---
     SetupPhaseDuration=90
     SpawningEnabledTime=15
     PhaseEndReinforcements=(AxisReinforcements=27,AlliesReinforcements=25)
-    MaxTeamVehicles(0)=2
-    MaxTeamVehicles(1)=2
-    VehiclePools(0)=(VehicleClass=Class'DH_CromwellTank',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(1)=(Tag=churchill8,VehicleClass=Class'DH_ChurchillMkVIITank',RespawnTime=240.0,MaxSpawns=8,MaxActive=1)
-    VehiclePools(2)=(VehicleClass=Class'DH_Cromwell95mmTank',bIsInitiallyActive=true,RespawnTime=240.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(3)=(Tag=kingtiger,VehicleClass=Class'DH_Tiger2BTank',RespawnTime=210.0,MaxSpawns=4,MaxActive=1)
-    VehiclePools(4)=(VehicleClass=Class'DH_Stug3GDestroyer_Late',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(5)=(VehicleClass=Class'DH_BrenCarrierTransport',bIsInitiallyActive=true,RespawnTime=150.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(6)=(VehicleClass=Class'DH_GMCTruckSupport_LL',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(7)=(VehicleClass=Class'DH_OpelBlitzSupport',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(8)=(Tag=Jagdpanther,VehicleClass=Class'DH_JagdpantherTank_CamoTwo',RespawnTime=240.0,MaxSpawns=4,MaxActive=1)
-    VehiclePools(9)=(VehicleClass=Class'DH_Sdkfz251Transport_CamoThree',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(10)=(VehicleClass=Class'DH_PanzerIVHTank_CamoTwo',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(11)=(VehicleClass=Class'DH_OpelBlitzTransport_NoTarp',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(12)=(VehicleClass=Class'DH_GMCTruckTransport',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=2 // Axis.
+    MaxTeamVehicles(1)=2 // Allies.
+
+    // Axis vehicles
+    VehiclePools(0)=(Tag=kingtiger,VehicleClass=Class'DH_Tiger2BTank',RespawnTime=210.0,MaxSpawns=4,MaxActive=1) // Respawn 3:30.
+    VehiclePools(1)=(VehicleClass=Class'DH_Stug3GDestroyer_Late',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=2) // Respawn 2:00, unlimited spawns.
+    VehiclePools(2)=(VehicleClass=Class'DH_OpelBlitzSupport',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true) // Respawn 1:30, unlimited spawns.
+    VehiclePools(3)=(Tag=Jagdpanther,VehicleClass=Class'DH_JagdpantherTank_CamoTwo',RespawnTime=240.0,MaxSpawns=4,MaxActive=1) // Respawn 4:00.
+    VehiclePools(4)=(VehicleClass=Class'DH_Sdkfz251Transport_CamoThree',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 1:30, unlimited spawns.
+    VehiclePools(5)=(VehicleClass=Class'DH_PanzerIVHTank_CamoTwo',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=1) // Respawn 2:00, unlimited spawns.
+    VehiclePools(6)=(VehicleClass=Class'DH_OpelBlitzTransport_NoTarp',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 1:00, unlimited spawns.
+
+    // Allies vehicles
+    VehiclePools(7)=(VehicleClass=Class'DH_CromwellTank',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=1) // Respawn 2:00, unlimited spawns.
+    VehiclePools(8)=(Tag=churchill8,VehicleClass=Class'DH_ChurchillMkVIITank',RespawnTime=240.0,MaxSpawns=8,MaxActive=1) // Respawn 4:00.
+    VehiclePools(9)=(VehicleClass=Class'DH_Cromwell95mmTank',bIsInitiallyActive=true,RespawnTime=240.0,MaxSpawns=255,MaxActive=1) // Respawn 4:00, unlimited spawns.
+    VehiclePools(10)=(VehicleClass=Class'DH_BrenCarrierTransport',bIsInitiallyActive=true,RespawnTime=150.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 2:30, unlimited spawns.
+    VehiclePools(11)=(VehicleClass=Class'DH_GMCTruckSupport_LL',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true) // Respawn 1:30, unlimited spawns.
+    VehiclePools(12)=(VehicleClass=Class'DH_GMCTruckTransport',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 1:00, unlimited spawns.
+
+    // --- Roles ---
     // DH_BritishAntiTankOx_Bucks: Tank Hunter
     RoleSettings(0)=(Role=Class'DH_BritishAntiTankOx_Bucks',Setting=ROLE_Limit,Value=2)
 

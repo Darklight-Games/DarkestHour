@@ -9,18 +9,29 @@ class DHMapData_Vossenack_Push extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Medium
     // Date (high confidence): 109th Infantry at Vossenack.
     Year=1944
     Month=11
+
+    // --- Briefing ---
     AxisUnitName="II./PzGrenRgt 60; II./PzGrenRgt 156 "
     AlliesUnitName="109 Inf.Rgt.; 146th Engineer Combat Battalion; 707th Tank Battallion"
+
+    // --- Round ---
+    RoundDuration=5
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=20
-    RoundDuration=5
-    TempFahrenheit=35
-    VehiclePools(0)=(VehicleClass=Class'DH_ShermanTank_Camo',bIsInitiallyActive=true,RespawnTime=144.0,MaxSpawns=8,MaxActive=1)
 
+    // --- Environment ---
+    TempFahrenheit=35
+
+    // --- Vehicles ---
+    // Allies vehicles
+    VehiclePools(0)=(VehicleClass=Class'DH_ShermanTank_Camo',bIsInitiallyActive=true,RespawnTime=144.0,MaxSpawns=8,MaxActive=1) // Respawn 2:24.
+
+    // --- Roles ---
     // DH_USCorporalAutumn: Corporal
     RoleItems(0)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_M1T17CarbineWeapon',Attachment=Class'DH_M1T17CarbineAmmoPouch')
 

@@ -9,50 +9,72 @@ class DHMapData_MyshkovaRiver_Advance extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
-    AlliedNation=NATION_USSR
     // Date (high confidence): Operation Winter Storm.
     Year=1942
     Month=12
+    AlliedNation=NATION_USSR
+
+    // --- Briefing ---
     AxisUnitName="Army Group Hoth of 6th Panzer Division"
     AlliesUnitName="Soviet Second Guards Army"
     AxisUnitDescription="This unit was formed under Colonel-General Hermann Hoth to spearhead the breakthough to the encircled Sixth Army."
     AlliesUnitDescription="This unit played a major part in the success of Operation Uranus, but has now been diverted to prevent the 6th Panzer's attempt to relieve the Sixth Army."
+
+    // --- Round ---
+    RoundDuration=0 // No time limit.
     AxisReinforcementInterval=16
     AlliesReinforcementInterval=22
-    RoundDuration=0
     AlliesToAxisRatio=0.48
     bHardTeamRatio=true
-    BaseMunitionPercentages(1)=50.0
+    BaseMunitionPercentages(1)=50.0 // Allies.
+
+    // --- Environment ---
     TempFahrenheit=16
     Season=SEASON_Winter
-    Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DHConstruction_PlatoonHQ_Germany',Limit=-1,MaxActive=6)
-    Constructions(1)=(TeamIndex=1,ConstructionClass=Class'DHConstruction_PlatoonHQ_USSR',Limit=-1,MaxActive=6)
-    Constructions(2)=(TeamIndex=1,ConstructionClass=Class'DH_45mmM1942GunConstruction',Limit=6,MaxActive=3)
-    Constructions(3)=(TeamIndex=1,ConstructionClass=Class'DH_Zis3GunConstruction',Limit=6,MaxActive=2)
+
+    // --- Constructions ---
     RestrictedConstructions(0)=Class'DH_PanzerfaustCrateConstruction'
     RestrictedConstructions(1)=Class'DH_Flak88GunConstruction'
     RestrictedConstructions(2)=Class'DH_Zis3GunLateConstruction'
     RestrictedConstructions(3)=Class'DH_Zis2GunConstruction'
     RestrictedConstructions(4)=Class'DHConstruction_VehiclePool'
+
+    // Axis constructions
+    Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DHConstruction_PlatoonHQ_Germany',Limit=-1,MaxActive=6) // Unlimited total.
+
+    // Allies constructions
+    Constructions(1)=(TeamIndex=1,ConstructionClass=Class'DHConstruction_PlatoonHQ_USSR',Limit=-1,MaxActive=6) // Unlimited total.
+    Constructions(2)=(TeamIndex=1,ConstructionClass=Class'DH_45mmM1942GunConstruction',Limit=6,MaxActive=3)
+    Constructions(3)=(TeamIndex=1,ConstructionClass=Class'DH_Zis3GunConstruction',Limit=6,MaxActive=2)
+
+    // --- Setup phase ---
     SetupPhaseDuration=180
     SpawningEnabledTime=60
     PhaseEndReinforcements=(AxisReinforcements=30,AlliesReinforcements=32)
-    MaxTeamVehicles(0)=3
-    MaxTeamVehicles(1)=3
-    VehiclePools(0)=(VehicleClass=Class'DH_ZiS5vTruckSupport',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(1)=(VehicleClass=Class'DH_T3476TankSnow',bIsInitiallyActive=true,RespawnTime=150.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(2)=(Tag=pz4,VehicleClass=Class'DH_PanzerIVGEarlyTank_Snow',bIsInitiallyActive=true,InitialSpawnTimer=300,RespawnTime=140.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(3)=(VehicleClass=Class'DH_OpelBlitzSupport_Snow',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(4)=(VehicleClass=Class'DH_Sdkfz251Transport_SnowOne',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(5)=(Tag=Pz3L,VehicleClass=Class'DH_PanzerIIILTank_SnowTwo',bIsInitiallyActive=true,RespawnTime=140.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(6)=(Tag=pz3n,VehicleClass=Class'DH_PanzerIIINTank_SnowTwo',RespawnTime=180.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(7)=(VehicleClass=Class'DH_OpelBlitzTransport_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(8)=(VehicleClass=Class'DH_ZiS5vTruckTransport',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(9)=(Tag=T34,VehicleClass=Class'DH_T3476_42TankSnow',RespawnTime=180.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(10)=(VehicleClass=Class'DH_T60Tank_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1)
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=3 // Axis.
+    MaxTeamVehicles(1)=3 // Allies.
+
+    // Axis vehicles
+    VehiclePools(0)=(Tag=pz4,VehicleClass=Class'DH_PanzerIVGEarlyTank_Snow',bIsInitiallyActive=true,InitialSpawnTimer=300,RespawnTime=140.0,MaxSpawns=255,MaxActive=1) // Respawn 2:20, unlimited spawns.
+    VehiclePools(1)=(VehicleClass=Class'DH_OpelBlitzSupport_Snow',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true) // Respawn 1:20, unlimited spawns.
+    VehiclePools(2)=(VehicleClass=Class'DH_Sdkfz251Transport_SnowOne',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 1:30, unlimited spawns.
+    VehiclePools(3)=(Tag=Pz3L,VehicleClass=Class'DH_PanzerIIILTank_SnowTwo',bIsInitiallyActive=true,RespawnTime=140.0,MaxSpawns=255,MaxActive=2) // Respawn 2:20, unlimited spawns.
+    VehiclePools(4)=(Tag=pz3n,VehicleClass=Class'DH_PanzerIIINTank_SnowTwo',RespawnTime=180.0,MaxSpawns=255,MaxActive=1) // Respawn 3:00, unlimited spawns.
+    VehiclePools(5)=(VehicleClass=Class'DH_OpelBlitzTransport_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 1:00, unlimited spawns.
+
+    // Allies vehicles
+    VehiclePools(6)=(VehicleClass=Class'DH_ZiS5vTruckSupport',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true) // Respawn 1:20, unlimited spawns.
+    VehiclePools(7)=(VehicleClass=Class'DH_T3476TankSnow',bIsInitiallyActive=true,RespawnTime=150.0,MaxSpawns=255,MaxActive=2) // Respawn 2:30, unlimited spawns.
+    VehiclePools(8)=(VehicleClass=Class'DH_ZiS5vTruckTransport',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 1:00, unlimited spawns.
+    VehiclePools(9)=(Tag=T34,VehicleClass=Class'DH_T3476_42TankSnow',RespawnTime=180.0,MaxSpawns=255,MaxActive=1) // Respawn 3:00, unlimited spawns.
+    VehiclePools(10)=(VehicleClass=Class'DH_T60Tank_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1) // Respawn 1:30, unlimited spawns.
+
+    // --- Roles ---
     // DH_RKKA_SnowSniperEarly: Sniper
     RoleItems(0)=(Role=Class'DH_RKKA_SnowSniperEarly',Slot=SLOT_Primary,Index=0,Item=Class'DH_MN9130ScopedWeapon',Attachment=Class'ROMN9130AmmoPouch')
     RoleItems(1)=(Role=Class'DH_RKKA_SnowSniperEarly',Slot=SLOT_Primary,Index=1,Item=None)

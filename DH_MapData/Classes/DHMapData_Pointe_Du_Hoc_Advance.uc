@@ -9,21 +9,30 @@ class DHMapData_Pointe_Du_Hoc_Advance extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
     // Date (high confidence): Pointe du Hoc; description dates 6 June.
     Year=1944
     Month=6
+
+    // --- Briefing ---
     AxisUnitName="1260. Heeres-Küstenregiment with elements of the 352nd Infantry Division "
     AlliesUnitName="2nd Ranger Battalion"
     AxisUnitDescription="716. Infanterie-Division was formed May 1941 as part of the 15. Welle (wave). It was transferred to France in June 1941 where it served on occupation, security, coastal defense and air raid protection duties. Facing the brunt of the Allied invasion of Normandy on the 6 June 1944, the division was largely destroyed before Caen while defending Gold, Juno, Sword and Omaha beaches.The division suffered extensive losses in Normandy. Until 11 July, the division recorded 6 261 casualties."
     AlliesUnitDescription="The 2nd Ranger Battalion was first constituted on 11 March 1943, and activated on 1 April 1943 at Camp Forrest, Tennessee. In command would be Major James Earl Rudder. Along with the 5th Rangers Battalion, the 2nd Rangers participated in the D-Day assault on 6 june 1944, as well as the campaigns in Northern France, the Rhineland, Central Europe and Ardennes-Alsace. The 2nd Rangers Battalion earned a Presidential Unit Citation and French Croix de Guerre with Silver-Gilt Star for the assault of Pointe Du Hoc and on Omaha Beach. Out of 225+ Ranger's from Dog, Easy and Fox companies that attacked Pointe Du Hoc, 90 men were left standing and able to fight after the intense two day battle."
+
+    // --- Round ---
+    RoundDuration=0 // No time limit.
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=10
-    RoundDuration=0
     AlliesToAxisRatio=0.52
-    BaseMunitionPercentages(0)=100.0
+    BaseMunitionPercentages(0)=100.0 // Axis.
+
+    // --- Environment ---
     TempFahrenheit=55
+
+    // --- Constructions ---
     RestrictedConstructions(0)=Class'DHConstruction_PlatoonHQ_USA'
     RestrictedConstructions(1)=Class'DHConstruction_PlatoonHQ_Germany'
     RestrictedConstructions(2)=Class'DH_Pak36ATGunConstruction'
@@ -40,12 +49,20 @@ defaultproperties
     RestrictedConstructions(13)=Class'DH_M1MortarConstruction'
     RestrictedConstructions(14)=Class'DH_PanzerfaustCrateConstruction'
     RestrictedConstructions(15)=Class'DH_AT57GunConstruction'
+
+    // --- Setup phase ---
     SetupPhaseDuration=150
     PhaseEndReinforcements=(AxisReinforcements=26,AlliesReinforcements=24)
-    VehiclePools(0)=(VehicleClass=Class'DH_HigginsBoat',bIsInitiallyActive=true,bIsSpawnVehicle=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=5,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(1)=(VehicleClass=Class'DH_KubelwagenCar_WH',RespawnTime=30.0,MaxSpawns=1,MaxActive=1)
-    VehiclePools(2)=(VehicleClass=Class'DH_DUKWTransport',bIsInitiallyActive=true,bIsSpawnVehicle=true,RespawnTime=30.0,MaxSpawns=4,MaxActive=2,bIgnoreMaxTeamVehicles=true)
 
+    // --- Vehicles ---
+    // Axis vehicles
+    VehiclePools(0)=(VehicleClass=Class'DH_KubelwagenCar_WH',RespawnTime=30.0,MaxSpawns=1,MaxActive=1) // Respawn 30 seconds.
+
+    // Allies vehicles
+    VehiclePools(1)=(VehicleClass=Class'DH_HigginsBoat',bIsInitiallyActive=true,bIsSpawnVehicle=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=5,bIgnoreMaxTeamVehicles=true) // Respawn 30 seconds, unlimited spawns.
+    VehiclePools(2)=(VehicleClass=Class'DH_DUKWTransport',bIsInitiallyActive=true,bIsSpawnVehicle=true,RespawnTime=30.0,MaxSpawns=4,MaxActive=2,bIgnoreMaxTeamVehicles=true) // Respawn 30 seconds.
+
+    // --- Roles ---
     // DH_USAntiTank2ndR: Anti-Tank Soldier
     RoleItems(0)=(Role=Class'DH_USAntiTank2ndR',Slot=SLOT_Primary,Index=2,Item=Class'DH_SpringfieldA1Weapon',Attachment=Class'DH_M1GarandAmmoPouch')
 

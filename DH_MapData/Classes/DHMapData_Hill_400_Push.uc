@@ -9,25 +9,39 @@ class DHMapData_Hill_400_Push extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Medium
     // Date (high confidence): Level description: 30 November 1944.
     Year=1944
     Month=11
+
+    // --- Briefing ---
     AxisUnitName="GrenRgt 1044, 2nd Bn GrenRgt 980"
     AlliesUnitName="2nd Ranger Batallion; D and F Companies"
     AxisUnitDescription="Enemy movement has been detected in Bergstein with the intent of circling and capturing this hill.  Defend this vital artillery observation position at all costs.  Retreat is not an option."
     AlliesUnitDescription="30 November 1944||To: 2nd Ranger Battalion||From: CO/28th Infantry Regiment||“The batallion is to move to Bergstein with the mission of securing the town and taking the hill to the east.”"
+
+    // --- Round ---
+    RoundDuration=45
     AxisReinforcementInterval=21
     AlliesReinforcementInterval=10
-    RoundDuration=45
+
+    // --- Environment ---
     TempFahrenheit=40
     Season=SEASON_Autumn
+
+    // --- Setup phase ---
     bResetRoundTimer=true
     PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
-    MaxTeamVehicles(0)=0
-    MaxTeamVehicles(1)=1
-    VehiclePools(0)=(VehicleClass=Class'DH_ShermanTank_M4A375W',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=3,MaxActive=1)
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=0 // Axis.
+    MaxTeamVehicles(1)=1 // Allies.
+
+    // Allies vehicles
+    VehiclePools(0)=(VehicleClass=Class'DH_ShermanTank_M4A375W',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=3,MaxActive=1) // Respawn 2:00.
+
+    // --- Roles ---
     // DH_USAntiTankAutumn: Anti-Tank Soldier
     RoleSettings(0)=(Role=Class'DH_USAntiTankAutumn',Setting=ROLE_Limit,Value=2)
 

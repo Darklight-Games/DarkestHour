@@ -9,43 +9,59 @@ class DHMapData_Armored_Voronezh_Clash extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     GameTypeClass=Class'DHGameType_Clash'
-    AlliedNation=NATION_USSR
     // Date (medium confidence): Voronezh: Case Blue; no units named.
     Year=1942
     Month=7
+    AlliedNation=NATION_USSR
+
+    // --- Briefing ---
     AxisUnitDescription=""
     AlliesUnitDescription=""
+
+    // --- Round ---
+    RoundDuration=60
     AxisReinforcementInterval=5
     AlliesReinforcementInterval=5
-    RoundDuration=60
     AlliesToAxisRatio=0.55
     bHardTeamRatio=true
     bIsDangerZoneInitiallyEnabled=false
+
+    // --- Environment ---
     TempFahrenheit=80
+
+    // --- Setup phase ---
     SpawningEnabledTime=10
     PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
-    MaxTeamVehicles(0)=255
-    MaxTeamVehicles(1)=255
-    VehiclePools(0)=(VehicleClass=Class'DH_BA64ArmoredCar',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
-    VehiclePools(1)=(VehicleClass=Class'DH_BT7Tank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=12)
-    VehiclePools(2)=(VehicleClass=Class'DH_T60Tank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=4)
-    VehiclePools(3)=(VehicleClass=Class'DH_SU76Destroyer',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
-    VehiclePools(4)=(VehicleClass=Class'DH_GAZ67Vehicle',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
-    VehiclePools(5)=(VehicleClass=Class'DH_KV1sTank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
-    VehiclePools(6)=(VehicleClass=Class'DH_UniversalCarrierTransport',bIsInitiallyActive=true,bIsSpawnVehicle=true,MaxSpawns=255,MaxActive=2)
-    VehiclePools(7)=(VehicleClass=Class'DH_T3476Tank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=4)
-    VehiclePools(8)=(VehicleClass=Class'DH_T3476_42Tank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=4)
-    VehiclePools(9)=(VehicleClass=Class'DH_PanzerIIIJTank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=8)
-    VehiclePools(10)=(VehicleClass=Class'DH_PanzerIVF1Tank_CamoOne',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=4)
-    VehiclePools(11)=(VehicleClass=Class'DH_PanzerIVGLateTank_CamoTwo',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=4)
-    VehiclePools(12)=(VehicleClass=Class'DH_Stug3GDestroyer',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
-    VehiclePools(13)=(VehicleClass=Class'DH_Sdkfz251Transport_CamoOne',bIsInitiallyActive=true,bIsSpawnVehicle=true,MaxSpawns=255,MaxActive=2)
-    VehiclePools(14)=(VehicleClass=Class'DH_OpelBlitzSupport_NoTarp',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
-    VehiclePools(15)=(VehicleClass=Class'DH_OpelBlitzTransport_NoTarp',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
-    VehiclePools(16)=(VehicleClass=Class'DH_ZiS5vTruckSupport',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
-    VehiclePools(17)=(VehicleClass=Class'DH_ZiS5vTruckTransport',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=255 // Axis.
+    MaxTeamVehicles(1)=255 // Allies.
+
+    // Axis vehicles
+    VehiclePools(0)=(VehicleClass=Class'DH_PanzerIIIJTank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=8) // Unlimited spawns.
+    VehiclePools(1)=(VehicleClass=Class'DH_PanzerIVF1Tank_CamoOne',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=4) // Unlimited spawns.
+    VehiclePools(2)=(VehicleClass=Class'DH_PanzerIVGLateTank_CamoTwo',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=4) // Unlimited spawns.
+    VehiclePools(3)=(VehicleClass=Class'DH_Stug3GDestroyer',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2) // Unlimited spawns.
+    VehiclePools(4)=(VehicleClass=Class'DH_Sdkfz251Transport_CamoOne',bIsInitiallyActive=true,bIsSpawnVehicle=true,MaxSpawns=255,MaxActive=2) // Unlimited spawns.
+    VehiclePools(5)=(VehicleClass=Class'DH_OpelBlitzSupport_NoTarp',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2) // Unlimited spawns.
+    VehiclePools(6)=(VehicleClass=Class'DH_OpelBlitzTransport_NoTarp',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2) // Unlimited spawns.
+
+    // Allies vehicles
+    VehiclePools(7)=(VehicleClass=Class'DH_BA64ArmoredCar',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2) // Unlimited spawns.
+    VehiclePools(8)=(VehicleClass=Class'DH_BT7Tank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=12) // Unlimited spawns.
+    VehiclePools(9)=(VehicleClass=Class'DH_T60Tank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=4) // Unlimited spawns.
+    VehiclePools(10)=(VehicleClass=Class'DH_SU76Destroyer',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2) // Unlimited spawns.
+    VehiclePools(11)=(VehicleClass=Class'DH_GAZ67Vehicle',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2) // Unlimited spawns.
+    VehiclePools(12)=(VehicleClass=Class'DH_KV1sTank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2) // Unlimited spawns.
+    VehiclePools(13)=(VehicleClass=Class'DH_UniversalCarrierTransport',bIsInitiallyActive=true,bIsSpawnVehicle=true,MaxSpawns=255,MaxActive=2) // Unlimited spawns.
+    VehiclePools(14)=(VehicleClass=Class'DH_T3476Tank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=4) // Unlimited spawns.
+    VehiclePools(15)=(VehicleClass=Class'DH_T3476_42Tank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=4) // Unlimited spawns.
+    VehiclePools(16)=(VehicleClass=Class'DH_ZiS5vTruckSupport',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2) // Unlimited spawns.
+    VehiclePools(17)=(VehicleClass=Class'DH_ZiS5vTruckTransport',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2) // Unlimited spawns.
+
+    // --- Roles ---
     // DH_RKKA_StandardAntiTankEarly: Anti-Tank Soldier
     RoleSettings(0)=(Role=Class'DH_RKKA_StandardAntiTankEarly',Setting=ROLE_Limit,Value=4)
 

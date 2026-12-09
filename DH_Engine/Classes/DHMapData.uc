@@ -19,58 +19,69 @@ class DHMapData extends Object
     dependson(DHSpawnManager)
     dependson(DHRoleInfo);
 
+// Each setting's DH_MapData line is written as `Name=Value`, or `Name(Index)=Value` for a list or a
+// team setting. For team settings, index 0 is the Axis and 1 the Allies. A setting with no line keeps
+// the default from this class's defaultproperties.
+
 // Map vote information.
-var DHMapDatabase.EMapSize Size;
-var class<DHGameType> GameTypeClass;
+var DHMapDatabase.EMapSize Size; // Player count the map suits, shown in the map vote.
+var class<DHGameType> GameTypeClass; // Game mode, such as DHGameType_Advance.
 
 // Nations.
 var DH_LevelInfo.EAxisNation AxisNation;
 var DH_LevelInfo.EAlliedNation AlliedNation;
 
-// Historical date of the battle (0 when unknown).
+// Historical date of the battle (0 when unknown or fictional). Month is 1 to 12.
 var int Year;
 var int Month;
 
-// Units.
+// Briefing. "|" starts a new line. A string can't contain a straight double quote, so use curly ones.
 var localized string AxisUnitName;
 var localized string AlliesUnitName;
 var localized string AxisUnitDescription;
 var localized string AlliesUnitDescription;
 
-// Round settings.
-var int AxisReinforcementInterval;
+// Round.
+var int RoundDuration; // In minutes. 0 means no time limit.
+var int AxisReinforcementInterval; // Seconds between the team's respawn waves.
 var int AlliesReinforcementInterval;
-var int RoundDuration; // In minutes.
-var float AlliesToAxisRatio;
-var bool bHardTeamRatio;
-var float BaseMunitionPercentages[2];
+var float AlliesToAxisRatio; // Share of the players that go to the Allies, from 0.0 to 1.0. 0.5 makes even teams.
+var bool bHardTeamRatio; // If false, the ratio moves toward even teams when the server is not full.
+var float BaseMunitionPercentages[2]; // Starting munitions percentage for each team.
+// Extra attrition for the team that holds fewer objective groups. InVal is the share of groups the
+// enemy holds more of (0 to 1), OutVal the attrition rate added.
 var InterpCurve AttritionRateCurve;
 
 // Danger zone.
 var bool bIsDangerZoneInitiallyEnabled;
-var byte DangerZoneNeutral;
-var int DangerZoneBalance;
+var byte DangerZoneNeutral; // Size of the neutral area between the teams' zones.
+var int DangerZoneBalance; // Shifts the border between the Axis and Allied zones, from -127 to 127.
 
-// Atmosphere.
-var int TempFahrenheit;
-var DH_LevelInfo.ESeason Season;
+// Environment.
+var int TempFahrenheit; // Air temperature, in degrees Fahrenheit.
+var DH_LevelInfo.ESeason Season; // Must match how the map looks, such as Winter for a snowy map.
 var DH_LevelInfo.EWeather Weather;
 
-// Constructions. A loadout class of none uses the nation's default loadout.
-var class<DHConstructionLoadout> TeamConstructionLoadoutClasses[2];
+// Constructions.
+var class<DHConstructionLoadout> TeamConstructionLoadoutClasses[2]; // None uses the nation's default loadout.
+// Per team: Limit is the total that can be built in a round and MaxActive the number standing at
+// once. -1 means no limit for either.
 var array<DH_LevelInfo.SConstruction> Constructions;
-var array<class<DHConstruction> > RestrictedConstructions;
+var array<class<DHConstruction> > RestrictedConstructions; // Constructions neither team can build.
 
 // Setup phase (DHSetupPhaseManager). The manager's tags stay in the map.
 var int SetupPhaseDuration; // In seconds.
 var int SpawningEnabledTime; // Round time in seconds at which players can spawn.
 var int TeamAddSpawningEnabledTime[2]; // Extra seconds before each team can spawn (can be negative).
-var bool bScaleUpPhaseEndReinforcements;
-var bool bResetRoundTimer;
-var DHSetupPhaseManager.TeamReinf PhaseEndReinforcements; // -1 means infinite reinforcements.
+var bool bScaleUpPhaseEndReinforcements; // Scales PhaseEndReinforcements up for servers with more players.
+var bool bResetRoundTimer; // Restarts the round timer when the setup phase ends.
+var DHSetupPhaseManager.TeamReinf PhaseEndReinforcements; // Each team's reinforcements when the setup phase ends. -1 means infinite reinforcements.
 
-// Vehicles (DHSpawnManager). Spawn points refer to pools by their position in this list.
-var byte MaxTeamVehicles[2];
+// Vehicles (DHSpawnManager).
+var byte MaxTeamVehicles[2]; // Vehicles each team can have at once, not counting pools with bIgnoreMaxTeamVehicles.
+// The team of a pool is its vehicle's team. Map actors refer to pools by Tag, never by position, so
+// pools can be reordered. RespawnTime and InitialSpawnTimer are in seconds. MaxSpawns of 255 means
+// no limit, and so does MaxActive of 255. The On...Event fields name events to trigger in the map.
 var array<DHSpawnManager.VehiclePool> VehiclePools;
 
 // Roles. Each entry changes one setting of the placed role actors of one role class;

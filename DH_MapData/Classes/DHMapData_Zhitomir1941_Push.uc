@@ -9,25 +9,35 @@ class DHMapData_Zhitomir1941_Push extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Small
-    AlliedNation=NATION_USSR
     // Date (high confidence): Level description: July 9th 1941.
     Year=1941
     Month=7
+    AlliedNation=NATION_USSR
+
+    // --- Briefing ---
     AxisUnitName="62. Infanterie-Division, Heeresgruppe Süd"
     AlliesUnitName="12th Army"
     AxisUnitDescription="Part of Army Group South tasked with encircling Kiev after breaking through the Stalin Line. "
     AlliesUnitDescription="Remnants of the defeated army at the Stalin Line."
+
+    // --- Round ---
+    RoundDuration=20
     AxisReinforcementInterval=10
     AlliesReinforcementInterval=15
-    RoundDuration=20
     bHardTeamRatio=true
-    BaseMunitionPercentages(1)=38.0
+    BaseMunitionPercentages(1)=38.0 // Allies.
     bIsDangerZoneInitiallyEnabled=false
-    TempFahrenheit=120
-    MaxTeamVehicles(0)=0
-    MaxTeamVehicles(1)=0
 
+    // --- Environment ---
+    TempFahrenheit=120
+
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=0 // Axis.
+    MaxTeamVehicles(1)=0 // Allies.
+
+    // --- Roles ---
     // DH_RKKA_StandardAssaultEarly: Assault Trooper
     RoleSettings(0)=(Role=Class'DH_RKKA_StandardAssaultEarly',Setting=ROLE_Limit,Value=1)
 

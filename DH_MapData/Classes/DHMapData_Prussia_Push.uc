@@ -9,24 +9,32 @@ class DHMapData_Prussia_Push extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Small
-    AlliedNation=NATION_USSR
     // Date (medium confidence): Confirmed by lead leveler as late 1944 to early 1945; January 1945 (East Prussian Offensive) is assumed.
     Year=1945
     Month=1
+    AlliedNation=NATION_USSR
+
+    // --- Briefing ---
     AxisUnitName="17.SS-Panzergrenadier-Division “Götz von Berlichingen” "
     AlliesUnitName="3rd Infantry Division"
     AxisUnitDescription=""
     AlliesUnitDescription=""
+
+    // --- Round ---
+    RoundDuration=6
     AxisReinforcementInterval=8
     AlliesReinforcementInterval=5
-    RoundDuration=6
     AlliesToAxisRatio=0.55
     bHardTeamRatio=true
     bIsDangerZoneInitiallyEnabled=false
+
+    // --- Environment ---
     TempFahrenheit=0
     Weather=WEATHER_Rainy
 
+    // --- Roles ---
     // DH_RKKA_AmoebaAutumnSniperLate: Sniper
     RoleItems(0)=(Role=Class'DH_RKKA_AmoebaAutumnSniperLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_SVT40Weapon',Attachment=Class'ROSVT40AmmoPouch')
     RoleItems(1)=(Role=Class'DH_RKKA_AmoebaAutumnSniperLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_G43Weapon')

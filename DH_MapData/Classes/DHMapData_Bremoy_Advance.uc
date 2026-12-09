@@ -9,55 +9,77 @@ class DHMapData_Bremoy_Advance extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
-    AlliedNation=NATION_Britain
     // Date (high confidence): Level description: August 1st 1944, Operation Bluecoat.
     Year=1944
     Month=8
+    AlliedNation=NATION_Britain
+
+    // --- Briefing ---
     AxisUnitName="21. Panzer-Division, Panzergrenadier-Regiment 192 supported by schwere Panzer-Abteilung 503"
     AlliesUnitName="Guards Armoured Division & 44th Infantry Brigade,15th (Scottish) Infantry Division"
     AxisUnitDescription="You are point of a retreat column of mobile units attached to Gen. Heinrich Eberbach's Panzergruppe 'West'. Major Rausch, CO of Panzergrenadier-Regiment 192 has ordered you to secure the important road junction of Bremoy, and adjacent Hill 309, from which our retreating columns could be observed and, if possible to deny further enemy's advance.||You have entered Bremoy unopposed. No air attacks on the way, they must be taking a rest after the previous battle. The local population is sullen now that they see you how you are digging in. You have ordered them to evacuate towards your main column. No need for them going on to alert the enemies scouts. So far no sight of any allied troops, but that can change any second."
     AlliesUnitDescription="You have been ordered by the Guards Armoured Division and 15th Scottish Infantry Division to secure the village of Bremoy. Bremoy is an important cross-roads and neighbouring Hill 309 commands a view over wide stretch of the countryside. Capturing Bremoy will cut off the retreat path for mobile German units streaming towards Saint-Pierre Tarentaine and Vire.||Aerial reconnaissance indicates motorised and light German armour passing east on various roads. Nobody knows how far and where they went during the night. It is most likely that you will find Bremoy unoccupied. If that is the case, dig in and hold the cross-roads and Hill 309 at all cost. If the enemy should have entered the village, you must establish a cork there by throwing him out and deny possession of the cross-roads and the hill to him."
+
+    // --- Round ---
+    RoundDuration=0 // No time limit.
     AxisReinforcementInterval=15
     AlliesReinforcementInterval=10
-    RoundDuration=0
     AlliesToAxisRatio=0.51
+
+    // --- Environment ---
     TempFahrenheit=77
+
+    // --- Constructions ---
+    RestrictedConstructions(0)=Class'DH_Flak88GunConstruction'
+
+    // Axis constructions
     Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DH_Pak43ATGunConstruction',Limit=4,MaxActive=2)
     Constructions(1)=(TeamIndex=0,ConstructionClass=Class'DH_Pak40ATGunConstruction',Limit=1,MaxActive=1)
     Constructions(2)=(TeamIndex=0,ConstructionClass=Class'DH_Pak38ATGunConstruction',Limit=0,MaxActive=0)
     Constructions(3)=(TeamIndex=0,ConstructionClass=Class'DH_LeIG18GunConstruction',Limit=1,MaxActive=1)
     Constructions(4)=(TeamIndex=0,ConstructionClass=Class'DH_Flak38GunConstruction',Limit=2,MaxActive=2)
+
+    // Allies constructions
     Constructions(5)=(TeamIndex=1,ConstructionClass=Class'DH_17PounderGunConstruction',Limit=2,MaxActive=1)
     Constructions(6)=(TeamIndex=1,ConstructionClass=Class'DH_AT57GunConstruction',Limit=3,MaxActive=2)
     Constructions(7)=(TeamIndex=1,ConstructionClass=Class'DH_Bofors40mmGunConstruction',Limit=1,MaxActive=1)
     Constructions(8)=(TeamIndex=1,ConstructionClass=Class'DH_M116GunConstruction',Limit=1,MaxActive=1)
-    RestrictedConstructions(0)=Class'DH_Flak88GunConstruction'
+
+    // --- Setup phase ---
     SetupPhaseDuration=180
     SpawningEnabledTime=90
     PhaseEndReinforcements=(AxisReinforcements=30,AlliesReinforcements=27)
-    MaxTeamVehicles(0)=2
-    MaxTeamVehicles(1)=4
-    VehiclePools(0)=(VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(1)=(VehicleClass=Class'DH_OpelBlitzTransport_CamoTwo',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(2)=(VehicleClass=Class'DH_Sdkfz251Transport_CamoFour',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(3)=(VehicleClass=Class'DH_GMCTruckSupport',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(4)=(Tag=trkkgmc,VehicleClass=Class'DH_GMCTruckTransport',RespawnTime=220.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(5)=(Tag=M3A1Halftrack,VehicleClass=Class'DH_BrenCarrierTransport',RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(6)=(VehicleClass=Class'DH_Cromwell95mmTank',bIsInitiallyActive=true,RespawnTime=330.0,MaxSpawns=1,MaxActive=1)
-    VehiclePools(7)=(VehicleClass=Class'DH_ShermanTank_British',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(8)=(Tag=Tiger1,VehicleClass=Class'DH_ShermanFireflyTank',RespawnTime=180.0,MaxSpawns=4,MaxActive=1,OnDepleteActivatePool=Wolverine)
-    VehiclePools(9)=(VehicleClass=Class'DH_Marder3MDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=50.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(10)=(Tag=pzivspawn,VehicleClass=Class'DH_PanzerIVHTank_21stPanzerDiv_Normandy',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=2,OnDepleteActivatePool=tigrspawn)
-    VehiclePools(11)=(VehicleClass=Class'DH_StuartTank_British',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=3,MaxActive=1)
-    VehiclePools(12)=(VehicleClass=Class'DH_CromwellTank',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=5,MaxActive=1)
-    VehiclePools(13)=(Tag=stummel,VehicleClass=Class'DH_SdKfz2519DTransport',RespawnTime=90.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true,OnDepleteActivatePool=Pakwagen)
-    VehiclePools(14)=(Tag=Tiger1,VehicleClass=Class'DH_TigerTank_CamoOne',RespawnTime=122.0,MaxSpawns=3,MaxActive=1)
-    VehiclePools(15)=(VehicleClass=Class'DH_Sdkfz2341ArmoredCar_CamoOne',bIsInitiallyActive=true,RespawnTime=220.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(16)=(Tag=Wolverine,VehicleClass=Class'DH_WolverineTank_British',InitialSpawnTimer=180,RespawnTime=120.0,MaxSpawns=3,MaxActive=1)
-    VehiclePools(17)=(Tag=Pakwagen,VehicleClass=Class'DH_SdKfz251_22Transport',MaxSpawns=1,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=2 // Axis.
+    MaxTeamVehicles(1)=4 // Allies.
+
+    // Axis vehicles
+    VehiclePools(0)=(VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true) // Respawn 1:00, unlimited spawns.
+    VehiclePools(1)=(VehicleClass=Class'DH_OpelBlitzTransport_CamoTwo',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 1:20, unlimited spawns.
+    VehiclePools(2)=(VehicleClass=Class'DH_Sdkfz251Transport_CamoFour',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 2:00, unlimited spawns.
+    VehiclePools(3)=(VehicleClass=Class'DH_Marder3MDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=50.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 50 seconds.
+    VehiclePools(4)=(Tag=pzivspawn,VehicleClass=Class'DH_PanzerIVHTank_21stPanzerDiv_Normandy',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=2,OnDepleteActivatePool=tigrspawn) // Respawn 2:00, unlimited spawns.
+    VehiclePools(5)=(Tag=stummel,VehicleClass=Class'DH_SdKfz2519DTransport',RespawnTime=90.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true,OnDepleteActivatePool=Pakwagen) // Respawn 1:30.
+    VehiclePools(6)=(Tag=Tiger1,VehicleClass=Class'DH_TigerTank_CamoOne',RespawnTime=122.0,MaxSpawns=3,MaxActive=1) // Respawn 2:02.
+    VehiclePools(7)=(VehicleClass=Class'DH_Sdkfz2341ArmoredCar_CamoOne',bIsInitiallyActive=true,RespawnTime=220.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 3:40.
+    VehiclePools(8)=(Tag=Pakwagen,VehicleClass=Class'DH_SdKfz251_22Transport',MaxSpawns=1,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+
+    // Allies vehicles
+    VehiclePools(9)=(VehicleClass=Class'DH_GMCTruckSupport',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true) // Respawn 1:20, unlimited spawns.
+    VehiclePools(10)=(Tag=trkkgmc,VehicleClass=Class'DH_GMCTruckTransport',RespawnTime=220.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true) // Respawn 3:40, unlimited spawns.
+    VehiclePools(11)=(Tag=M3A1Halftrack,VehicleClass=Class'DH_BrenCarrierTransport',RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 1:30, unlimited spawns.
+    VehiclePools(12)=(VehicleClass=Class'DH_Cromwell95mmTank',bIsInitiallyActive=true,RespawnTime=330.0,MaxSpawns=1,MaxActive=1) // Respawn 5:30.
+    VehiclePools(13)=(VehicleClass=Class'DH_ShermanTank_British',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=2) // Respawn 2:00, unlimited spawns.
+    VehiclePools(14)=(Tag=Tiger1,VehicleClass=Class'DH_ShermanFireflyTank',RespawnTime=180.0,MaxSpawns=4,MaxActive=1,OnDepleteActivatePool=Wolverine) // Respawn 3:00.
+    VehiclePools(15)=(VehicleClass=Class'DH_StuartTank_British',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=3,MaxActive=1) // Respawn 3:00.
+    VehiclePools(16)=(VehicleClass=Class'DH_CromwellTank',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=5,MaxActive=1) // Respawn 1:00.
+    VehiclePools(17)=(Tag=Wolverine,VehicleClass=Class'DH_WolverineTank_British',InitialSpawnTimer=180,RespawnTime=120.0,MaxSpawns=3,MaxActive=1) // Respawn 2:00.
+
+    // --- Roles ---
     // DH_BritishAntiTank: Tank Hunter
     RoleSettings(0)=(Role=Class'DH_BritishAntiTank',Setting=ROLE_Limit,Value=2)
 

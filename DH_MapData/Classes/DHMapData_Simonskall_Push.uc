@@ -9,23 +9,33 @@ class DHMapData_Simonskall_Push extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Medium
     // Date (high confidence): Level description: 4th November 1944.
     Year=1944
     Month=11
+
+    // --- Briefing ---
     AxisUnitName="Luftwaffenfestungsbatallion XXIV."
     AlliesUnitName="110th Infantry Regiment"
     AxisUnitDescription=""
     AlliesUnitDescription=""
+
+    // --- Round ---
+    RoundDuration=40
     AxisReinforcementInterval=15
     AlliesReinforcementInterval=8
-    RoundDuration=40
-    BaseMunitionPercentages(0)=80.0
-    BaseMunitionPercentages(1)=80.0
+    BaseMunitionPercentages(0)=80.0 // Axis.
+    BaseMunitionPercentages(1)=80.0 // Allies.
+
+    // --- Environment ---
     TempFahrenheit=58
+
+    // --- Setup phase ---
     bResetRoundTimer=true
     PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
 
+    // --- Roles ---
     // DH_USAntiTankAutumn: Anti-Tank Soldier
     RoleItems(0)=(Role=Class'DH_USAntiTankAutumn',Slot=SLOT_Primary,Index=1,Item=None,Attachment=Class'DH_ThompsonAmmoPouch')
 

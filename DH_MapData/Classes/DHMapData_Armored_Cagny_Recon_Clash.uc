@@ -9,28 +9,39 @@ class DHMapData_Armored_Cagny_Recon_Clash extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     GameTypeClass=Class'DHGameType_Clash'
-    AlliedNation=NATION_Britain
     // Date (high confidence): Level description: VIII Corps armoured advance through Cagny (Operation Goodwood).
     Year=1944
     Month=7
+    AlliedNation=NATION_Britain
+
+    // --- Briefing ---
     AxisUnitDescription="Kampfgruppe von Luck"
     AlliesUnitDescription="11th Armoured Division"
+
+    // --- Round ---
+    RoundDuration=30
     AxisReinforcementInterval=10
     AlliesReinforcementInterval=10
-    RoundDuration=30
     bHardTeamRatio=true
-    VehiclePools(0)=(VehicleClass=Class'DH_Sdkfz2341ArmoredCar_CamoTwo',bIsInitiallyActive=true,RespawnTime=15.0,MaxSpawns=255,MaxActive=8)
-    VehiclePools(1)=(VehicleClass=Class'DH_Sdkfz2342ArmoredCar_CamoTwo',bIsInitiallyActive=true,RespawnTime=15.0,MaxSpawns=255,MaxActive=8)
-    VehiclePools(2)=(VehicleClass=Class'DH_Marder3MDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=15.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(3)=(VehicleClass=Class'DH_Sdkfz251Transport_CamoOne',bIsInitiallyActive=true,RespawnTime=15.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(4)=(VehicleClass=Class'DH_GreyhoundArmoredCar_British',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=16)
-    VehiclePools(5)=(VehicleClass=Class'DH_M16Halftrack',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(6)=(VehicleClass=Class'DH_M3A1HalftrackTransport_British',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(7)=(VehicleClass=Class'DH_GMCTruckSupport',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(8)=(VehicleClass=Class'DH_OpelBlitzSupport',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
-    VehiclePools(9)=(VehicleClass=Class'DH_StuartTank_British',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=2)
 
+    // --- Vehicles ---
+    // Axis vehicles
+    VehiclePools(0)=(VehicleClass=Class'DH_Sdkfz2341ArmoredCar_CamoTwo',bIsInitiallyActive=true,RespawnTime=15.0,MaxSpawns=255,MaxActive=8) // Respawn 15 seconds, unlimited spawns.
+    VehiclePools(1)=(VehicleClass=Class'DH_Sdkfz2342ArmoredCar_CamoTwo',bIsInitiallyActive=true,RespawnTime=15.0,MaxSpawns=255,MaxActive=8) // Respawn 15 seconds, unlimited spawns.
+    VehiclePools(2)=(VehicleClass=Class'DH_Marder3MDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=15.0,MaxSpawns=255,MaxActive=2) // Respawn 15 seconds, unlimited spawns.
+    VehiclePools(3)=(VehicleClass=Class'DH_Sdkfz251Transport_CamoOne',bIsInitiallyActive=true,RespawnTime=15.0,MaxSpawns=255,MaxActive=2) // Respawn 15 seconds, unlimited spawns.
+    VehiclePools(4)=(VehicleClass=Class'DH_OpelBlitzSupport',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2) // Unlimited spawns.
+
+    // Allies vehicles
+    VehiclePools(5)=(VehicleClass=Class'DH_GreyhoundArmoredCar_British',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=16) // Respawn 10 seconds, unlimited spawns.
+    VehiclePools(6)=(VehicleClass=Class'DH_M16Halftrack',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=1) // Respawn 10 seconds, unlimited spawns.
+    VehiclePools(7)=(VehicleClass=Class'DH_M3A1HalftrackTransport_British',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=2) // Respawn 10 seconds, unlimited spawns.
+    VehiclePools(8)=(VehicleClass=Class'DH_GMCTruckSupport',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=2) // Respawn 2:00, unlimited spawns.
+    VehiclePools(9)=(VehicleClass=Class'DH_StuartTank_British',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=2) // Respawn 10 seconds, unlimited spawns.
+
+    // --- Roles ---
     // DH_BritishAntiTank: Tank Hunter
     RoleSettings(0)=(Role=Class'DH_BritishAntiTank',Setting=ROLE_Limit,Value=2)
 

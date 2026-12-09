@@ -9,27 +9,39 @@ class DHMapData_Nyiregyhaza_Push extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Small
-    AlliedNation=NATION_USSR
     // Date (high confidence): Pliyev's cavalry-mechanised group at Nyíregyháza.
     Year=1944
     Month=10
+    AlliedNation=NATION_USSR
+
+    // --- Briefing ---
     AxisUnitName="Panzer Corps Feldherrnhalle"
     AlliesUnitName="Cavalry Mechanized Group Pliyev"
     AxisUnitDescription="Our HQ which was built in the park is not complete.|We should get out of the park and protect the street near church."
     AlliesUnitDescription="We enter the town from the west side, and we have to capture the space at the church.|Next we should go through the tram line to enter the park"
+
+    // --- Round ---
+    RoundDuration=19
     AxisReinforcementInterval=12
     AlliesReinforcementInterval=8
-    RoundDuration=19
     AlliesToAxisRatio=0.6
     bHardTeamRatio=true
     bIsDangerZoneInitiallyEnabled=false
+
+    // --- Environment ---
     TempFahrenheit=70
     Season=SEASON_Autumn
-    MaxTeamVehicles(0)=1
-    MaxTeamVehicles(1)=1
+
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=1 // Axis.
+    MaxTeamVehicles(1)=1 // Allies.
+
+    // Allies vehicles
     VehiclePools(0)=(VehicleClass=Class'DH_T3485Tank',bIsInitiallyActive=true,MaxSpawns=3,MaxActive=1)
 
+    // --- Roles ---
     // DH_RKKA_GreatcoatAssaultLate: Assault Trooper
     RoleSettings(0)=(Role=Class'DH_RKKA_GreatcoatAssaultLate',Setting=ROLE_Limit,Value=6)
 

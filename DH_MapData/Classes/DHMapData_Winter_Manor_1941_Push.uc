@@ -9,27 +9,41 @@ class DHMapData_Winter_Manor_1941_Push extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Medium
-    AlliedNation=NATION_USSR
     // Date (high confidence): Level description: Winter 1941, Soviet winter offensive.
     Year=1941
     Month=12
+    AlliedNation=NATION_USSR
+
+    // --- Briefing ---
     AxisUnitName="Wehrmacht"
     AlliesUnitName="Red Army"
     AxisUnitDescription="Winter 1941. You are attached to a regimental HQ that supposedly is behind the front lines. Soon however you discover that the Russians have begun a winter offensive and you must scramble to defend the area and prevent being overrun."
     AlliesUnitDescription="Winter 1941. You are the spearhead of an offensive to push the Germans back from the gates of Moscow. You have run into a headquarters of the regimental level, and you now attempt to overrun it."
+
+    // --- Round ---
+    RoundDuration=33
     AxisReinforcementInterval=15
     AlliesReinforcementInterval=5
-    RoundDuration=33
+
+    // --- Environment ---
     TempFahrenheit=85
     Season=SEASON_Winter
     Weather=WEATHER_Snowy
-    MaxTeamVehicles(0)=1
-    MaxTeamVehicles(1)=1
-    VehiclePools(0)=(Tag=BT7,VehicleClass=Class'DH_BT7Tank_Snow',RespawnTime=150.0,MaxSpawns=4,MaxActive=1)
-    VehiclePools(1)=(Tag=T60,VehicleClass=Class'DH_T60Tank_Snow',RespawnTime=25.0,MaxSpawns=4,MaxActive=1,OnDepleteActivatePool=BT7)
-    VehiclePools(2)=(Tag=pziii,VehicleClass=Class'DH_PanzerIIIJTank_Snow',RespawnTime=20.0,MaxSpawns=1,MaxActive=1)
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=1 // Axis.
+    MaxTeamVehicles(1)=1 // Allies.
+
+    // Axis vehicles
+    VehiclePools(0)=(Tag=pziii,VehicleClass=Class'DH_PanzerIIIJTank_Snow',RespawnTime=20.0,MaxSpawns=1,MaxActive=1) // Respawn 20 seconds.
+
+    // Allies vehicles
+    VehiclePools(1)=(Tag=BT7,VehicleClass=Class'DH_BT7Tank_Snow',RespawnTime=150.0,MaxSpawns=4,MaxActive=1) // Respawn 2:30.
+    VehiclePools(2)=(Tag=T60,VehicleClass=Class'DH_T60Tank_Snow',RespawnTime=25.0,MaxSpawns=4,MaxActive=1,OnDepleteActivatePool=BT7) // Respawn 25 seconds.
+
+    // --- Roles ---
     // DH_Ardennes_WSSTanker: Tank Crewman
     RoleSettings(0)=(Role=Class'DH_Ardennes_WSSTanker',Setting=ROLE_Limit,Value=2)
     RoleItems(0)=(Role=Class'DH_Ardennes_WSSTanker',Slot=SLOT_Primary,Index=0,Item=None)

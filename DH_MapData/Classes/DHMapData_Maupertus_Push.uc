@@ -9,20 +9,29 @@ class DHMapData_Maupertus_Push extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Small
-    AlliedNation=NATION_Britain
     // Date (confirmed confidence): Confirmed by lead leveler: fictional version of the Maupertus_Advance location, same date.
     Year=1944
     Month=6
+    AlliedNation=NATION_Britain
+
+    // --- Briefing ---
     AxisUnitName="3. Fallschirmjäger-Division"
     AlliesUnitName="6th Airborne Division, Ox and Bucks Regiment, 2nd Battalion"
     AxisUnitDescription="Achtung! Enemy infantry to the West, wake up now and repel them! Man the trenches and hold the village of Maupertus at all costs. "
     AlliesUnitDescription="Bloody Hell! We have been blown off course, I dont even think we are in the right sector... Never mind, I saw some Krauts in that village, overrun their perimeter defenses now and push them out! Keep moving and keep them on their back foot, Good luck men."
+
+    // --- Round ---
+    RoundDuration=31
     AxisReinforcementInterval=12
     AlliesReinforcementInterval=12
-    RoundDuration=31
-    VehiclePools(0)=(Tag=DH_StuartFactory_British,VehicleClass=Class'DH_StuartTank_British',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1)
 
+    // --- Vehicles ---
+    // Allies vehicles
+    VehiclePools(0)=(Tag=DH_StuartFactory_British,VehicleClass=Class'DH_StuartTank_British',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1) // Respawn 1:00, unlimited spawns.
+
+    // --- Roles ---
     // DH_BritishLanceCorporalOx_Bucks: Lance Corporal
     RoleSettings(0)=(Role=Class'DH_BritishLanceCorporalOx_Bucks',Setting=ROLE_Limit,Value=3)
 

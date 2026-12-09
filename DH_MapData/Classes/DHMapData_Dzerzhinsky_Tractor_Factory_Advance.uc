@@ -9,34 +9,34 @@ class DHMapData_Dzerzhinsky_Tractor_Factory_Advance extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
-    AlliedNation=NATION_USSR
     // Date (high confidence): 14th Panzer and 389th ID storm the tractor factory.
     Year=1942
     Month=10
+    AlliedNation=NATION_USSR
+
+    // --- Briefing ---
     AxisUnitName="14th Panzer and 389th Infantry Divisions"
     AlliesUnitName="37th Guards Infantry Division and Factory Militia"
     AxisUnitDescription="German 6th Army, Army Group South: The great offensive to capture the industrial northern section of Stalingrad begins. Bloody hand to hand combat, dense artillery barrages, and diving bombers churn the earth, concrete, steel, and men into powder. The last great German offensive to reach the Volga and the end of the epic struggle begins as German combined arms forces push into the Tractor Factory district, with their first objective, the seizure and control of the ''Administration Building''."
     AlliesUnitDescription="RKKA 62nd Army, Stalingrad Front: Reinforced and mixed units of the Russian Army dig in and await one of the greatest assaults to this point of the war. With their backs to the Volga, thousands of green and seasoned veterans alike await the great hammer fall rolling toward them at the Tractor Factory. The desperate struggle for survival begins, anew, on this ground."
+
+    // --- Round ---
+    RoundDuration=0 // No time limit.
     AxisReinforcementInterval=10
     AlliesReinforcementInterval=15
-    RoundDuration=0
     bHardTeamRatio=true
-    BaseMunitionPercentages(0)=80.0
-    BaseMunitionPercentages(1)=70.0
+    BaseMunitionPercentages(0)=80.0 // Axis.
+    BaseMunitionPercentages(1)=70.0 // Allies.
     DangerZoneNeutral=160
+
+    // --- Environment ---
     TempFahrenheit=54
     Season=SEASON_Autumn
-    Constructions(0)=(TeamIndex=1,ConstructionClass=Class'DH_45mmM1937GunConstruction',Limit=-1,MaxActive=2)
-    Constructions(1)=(TeamIndex=1,ConstructionClass=Class'DH_45mmM1942GunConstruction',Limit=-1,MaxActive=2)
-    Constructions(2)=(TeamIndex=1,ConstructionClass=Class'DH_Zis3GunConstruction',Limit=-1,MaxActive=1)
-    Constructions(3)=(TeamIndex=1,ConstructionClass=Class'DH_BM36MortarConstruction',Limit=3,MaxActive=2)
-    Constructions(4)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=3,MaxActive=2)
-    Constructions(5)=(TeamIndex=0,ConstructionClass=Class'DH_LeIG18GunConstruction',Limit=1,MaxActive=1)
-    Constructions(6)=(TeamIndex=0,ConstructionClass=Class'DH_Pak40ATGunConstruction',Limit=-1,MaxActive=1)
-    Constructions(7)=(TeamIndex=0,ConstructionClass=Class'DH_Pak38ATGunConstruction',Limit=-1,MaxActive=2)
-    Constructions(8)=(TeamIndex=0,ConstructionClass=Class'DH_Pak36ATGunConstruction',Limit=-1,MaxActive=2)
+
+    // --- Constructions ---
     RestrictedConstructions(0)=Class'DHConstruction_VehiclePool'
     RestrictedConstructions(1)=Class'DH_PanzerfaustCrateConstruction'
     RestrictedConstructions(2)=Class'DH_Zis2GunConstruction'
@@ -44,20 +44,42 @@ defaultproperties
     RestrictedConstructions(4)=Class'DH_M1927GunConstruction'
     RestrictedConstructions(5)=Class'DH_Flak88GunConstruction'
     RestrictedConstructions(6)=Class'DH_Flak38GunConstruction'
+
+    // Axis constructions
+    Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=3,MaxActive=2)
+    Constructions(1)=(TeamIndex=0,ConstructionClass=Class'DH_LeIG18GunConstruction',Limit=1,MaxActive=1)
+    Constructions(2)=(TeamIndex=0,ConstructionClass=Class'DH_Pak40ATGunConstruction',Limit=-1,MaxActive=1) // Unlimited total.
+    Constructions(3)=(TeamIndex=0,ConstructionClass=Class'DH_Pak38ATGunConstruction',Limit=-1,MaxActive=2) // Unlimited total.
+    Constructions(4)=(TeamIndex=0,ConstructionClass=Class'DH_Pak36ATGunConstruction',Limit=-1,MaxActive=2) // Unlimited total.
+
+    // Allies constructions
+    Constructions(5)=(TeamIndex=1,ConstructionClass=Class'DH_45mmM1937GunConstruction',Limit=-1,MaxActive=2) // Unlimited total.
+    Constructions(6)=(TeamIndex=1,ConstructionClass=Class'DH_45mmM1942GunConstruction',Limit=-1,MaxActive=2) // Unlimited total.
+    Constructions(7)=(TeamIndex=1,ConstructionClass=Class'DH_Zis3GunConstruction',Limit=-1,MaxActive=1) // Unlimited total.
+    Constructions(8)=(TeamIndex=1,ConstructionClass=Class'DH_BM36MortarConstruction',Limit=3,MaxActive=2)
+
+    // --- Setup phase ---
     SetupPhaseDuration=120
     SpawningEnabledTime=60
     PhaseEndReinforcements=(AxisReinforcements=28,AlliesReinforcements=33)
-    MaxTeamVehicles(0)=2
-    MaxTeamVehicles(1)=1
-    VehiclePools(0)=(VehicleClass=Class'DH_Stug3GDestroyer',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(1)=(Tag=T34,VehicleClass=Class'DH_T3476_42Tank',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=6,MaxActive=1)
-    VehiclePools(2)=(VehicleClass=Class'DH_OpelBlitzSupport_EarlyEast',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(3)=(VehicleClass=Class'DH_ZiS5vTruckSupport',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(4)=(Tag=KV,VehicleClass=Class'DH_KV1ETank',RespawnTime=300.0,MaxSpawns=2,MaxActive=1)
-    VehiclePools(5)=(VehicleClass=Class'DH_T60Tank',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=3,MaxActive=1)
-    VehiclePools(6)=(VehicleClass=Class'DH_PanzerIVGEarlyTank',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(7)=(VehicleClass=Class'DH_Sdkfz251Transport',bIsInitiallyActive=true,RespawnTime=300.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=2 // Axis.
+    MaxTeamVehicles(1)=1 // Allies.
+
+    // Axis vehicles
+    VehiclePools(0)=(VehicleClass=Class'DH_Stug3GDestroyer',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2) // Respawn 1:30, unlimited spawns.
+    VehiclePools(1)=(VehicleClass=Class'DH_OpelBlitzSupport_EarlyEast',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 1:00, unlimited spawns.
+    VehiclePools(2)=(VehicleClass=Class'DH_PanzerIVGEarlyTank',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=255,MaxActive=1) // Respawn 3:00, unlimited spawns.
+    VehiclePools(3)=(VehicleClass=Class'DH_Sdkfz251Transport',bIsInitiallyActive=true,RespawnTime=300.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 5:00, unlimited spawns.
+
+    // Allies vehicles
+    VehiclePools(4)=(Tag=T34,VehicleClass=Class'DH_T3476_42Tank',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=6,MaxActive=1) // Respawn 3:00.
+    VehiclePools(5)=(VehicleClass=Class'DH_ZiS5vTruckSupport',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 1:30, unlimited spawns.
+    VehiclePools(6)=(Tag=KV,VehicleClass=Class'DH_KV1ETank',RespawnTime=300.0,MaxSpawns=2,MaxActive=1) // Respawn 5:00.
+    VehiclePools(7)=(VehicleClass=Class'DH_T60Tank',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=3,MaxActive=1) // Respawn 1:30.
+
+    // --- Roles ---
     // DH_RKKA_StandardAntiTankEarly: Anti-Tank Soldier
     RoleSettings(0)=(Role=Class'DH_RKKA_StandardAntiTankEarly',Setting=ROLE_Limit,Value=2)
     RoleItems(0)=(Role=Class'DH_RKKA_StandardAntiTankEarly',Slot=SLOT_Primary,Index=1,Item=Class'DH_M38Weapon',Attachment=Class'ROMN9130AmmoPouch')

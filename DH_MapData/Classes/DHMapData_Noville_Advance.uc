@@ -9,44 +9,65 @@ class DHMapData_Noville_Advance extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
     // Date (high confidence): Team Desobry at Noville.
     Year=1944
     Month=12
+
+    // --- Briefing ---
     AxisUnitName="2. Panzerdivision"
     AlliesUnitName="Team Desobry, 10th Armored Division, Supported by Several TD Battalions and Paratroopers of 1st Battalion, 506th PIR, 101st Airborne"
     AxisUnitDescription="Forward reconnaissance units have encountered American resistance at Noville. Due to the significant fire received from the village, we believe it to be held by a large enemy force. We must remove this obstacle immediately and continue on the road towards our objective at the Meuse River. "
     AlliesUnitDescription="As the Germans are now rushing towards the vital crossroads at the town of Bastogne, we are tasked with holding the small village of Noville and delaying the enemy as long as possible. After initial contact with a full-strength Panzer division, we are now being reinforced by a paratrooper battalion and several battallions of Hellcat tank destroyers. Every second we hold here buys the boys in Bastogne more time to fortify their positions. "
+
+    // --- Round ---
+    RoundDuration=0 // No time limit.
     AxisReinforcementInterval=15
     AlliesReinforcementInterval=15
-    RoundDuration=0
-    BaseMunitionPercentages(0)=70.0
-    BaseMunitionPercentages(1)=80.0
+    BaseMunitionPercentages(0)=70.0 // Axis.
+    BaseMunitionPercentages(1)=80.0 // Allies.
+
+    // --- Environment ---
     TempFahrenheit=0
     Season=SEASON_Winter
     Weather=WEATHER_Snowy
-    Constructions(0)=(TeamIndex=1,ConstructionClass=Class'DH_M1MortarConstruction',Limit=2,MaxActive=2)
-    Constructions(1)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=3,MaxActive=2)
+
+    // --- Constructions ---
+    // Axis constructions
+    Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=3,MaxActive=2)
+
+    // Allies constructions
+    Constructions(1)=(TeamIndex=1,ConstructionClass=Class'DH_M1MortarConstruction',Limit=2,MaxActive=2)
+
+    // --- Setup phase ---
     SetupPhaseDuration=120
     PhaseEndReinforcements=(AxisReinforcements=22,AlliesReinforcements=25)
-    MaxTeamVehicles(0)=2
-    MaxTeamVehicles(1)=2
-    VehiclePools(0)=(Tag=Tiger,VehicleClass=Class'DH_TigerTank_SnowOne',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=1,MaxActive=1,OnDepleteActivatePool=Panther)
-    VehiclePools(1)=(Tag=Panther,VehicleClass=Class'DH_PantherGTank_SnowTwo',RespawnTime=60.0,MaxSpawns=3,MaxActive=1,OnDepleteActivatePool=PIV)
-    VehiclePools(2)=(Tag=PIV,VehicleClass=Class'DH_PanzerIVJTank_SnowOne',RespawnTime=60.0,MaxSpawns=2,MaxActive=1)
-    VehiclePools(3)=(Tag=Sherman75,VehicleClass=Class'DH_ShermanTank_M4A375W_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=5,MaxActive=1)
-    VehiclePools(4)=(Tag=M36Jackson,VehicleClass=Class'DH_JacksonTank_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=1,MaxActive=1,OnDepleteActivatePool=M10Wolverine)
-    VehiclePools(5)=(Tag=M10Wolverine,VehicleClass=Class'DH_HellcatTank_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=6,MaxActive=2)
-    VehiclePools(6)=(Tag=Sdkfz105,VehicleClass=Class'DH_Sdkfz105Transport',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(7)=(VehicleClass=Class'DH_GMCTruckSupport_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(8)=(VehicleClass=Class'DH_OpelBlitzSupport_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(9)=(VehicleClass=Class'DH_Stug3GDestroyer_Late_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(10)=(VehicleClass=Class'DH_Sdkfz251Transport_SnowWhiteWash',bIsInitiallyActive=true,RespawnTime=140.0,MaxSpawns=6,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(11)=(VehicleClass=Class'DH_WillysJeep_SnowRoof',RespawnTime=180.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(12)=(VehicleClass=Class'DH_GreyhoundArmoredCar_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=2,MaxActive=1)
-    VehiclePools(13)=(VehicleClass=Class'DH_M3A1HalftrackTransport_Snow',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=2 // Axis.
+    MaxTeamVehicles(1)=2 // Allies.
+
+    // Axis vehicles
+    VehiclePools(0)=(Tag=Tiger,VehicleClass=Class'DH_TigerTank_SnowOne',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=1,MaxActive=1,OnDepleteActivatePool=Panther) // Respawn 1:00.
+    VehiclePools(1)=(Tag=Panther,VehicleClass=Class'DH_PantherGTank_SnowTwo',RespawnTime=60.0,MaxSpawns=3,MaxActive=1,OnDepleteActivatePool=PIV) // Respawn 1:00.
+    VehiclePools(2)=(Tag=PIV,VehicleClass=Class'DH_PanzerIVJTank_SnowOne',RespawnTime=60.0,MaxSpawns=2,MaxActive=1) // Respawn 1:00.
+    VehiclePools(3)=(Tag=Sdkfz105,VehicleClass=Class'DH_Sdkfz105Transport',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 1:00.
+    VehiclePools(4)=(VehicleClass=Class'DH_OpelBlitzSupport_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true) // Respawn 1:00, unlimited spawns.
+    VehiclePools(5)=(VehicleClass=Class'DH_Stug3GDestroyer_Late_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1) // Respawn 1:30, unlimited spawns.
+    VehiclePools(6)=(VehicleClass=Class'DH_Sdkfz251Transport_SnowWhiteWash',bIsInitiallyActive=true,RespawnTime=140.0,MaxSpawns=6,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 2:20.
+
+    // Allies vehicles
+    VehiclePools(7)=(Tag=Sherman75,VehicleClass=Class'DH_ShermanTank_M4A375W_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=5,MaxActive=1) // Respawn 1:00.
+    VehiclePools(8)=(Tag=M36Jackson,VehicleClass=Class'DH_JacksonTank_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=1,MaxActive=1,OnDepleteActivatePool=M10Wolverine) // Respawn 1:00.
+    VehiclePools(9)=(Tag=M10Wolverine,VehicleClass=Class'DH_HellcatTank_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=6,MaxActive=2) // Respawn 1:00.
+    VehiclePools(10)=(VehicleClass=Class'DH_GMCTruckSupport_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true) // Respawn 1:00, unlimited spawns.
+    VehiclePools(11)=(VehicleClass=Class'DH_WillysJeep_SnowRoof',RespawnTime=180.0,MaxSpawns=255,MaxActive=1) // Respawn 3:00, unlimited spawns.
+    VehiclePools(12)=(VehicleClass=Class'DH_GreyhoundArmoredCar_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=2,MaxActive=1) // Respawn 1:30.
+    VehiclePools(13)=(VehicleClass=Class'DH_M3A1HalftrackTransport_Snow',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 2:00.
+
+    // --- Roles ---
     // DH_Ardennes_WSSTanker: Tank Crewman
     RoleSettings(0)=(Role=Class'DH_Ardennes_WSSTanker',Setting=ROLE_Limit,Value=2)
     RoleItems(0)=(Role=Class'DH_Ardennes_WSSTanker',Slot=SLOT_Primary,Index=0,Item=None,Attachment=Class'ROMP40AmmoPouch')

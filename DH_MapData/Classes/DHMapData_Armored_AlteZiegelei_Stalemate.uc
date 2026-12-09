@@ -9,60 +9,81 @@ class DHMapData_Armored_AlteZiegelei_Stalemate extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     GameTypeClass=Class'DHGameType_Domination'
+
+    // --- Briefing ---
     AxisUnitDescription=""
     AlliesUnitDescription=""
+
+    // --- Round ---
+    RoundDuration=60
     AxisReinforcementInterval=10
     AlliesReinforcementInterval=10
-    RoundDuration=60
     bHardTeamRatio=true
-    BaseMunitionPercentages(0)=100.0
-    BaseMunitionPercentages(1)=100.0
+    BaseMunitionPercentages(0)=100.0 // Axis.
+    BaseMunitionPercentages(1)=100.0 // Allies.
+
+    // --- Environment ---
     TempFahrenheit=48
-    Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DHConstruction_PlatoonHQ_Germany',Limit=-1,MaxActive=10)
-    Constructions(1)=(TeamIndex=1,ConstructionClass=Class'DHConstruction_PlatoonHQ_USA',Limit=-1,MaxActive=10)
-    Constructions(2)=(TeamIndex=0,ConstructionClass=Class'DHConstruction_VehiclePool',Limit=-1,MaxActive=6)
-    Constructions(3)=(TeamIndex=1,ConstructionClass=Class'DHConstruction_VehiclePool',Limit=-1,MaxActive=6)
-    Constructions(4)=(TeamIndex=0,ConstructionClass=Class'DH_Pak43ATGunConstruction',Limit=-1,MaxActive=2)
-    Constructions(5)=(TeamIndex=0,ConstructionClass=Class'DH_Pak40ATGunConstruction',Limit=-1,MaxActive=3)
-    Constructions(6)=(TeamIndex=0,ConstructionClass=Class'DH_Pak38ATGunConstruction',Limit=-1,MaxActive=3)
-    Constructions(7)=(TeamIndex=0,ConstructionClass=Class'DH_Flak88GunConstruction',Limit=-1,MaxActive=2)
-    Constructions(8)=(TeamIndex=1,ConstructionClass=Class'DH_AT57GunConstruction',Limit=-1,MaxActive=8)
-    Constructions(9)=(TeamIndex=1,ConstructionClass=Class'DH_M5GunConstruction',Limit=-1,MaxActive=4)
+
+    // --- Constructions ---
+    // Axis constructions
+    Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DHConstruction_PlatoonHQ_Germany',Limit=-1,MaxActive=10) // Unlimited total.
+    Constructions(1)=(TeamIndex=0,ConstructionClass=Class'DHConstruction_VehiclePool',Limit=-1,MaxActive=6) // Unlimited total.
+    Constructions(2)=(TeamIndex=0,ConstructionClass=Class'DH_Pak43ATGunConstruction',Limit=-1,MaxActive=2) // Unlimited total.
+    Constructions(3)=(TeamIndex=0,ConstructionClass=Class'DH_Pak40ATGunConstruction',Limit=-1,MaxActive=3) // Unlimited total.
+    Constructions(4)=(TeamIndex=0,ConstructionClass=Class'DH_Pak38ATGunConstruction',Limit=-1,MaxActive=3) // Unlimited total.
+    Constructions(5)=(TeamIndex=0,ConstructionClass=Class'DH_Flak88GunConstruction',Limit=-1,MaxActive=2) // Unlimited total.
+
+    // Allies constructions
+    Constructions(6)=(TeamIndex=1,ConstructionClass=Class'DHConstruction_PlatoonHQ_USA',Limit=-1,MaxActive=10) // Unlimited total.
+    Constructions(7)=(TeamIndex=1,ConstructionClass=Class'DHConstruction_VehiclePool',Limit=-1,MaxActive=6) // Unlimited total.
+    Constructions(8)=(TeamIndex=1,ConstructionClass=Class'DH_AT57GunConstruction',Limit=-1,MaxActive=8) // Unlimited total.
+    Constructions(9)=(TeamIndex=1,ConstructionClass=Class'DH_M5GunConstruction',Limit=-1,MaxActive=4) // Unlimited total.
+
+    // --- Setup phase ---
     SpawningEnabledTime=10
     bResetRoundTimer=true
     PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
-    MaxTeamVehicles(0)=36
-    MaxTeamVehicles(1)=36
-    VehiclePools(0)=(VehicleClass=Class'DH_JacksonTank',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(1)=(VehicleClass=Class'DH_ShermanTank_M4A376W',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(2)=(VehicleClass=Class'DH_ShermanTank_M4A3105_Howitzer',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(3)=(VehicleClass=Class'DH_HellcatTank',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(4)=(VehicleClass=Class'DH_StuartTank',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(5)=(VehicleClass=Class'DH_GreyhoundArmoredCar',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(6)=(VehicleClass=Class'DH_WillysJeep',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(7)=(VehicleClass=Class'DH_JagdpantherTank_CamoTwo',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(8)=(VehicleClass=Class'DH_TigerTank_Ardennes',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(9)=(VehicleClass=Class'DH_PanzerIVHTank_CamoOne',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=6)
-    VehiclePools(10)=(VehicleClass=Class'DH_Marder3MDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(11)=(VehicleClass=Class'DH_StuH42Destroyer',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(12)=(VehicleClass=Class'DH_Stug3GDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(13)=(VehicleClass=Class'DH_Sdkfz251Transport_CamoOne',bIsInitiallyActive=true,bIsSpawnVehicle=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(14)=(VehicleClass=Class'DH_KubelwagenCar_SS',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(15)=(VehicleClass=Class'DH_PantherDTank',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(16)=(VehicleClass=Class'DH_WolverineTank',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(17)=(VehicleClass=Class'DH_ShermanTank_M4A3E2_Jumbo',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(18)=(VehicleClass=Class'DH_PanzerIVJTank_CamoOne',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(19)=(VehicleClass=Class'DH_JagdpanzerIVL48Destroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(20)=(VehicleClass=Class'DH_JagdpanzerIVL70Destroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(21)=(VehicleClass=Class'DH_M3A1HalftrackTransport',bIsInitiallyActive=true,bIsSpawnVehicle=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(22)=(VehicleClass=Class'DH_ShermanTankB_M4A176W',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=5)
-    VehiclePools(23)=(VehicleClass=Class'DH_GMCTruckSupport',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=3)
-    VehiclePools(24)=(VehicleClass=Class'DH_OpelBlitzSupport_NoTarp',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=3)
-    VehiclePools(25)=(VehicleClass=Class'DH_ShermanTank_M4A3E8',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=4)
-    VehiclePools(26)=(VehicleClass=Class'DH_Sdkfz2341ArmoredCar_CamoOne',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(27)=(VehicleClass=Class'DH_HetzerDestroyer_CamoThree_Bushes',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=1)
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=36 // Axis.
+    MaxTeamVehicles(1)=36 // Allies.
+
+    // Axis vehicles
+    VehiclePools(0)=(VehicleClass=Class'DH_JagdpantherTank_CamoTwo',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=255,MaxActive=1) // Respawn 3:00, unlimited spawns.
+    VehiclePools(1)=(VehicleClass=Class'DH_TigerTank_Ardennes',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=1) // Respawn 35 seconds, unlimited spawns.
+    VehiclePools(2)=(VehicleClass=Class'DH_PanzerIVHTank_CamoOne',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=6) // Respawn 35 seconds, unlimited spawns.
+    VehiclePools(3)=(VehicleClass=Class'DH_Marder3MDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=2) // Respawn 35 seconds, unlimited spawns.
+    VehiclePools(4)=(VehicleClass=Class'DH_StuH42Destroyer',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=1) // Respawn 35 seconds, unlimited spawns.
+    VehiclePools(5)=(VehicleClass=Class'DH_Stug3GDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=1) // Respawn 35 seconds, unlimited spawns.
+    VehiclePools(6)=(VehicleClass=Class'DH_Sdkfz251Transport_CamoOne',bIsInitiallyActive=true,bIsSpawnVehicle=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=1) // Respawn 35 seconds, unlimited spawns.
+    VehiclePools(7)=(VehicleClass=Class'DH_KubelwagenCar_SS',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=1) // Respawn 35 seconds, unlimited spawns.
+    VehiclePools(8)=(VehicleClass=Class'DH_PantherDTank',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=2) // Respawn 35 seconds, unlimited spawns.
+    VehiclePools(9)=(VehicleClass=Class'DH_PanzerIVJTank_CamoOne',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=2) // Respawn 35 seconds, unlimited spawns.
+    VehiclePools(10)=(VehicleClass=Class'DH_JagdpanzerIVL48Destroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=1) // Respawn 35 seconds, unlimited spawns.
+    VehiclePools(11)=(VehicleClass=Class'DH_JagdpanzerIVL70Destroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=1) // Respawn 35 seconds, unlimited spawns.
+    VehiclePools(12)=(VehicleClass=Class'DH_OpelBlitzSupport_NoTarp',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=3) // Respawn 2:00, unlimited spawns.
+    VehiclePools(13)=(VehicleClass=Class'DH_Sdkfz2341ArmoredCar_CamoOne',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=1) // Respawn 10 seconds, unlimited spawns.
+    VehiclePools(14)=(VehicleClass=Class'DH_HetzerDestroyer_CamoThree_Bushes',bIsInitiallyActive=true,RespawnTime=35.0,MaxSpawns=255,MaxActive=1) // Respawn 35 seconds, unlimited spawns.
+
+    // Allies vehicles
+    VehiclePools(15)=(VehicleClass=Class'DH_JacksonTank',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=2) // Respawn 10 seconds, unlimited spawns.
+    VehiclePools(16)=(VehicleClass=Class'DH_ShermanTank_M4A376W',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=2) // Respawn 10 seconds, unlimited spawns.
+    VehiclePools(17)=(VehicleClass=Class'DH_ShermanTank_M4A3105_Howitzer',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=1) // Respawn 10 seconds, unlimited spawns.
+    VehiclePools(18)=(VehicleClass=Class'DH_HellcatTank',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=1) // Respawn 10 seconds, unlimited spawns.
+    VehiclePools(19)=(VehicleClass=Class'DH_StuartTank',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=2) // Respawn 10 seconds, unlimited spawns.
+    VehiclePools(20)=(VehicleClass=Class'DH_GreyhoundArmoredCar',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=2) // Respawn 10 seconds, unlimited spawns.
+    VehiclePools(21)=(VehicleClass=Class'DH_WillysJeep',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=1) // Respawn 10 seconds, unlimited spawns.
+    VehiclePools(22)=(VehicleClass=Class'DH_WolverineTank',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=2) // Respawn 10 seconds, unlimited spawns.
+    VehiclePools(23)=(VehicleClass=Class'DH_ShermanTank_M4A3E2_Jumbo',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=1) // Respawn 10 seconds, unlimited spawns.
+    VehiclePools(24)=(VehicleClass=Class'DH_M3A1HalftrackTransport',bIsInitiallyActive=true,bIsSpawnVehicle=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=1) // Respawn 10 seconds, unlimited spawns.
+    VehiclePools(25)=(VehicleClass=Class'DH_ShermanTankB_M4A176W',bIsInitiallyActive=true,RespawnTime=10.0,MaxSpawns=255,MaxActive=5) // Respawn 10 seconds, unlimited spawns.
+    VehiclePools(26)=(VehicleClass=Class'DH_GMCTruckSupport',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=3) // Respawn 2:00, unlimited spawns.
+    VehiclePools(27)=(VehicleClass=Class'DH_ShermanTank_M4A3E8',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=4) // Unlimited spawns.
+
+    // --- Roles ---
     // DH_Ardennes_WSSTanker: Tank Crewman
     RoleSettings(0)=(Role=Class'DH_Ardennes_WSSTanker',Setting=ROLE_Limit,Value=16)
     RoleItems(0)=(Role=Class'DH_Ardennes_WSSTanker',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')

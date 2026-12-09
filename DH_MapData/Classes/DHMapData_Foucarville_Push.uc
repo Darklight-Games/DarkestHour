@@ -9,18 +9,24 @@ class DHMapData_Foucarville_Push extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_ExtraSmall
     // Date (high confidence): 502nd PIR at Foucarville: D-Day.
     Year=1944
     Month=6
+
+    // --- Briefing ---
     AxisUnitName="91st Infantry Division"
     AlliesUnitName="502nd Parachutist Regiment"
     AxisUnitDescription=""
     AlliesUnitDescription=""
+
+    // --- Round ---
+    RoundDuration=15
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=20
-    RoundDuration=15
 
+    // --- Roles ---
     // DH_OstTruppenRifleman: Osttruppe Rifleman
     RoleItems(0)=(Role=Class'DH_OstTruppenRifleman',Slot=SLOT_Grenade,Index=0,Item=None)
 

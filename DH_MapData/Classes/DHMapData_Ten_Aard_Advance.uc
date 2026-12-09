@@ -9,51 +9,73 @@ class DHMapData_Ten_Aard_Advance extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
-    AlliedNation=NATION_Britain
     // Date (high confidence): Level description: Kempen Canal crossing before Market Garden.
     Year=1944
     Month=9
+    AlliedNation=NATION_Britain
+
+    // --- Briefing ---
     AxisUnitName="Luftwaffe Flieger-Ausbildungs-Regiment 51, 53 and Panzerjäger-Abteilung 559"
     AlliesUnitName="8th Battalion Royal Scots and Sherwood Rangers Yeomanry"
     AxisUnitDescription=""
     AlliesUnitDescription=""
+
+    // --- Round ---
+    RoundDuration=0 // No time limit.
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=20
-    RoundDuration=0
     AlliesToAxisRatio=0.51
-    BaseMunitionPercentages(0)=80.0
-    BaseMunitionPercentages(1)=80.0
+    BaseMunitionPercentages(0)=80.0 // Axis.
+    BaseMunitionPercentages(1)=80.0 // Allies.
+
+    // --- Environment ---
     TempFahrenheit=62
-    Constructions(0)=(TeamIndex=1,ConstructionClass=Class'DHConstruction_PlatoonHQ_Britain',Limit=-1,MaxActive=7)
-    Constructions(1)=(TeamIndex=0,ConstructionClass=Class'DHConstruction_PlatoonHQ_Germany',Limit=-1,MaxActive=6)
-    Constructions(2)=(TeamIndex=0,ConstructionClass=Class'DH_Pak36ATGunConstruction',Limit=-1,MaxActive=1)
-    Constructions(3)=(TeamIndex=0,ConstructionClass=Class'DH_Pak38ATGunConstruction',Limit=-1,MaxActive=1)
-    Constructions(4)=(TeamIndex=0,ConstructionClass=Class'DH_Pak40ATGunConstruction',Limit=-1,MaxActive=1)
-    Constructions(5)=(TeamIndex=0,ConstructionClass=Class'DH_Flak88GunConstruction',Limit=-1,MaxActive=1)
-    Constructions(6)=(TeamIndex=0,ConstructionClass=Class'DH_Flak38GunConstruction',Limit=-1,MaxActive=1)
-    Constructions(7)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=3,MaxActive=2)
-    Constructions(8)=(TeamIndex=1,ConstructionClass=Class'DH_M116GunConstruction',Limit=2,MaxActive=1)
-    Constructions(9)=(TeamIndex=1,ConstructionClass=Class'DH_6PounderGunConstruction',Limit=-1,MaxActive=3)
-    Constructions(10)=(TeamIndex=1,ConstructionClass=Class'DH_17PounderGunConstruction',Limit=-1,MaxActive=2)
-    Constructions(11)=(TeamIndex=1,ConstructionClass=Class'DH_Bofors40mmGunConstruction',Limit=-1,MaxActive=1)
+
+    // --- Constructions ---
     RestrictedConstructions(0)=Class'DH_LeIG18GunConstruction'
+
+    // Axis constructions
+    Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DHConstruction_PlatoonHQ_Germany',Limit=-1,MaxActive=6) // Unlimited total.
+    Constructions(1)=(TeamIndex=0,ConstructionClass=Class'DH_Pak36ATGunConstruction',Limit=-1,MaxActive=1) // Unlimited total.
+    Constructions(2)=(TeamIndex=0,ConstructionClass=Class'DH_Pak38ATGunConstruction',Limit=-1,MaxActive=1) // Unlimited total.
+    Constructions(3)=(TeamIndex=0,ConstructionClass=Class'DH_Pak40ATGunConstruction',Limit=-1,MaxActive=1) // Unlimited total.
+    Constructions(4)=(TeamIndex=0,ConstructionClass=Class'DH_Flak88GunConstruction',Limit=-1,MaxActive=1) // Unlimited total.
+    Constructions(5)=(TeamIndex=0,ConstructionClass=Class'DH_Flak38GunConstruction',Limit=-1,MaxActive=1) // Unlimited total.
+    Constructions(6)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=3,MaxActive=2)
+
+    // Allies constructions
+    Constructions(7)=(TeamIndex=1,ConstructionClass=Class'DHConstruction_PlatoonHQ_Britain',Limit=-1,MaxActive=7) // Unlimited total.
+    Constructions(8)=(TeamIndex=1,ConstructionClass=Class'DH_M116GunConstruction',Limit=2,MaxActive=1)
+    Constructions(9)=(TeamIndex=1,ConstructionClass=Class'DH_6PounderGunConstruction',Limit=-1,MaxActive=3) // Unlimited total.
+    Constructions(10)=(TeamIndex=1,ConstructionClass=Class'DH_17PounderGunConstruction',Limit=-1,MaxActive=2) // Unlimited total.
+    Constructions(11)=(TeamIndex=1,ConstructionClass=Class'DH_Bofors40mmGunConstruction',Limit=-1,MaxActive=1) // Unlimited total.
+
+    // --- Setup phase ---
     SetupPhaseDuration=120
     PhaseEndReinforcements=(AxisReinforcements=36,AlliesReinforcements=32)
-    MaxTeamVehicles(0)=1
-    MaxTeamVehicles(1)=3
-    VehiclePools(0)=(VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(1)=(VehicleClass=Class'DH_GMCTruckSupport_LL',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(2)=(VehicleClass=Class'DH_OpelBlitzTransport_CamoTwo',bIsInitiallyActive=true,RespawnTime=240.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(3)=(VehicleClass=Class'DH_JagdpantherTank',bIsInitiallyActive=true,InitialSpawnTimer=300,RespawnTime=240.0,MaxSpawns=3,MaxActive=1)
-    VehiclePools(4)=(VehicleClass=Class'DH_ShermanTank_British',bIsInitiallyActive=true,RespawnTime=50.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(5)=(Tag=sturt,VehicleClass=Class'DH_StuartTank_British',bIsInitiallyActive=true,RespawnTime=70.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(6)=(VehicleClass=Class'DH_BrenCarrierTransport',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(7)=(Tag=JagdpantherTwo,VehicleClass=Class'DH_JagdpantherTank_CamoTwo',RespawnTime=240.0,MaxSpawns=3,MaxActive=1)
-    VehiclePools(8)=(Tag=priest,VehicleClass=Class'DH_ChurchillMkVIITank',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=4,MaxActive=1)
-    VehiclePools(9)=(VehicleClass=Class'DH_ShermanFireflyTank',bIsInitiallyActive=true,RespawnTime=240.0,MaxSpawns=255,MaxActive=1)
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=1 // Axis.
+    MaxTeamVehicles(1)=3 // Allies.
+
+    // Axis vehicles
+    VehiclePools(0)=(VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true) // Respawn 30 seconds, unlimited spawns.
+    VehiclePools(1)=(VehicleClass=Class'DH_OpelBlitzTransport_CamoTwo',bIsInitiallyActive=true,RespawnTime=240.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 4:00, unlimited spawns.
+    VehiclePools(2)=(VehicleClass=Class'DH_JagdpantherTank',bIsInitiallyActive=true,InitialSpawnTimer=300,RespawnTime=240.0,MaxSpawns=3,MaxActive=1) // Respawn 4:00.
+    VehiclePools(3)=(Tag=JagdpantherTwo,VehicleClass=Class'DH_JagdpantherTank_CamoTwo',RespawnTime=240.0,MaxSpawns=3,MaxActive=1) // Respawn 4:00.
+
+    // Allies vehicles
+    VehiclePools(4)=(VehicleClass=Class'DH_GMCTruckSupport_LL',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true) // Respawn 30 seconds, unlimited spawns.
+    VehiclePools(5)=(VehicleClass=Class'DH_ShermanTank_British',bIsInitiallyActive=true,RespawnTime=50.0,MaxSpawns=255,MaxActive=2) // Respawn 50 seconds, unlimited spawns.
+    VehiclePools(6)=(Tag=sturt,VehicleClass=Class'DH_StuartTank_British',bIsInitiallyActive=true,RespawnTime=70.0,MaxSpawns=255,MaxActive=1) // Respawn 1:10, unlimited spawns.
+    VehiclePools(7)=(VehicleClass=Class'DH_BrenCarrierTransport',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 30 seconds, unlimited spawns.
+    VehiclePools(8)=(Tag=priest,VehicleClass=Class'DH_ChurchillMkVIITank',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=4,MaxActive=1) // Respawn 3:20.
+    VehiclePools(9)=(VehicleClass=Class'DH_ShermanFireflyTank',bIsInitiallyActive=true,RespawnTime=240.0,MaxSpawns=255,MaxActive=1) // Respawn 4:00, unlimited spawns.
+
+    // --- Roles ---
     // DH_BritishAntiTank: Tank Hunter
     RoleSettings(0)=(Role=Class'DH_BritishAntiTank',Setting=ROLE_Limit,Value=2)
 

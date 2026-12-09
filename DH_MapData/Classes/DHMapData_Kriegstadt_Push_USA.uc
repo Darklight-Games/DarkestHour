@@ -9,36 +9,52 @@ class DHMapData_Kriegstadt_Push_USA extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Medium
     // Date (confirmed confidence): Confirmed by lead leveler: Berlin, around the Moltke Bridge.
     Year=1945
     Month=4
+
+    // --- Briefing ---
     AxisUnitName="11.SS Division & XVIII Panzergrenadier Div."
     AlliesUnitName="29th Infantry Division, supported by the 4th AD"
     AxisUnitDescription="Defend Kriegstadt"
     AlliesUnitDescription="Assault Kriegstadt"
+
+    // --- Round ---
+    RoundDuration=15
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=10
-    RoundDuration=15
     AlliesToAxisRatio=0.55
     bHardTeamRatio=true
-    BaseMunitionPercentages(0)=35.0
-    BaseMunitionPercentages(1)=100.0
+    BaseMunitionPercentages(0)=35.0 // Axis.
+    BaseMunitionPercentages(1)=100.0 // Allies.
+
+    // --- Environment ---
     TempFahrenheit=57
+
+    // --- Setup phase ---
     SetupPhaseDuration=75
     bResetRoundTimer=true
     PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
-    MaxTeamVehicles(0)=1
-    MaxTeamVehicles(1)=2
-    VehiclePools(0)=(Tag=UnlockPz4,VehicleClass=Class'DH_PanzerIVJTank',RespawnTime=90.0,MaxSpawns=3,MaxActive=1)
-    VehiclePools(1)=(VehicleClass=Class'DH_ShermanTank',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(2)=(VehicleClass=Class'DH_ShermanTank_M4A376W',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(3)=(Tag=UnlockStug,VehicleClass=Class'DH_Stug3GDestroyer_Late',MaxSpawns=1,MaxActive=1)
-    VehiclePools(4)=(Tag=UnlockPanther,VehicleClass=Class'DH_PantherGTank_CamoThree',MaxSpawns=1,MaxActive=1)
-    VehiclePools(5)=(Tag=UnlockHT,VehicleClass=Class'DH_M3A1HalftrackTransport',MaxSpawns=3,MaxActive=1)
-    VehiclePools(6)=(VehicleClass=Class'DH_SdKfz251_22Transport',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
-    VehiclePools(7)=(VehicleClass=Class'DH_ShermanTank_M4A3105_Howitzer',bIsInitiallyActive=true,RespawnTime=300.0,MaxSpawns=3,MaxActive=1)
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=1 // Axis.
+    MaxTeamVehicles(1)=2 // Allies.
+
+    // Axis vehicles
+    VehiclePools(0)=(Tag=UnlockPz4,VehicleClass=Class'DH_PanzerIVJTank',RespawnTime=90.0,MaxSpawns=3,MaxActive=1) // Respawn 1:30.
+    VehiclePools(1)=(Tag=UnlockStug,VehicleClass=Class'DH_Stug3GDestroyer_Late',MaxSpawns=1,MaxActive=1)
+    VehiclePools(2)=(Tag=UnlockPanther,VehicleClass=Class'DH_PantherGTank_CamoThree',MaxSpawns=1,MaxActive=1)
+    VehiclePools(3)=(VehicleClass=Class'DH_SdKfz251_22Transport',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
+
+    // Allies vehicles
+    VehiclePools(4)=(VehicleClass=Class'DH_ShermanTank',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1) // Respawn 1:00, unlimited spawns.
+    VehiclePools(5)=(VehicleClass=Class'DH_ShermanTank_M4A376W',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=1) // Respawn 2:00, unlimited spawns.
+    VehiclePools(6)=(Tag=UnlockHT,VehicleClass=Class'DH_M3A1HalftrackTransport',MaxSpawns=3,MaxActive=1)
+    VehiclePools(7)=(VehicleClass=Class'DH_ShermanTank_M4A3105_Howitzer',bIsInitiallyActive=true,RespawnTime=300.0,MaxSpawns=3,MaxActive=1) // Respawn 5:00.
+
+    // --- Roles ---
     // DH_12thSSMortarman: Mortar Operator
     RoleItems(0)=(Role=Class'DH_12thSSMortarman',Slot=SLOT_Primary,Index=1,Item=Class'DH_Kar98NoCoverWeapon',Attachment=Class'ROKar98AmmoPouch')
 

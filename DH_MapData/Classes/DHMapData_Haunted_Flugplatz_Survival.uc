@@ -9,28 +9,40 @@ class DHMapData_Haunted_Flugplatz_Survival extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     AlliedNation=NATION_Canada
+
+    // --- Briefing ---
     AxisUnitName="Army of the dead"
     AlliesUnitName="Survivors"
     AxisUnitDescription="1. Zombies have 300 health (headshot is insta death). 2. Zombies have more stamina. 3. Zombies can't block cap, so you have to kill the survivors to stop them from capping. 4. Zombies are melee only, no weapon pick ups. "
     AlliesUnitDescription="After escaping Berlin you and your fellow survivors have found an airfield. Your job is to find a plane to get out!"
+
+    // --- Round ---
+    RoundDuration=22
     AxisReinforcementInterval=10
     AlliesReinforcementInterval=6
-    RoundDuration=22
     AlliesToAxisRatio=0.415
     bHardTeamRatio=true
-    BaseMunitionPercentages(0)=100.0
-    BaseMunitionPercentages(1)=100.0
+    BaseMunitionPercentages(0)=100.0 // Axis.
+    BaseMunitionPercentages(1)=100.0 // Allies.
     AttritionRateCurve=(Points=((InVal=0.0,OutVal=0.0)))
     DangerZoneNeutral=77
+
+    // --- Environment ---
     TempFahrenheit=122
     Season=SEASON_Autumn
+
+    // --- Setup phase ---
     SetupPhaseDuration=30
     SpawningEnabledTime=10
     PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
-    MaxTeamVehicles(0)=0
-    MaxTeamVehicles(1)=0
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=0 // Axis.
+    MaxTeamVehicles(1)=0 // Allies.
+
+    // --- Roles ---
     // DH_BritishLanceCorporalOx_Bucks: Lance Corporal
     RoleItems(0)=(Role=Class'DH_BritishLanceCorporalOx_Bucks',Slot=SLOT_Primary,Index=0,Item=Class'DH_Winchester1897Weapon')
     RoleItems(1)=(Role=Class'DH_BritishLanceCorporalOx_Bucks',Slot=SLOT_Primary,Index=1,Item=Class'DH_PIATWeapon')
