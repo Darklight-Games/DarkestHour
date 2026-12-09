@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (high confidence): 506th PIR at Sainte-Marie-du-Mont: D-Day.
+    Year=1944
+    Month=6
     AxisUnitName="II/Artillerie-Regiment 191, 91. Infanterie Division"
     AlliesUnitName="506th Parachute Infantry Regiment"
     AxisUnitDescription="Originally formed as an Air Landing Division (Luftlandivision) trained, and equipped to be transported by air (i.e. transportable artillery, few heavy support weapons) to take part in Operation Tanne Ost, an aborted airborne operation in Scandinavia. Despite its name, the 91st was a regular Heer unit and spent its entire existence as an infantry division."

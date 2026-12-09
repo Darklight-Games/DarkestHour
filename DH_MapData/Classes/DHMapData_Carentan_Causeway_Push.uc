@@ -10,6 +10,9 @@ class DHMapData_Carentan_Causeway_Push extends DHMapData;
 defaultproperties
 {
     Size=SIZE_Small
+    // Date (high confidence): 502nd PIR on the Carentan causeway.
+    Year=1944
+    Month=6
     AxisUnitName="Fallschirmjäger-Regiment 6"
     AlliesUnitName="502nd Parachute Infantry Regiment, 101st Airborne Division"
     AxisUnitDescription="Originally formed in early 1943 and attached to the 2nd Fallschirm-Division, Fallschirmjäger-Regiment 6 initally saw action in Italy where it was badly mauled. When 2FJD left for Russia, FJR6 was disbanded.|In January 1944 the regiment was reformed in Köln-Wahn and by April 1944 was stationed at Periers on the Cotentin peninsular where it was attached first to 91 Luftlande-Division then to 2FJD.|On D-Day, FJR6 was the only fallschirmjäger formation actually in Normandy and so was commited to battle as an independant unit in the Carentan - Ste. Mare Eglise - Come du Mont area. After a fierce 6 week battle to hold Carentan, the remnants of the regiment withdew to St. Lô where they were surrounded before escaping only to be caught in the Falaise pocket.|By the time the battle for Normandy was over, fewer than 40 men of Fallschirmjäger-Regiment 6 were able to answer roll call."

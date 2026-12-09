@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (high confidence): Description dates 6 June 1944.
+    Year=1944
+    Month=6
     AxisUnitName="Grenadier-Regiment 1058"
     AlliesUnitName="505th, 507th and 508th PIR, 82nd Airborne Division"
     AxisUnitDescription="Grenadier-Regiment 1058 has been assigned the defence of a vital river crossing in the small hamlet of La Fiere."

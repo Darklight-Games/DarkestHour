@@ -10,6 +10,9 @@ class DHMapData_Carentan_Push extends DHMapData;
 defaultproperties
 {
     Size=SIZE_ExtraSmall
+    // Date (high confidence): 506th PIR at Carentan.
+    Year=1944
+    Month=6
     AxisUnitName="Fallschirmjäger-Regiment 6"
     AlliesUnitName="506th PIR, 101st Airborne "
     AxisUnitDescription="To: Colonel von der Heydte, CO, Fallschirmjäger-Regiment 6||From: HQ Army Group B||You are commanded to hold the town of Carentan.||This town and the causeway leading to the sea must be in our hands to support our critical counter-attack on the invasion beacheads. The remaining troops of Grenadier-Regiment 1058 are assigned to your command, PanzerGrenadiers have been ordered to move to your support but, using the troops you have, you must hold the town of Carentan, even to the last man.||Signed Erwin Rommel."

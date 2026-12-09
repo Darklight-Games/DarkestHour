@@ -10,6 +10,9 @@ class DHMapData_Targnon_Push extends DHMapData;
 defaultproperties
 {
     Size=SIZE_Medium
+    // Date (high confidence): Kampfgruppe Peiper at Targnon.
+    Year=1944
+    Month=12
     AxisUnitName="KG “Peiper” of 1.SS-Panzer-Division “LSSAH” & I./Fallschirmjäger-Regiment 9"
     AlliesUnitName="30th ID, 119th Regiment, 3rd Batallion supported by M10s from the 740th Tank Battalion"
     AxisUnitDescription="From: Kampfgruppe Peiper||To: HQ 1. SS Panzer-Divison Liebstandarte||“We have taken the town of Stoumont and now must take Targnon to continue our advance. Americans have set up defence in the town with M10 Tank Destroyers, they are no match for our Panthers.”"

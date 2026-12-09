@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Berlin; description dates April 1945.
+    Year=1945
+    Month=4
     AxisUnitName="Mixed defenders, consisting of SS, Hitler Youth, Wehrmacht and Volksturm, with limited panzers"
     AlliesUnitName="756 Rifle Regiment of the 150th Rifle Division, 3rd Shock Army"
     AxisUnitDescription="Eines der letzten heftigen Gefechte entwickelte sich um das Reichstagsgebäude, das von Wilhelm Mohnke mit SS-Männern bis zum 30. April gehalten wurde. Dann war auch dieser Kampf entschieden, als um 14:25 Uhr zwei Rotarmisten erstmals die sowjetische Flagge aus einem Fenster des deutschen Reichstags hissten. Um 22 Uhr desselben Tages wehte die rote Fahne auf der Kuppel des Gebäudes. Der sowjetische Soldat Michail Petrowitsch Minin (1922–2008) hat als erster Rotarmist die sowjetische Fahne auf den Reichstag gehisst. Das berühmte Photo von Jewgeni Ananjewitsch Chaldej entstand erst wenige Tage später. Über den Ruinen der Stadt wurde am 2. Mai 1945 um 6.55 Uhr früh (Moskauer Zeit) auf dem Brandenburger Tor neben der sowjetischen auch die weiß-rote polnische Flagge gehisst. Am 1. Mai kämpfte die Rote Armee noch gegen zahlreiche deutsche Widerstandsnester, und in den Morgenstunden des 2. Mai kapitulierte General Helmuth Weidling im Divisionsgefechtsstand General Tschuikows in einem Gebäude am Schulenburgring 2 in Berlin-Tempelhof. Bis 15 Uhr waren schließlich alle Kampfhandlungen eingestellt und die meisten der überlebenden rund 130.000 deutschen Soldaten gerieten in Kriegsgefangenschaft."

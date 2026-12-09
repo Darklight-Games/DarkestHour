@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Clash'
     AlliedNation=NATION_USSR
+    // Date (low confidence): Lemberg (Lvov): Lvov-Sandomierz offensive; no units named.
+    Year=1944
+    Month=7
     AxisUnitDescription=""
     AlliesUnitDescription=""
     AxisReinforcementInterval=3

@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_Britain
+    // Date (high confidence): 53rd Welsh Division: Operation Veritable.
+    Year=1945
+    Month=2
     AxisUnitName="84th Division (1062nd Grenadier Regiment)"
     AlliesUnitName="53rd (Welsh) Infantry Division Supported by Armor of the 9th Royal Tank Regiment"
     AxisUnitDescription="84th Division are tasked with holding key junctions in the Reichswald forest to stall the Allied advance to the Rhein River. Strong defensive positions have been prepared with excellent fields of fire, and some limited armor support has been allocated in the form of theSchwere Panzerjager Abteilung 655. Make use of the terrain advantage and delay the British advance as long as possible."

@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Operation Winter Storm.
+    Year=1942
+    Month=12
     AxisUnitName="Army Group Hoth of 6th Panzer Division"
     AlliesUnitName="Soviet Second Guards Army"
     AxisUnitDescription="This unit was formed under Colonel-General Hermann Hoth to spearhead the breakthough to the encircled Sixth Army."

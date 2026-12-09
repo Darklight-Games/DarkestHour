@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (high confidence): Level description: fifth day of Operation Cobra, 29 July.
+    Year=1944
+    Month=7
     AxisUnitName="Kampfgruppe Scholze / Panzer-Lehr-Division accompanied by some Fallschirmjägers"
     AlliesUnitName="Combat Command B, 3rd Armored Division accompanied by 18th Infantry Regiment and the 1st Infantry Division"
     AxisUnitDescription="For two days, no relief for our units. Between untimely allied bombardments and incessant waves of armoured vehicles, the morale starts to weaken. Today, a hard fight is coming. The scouts of the Fallschirmjägers have seen this morning at dawn a grouping of allied armored vehicles. They are located about 1 kilometer north-east of the olivette. Our objective is  to ambush them near the farm. We must block them at all costs!||"

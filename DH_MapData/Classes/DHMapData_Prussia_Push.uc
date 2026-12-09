@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Small
     AlliedNation=NATION_USSR
+    // Date (medium confidence): Confirmed by lead leveler as late 1944 to early 1945; January 1945 (East Prussian Offensive) is assumed.
+    Year=1945
+    Month=1
     AxisUnitName="17.SS-Panzergrenadier-Division “Götz von Berlichingen” "
     AlliesUnitName="3rd Infantry Division"
     AxisUnitDescription=""

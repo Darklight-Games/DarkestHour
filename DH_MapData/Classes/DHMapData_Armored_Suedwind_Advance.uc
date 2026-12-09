@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_USSR
+    // Date (medium confidence): Operation Südwind (map units differ from history).
+    Year=1945
+    Month=2
     AxisUnitName="Schwere SS-Panzer-Abteilung 101, 9. SS-Panzer-Division Hohenstaufen"
     AlliesUnitName="4th Guards Mechanized Corps"
     AxisReinforcementInterval=10

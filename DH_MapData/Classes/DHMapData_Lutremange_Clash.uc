@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Clash'
+    // Date (high confidence): Level description: December 1944 (fictional engagement).
+    Year=1944
+    Month=12
     AxisUnitName="1st SS and Mixed Forces"
     AlliesUnitName="4th AD, 35th ID"
     AxisUnitDescription="Starting off as Hitler's perosonal guard, the 1st SS Panzer grew to be a full fledged Panzer division.  Supporting the 1st SS are mixed forces of various Axis divisions."

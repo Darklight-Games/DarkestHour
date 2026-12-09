@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Kursk north: XLVII Panzer Corps at Olkhovatka.
+    Year=1943
+    Month=7
     AxisUnitName="XLVII. Panzerkorps"
     AlliesUnitName="17th Guards Rifle Corps"
     AxisUnitDescription=""

@@ -10,6 +10,9 @@ class DHMapData_Vierville_Push extends DHMapData;
 defaultproperties
 {
     Size=SIZE_Small
+    // Date (high confidence): Description dates 6 June 1944.
+    Year=1944
+    Month=6
     AxisUnitName="6th Fallschirmjäger Artillery Regiment"
     AlliesUnitName="101st AB, 506th PIR"
     AxisUnitDescription="The 6th Fallschirmjäger Artillery Regiment was part of the German Luftwaffe.  Assigned with the task of defending the area from allied air attack.  On the morning of June 6th, 1944 they witnessed the Allied air armada and used their flak guns to do what they could.  As the screaming eagles landed their struggle really began."

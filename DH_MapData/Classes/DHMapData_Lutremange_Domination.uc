@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Domination'
+    // Date (high confidence): Level description: December 1944 (fictional engagement).
+    Year=1944
+    Month=12
     AxisUnitName="1st SS Panzer"
     AlliesUnitName="4th AD, 35th ID"
     AxisUnitDescription="1st SS Panzer approach the area from the Northeast. Blitz the Northeast Village and setup a small defense. Utilize the additional armor you are granted for controlling objectives. Make use of the heavier armor and mortars. The deployment area can be serviced to quickly get to areas you control. The enemy will be constantly moving so ambushing and counter-attacking tactics should prevail."

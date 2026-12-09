@@ -10,6 +10,9 @@ class DHMapData_Armored_Freyneux_Advance extends DHMapData;
 defaultproperties
 {
     GameTypeClass=Class'DHGameType_Armored_Advance'
+    // Date (high confidence): 2nd SS Panzer vs 3rd Armored near Manhay/Freyneux.
+    Year=1944
+    Month=12
     AxisUnitName="2nd SS Panzer Division"
     AlliesUnitName="3rd Armored Division"
     AxisUnitDescription="“We will commence the attack with our platoon of Panthers leading the way. Take as many of the distant objectives as possible while we still have our greatest strength. The Americans will attempt to offset their weakness in tanks by using tank killer teams in the villages .||Our Panzergrenadiers are ordered to clear these villages in front of the Panzers. Enter them with extreme caution---expect a ”Bazooka“ man to be there unless our men have control!"

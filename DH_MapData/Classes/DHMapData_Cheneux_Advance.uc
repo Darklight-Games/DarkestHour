@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (high confidence): Description dates December 20.
+    Year=1944
+    Month=12
     AxisUnitName="SS-Panzergrenadier-Regiment 2, 1. SS-Panzerdivision LSSAH and Luftwaffe leichte Flak-Sturm-Abteilung 84"
     AlliesUnitName="1st Battalion, 504th PIR, 82nd Airborne Division"
     AxisUnitDescription="December 20-21, 1944. While the bulk of KG Peiper is fighting in Stoumont, our regiment has been tasked with holding our only Bridgehead across the Amblève river. Maintaining control of Cheneux and its bridge is vital if we're to resume our advance once supply lines are restored, and no doubt the Americans will attempt to take it from us. We've received a Flak Battalion and some mixed armor as support."

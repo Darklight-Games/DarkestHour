@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (high confidence): Level description: June 26th, 1944.
+    Year=1944
+    Month=6
     AxisUnitName="Kampfgruppe Rohrbach, 709. Infanterie-Division"
     AlliesUnitName="3rd Battalion, 22nd Infantry Regiment, 4th ID"
     AxisUnitDescription=""

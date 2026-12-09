@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Clash'
     AlliedNation=NATION_USSR
+    // Date (high confidence): RO Hist and Tac Guide: Barashka, Hungary, 25 January 1945.
+    Year=1945
+    Month=1
     AxisUnitName="5.SS.Panzer Division 'Wiking'"
     AlliesUnitName="135th Tank Brigade of 23rd Tank Corps"
     AxisUnitDescription="The 5.SS.Panzer Regiment, with support from some panzergrenadiers of the 'Westland' Regiment. These are battle-hardened troops, mostly volunteers, sent to relieve the Hungarian capital of Budapest and halt the Soviet offensive.||Objectives:||Start by taking the South Bank of the river and then the two river crossings. Be careful that the Soviets do not cross the river and get behind you. With the crossings taken, push on and take the North Bank. You have Tigers in support, as well as artillery."

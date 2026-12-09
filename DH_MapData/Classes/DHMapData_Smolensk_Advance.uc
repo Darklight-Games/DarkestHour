@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Small
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Level description: Smolensk offensive from 7 August 1943 (lead leveler confirmed summer 1943).
+    Year=1943
+    Month=8
     AxisUnitDescription="The Axis forces were trying to hold on to the Smolensk region near Moscow at all costs. They had 40% of their units tied at Smolensk at the cost of possibly loosing southern regions to the Soviets. Now it's time to attack and recapture Smolensk!"
     AlliesUnitDescription="Even though the Axis are suffering heavy casualties, they are preparing for an assault to capture the villages and our main point of defence which is the ridge. Repel the Axis counterattack at all costs!"
     AxisReinforcementInterval=7

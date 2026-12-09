@@ -10,6 +10,9 @@ class DHMapData_Armored_Raid_to_Bastogne_Advance extends DHMapData;
 defaultproperties
 {
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (high confidence): 4th Armored relief of Bastogne.
+    Year=1944
+    Month=12
     AxisUnitName="Panzer-Lehr-Division & 26.Volksgrenadier-Division"
     AlliesUnitName="4th Armored Division, CCR (37th Tank Battalion & 53d Armored Infantry Battalion)"
     AxisUnitDescription="Halt enemy forces trying to break through to relieve their trapped paratroopers in the town of Bastogne.||Set up blocking positions in front of and inside the villages of Clochimont and Assenois. If we are pushed further back then launch counter attacks from the nearby chateaux - and at all costs hold the high ground where the road crosses a ridge. The enemy must not break through here!||They have mechanised forces with infantry and artillery support. But our panzers and tactics are superior and we hold strong defensive positions. We will prevail!"

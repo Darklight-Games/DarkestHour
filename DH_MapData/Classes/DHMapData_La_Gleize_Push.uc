@@ -10,6 +10,9 @@ class DHMapData_La_Gleize_Push extends DHMapData;
 defaultproperties
 {
     Size=SIZE_Medium
+    // Date (high confidence): Description dates 18 December 1944.
+    Year=1944
+    Month=12
     AxisUnitName="Kamfgruppe “Peiper” of 1.SS-Panzer-Division “LSSAH” & I./Fallschirmjäger-Regiment 9"
     AlliesUnitName="30th ID, 119th regiment, 3rd batallion, Major Mc Cown"
     AxisUnitDescription="December 18th, 1944.  After we succesfully took the nearby town of Stavelot this morning, we intended to cross the bridges at Trois ponts, but the Americans blew them up as we arrived.  Now we are forced to take La Gleize in order to continue our march toward the Meuse.  The enemy is reported to be low on equipment.  You're expected to take this village without delay.  Fürs Vaterland!  "

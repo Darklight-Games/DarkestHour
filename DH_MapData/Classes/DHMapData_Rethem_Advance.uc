@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_Britain
+    // Date (high confidence): 53rd Welsh Division at Rethem.
+    Year=1945
+    Month=4
     AxisUnitName="2nd Kriegsmarine Division and SS"
     AlliesUnitName="53rd Welsh Division"
     AxisUnitDescription="Brtish units have been spotted advancing towards our sector. We've gathered all the forces in the area we can muster into an adhoc Kampfgruppe to defend the village. We will have some very limited armor available, so make the Panzers count."

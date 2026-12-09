@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (confirmed confidence): Confirmed by lead leveler: shortly after D-Day.
+    Year=1944
+    Month=6
     AxisUnitDescription=""
     AlliesUnitDescription=""
     AxisReinforcementInterval=20

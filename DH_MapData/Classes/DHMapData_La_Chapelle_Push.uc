@@ -10,6 +10,9 @@ class DHMapData_La_Chapelle_Push extends DHMapData;
 defaultproperties
 {
     Size=SIZE_Medium
+    // Date (medium confidence): Level description: weeks after D-Day, height of summer.
+    Year=1944
+    Month=6
     AxisUnitName="Static Defense"
     AlliesUnitName="US 2nd Rangers"
     AxisUnitDescription="“American probes have been taking place in this sector since yesterday. Reconaissance reports enemy infantry forces enjoy tank support so, we can expect an energetic attack.|| However, La Chapelle lends itself to defense well. We have a platoon of anti-tank guns and some Panzer support. The rollbahn here must remain in our hands.Conduct the most determined defense. Strip the Ami's of their tank support and don't allow your squads to be outflanked. Hold each line of defense as long as possible but, if you must, fall back in good order”"

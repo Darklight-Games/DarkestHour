@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_Britain
+    // Date (high confidence): Level description: August 1st 1944, Operation Bluecoat.
+    Year=1944
+    Month=8
     AxisUnitName="21. Panzer-Division, Panzergrenadier-Regiment 192 supported by schwere Panzer-Abteilung 503"
     AlliesUnitName="Guards Armoured Division & 44th Infantry Brigade,15th (Scottish) Infantry Division"
     AxisUnitDescription="You are point of a retreat column of mobile units attached to Gen. Heinrich Eberbach's Panzergruppe 'West'. Major Rausch, CO of Panzergrenadier-Regiment 192 has ordered you to secure the important road junction of Bremoy, and adjacent Hill 309, from which our retreating columns could be observed and, if possible to deny further enemy's advance.||You have entered Bremoy unopposed. No air attacks on the way, they must be taking a rest after the previous battle. The local population is sullen now that they see you how you are digging in. You have ordered them to evacuate towards your main column. No need for them going on to alert the enemies scouts. So far no sight of any allied troops, but that can change any second."

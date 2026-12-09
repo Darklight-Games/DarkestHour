@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (high confidence): 175th Infantry at La Cambe after D-Day.
+    Year=1944
+    Month=6
     AxisUnitName="Grenadier-Regiment 914, 352. Infanterie-Division and III/Artillerie-Regiment 1716, 716. Infanterie-Division"
     AlliesUnitName="175th Infantry Regiment, 29th Infantry Division supported by the 747th Tank Battalion"
     AxisUnitDescription="If we can block the RN 13 highway we deny the enemy the best lateral communications route north of the Aure river valley.  If you can defeat the enemy forces here then a counter-attack towards Isigny could cut the link between the two American landings."

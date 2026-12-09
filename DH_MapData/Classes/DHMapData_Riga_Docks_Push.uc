@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_ExtraSmall
     AlliedNation=NATION_USSR
+    // Date (high confidence): Level description: October 10 to 29, 1944.
+    Year=1944
+    Month=10
     AxisUnitName="329. Infantry Division"
     AlliesUnitName=" 22nd Guards Rifle Corps"
     AxisUnitDescription="During the Soviet occupation of Riga, the last remaining German forces, members of the 329. Infantery Division and parts of the parts of the newly formed XXXVIII. Armygroup “Grasser” need to make their way through to the harbour and secure the docks in order to have an organized retreat."

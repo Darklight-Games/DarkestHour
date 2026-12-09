@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     AlliedNation=NATION_USSR
+    // Date (high confidence): Level description: Winter 1941, Soviet winter offensive.
+    Year=1941
+    Month=12
     AxisUnitName="Wehrmacht"
     AlliesUnitName="Red Army"
     AxisUnitDescription="Winter 1941. You are attached to a regimental HQ that supposedly is behind the front lines. Soon however you discover that the Russians have begun a winter offensive and you must scramble to defend the area and prevent being overrun."

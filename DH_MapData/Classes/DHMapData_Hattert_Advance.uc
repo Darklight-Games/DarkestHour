@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (confirmed confidence): Confirmed by lead leveler.
+    Year=1944
+    Month=10
     AxisUnitName="Panzer-Brigade 107, supported by Luftwaffen-Festungs-Bataillon X"
     AlliesUnitName="Task Force Wemple, Combat Command R, 7th Armored Division"
     AxisUnitDescription="Battered and weary following the hard fighting during Operation Market Garden, Panzer-Brigade 107 is pulled back to defend the Venray - Overloon sector. While depleted, the brigade is still well-equipped and has prepared strong defensive positions, supported by Flak guns of Luftwaffen-Festungs-Bataillon X, in the vicinity of Hattert Kasteel."

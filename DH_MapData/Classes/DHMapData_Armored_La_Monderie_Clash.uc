@@ -10,6 +10,9 @@ class DHMapData_Armored_La_Monderie_Clash extends DHMapData;
 defaultproperties
 {
     GameTypeClass=Class'DHGameType_Clash'
+    // Date (high confidence): Level description: September 1944, Patton's Third Army in Lorraine.
+    Year=1944
+    Month=9
     AxisUnitDescription="Elements of the newly formed Panzer Brigade 113 "
     AlliesUnitDescription="Elements of Combat Command A (CCA) of the 4th Armored Division"
     AlliesReinforcementInterval=20

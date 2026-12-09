@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_Canada
+    // Date (high confidence): Royal Winnipeg Rifles at Carpiquet: Operation Windsor.
+    Year=1944
+    Month=7
     AxisUnitName="I. Battalion, SS-Panzergrenadier Regiment 26 supported by Flakabteilung 12 and tanks of the Panzerregiment 12"
     AlliesUnitName="Royal Winnipeg Rifles supported by tanks of the Canadian 10th Armoured Regiment (The Fort Garry Horse)"
     AxisUnitDescription="Your task is to hold the Carpiquet Airfield at all costs. A company of Panthers is being held in reserve should the enemy begin to break through. Some fire support is available and though we are lacking in AT weaponry, heavy Flak guns are at your disposal should you wish to employ them."

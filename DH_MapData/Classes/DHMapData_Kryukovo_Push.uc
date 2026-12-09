@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Small
     AlliedNation=NATION_USSR
+    // Date (high confidence): Description dates early December 1941.
+    Year=1941
+    Month=12
     AxisUnitName="113th Schützen Regiment of 1st Panzer Division"
     AlliesUnitName="112th Tank Regiment Shock Troops"
     AxisUnitDescription="6th December 1941, just 4 days after the capturing of Kryukovo just 40km from Moscow. The Soviets are continously harassing our advance. Yesterday, they've crushed our bridgehead near Kryukovo and are advancing steadily. Not one step back! Stand and  hold your ground until reinforcements arrive!"

@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_Canada
+    // Date (high confidence): 1st Canadian Parachute Battalion; description dates 6 June.
+    Year=1944
+    Month=6
     AxisUnitName="711th Infanry Division, 15th Army"
     AlliesUnitName="1st Canadian Parachute Battalion, ‘C’ Company"
     AxisUnitDescription="0600 6 June 1944, Varaville, There are reports from units in and around Varaville of suspected enemy actions, including unconfirmed reports of enemy paratroopers. The bridge over the Divette river at Varaville is a key objective and most not be allowed to fall into enemy hands. A composite force from 711th Division has been tasked to investigate and secure the approaches to the bridge. We are not sure of the makeup of enemy forces, it may be resistance fighters for all we know."

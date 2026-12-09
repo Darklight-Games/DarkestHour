@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_USSR
+    // Date (high confidence): 14th Panzer and 389th ID storm the tractor factory.
+    Year=1942
+    Month=10
     AxisUnitName="14th Panzer and 389th Infantry Divisions"
     AlliesUnitName="37th Guards Infantry Division and Factory Militia"
     AxisUnitDescription="German 6th Army, Army Group South: The great offensive to capture the industrial northern section of Stalingrad begins. Bloody hand to hand combat, dense artillery barrages, and diving bombers churn the earth, concrete, steel, and men into powder. The last great German offensive to reach the Volga and the end of the epic struggle begins as German combined arms forces push into the Tractor Factory district, with their first objective, the seizure and control of the ''Administration Building''."

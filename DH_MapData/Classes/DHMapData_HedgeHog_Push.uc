@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Small
     AlliedNation=NATION_USSR
+    // Date (high confidence): RO Hist and Tac Guide: Hedgehog, Ukraine, 28 June 1944.
+    Year=1944
+    Month=6
     AxisUnitName="Kampfgruppe 18"
     AlliesUnitName="8 Guards Mechanised Brigade"
     AxisUnitDescription="Another German Kampfgruppe, based on units from the 18th PanzerGrenadier Division, retreating in the face of massive Soviet assaults as Army Group Centre is destroyed around them.||Objectives:||You have 3 sets of buildings to defend and you must retain control of at least one of them until the end. If the Soviets should take one you will need to try and retake it or the Soviets will inevitably win. Remember that you have artillery support and can use it as a 'curtain' to hold the Soviet attacks back."

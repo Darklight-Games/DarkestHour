@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     AlliedNation=NATION_Britain
+    // Date (high confidence): Level description: June 25th 1944 (fictional scenario).
+    Year=1944
+    Month=6
     AxisUnitName="1/948 Regiment 275 Grenadier Division"
     AlliesUnitName="9th Battalion, Parachute Regiment/ Royal Scots Greys"
     AxisUnitDescription="From: HQ 275th Infanterie Division||To: 1. Abteilung, 984 Grenadiere Regiment||British Paratroopers have executed landings all around your position at Raids. Be prepared for them to link up with medium armored forces reported moving into your sector.||Raids is a critical element of our supply lines needed to opppose the invasion landings. You must destroy the enemy forces and retain control of Raids.||A detachment of assault guns is moving now to your support. Hold your positions!"

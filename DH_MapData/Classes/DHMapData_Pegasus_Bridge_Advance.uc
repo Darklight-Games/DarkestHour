@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_Britain
+    // Date (high confidence): Pegasus Bridge: D-Day.
+    Year=1944
+    Month=6
     AxisUnitName="736. Grenadierregiment, 716. Infanterie-Division"
     AlliesUnitName=" 'D' Company, 2nd (Airborne) Battalion, Oxfordshire and Buckinghamshire Light Infantry, 6th Airlanding Brigade, 6th Airborne Division"
     AxisUnitDescription="Our objective is to hold the Caen canal bridge at all costs. The invasion is imminenent and this bridge is one of the most critical points in Normandy! If the Allies are allowed to capture it, then they will have a clear path to breakout from the beaches. Furthermore, our forces being held in reserve inland will have no route for a counter attack."

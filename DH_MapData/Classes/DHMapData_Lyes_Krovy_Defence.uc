@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Small
     GameTypeClass=Class'DHGameType_Defence'
     AlliedNation=NATION_USSR
+    // Date (confirmed confidence): Confirmed by lead leveler.
+    Year=1944
+    Month=7
     AxisUnitName="209 SicherungsAbteilung"
     AlliesUnitName="Divisional Scout Company, 24 Rifle Division"
     AxisUnitDescription="209 SicherungsAbteilung was a rear-area security unit, comfortably dug deep into a Soviet hillside, with the mission to protect the Rollbahn in front of the position and to maintain communications along the road. However, they must suddenly become front-line fighters, as the Soviet offensive roars straight at them.||Objectives:||There are 5 Objectives to hold through the trench system. The Soviets will start by hitting the left flank or the centre of the position. If you can move quickly enough you stand a chance of keeping the Soviets completely out of the trenches. Once they break in, it will become bitter close-quarters fighting. Keep an eye on the final Objectives and be prepared to move fast to protect them."

@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Clash'
     AlliedNation=NATION_USSR
+    // Date (high confidence): RO Hist and Tac Guide: Ogledow, Poland, 12 August 1944.
+    Year=1944
+    Month=8
     AxisUnitName="18th Panzer Division"
     AlliesUnitName="RKKA 7th Mechanised Corps"
     AxisUnitDescription="Elements of the 18th Panzer Division, 47th Panzer Corps, 2nd Panzer Group"

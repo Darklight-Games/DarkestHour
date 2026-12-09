@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Armored_Advance'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Operation Iskra: 2nd Shock Army vs 18th Army.
+    Year=1943
+    Month=1
     AxisUnitName="18th Army"
     AlliesUnitName="2nd Shock Army"
     AxisUnitDescription="Your orders are to hold the positions you have occupied around Leningrad. The Russians are trying to break through to the city and lift the seige. Do not let them! While Ivan has the numbers, we have have heavy tanks, so use them well."

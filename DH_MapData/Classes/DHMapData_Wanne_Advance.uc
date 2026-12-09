@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (high confidence): Description dates 16 December 1944.
+    Year=1944
+    Month=12
     AxisUnitName="1. SS-Panzer-Division “Leibstandarte SS Adolf Hitler”"
     AlliesUnitName="505th Infantry Regiment"
     AxisUnitDescription="1. SS-Panzer-Division “Leibstandarte SS Adolf Hitler” (LSSAH) began as Adolf Hitler's personal bodyguard. It eventually grew into an elite division-sized unit during World War II and became part of the Waffen-SS. It participated in many different battles during the war."

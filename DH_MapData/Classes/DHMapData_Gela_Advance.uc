@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
     AxisNation=NATION_Italy
+    // Date (high confidence): Description dates 10 July 1943.
+    Year=1943
+    Month=7
     AxisUnitName="18ª Brigata Costiera, 429ª Battaglione Costiero and 4ª Divisione di fanteria “Livorno”"
     AlliesUnitName="1st Infantry Division “Big Red One”"
     AxisUnitDescription="The green but well equipped Livorno division, originally intended to see action in North Africa, was diverted to Sicily in preparation for an anticipated Allied invasion following the collapse of Italian and German forces in Tunisia. Together with the poorly equipped but determined 18ª Brigata Costiera and 429ª Battaglione Costiero, they are tasked with defending against any possible landings at Gela. As the attack began on July 10th, 1943, Livorno was thrust into action in an attempt to throw the Allies back into the sea."

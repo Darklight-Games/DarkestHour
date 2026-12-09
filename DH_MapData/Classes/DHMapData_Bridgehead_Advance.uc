@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_Canada
+    // Date (high confidence): Level description: February 1945, North Rhine River (fictional, loosely Operation Plunder).
+    Year=1945
+    Month=2
     AxisUnitName="Fallschirmjäger and Panzer Division"
     AlliesUnitName="British and Canadian Forces"
     AxisUnitDescription="Fallschirmjäger and Panzer forces must repel the Allied assault. Hold the bridges long enough to be rigged and demolished. Use the choke points to your advantage. Panzers stick together, separating will result in getting flanked."

@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Third Battle of Kharkov; description dates 15 March.
+    Year=1943
+    Month=3
     AxisUnitName="2. SS-Panzer-Grenadier-Division "
     AlliesUnitName="3rd Tank Army by Rybalko P.S."
     AxisUnitDescription="Die dritte Schlacht um Charkow fand während des Kriegs gegen die Sowjetunion 1941–1945 im Februar und März 1943 statt und endete mit der Eroberung der Stadt durch die deutsche Wehrmacht. Nach der Niederlage in der Schlacht von Stalingrad drohte der gesamten deutschen Ostfront der Zusammenbruch, sowjetische Truppen konnten zunächst sogar Charkow befreien. Generalfeldmarschall Erich von Manstein gelang es jedoch, mit einem strategischen Manöver, das oft mit einer Rochade verglichen wird, die Südflanke zu stabilisieren und die Stadt Charkow erneut zu erobern."

@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Cholm pocket; description dates January 1942.
+    Year=1942
+    Month=1
     AxisUnitName="218th Infantry Division"
     AlliesUnitName="391st Rifle Division"
     AxisUnitDescription="By 28 January 1942, the Soviets had closed the ring around Kholm and drove additional forces from the 218th Division under the divisional commander, Generalmajor Ukermann, back down the road to Loknya, where the remainder of the division was still arriving. Hitler designated Kholm as a 'Festung' (fortress), which meant the garrison of Kholm would have to hold out until relieved. The remainder of the 218th Infantry division, joined by a battle group from 8th Panzer Division became the main components of the relief force, known as Groupe Uckermann, which attempted to fight their way back towards Kholm. Meanwhile, the only means of supply, of reinforcements and of replacements for the Kholm garrison was by air transport. After the success of the relief effort, the 218 took over the defense of the German line at Kholm and remained there for the next 18 months."

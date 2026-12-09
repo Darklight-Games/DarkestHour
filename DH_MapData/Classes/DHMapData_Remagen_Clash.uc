@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Small
     GameTypeClass=Class'DHGameType_Clash'
+    // Date (high confidence): Remagen bridge.
+    Year=1945
+    Month=3
     AxisUnitName="Kampfgruppe Bratge"
     AlliesUnitName="27th Armored Infantry Battalion, 9th Armored Division"
     AxisUnitDescription=""

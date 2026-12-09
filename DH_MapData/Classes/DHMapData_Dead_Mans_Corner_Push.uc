@@ -10,6 +10,9 @@ class DHMapData_Dead_Mans_Corner_Push extends DHMapData;
 defaultproperties
 {
     Size=SIZE_ExtraSmall
+    // Date (medium confidence): Dead Man's Corner near Carentan; no units named.
+    Year=1944
+    Month=6
     AxisUnitDescription=""
     AlliesUnitDescription=""
     AxisReinforcementInterval=15

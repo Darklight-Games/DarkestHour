@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Small
     AlliedNation=NATION_USSR
+    // Date (high confidence): Level description: July 9th 1941.
+    Year=1941
+    Month=7
     AxisUnitName="62. Infanterie-Division, Heeresgruppe Süd"
     AlliesUnitName="12th Army"
     AxisUnitDescription="Part of Army Group South tasked with encircling Kiev after breaking through the Stalin Line. "

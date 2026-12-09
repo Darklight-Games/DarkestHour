@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Small
     AlliedNation=NATION_USSR
+    // Date (high confidence): Level description: Operation Nordlicht, Nevsky Prospect, January 1942 (fictional).
+    Year=1942
+    Month=1
     AxisUnitName="170th Infantry Division, Eleventh Army"
     AlliesUnitName="The people of Leningrad"
     AxisUnitDescription="For months your unit has been entrenched in vicious street fighting within the city of Leningrad. It seems that for every building captured another is overrun. Hitler has ordered the city to be taken, so that is what must be done. ||Objectives:||All 4 objecives must be taken along the Nevsky Prospect. Infantry and tanks will have to work in close unison to claw their way through the frozen barricades against stiff resistance. The enemy has nowhere to turn, this is why he fights so savagely. He will not surrender!"

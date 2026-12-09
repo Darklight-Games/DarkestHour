@@ -10,6 +10,9 @@ class DHMapData_Armored_Wacht_am_Rhein_Advance extends DHMapData;
 defaultproperties
 {
     GameTypeClass=Class'DHGameType_Armored_Advance'
+    // Date (high confidence): LSSAH vs 7th Armored: Ardennes.
+    Year=1944
+    Month=12
     AxisUnitName="1st SS Panzer Division Leibstandarte"
     AlliesUnitName="7th US Armored Division"
     AxisUnitDescription="From: HQ 6.Panzer-Armee||To: 1st SS Panzer Division Leibstandarte||Form Kampfgruppe of sufficient strength to seize control of the entire Bois de Bellevaux area.||Attack through US defenses and cut their supply route to the north. This will isolate US forces in the area and large supplies of petrol will fall into our hands.||Intelligence indicates powerful tank and anti-tank forces of Regimental size currently hold unfortified positions throughout the area. Expect heavy enemy artillery support (15,5cm fire reported).||Elements of a Heavy Tank Battalion will be released to you. Take advantage of the open terrain and move forward with all possible speed.||Time is short."

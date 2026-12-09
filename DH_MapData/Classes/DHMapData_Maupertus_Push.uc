@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Small
     AlliedNation=NATION_Britain
+    // Date (confirmed confidence): Confirmed by lead leveler: fictional version of the Maupertus_Advance location, same date.
+    Year=1944
+    Month=6
     AxisUnitName="3. Fallschirmjäger-Division"
     AlliesUnitName="6th Airborne Division, Ox and Bucks Regiment, 2nd Battalion"
     AxisUnitDescription="Achtung! Enemy infantry to the West, wake up now and repel them! Man the trenches and hold the village of Maupertus at all costs. "

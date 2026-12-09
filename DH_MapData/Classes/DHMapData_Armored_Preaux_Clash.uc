@@ -10,6 +10,9 @@ class DHMapData_Armored_Preaux_Clash extends DHMapData;
 defaultproperties
 {
     GameTypeClass=Class'DHGameType_Domination'
+    // Date (low confidence): Winter US map; no other evidence.
+    Year=1944
+    Month=12
     AlliesUnitName="USA"
     AxisUnitDescription=""
     AlliesUnitDescription=""

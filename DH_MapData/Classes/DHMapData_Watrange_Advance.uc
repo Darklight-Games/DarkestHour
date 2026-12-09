@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (medium confidence): Level description: 3rd Army racing to relieve the 101st at Bastogne.
+    Year=1944
+    Month=12
     AxisUnitName="1. SS-PzDiv LSSAH"
     AlliesUnitName="4th AD, 35th ID"
     AxisUnitDescription="The 1st SS Panzer Divsion approaches the area from the Northeast. Blitz the Northeast Village and setup a small defense. Utilize the additional armor you are granted for controlling objectives. Make use of the heavier armor and mortars. The deployment area can be serviced to quickly get to areas you control. The enemy will be constantly moving so ambushing and counter-attacking tactics should prevail."

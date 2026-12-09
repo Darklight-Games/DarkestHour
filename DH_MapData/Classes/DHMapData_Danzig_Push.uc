@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Small
     AlliedNation=NATION_USSR
+    // Date (high confidence): Level description: Danzig, 28th March 1945.
+    Year=1945
+    Month=3
     AxisUnitName="Kampfgruppe Weiss"
     AlliesUnitName="313 Rifle Division"
     AxisUnitDescription="Kampfruppe Weiss, like so many others at this stage of the war, was a force pulled together out of the remnants of many different infantry units. These men have survived this far and are trying to hold the Soviets off one more time.||Objectives:||The first task is to try and hold the Soviets back at the canal and prevent them seizing the Bridgehead Objectives. Make this last as long as possible! Once they have crossed, you will be forced to fight hard for the Command Centre and finally for the Langermarkt."

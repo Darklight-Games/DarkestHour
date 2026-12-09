@@ -10,6 +10,9 @@ class DHMapData_Hill_108_Push extends DHMapData;
 defaultproperties
 {
     Size=SIZE_Medium
+    // Date (high confidence): Level description: 17th June 1944.
+    Year=1944
+    Month=6
     AxisUnitName="352 Infanterie Division"
     AlliesUnitName="29th Infantry Division"
     AxisUnitDescription="From: 1. Kompanie, Fusilier Battalion||To: HQ 352nd Infantrie Division||Battalion strength units of US 29th Infantry Division continue to advance through our sector.||There are confirmed sightings of units moving in the direction of Position Gletscher. No enemy armor was observed. They are currently less than 1 Km distant.||Contact imminent."

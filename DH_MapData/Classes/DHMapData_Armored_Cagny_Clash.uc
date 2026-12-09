@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Clash'
     AlliedNation=NATION_Britain
+    // Date (high confidence): Level description: VIII Corps armoured advance through Cagny (Operation Goodwood).
+    Year=1944
+    Month=7
     AxisUnitDescription="Kampfgruppe von Luck"
     AlliesUnitDescription="11th Armoured Division"
     AxisReinforcementInterval=10

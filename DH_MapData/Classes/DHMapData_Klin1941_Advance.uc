@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Level description: November 1941, Operation Typhoon.
+    Year=1941
+    Month=11
     AxisUnitName="7th Panzer Division of the 56th Motorized Corps, 3rd Panzer Army"
     AlliesUnitName="127th Tank Brigade & 214th Rifle Division of the 16th Army"
     AxisUnitDescription="Operation 'Typhoon' is in progress as 3rd Panzer Army is struggling forward, pressing into the outer defense ring which separates it from the ultimate goal, the capital of the collapsing Bolshevik empire -- Moscow. Here, near the Klin-Moscow Highway, German forces are attempting to breach the newly-constructed defences, sever the communications between Moscow to the southeast and Klin to the north.||Soldaten! Moscow -- is Victory! Moscow -- is the End of War! Moscow -- is Everything!||Vorwärts! With Führer we will win! Heil Hitler!"

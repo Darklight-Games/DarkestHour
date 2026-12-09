@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AxisNation=NATION_Italy
+    // Date (high confidence): Sicily landings.
+    Year=1943
+    Month=7
     AxisUnitName="4ª Divisione di fanteria “Livorno”"
     AlliesUnitName="1st Infantry Division “The Big Red One”, 2nd Battalion, 18th Infantry"
     AxisUnitDescription="The Italian 4th Infantry Division “Livorno” was positioned near Niscemi and supported by the Italian Mobile Group “E” at Ponte Olivo to respond when invasion points became known."

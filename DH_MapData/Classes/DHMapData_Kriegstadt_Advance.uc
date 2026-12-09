@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_USSR
+    // Date (confirmed confidence): Confirmed by lead leveler: Berlin, around the Moltke Bridge.
+    Year=1945
+    Month=4
     AxisUnitName="11.SS Division, XVIII Panzergrenadier Div. and Volkssturm elements"
     AlliesUnitName="12th Army, RKKA"
     AxisUnitDescription="Defend Kriegstadt"

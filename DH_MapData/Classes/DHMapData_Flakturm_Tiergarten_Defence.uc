@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Defence'
     AlliedNation=NATION_Poland
+    // Date (medium confidence): Polish 1st Division at the Tiergarten (1 to 2 May 1945).
+    Year=1945
+    Month=5
     AxisUnitName="A mixed group of defenders consisting of Fallschirmjäger, Volkssturm, Flak Units and remnants of the Panzer-Division Müncheberg."
     AlliesUnitName="2nd Infantry Regiment from 1st Tadeusz Kosciuszko Infantry Division supported by Soviet armored elements."
     AxisUnitDescription="Combination of various Axis units struggling to repel Soviet offensive on Berlin are tasked with holding their ground till the last man to buy time for as many civilians as possible trying to escape the besieged city."

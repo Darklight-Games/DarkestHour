@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (high confidence): 82nd Airborne at La Fière.
+    Year=1944
+    Month=6
     AxisUnitName="Grenadier-Regiment 1057 and Panzer-Ersatz-Abteilung 100"
     AlliesUnitName="Composite of 505th, 507th and 508th PIR, 82nd Airborne"
     AxisUnitDescription=""

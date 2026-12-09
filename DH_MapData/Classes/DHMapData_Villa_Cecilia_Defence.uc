@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Small
     GameTypeClass=Class'DHGameType_Defence'
     AxisNation=NATION_Italy
+    // Date (high confidence): Sicily landings.
+    Year=1943
+    Month=7
     AxisUnitName="4ª Divisione di fanteria “Livorno”"
     AlliesUnitName="US 82nd Airborne Division"
     AxisUnitDescription="Axis"

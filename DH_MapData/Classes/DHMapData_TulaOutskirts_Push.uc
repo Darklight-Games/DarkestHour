@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Small
     AlliedNation=NATION_USSR
+    // Date (medium confidence): Map has snow (lead leveler), so the second German attack on Tula (18 November to 5 December 1941) is assumed; the level description only gives the first arrival on 26 October.
+    Year=1941
+    Month=11
     AxisUnitName="550. Sicherungsabteilung"
     AlliesUnitName="Red Army"
     AxisUnitDescription="Elements of the 3rd and 4th Army.  The Weather and fuel supplies have prevented  armour reaching the front and an all out infantry attack must be staged to capture the railway line and thus completely encircling the town of Tula. |Objectives| Crossing an exposed valley the axis must secure 3 dug in bunkers which will allow reinforcements to  move up.  After this its a  hard fight through the woods clearing the way  ending with the capture of the local HQ."

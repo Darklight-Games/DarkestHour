@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Small
     AlliedNation=NATION_Canada
+    // Date (high confidence): Juno Beach: D-Day.
+    Year=1944
+    Month=6
     AxisUnitName="716. Infanterie-Division"
     AlliesUnitName="Canadian Royal New Brunswick Regiment"
     AxisUnitDescription="From: HQ 716th Division||To: All Troops of the Atlantic Wall||The day has come! Large enemy forces are attempting to land on our fortified territories.|We will defend these beaches to the extreme limit! Man, Machine, and Fortification will become a single unit; a single weapon in the defense of the Reich.|Some consider this Division to be a second-line unit. Yet now, the front line of battle has come to us. We will fight this battle in such a way as to make all of the Fatherland proud of us. Comrades, This I Know!"

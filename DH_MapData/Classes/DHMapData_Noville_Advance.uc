@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (high confidence): Team Desobry at Noville.
+    Year=1944
+    Month=12
     AxisUnitName="2. Panzerdivision"
     AlliesUnitName="Team Desobry, 10th Armored Division, Supported by Several TD Battalions and Paratroopers of 1st Battalion, 506th PIR, 101st Airborne"
     AxisUnitDescription="Forward reconnaissance units have encountered American resistance at Noville. Due to the significant fire received from the village, we believe it to be held by a large enemy force. We must remove this obstacle immediately and continue on the road towards our objective at the Meuse River. "

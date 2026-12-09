@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Small
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_USSR
+    // Date (medium confidence): Confirmed by lead leveler as Poland, 1944; July (Soviet advance into Poland) is assumed.
+    Year=1944
+    Month=7
     AxisReinforcementInterval=18
     AlliesReinforcementInterval=20
     RoundDuration=0

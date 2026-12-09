@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Armored_Advance'
     AlliedNation=NATION_Canada
+    // Date (high confidence): Operation Tractable.
+    Year=1944
+    Month=8
     AxisUnitName="89. Infanterie-Division and 116. Panzer-Division"
     AlliesUnitName="4th Canadian Armored Division"
     AxisUnitDescription="We must keep the gap open, so our comrades can escape the kessel and keep fighting - hold this area at all costs! Expect lots of opposing armor, but know that our own panzer forces are with you and outclass the enemy. You may fall back when absolutely necessary from outlying areas, trading a little space for precious time. But make the enemy bleed for every metre of ground, and under no circumstance may you give up Saint-Lambert-sur-Dives!"

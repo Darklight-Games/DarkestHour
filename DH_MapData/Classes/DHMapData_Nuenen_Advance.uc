@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (high confidence): Easy Company at Nuenen.
+    Year=1944
+    Month=9
     AxisUnitName="Panzer-Brigade 107"
     AlliesUnitName="Easy Company, 506th PIR, 101st AB supported by B Squadron, 44th Royal Tank Regiment"
     AxisUnitDescription=""

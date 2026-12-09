@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     AlliedNation=NATION_USSR
+    // Date (high confidence): RO Hist and Tac Guide: Königsplatz, Berlin, 30 April 1945.
+    Year=1945
+    Month=4
     AxisUnitName="Kampfgruppe 'Babick'"
     AlliesUnitName="756 Rifle Regiment of 150 Rifle Division"
     AxisUnitDescription="The last Axis troops, under SS-Obersturmführer Babick. The backbone of this little force was made up of Waffen SS volunteers from 2 of the SS armoured divisions that had retreated into the city. They were supported by a mix of Naval Infantry and clerks, holed up inside the Reichstag itself. ||Objectives:||Hold onto at least one of the Objectives to win. There a total of 5 landmarks to be held across the Königsplatz, including the final approach to the Reichstag. You have one Tiger in support, as well as Panzerfausts available."

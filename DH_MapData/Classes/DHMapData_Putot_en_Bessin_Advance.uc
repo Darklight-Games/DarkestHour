@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_Canada
+    // Date (high confidence): 12th SS vs Royal Winnipeg Rifles at Putot.
+    Year=1944
+    Month=6
     AxisUnitName="12th SS"
     AlliesUnitName="Royal Winnipeg Rifles"
     AxisUnitDescription="My young Soldiers, the Führer and the Reich needs you. You need to break through Putot-En-Bessin and push back the invasion toward the sea! Cap the town and break into the defensive positions surrounding the village. Expect some resistance points from newly arrived Canadian forces and support from their HQ in the north, that we just spotted. Use the just arrived tanks to eliminate the enemy out of Putot!"

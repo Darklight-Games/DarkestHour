@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (high confidence): Kampfgruppe Hansen at Poteau.
+    Year=1944
+    Month=12
     AxisUnitName="Kampfgruppe Hansen, 1. SS-Panzer-Division Leibstandarte SS Adolf Hitler"
     AlliesUnitName="Task Force Mayes, 14th Cavalry Group"
     AxisUnitDescription="In dense fog conditions, Kampfgruppe Hansen of the 1.SS.Pz.Dv. LSSAH has encountered and engaged a task force of the US 14th Cavalry Group along the Poteau-Recht road. Now the surviving US forces have retreated and set up a defensive position in the town itself. Continue the advance and destroy them!"

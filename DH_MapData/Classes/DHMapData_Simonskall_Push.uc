@@ -10,6 +10,9 @@ class DHMapData_Simonskall_Push extends DHMapData;
 defaultproperties
 {
     Size=SIZE_Medium
+    // Date (high confidence): Level description: 4th November 1944.
+    Year=1944
+    Month=11
     AxisUnitName="Luftwaffenfestungsbatallion XXIV."
     AlliesUnitName="110th Infantry Regiment"
     AxisUnitDescription=""

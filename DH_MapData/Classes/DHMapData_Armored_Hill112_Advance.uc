@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_Britain
+    // Date (high confidence): Hill 112: Operation Jupiter.
+    Year=1944
+    Month=7
     AxisUnitName="10th SS Panzer Division, Panzer Lehr, 102nd SS Heavy Panzer Battalion"
     AlliesUnitName="4th Armoured Brigade, 15th Infantry Division"
     AxisUnitDescription=""

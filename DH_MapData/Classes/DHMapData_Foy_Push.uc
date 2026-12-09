@@ -10,6 +10,9 @@ class DHMapData_Foy_Push extends DHMapData;
 defaultproperties
 {
     Size=SIZE_Medium
+    // Date (high confidence): 506th PIR takes Foy.
+    Year=1945
+    Month=1
     AxisUnitName="Pionier-Abteilung 26 from 26th Volksgrenadier Engineer Battalion and 244th Assault Gun Brigade"
     AlliesUnitName="Item Company, 3rd Battalion, 506th PIR, 101st Airborne"
     AxisUnitDescription="From: HQ Volksgrenadier Division 26||To: Pionier-Abteilung 26||You are tasked with the defense of Foy.||Be on your guard for attack by paratrooper infantry. Elements of American 101st Div. are confirmed in your area.||To support your defense, Sturmgeschutze III will be provided to you from the Division Reserve.||Use the ruined town as your fortifications. This Division expects the utmost from your unit; I know we will receive it."

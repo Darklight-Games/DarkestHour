@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Prokhorovka: LSSAH vs 5th Guards Tank Army.
+    Year=1943
+    Month=7
     AxisUnitName="LSSAH"
     AlliesUnitName="5th Guards Tank Army"
     AxisUnitDescription="The German forces involved are primarily from two Waffen-SS divisions, all of which have already suffered losses during the preceding days."

@@ -10,6 +10,9 @@ class DHMapData_Poteau_Ambush_Push extends DHMapData;
 defaultproperties
 {
     Size=SIZE_Medium
+    // Date (high confidence): Kampfgruppe Hansen at Poteau.
+    Year=1944
+    Month=12
     AxisUnitName="1.SS Leibstandarte “Kampfgruppe Hansen”"
     AlliesUnitName="14th Cavalry Group"
     AxisUnitDescription="With the help of the fog, Kampfgruppe Hansen of the 1.SS Leibstandarte. Acheived a perfect ambush on the US 14th Cavalry Group. Now, move on to the town of Poteau and finish them off."

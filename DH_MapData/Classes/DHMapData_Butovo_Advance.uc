@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Grossdeutschland at Butovo: start of Kursk.
+    Year=1943
+    Month=7
     AxisUnitName="Panzer-Regiment von Lauchert and Panzer-Regiment GD, Panzergrenadier-Division Großdeutschland"
     AlliesUnitName="73rd Guards Antitank Battalion, Elements of Fifth Guards Tank Army"
     AxisUnitDescription="Our units have overcome the last of the Red Army's stubborn resistance of his frontline positions. We are only a little behind schedule, but the losses we suffered were heavier than expected. Our Kampfgruppe, initially held back, is now ready to burst forward and seize several important operational objectives over the next 2 days.||For this first phase we shall advance at top speed and seize a critical road junction while our infantry mops up pockets of resistance. Because of the need for speed and the favourable terrain ahead, which is largely featureless, we shall move on without accompanying infantry. They will follow us probably within the hour and join us later on today for our next objective, a small town, which is expected to be defended well, If it turns out that more than light resistance is found, we shall halt and await the infantry to arrive before moving on further. However, we must remember speed is our greatest weapon and therefore only heavy resistance can be allowed to slow us down!||We do not know much about the enemy's rear positions. We have determined that they were not unaware of our intentions to launch an attack in this sector, so it should be assumed that there is at least a screening force of some sort in between us and our objectives. Aerial recon was conducted just prior to our assault and did not find substantial forces or fortifications."

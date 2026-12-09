@@ -10,6 +10,9 @@ class DHMapData_Bois_Jacques_Push extends DHMapData;
 defaultproperties
 {
     Size=SIZE_Small
+    // Date (high confidence): Level description: December 1944, Bastogne.
+    Year=1944
+    Month=12
     AxisUnitName="2nd Panzer Division"
     AlliesUnitName="101st, 506th Parachute Infantry Regiment, Easy Company"
     AxisUnitDescription="|From: HQ LVIII Armee-Korps||To:  Kdr. 2. Panzer-Division||Bastogne must be taken.|Otherwise it will remain an abscess on our lines of communication. We must clear out the whole of Bastogne and then march on.|You will assign a Regiment to break through the American positions in the Bois Jacques.|Be watchful in this difficult terrain; it is Heaven for the tank-killer team.|Protect your tanks as they advance, we have none to spare."

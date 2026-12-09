@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Domination'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Level description: Krivoi Rog, 26th October 1943.
+    Year=1943
+    Month=10
     AxisUnitName="11th Panzer Division"
     AlliesUnitName="18 Tank Corps "
     AxisUnitDescription="“11 Panzer Division had already taken a battering over the previous months, before being grabbed from reserve and thrown in against the power of 5 Guards Tank Army. With a few Tigers in support, the remnants of the Division’s armour had to stem the tide. The few Tigers will be vital to your attack as they can out-range and out-shoot the oncoming Russians. ||Objectives:| |The task is simple – grab hold of the ground, prevent the Bolsheviks taking it back from you and move forward to clear the whole area!”"

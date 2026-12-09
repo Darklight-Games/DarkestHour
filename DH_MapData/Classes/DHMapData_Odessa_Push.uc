@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     AlliedNation=NATION_USSR
+    // Date (high confidence): RO Hist and Tac Guide: Odessa, Black Sea coast, 10 April 1944.
+    Year=1944
+    Month=4
     AxisUnitName="550. Sicherungsabteilung"
     AlliesUnitName="61th rifle division of the 28th Army"
     AxisUnitDescription="This is a small security detachment of perhaps 400 men, left behind in the city. Although fully-equipped, they are relatively inexperienced as front-line troops, but must now hold the Soviets back.||Objectives:||There are 4 Objectives, with two forward and two further back should those fall. It will be hard to hold the forward Objectives and, if they are lost, ensure you defend those further back, including the Headquarters or all will be lost. If you are sure the Tower and HQ can be held, you can try and retake the forward Objectives. Also remember that you have supplies close to the HQ."

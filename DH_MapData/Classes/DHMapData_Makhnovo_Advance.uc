@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Level description: July 7th 1941.
+    Year=1941
+    Month=7
     AxisUnitName="25. Infanterie-Division (mot.)"
     AlliesUnitName="228th Rifle Division"
     AxisUnitDescription=""

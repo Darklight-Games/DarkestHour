@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (medium confidence): 22nd Infantry in the Hürtgen Forest.
+    Year=1944
+    Month=11
     AxisUnitName="275. Infanterie-Division, Supported by 116. Panzer-Division and Static Defenses"
     AlliesUnitName=" 22nd Infantry Regiment, 4th Infantry Division"
     AxisUnitDescription="Axis"

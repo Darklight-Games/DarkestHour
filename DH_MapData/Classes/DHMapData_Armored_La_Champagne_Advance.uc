@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_Canada
+    // Date (high confidence): Level description: Operation Spring.
+    Year=1944
+    Month=7
     AxisUnitName="1. SS Leibstandarte AH"
     AlliesUnitName="North Nova Scotia Highlanders, 2nd Canadian Armoured Brigade"
     AxisUnitDescription=""

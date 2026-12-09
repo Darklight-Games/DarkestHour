@@ -10,6 +10,9 @@ class DHMapData_GunAssault_Push extends DHMapData;
 defaultproperties
 {
     Size=SIZE_Small
+    // Date (high confidence): Level description: late August 1944 in the bocage.
+    Year=1944
+    Month=8
     AxisUnitName="German Flak and infantry unit"
     AlliesUnitName="82nd Airborne Division"
     AxisUnitDescription="A German 88mm battery, in position for many months in the bocage country of France.  The battery crews are supported by a compnay of regular infantry troops.  As the Allied forces push deeper into France, positions such as this threaten their advance.  Defend your positions!"

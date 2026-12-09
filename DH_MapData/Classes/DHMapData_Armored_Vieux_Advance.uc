@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Armored_Advance'
     AlliedNation=NATION_Britain
+    // Date (high confidence): Level description: 43rd Wessex holds Maltot against 10th SS (Operation Jupiter).
+    Year=1944
+    Month=7
     AxisUnitName="10 SS Panzer Division “Frundsberg”"
     AlliesUnitName="43rd Wessex Division"
     AxisUnitDescription="Hostilities on Hill 112 have ceased. It seems the British have changed position and are moving through Maltot and Vieux  en route to St Andre to meet up with other British forces.||Most of our division has been sent to meet up with the other Panzer division to stop British at St Andre, so we have to destroy the British forces we find here with what we have left.||Your oders are to secure the river crossings, then move in the direction of Caen to clear the British from this area.||We have limited heavy tank support so use them wisely."

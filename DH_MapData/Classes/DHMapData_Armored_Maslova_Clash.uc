@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Clash'
     AlliedNation=NATION_USSR
+    // Date (medium confidence): Level description: hypothetical map based on the Maslova 1943 map, no historical context.
+    Year=1943
+    Month=7
     AxisUnitDescription=""
     AlliesUnitDescription=""
     AxisReinforcementInterval=10

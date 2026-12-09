@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Defence'
     AlliedNation=NATION_USSR
+    // Date (high confidence): RO Hist and Tac Guide: Krasnyi Oktyabr', Stalingrad, 29 September 1942.
+    Year=1942
+    Month=9
     AxisUnitName="54th Infantry Regiment of 100th Jäger Division"
     AlliesUnitName="308 (Siberian) Rifle Division of 62nd Army"
     AxisUnitDescription="The troops of 100th Jäger are relatively fresh to the fighting in Stalingrad and are keen to take on the Soviet defenders.||Objectives:||You have 4 Objectives to take, starting with the parallel Objectives of the Central Yard and the Petrol Yard, outside the main factory buildings. There are a number of possible routes to the Objectives and the Soviets are forced to split their defences, unless all the Germans follow one route! With these two Objectives taken, the fighting moves indoors, with the Objectives of the Garage and the Construction Hall. Both of these can be retaken by the Soviets, so be careful!"

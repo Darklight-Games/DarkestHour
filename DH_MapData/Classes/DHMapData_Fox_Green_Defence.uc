@@ -10,6 +10,9 @@ class DHMapData_Fox_Green_Defence extends DHMapData;
 defaultproperties
 {
     GameTypeClass=Class'DHGameType_Defence'
+    // Date (high confidence): Description dates 6 June 1944.
+    Year=1944
+    Month=6
     AxisUnitName="Grenadier-Regiment 726, 716. Infanterie-Division"
     AlliesUnitName="16th Infantry Regiment, 1st Infantry Division"
     AxisUnitDescription="Static defense unit manning the Atlantic Wall along the Normandy Coast."

@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Armored_Advance'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Level description: March 1945, Operation Spring Awakening.
+    Year=1945
+    Month=3
     AxisUnitName="6. Panzerarmee"
     AlliesUnitName="3rd Ukrainian Front"
     AxisUnitDescription=""

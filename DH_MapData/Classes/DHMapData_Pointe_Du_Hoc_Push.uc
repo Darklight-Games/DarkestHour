@@ -9,6 +9,9 @@ class DHMapData_Pointe_Du_Hoc_Push extends DHMapData;
 
 defaultproperties
 {
+    // Date (high confidence): Pointe du Hoc; description dates 6 June.
+    Year=1944
+    Month=6
     AxisUnitName="1260. Heeres-Küstenregiment "
     AlliesUnitName="2nd Ranger Battalion"
     AxisUnitDescription="716. Infanterie-Division was formed May 1941 as part of the 15. Welle (wave). It was transferred to France in June 1941 where it served on occupation, security, coastal defense and air raid protection duties. Facing the brunt of the Allied invasion of Normandy on the 6 June 1944, the division was largely destroyed before Caen while defending Gold, Juno, Sword and Omaha beaches.The division suffered extensive losses in Normandy. Until 11 July, the division recorded 6 261 casualties."

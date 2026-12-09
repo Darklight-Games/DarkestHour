@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Large
     AlliedNation=NATION_Britain
+    // Date (high confidence): Arnhem: 1st Airborne vs II SS Panzer Corps.
+    Year=1944
+    Month=9
     AxisUnitName="II SS Panzer Corps"
     AlliesUnitName="1st Airborne Division 'Red Devils'"
     AxisUnitDescription=""

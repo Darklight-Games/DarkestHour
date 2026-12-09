@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_Britain
+    // Date (high confidence): 1st Airborne at Oosterbeek.
+    Year=1944
+    Month=9
     AxisUnitName="SS mixed Infantry Battalion (Kampfgruppe Harder & Kampfgruppe Allworden)"
     AlliesUnitName="1st Airborne Divsion"
     AxisUnitDescription="Axis"

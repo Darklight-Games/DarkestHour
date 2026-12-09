@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Small
     AlliedNation=NATION_USSR
+    // Date (high confidence): Pliyev's cavalry-mechanised group at Nyíregyháza.
+    Year=1944
+    Month=10
     AxisUnitName="Panzer Corps Feldherrnhalle"
     AlliesUnitName="Cavalry Mechanized Group Pliyev"
     AxisUnitDescription="Our HQ which was built in the park is not complete.|We should get out of the park and protect the street near church."

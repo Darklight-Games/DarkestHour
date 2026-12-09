@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (high confidence): 112th Infantry at Kommerscheidt.
+    Year=1944
+    Month=11
     AxisUnitName="Grenadier-Regiment 1055, 89. Infanterie-Division and Panzer-Regiment 16, 116. Panzer-Division (Windhund)"
     AlliesUnitName="28th Infantry Division, 112th Infantry Regiment Supported by 893rd Tank Destroyer Battalion and 707th Tank Battalion"
     AxisUnitDescription=""

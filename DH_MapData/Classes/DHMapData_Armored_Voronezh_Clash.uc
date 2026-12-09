@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Clash'
     AlliedNation=NATION_USSR
+    // Date (medium confidence): Voronezh: Case Blue; no units named.
+    Year=1942
+    Month=7
     AxisUnitDescription=""
     AlliesUnitDescription=""
     AxisReinforcementInterval=5

@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Domination'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Level description: Spring 1943, dying days of the Donets campaign (fictional clash).
+    Year=1943
+    Month=3
     AxisUnitName="Großdeutschland Panzergrenadier Division"
     AlliesUnitName="69th Soviet Army"
     AxisUnitDescription="Your objective is to continue the offensive in the direction of Belgorod and continue to push the Soviet 40th and 69th armies in front of you. We have been engaged with these armies since the start of March. The offensive will not last much longer as our troops are exhausted and the weather is turning for the worst, so make the best of the time and resources you have."

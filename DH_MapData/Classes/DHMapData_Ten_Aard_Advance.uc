@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_Britain
+    // Date (high confidence): Level description: Kempen Canal crossing before Market Garden.
+    Year=1944
+    Month=9
     AxisUnitName="Luftwaffe Flieger-Ausbildungs-Regiment 51, 53 and Panzerjäger-Abteilung 559"
     AlliesUnitName="8th Battalion Royal Scots and Sherwood Rangers Yeomanry"
     AxisUnitDescription=""

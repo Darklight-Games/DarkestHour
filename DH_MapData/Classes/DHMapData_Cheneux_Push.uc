@@ -10,6 +10,9 @@ class DHMapData_Cheneux_Push extends DHMapData;
 defaultproperties
 {
     Size=SIZE_Medium
+    // Date (high confidence): Description dates December 18 1944.
+    Year=1944
+    Month=12
     AxisUnitName="1.SS, Leibstandarte, KG Peiper, assisted by 1 company of Fallschirmjäger from FJr 6, regiment 3"
     AlliesUnitName="30th ID, 119th regiment, 3rd battalion, Major McCown."
     AxisUnitDescription="December 18, 1944. While the bulk of our KG is attacking La Gleize, a smaller detachment has been directed towards Cheneux, our mission is to take the bridge at all costs, and chase the Amerikaners out of the village. Failure is not an option!"

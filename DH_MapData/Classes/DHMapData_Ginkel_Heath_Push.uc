@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     AlliedNation=NATION_Britain
+    // Date (high confidence): 4th Parachute Brigade drop at Ginkel Heath.
+    Year=1944
+    Month=9
     AxisUnitName="4. SS PzGr. Ausb. & Ers. Btln"
     AlliesUnitName="4th Parachute Brigade"
     AxisUnitDescription="To: II SS Panzer Korps||From: HQ Army Group B-Arnhem||Immediately reinforce defenses in the area of EDE.||British and Polish Paratroopers continue to press us from this area.||Bottle them up, Bittrich, and get those damned Dutch SS off their asses and into the fight!"

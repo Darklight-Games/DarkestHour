@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Description dates August 1943.
+    Year=1943
+    Month=8
     AxisUnitName="15. Luftwaffen-Felddivision, 6. Armee"
     AlliesUnitName="44th Soviet Army"
     AxisUnitDescription="Set in August 1943, this event features a clash between the German 6th Army and the Soviet 44th Army during Donbass Strategic Offensive."

@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_Britain
+    // Date (low confidence): 9th Para Battalion and Royal Scots Greys vs 275th Division near Schijndel.
+    Year=1944
+    Month=10
     AxisUnitName="1/948 Regiment 275 Grenadier Division"
     AlliesUnitName="9th Battalion, Parachute Regiment/ Royal Scots Greys"
     AxisUnitDescription="From: HQ 275th Infanterie Division||To: 1. Abteilung, 984 Grenadiere Regiment||British Paratroopers have executed landings all around your position at Schijndel. Be prepared for them to link up with medium armored forces reported moving into your sector.||Schijndel is a critical element to disrupt their supply lines needed for the invasion landings. You must destroy the enemy forces and retain control of Schijndel.||A detachment of assault guns is moving now to your support. Hold your positions!||Made by Cpl. van den Dungen [29th ID], 6.0 Port and Edit by Pvt. Kreidelheim [29th ID]"

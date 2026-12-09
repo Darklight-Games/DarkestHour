@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Level description: Panzer Group 2 racing across western Russia after Minsk fell.
+    Year=1941
+    Month=7
     AxisUnitName="18th Panzer Division"
     AlliesUnitName="RKKA 7th Mechanised Corps"
     AxisUnitDescription="Elements of the 18th Panzer Division, 47th Panzer Corps, 2nd Panzer Group"

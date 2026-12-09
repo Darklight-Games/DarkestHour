@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_Britain
+    // Date (high confidence): Level description: August 3 1944, Tiger Hill near Jurques.
+    Year=1944
+    Month=8
     AxisUnitName="Panzeraufklärungs-Abteilung 21 and Sturmgeschütz-Abteilung 200, 21. Panzer-Division"
     AlliesUnitName="7th Battalion, 130th Brigade, Hampshire Regiment and Sherwood Rangers Yeomanry"
     AxisUnitDescription=""

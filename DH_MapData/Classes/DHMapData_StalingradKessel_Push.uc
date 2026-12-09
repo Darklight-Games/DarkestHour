@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     AlliedNation=NATION_USSR
+    // Date (high confidence): RO Hist and Tac Guide: Stalingrad Kessel, Stalingrad, 26 December 1942.
+    Year=1942
+    Month=12
     AxisUnitName="The Remnants of 79. Infanterie Division"
     AlliesUnitName="Battlegroup 'Krasnyi Oktyabr' of the 62nd Army"
     AxisUnitDescription="Elements of the 3rd and 4th Army.  The Weather and fuel supplies have prevented  armour reaching the front and an all out infantry attack must be staged to capture the railway line and thus completely encircling the town of Tula. |Objectives| Crossing an exposed valley the axis must secure 3 dug in bunkers which will allow reinforcements to  move up.  After this its a  hard fight through the woods clearing the way  ending with the capture of the local HQ."

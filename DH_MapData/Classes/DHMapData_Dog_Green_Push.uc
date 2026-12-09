@@ -10,6 +10,9 @@ class DHMapData_Dog_Green_Push extends DHMapData;
 defaultproperties
 {
     Size=SIZE_Medium
+    // Date (high confidence): Omaha Beach; description dates 6 June.
+    Year=1944
+    Month=6
     AxisUnitName="352. Infanterie-Division"
     AlliesUnitName="1st Brigade, 29th Infantry Division "
     AxisUnitDescription="The 352nd was formed in November 1943 in France, commanded by Generalleutnant Dietrich Kraiss. The 352nd began its coastal duty by improving the beach obstacles, emplacing mined stakes and timber structures. Major Werner Pluskat was in the 352nd Artillery (Artillerie Abteilung) and fired his guns on Omaha Beach until he ran out of ammunition."

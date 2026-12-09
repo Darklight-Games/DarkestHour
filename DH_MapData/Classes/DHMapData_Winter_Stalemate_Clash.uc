@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Clash'
     AlliedNation=NATION_USSR
+    // Date (medium confidence): Level description: "Winter 1942"; 23rd Panzer fought in the December 1942 Stalingrad relief.
+    Year=1942
+    Month=12
     AxisUnitName="23rd Panzer Division"
     AlliesUnitName="6th Guards Rifle Division"
     AxisUnitDescription="Our advance has stalled and we've been in a stalemate with the Soviets for weeks now. The waiting is getting worse and worse as we freeze in our foxholes. But today we are pushing across the no man's land to finally throw the Bolsheviks from their trenches."

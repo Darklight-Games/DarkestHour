@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
     AxisNation=NATION_Italy
+    // Date (high confidence): Sicily landings.
+    Year=1943
+    Month=7
     AxisUnitName="4ª Divisione di fanteria “Livorno”"
     AlliesUnitName="1st Infantry Division “Big Red One”"
     AxisUnitDescription=""

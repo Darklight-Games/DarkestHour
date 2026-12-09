@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Small
     AlliedNation=NATION_USSR
+    // Date (high confidence): RO Hist and Tac Guide: Basovka, L'vov, 2 July 1941.
+    Year=1941
+    Month=7
     AxisUnitName="68.Infanterie Division of 17 Army"
     AlliesUnitName="97th Rifle Division of 6 Rifle Corps"
     AxisUnitDescription="A purely infantry unit, made up of experienced troops who have already fought through Poland and France.||Objectives:||The first part of the fight is for the Anti-Tank Gun Position at the front of the trenches. With this taken, the fighting can then move through the trenches, pushing the Soviets back and taking the Command Bunker at the back of the position. After taking these Objectives, move on to take the final Objective: the partly-demolished Basovka Station building. You will have artillery support on call."

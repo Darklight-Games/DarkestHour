@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (low confidence): Rhine; but its units are 352nd ID vs 29th ID.
+    Year=1945
+    Month=3
     AxisUnitName="German 352.ID, supported by local Volkssturm militias"
     AlliesUnitName="29th Infantry Division supported by 747th Tank Battalion"
     AxisUnitDescription="352. Infanterie-Division fought the allied invasion from day one on Omaha beach. On Omaha Beach alone they lost close to 1200 man. The 352 was shattered during the fighting that followed during June and July and on 30 July it was withdrawn from the front and reformed in September into the 352 Volksgrenadier Division and fought in the Battle of the Bulge. After the failed offensive they fought on the defense until they once again was considered not strong enough to be an active division and its remains fled across the Rhine. It was then one a again reconstructed as a battlegroup together with other ad hoc formations to defend the Rhine crossings. The battlegroup was a mixture of battle hardened veterans from the western front that has fought since day one to young boys and old men from the Volkssturm."

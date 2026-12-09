@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (high confidence): Kampfgruppe Peiper at Stoumont.
+    Year=1944
+    Month=12
     AxisUnitName="1.SS, Leibstandarte, KG Peiper, assisted by 1 company from FJR 6"
     AlliesUnitName="30th ID, 119th Regiment, 3rd Battalion"
     AxisUnitDescription="From: Kampfgruppe Peiper||To: HQ 1st SS Panzer Divison Liebstandarte||“We have succeeded in taking La Gleize and Cheneux and now must take Stoumont. There are indications the Americans defending Stoumont are not well prepared.||We will use all possible speed and aggression to overwhelm their defense. Nothing will slow us down.”"

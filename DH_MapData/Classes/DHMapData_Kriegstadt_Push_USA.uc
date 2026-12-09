@@ -10,6 +10,9 @@ class DHMapData_Kriegstadt_Push_USA extends DHMapData;
 defaultproperties
 {
     Size=SIZE_Medium
+    // Date (confirmed confidence): Confirmed by lead leveler: Berlin, around the Moltke Bridge.
+    Year=1945
+    Month=4
     AxisUnitName="11.SS Division & XVIII Panzergrenadier Div."
     AlliesUnitName="29th Infantry Division, supported by the 4th AD"
     AxisUnitDescription="Defend Kriegstadt"

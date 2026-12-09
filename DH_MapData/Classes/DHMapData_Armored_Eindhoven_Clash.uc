@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Domination'
     AlliedNation=NATION_Britain
+    // Date (medium confidence): Eindhoven: Market Garden; no units named.
+    Year=1944
+    Month=9
     AxisReinforcementInterval=10
     AlliesReinforcementInterval=10
     RoundDuration=60

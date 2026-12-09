@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Defence'
     AlliedNation=NATION_USSR
+    // Date (medium confidence): Level description: Autumn 1942, Stalingrad.
+    Year=1942
+    Month=10
     AxisUnitName="44th and 71st Infantry Divisions of the 51st Army Corps"
     AlliesUnitName="39th Guards Rifle Division of the 62nd Army"
     AxisUnitDescription="The key to Stalingrad is in your hands. Hold your ground, push the Bolshevik hordes back to Asia, prove to be worthy of our Great Fuhrer's command!||Gott mit uns! Sieg Heil!"

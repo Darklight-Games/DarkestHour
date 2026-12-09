@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (confirmed confidence): Confirmed by lead leveler.
+    Year=1944
+    Month=7
     AxisUnitName="2. SS Panzer-Division Das Reich"
     AlliesUnitName="4th Armored Division, Combat Command B"
     AxisUnitDescription="Axis forces attempt to defend their sectors around the commune of La Feuillie during the Allied breakout as part of Operation Cobra."

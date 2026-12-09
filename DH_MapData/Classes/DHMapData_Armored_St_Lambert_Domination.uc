@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Domination'
     AlliedNation=NATION_Canada
+    // Date (high confidence): St Lambert: Falaise Gap.
+    Year=1944
+    Month=8
     AxisUnitName="Remains of 2. Fs.Jg.-Div, 10. SS-Pz.-Div „Frundsberg“, 12. SS-Pz.-Div „Hitlerjugend“"
     AlliesUnitName="2nd Canadian Corps, 4th Tank Division"
     AxisUnitDescription="Try to keep the escape route from the falaise pocket open."

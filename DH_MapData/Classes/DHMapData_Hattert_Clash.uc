@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Clash'
+    // Date (confirmed confidence): Confirmed by lead leveler.
+    Year=1944
+    Month=10
     AxisUnitName="Panzer-Brigade 107"
     AlliesUnitName="Task Force Wemple, Combat Command R, 7th Armored Division"
     AxisUnitDescription=""

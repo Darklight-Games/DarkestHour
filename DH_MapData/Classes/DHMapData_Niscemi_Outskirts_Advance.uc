@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
     AxisNation=NATION_Italy
+    // Date (high confidence): Sicily landings.
+    Year=1943
+    Month=7
     AxisUnitName="4ª Divisione di fanteria “Livorno”"
     AlliesUnitName="16th Infantry Regiment, 1st Infantry Division “Big Red One”"
     AxisUnitDescription="The town of Niscemi serves as a vital logistics hub for both Italian and German forces held further inland in the Gela sector, and acts as a jumping-off point for counterattacks against the American beachhead. Holding Niscemi and its surrounding highways is essential if the landings at Gela are to be reversed."

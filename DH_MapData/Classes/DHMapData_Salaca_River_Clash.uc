@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Clash'
     AlliedNation=NATION_USSR
+    // Date (medium confidence): Level description: Courland, July 1944 to May 1945; the Salaca was fought over in September 1944 (Riga offensive).
+    Year=1944
+    Month=9
     AxisUnitName="58th Infantry Division of the 18th Army"
     AlliesUnitName="33rd Rifle Division of the 16th Rifle Corps"
     AxisUnitDescription="Experianced from the invasions of Poland and France. This infantry division is now faced with the task of clearing the flanks of the Army North panzers. A small pocket of defence in eastern Latvia is their next target on the road to Leningrad. ||Objectives:|| There are a total of five objectives. The central bridge objective is a priority for this mission. Once that is taken the last two objectives are unlocked. Satchel pickups can be found scattered around the map and should be used to disable the numerous Soviet anti-tank guns. Light artillery is also available and should be put to effective use on the Russian heavy tanks."

@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_Canada
+    // Date (high confidence): Level description: July 9, 1944, Caen.
+    Year=1944
+    Month=7
     AxisUnitName="12th SS Hitlerjugend"
     AlliesUnitName="3rd Canadian Infantry"
     AxisUnitDescription="Anglo-American bombing has reduced the greater part of our defensive area to a mass of individual strongpoints against their infantry advance. They must be prevented at all cost from securing the bridgeheads at the canal by using all the firepower at our disposal.||If forward positions fail, withdrawal to a final defensive point near the abbatoirs is recommended to stave off their final advance."

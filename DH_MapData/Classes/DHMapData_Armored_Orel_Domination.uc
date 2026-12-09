@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Domination'
     AlliedNation=NATION_USSR
+    // Date (medium confidence): Orel: Operation Kutuzov; no units named.
+    Year=1943
+    Month=7
     AxisReinforcementInterval=10
     AlliesReinforcementInterval=10
     RoundDuration=60

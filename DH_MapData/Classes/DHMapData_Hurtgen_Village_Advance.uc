@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (high confidence): 8th Division takes Hürtgen.
+    Year=1944
+    Month=11
     AxisUnitName="Elements of the 275. ID"
     AlliesUnitName="8th ID; 121st IR; 1st Bn/131st IR  "
     AxisUnitDescription="The remnants of the 275 ID are trying to hold Hürtgen Village."

@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     AlliedNation=NATION_USSR
+    // Date (high confidence): Level description: Operation Mars, Tsitsina, November 1942 (lead leveler confirmed Operation Mars).
+    Year=1942
+    Month=11
     AxisUnitName="2nd Luftwaffe Field Division"
     AlliesUnitName="35th Mechanized Brigade"
     AxisUnitDescription=""

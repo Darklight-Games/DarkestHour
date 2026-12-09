@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Clash'
     AlliedNation=NATION_USSR
+    // Date (high confidence): Level description: last days of Stalingrad, at the Univermag.
+    Year=1943
+    Month=1
     AxisUnitName="6th Armee Fuhrungsabt Alarmeinheiten"
     AlliesUnitName="15 Guards Rifle Division, 64th Army"
     AxisUnitDescription="The few remaining combat-worthy troops around the 6th Army headquarters area. The soldiers are experienced, tired and desperate, as the Soviet ring closes in on them, trying to secure a perimeter around the Univermag store.||Objectives:||With the Soviets attacking from across the square, first secure the Univermag itself, then work through the square and on to the Technical School in the far corner. You have the last running armor as support."

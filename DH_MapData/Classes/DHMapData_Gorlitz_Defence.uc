@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Defence'
     AlliedNation=NATION_USSR
+    // Date (low confidence): 545th VGD vs 53rd Guards Tank Brigade near Görlitz.
+    Year=1945
+    Month=4
     AxisUnitName="545th Volksgrenadier Division alongside 359th and 371st Infantry Divisions with supporting Volkssturm"
     AlliesUnitName="53rd Guards Tank Brigade"
     AxisUnitDescription=""

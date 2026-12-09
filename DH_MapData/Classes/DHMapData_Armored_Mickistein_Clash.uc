@@ -11,6 +11,9 @@ defaultproperties
 {
     GameTypeClass=Class'DHGameType_Clash'
     AlliedNation=NATION_USSR
+    // Date (medium confidence): 1st Panzer vs 12th Mechanized Corps: Raseiniai.
+    Year=1941
+    Month=6
     AxisUnitName="1st Panzer Division"
     AlliesUnitName="12th Mechanized corps"
     AxisUnitDescription=""

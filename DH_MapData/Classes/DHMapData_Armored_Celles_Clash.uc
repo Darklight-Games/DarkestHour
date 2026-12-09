@@ -10,6 +10,9 @@ class DHMapData_Armored_Celles_Clash extends DHMapData;
 defaultproperties
 {
     GameTypeClass=Class'DHGameType_Clash'
+    // Date (high confidence): Celles: 2nd Panzer vs US 2nd Armored at Christmas 1944.
+    Year=1944
+    Month=12
     AxisUnitName="2nd Panzer Division"
     AlliesUnitName="2nd Armored Division"
     AxisUnitDescription="Elements of 2nd Panzer Division"

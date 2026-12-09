@@ -12,6 +12,9 @@ defaultproperties
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     AlliedNation=NATION_Poland
+    // Date (medium confidence): Polish 6th Infantry Division in Pomerania.
+    Year=1945
+    Month=2
     AxisUnitName="V./Fahnenjunker-Regiment 1, Märkisch-Friedland Division, tank destroyer company 'Emil' and Volkssturm supported by assault guns, cannons and mortars"
     AlliesUnitName="18th Regiment, 2nd Fusilier Company, Polish 6th Infantry Division, supported by 1st Varsovian Heavy Artillery Brigade"
     AxisUnitDescription="The village of Rederitz has been heavily fortified and turned into one of the few strongpoints of the main Pomeranian Wall line, and it is our job and our duty to hold it. We have to buy enough time for our armies to reorganise in the rear, which will allow us to perform devastating counter-attacks on the flank of the 1st Belorussian Front heading towards Berlin,"

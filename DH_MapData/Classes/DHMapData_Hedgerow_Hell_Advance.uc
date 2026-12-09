@@ -11,6 +11,9 @@ defaultproperties
 {
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
+    // Date (low confidence): Level description: "1944 - Normandy Bocage Country"; month guessed.
+    Year=1944
+    Month=7
     AxisUnitName="352nd Infantry Division"
     AlliesUnitName="29th Infantry Division"
     AxisUnitDescription="German 352nd ID"
