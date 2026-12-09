@@ -2848,19 +2848,16 @@ state RoundInPlay
             // Add attrition rates from the AttritionRateCurve to the already established specific objective attrition rates (look above in this function).
             // The curve's input is the share of all groups that the enemy holds more of, from 0 to 1. It is divided as floats, because whole
             // numbers would round every share below 1 down to 0.
-            if (GroupsCount > 0)
-            {
-                AttRateAxis += InterpCurveEval(
-                    DHLevelInfo.AttritionRateCurve,
-                    float(Max(0, OwnedGroupsCount[ALLIES_TEAM_INDEX] - OwnedGroupsCount[AXIS_TEAM_INDEX]))
-                        / float(GroupsCount)
-                    );
-                AttRateAllies += InterpCurveEval(
-                    DHLevelInfo.AttritionRateCurve,
-                    float(Max(0, OwnedGroupsCount[AXIS_TEAM_INDEX] - OwnedGroupsCount[ALLIES_TEAM_INDEX]))
-                        / float(GroupsCount)
-                    );
-            }
+            AttRateAxis += InterpCurveEval(
+                DHLevelInfo.AttritionRateCurve,
+                float(Max(0, OwnedGroupsCount[ALLIES_TEAM_INDEX] - OwnedGroupsCount[AXIS_TEAM_INDEX]))
+                    / float(GroupsCount)
+                );
+            AttRateAllies += InterpCurveEval(
+                DHLevelInfo.AttritionRateCurve,
+                float(Max(0, OwnedGroupsCount[AXIS_TEAM_INDEX] - OwnedGroupsCount[ALLIES_TEAM_INDEX]))
+                    / float(GroupsCount)
+                );
 
             // Update the calculated attrition rate.
             if (bIsAttritionEnabled)
