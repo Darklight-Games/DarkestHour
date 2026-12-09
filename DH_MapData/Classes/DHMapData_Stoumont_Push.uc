@@ -16,4 +16,5 @@ defaultproperties
     AlliesUnitDescription="From: 3rd Bn., 119th Infantry Regt.||To: HQ 30th US Infantry Division||“Fleeing soldiers report that a large German unit spent the night in the forest between Stoumont and La Gleize.||It is only a matter of time before they launch an attack. We are not prepared for such and attack but must do our best until our armored reinforcements arrive”||Maj. McCowen"
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=20
+    Season=SEASON_Winter
 }

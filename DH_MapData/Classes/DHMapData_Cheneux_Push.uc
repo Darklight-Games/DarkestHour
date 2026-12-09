@@ -19,4 +19,5 @@ defaultproperties
     RoundDuration=5
     AlliesToAxisRatio=0.45
     TempFahrenheit=18
+    Season=SEASON_Winter
 }

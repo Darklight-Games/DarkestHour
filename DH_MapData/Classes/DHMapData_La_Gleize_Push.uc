@@ -18,4 +18,5 @@ defaultproperties
     AlliesReinforcementInterval=20
     RoundDuration=35
     TempFahrenheit=26
+    Season=SEASON_Winter
 }
