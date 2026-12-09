@@ -17,9 +17,11 @@ defaultproperties
     AlliesReinforcementInterval=15
     RoundDuration=20
     TempFahrenheit=72
-    RoleItems(0)=(Role=Class'DH_FJAssault',Slot=SLOT_Grenade,Index=0,Item=Class'DH_StielGranateWeapon',Amount=1)
-    RoleItems(1)=(Role=Class'DH_FJGunner',Slot=SLOT_Primary,Index=0,Item=None)
-    RoleItems(2)=(Role=Class'DH_USRifleman502101st',Slot=SLOT_Grenade,Index=1,Item=None,Amount=1)
-    RoleItems(3)=(Role=Class'DH_USSergeant82nd',Slot=SLOT_Grenade,Index=0,Item=Class'DH_M1GrenadeWeapon',Amount=1)
-    RoleItems(4)=(Role=Class'DH_USSergeant82nd',Slot=SLOT_Grenade,Index=2,Item=Class'DH_USSmokeGrenadeWeapon',Amount=1)
+
+    // DH_FJGunner: Machine-Gunner
+    RoleItems(0)=(Role=Class'DH_FJGunner',Slot=SLOT_Primary,Index=0,Item=None)
+
+    // DH_USSergeant82nd: Sergeant
+    RoleItems(10)=(Role=Class'DH_USSergeant82nd',Slot=SLOT_Grenade,Index=0,Item=Class'DH_M1GrenadeWeapon')
+    RoleItems(11)=(Role=Class'DH_USSergeant82nd',Slot=SLOT_Grenade,Index=2,Item=Class'DH_USSmokeGrenadeWeapon')
 }

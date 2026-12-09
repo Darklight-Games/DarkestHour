@@ -24,8 +24,12 @@ defaultproperties
     Weather=WEATHER_Snowy
     MaxTeamVehicles(0)=0
     MaxTeamVehicles(1)=0
+
+    // DH_RKKA_GreatcoatRiflemanLate_Winter: Rifleman
     RoleItems(0)=(Role=Class'DH_RKKA_GreatcoatRiflemanLate_Winter',Slot=SLOT_Primary,Index=2,Item=Class'DH_M44Weapon',Attachment=Class'ROKar98AmmoPouch')
     RoleItems(1)=(Role=Class'DH_RKKA_GreatcoatRiflemanLate_Winter',Slot=SLOT_Grenade,Index=0,Item=None)
-    RoleItems(2)=(Role=Class'DH_WHRifleman_Greatcoat_Winter',Slot=SLOT_Primary,Index=2,Item=Class'DH_G98Weapon',Attachment=Class'SVT40AmmoPouch')
-    RoleItems(3)=(Role=Class'DH_WHRifleman_Greatcoat_Winter',Slot=SLOT_Grenade,Index=0,Item=None)
+
+    // DH_WHRifleman_Greatcoat_Winter: Rifleman
+    RoleItems(10)=(Role=Class'DH_WHRifleman_Greatcoat_Winter',Slot=SLOT_Primary,Index=2,Item=Class'DH_G98Weapon',Attachment=Class'SVT40AmmoPouch')
+    RoleItems(11)=(Role=Class'DH_WHRifleman_Greatcoat_Winter',Slot=SLOT_Grenade,Index=0,Item=None)
 }

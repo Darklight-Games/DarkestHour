@@ -4,6 +4,13 @@ placed role actors change from their role class's defaults.
 Used by generate.py and verify.py. Role actors are found by class, so every DHRoleInfo subclass in the
 repository counts. A role class placed more than once gets an Instance per actor: 0 for the one with
 the lowest number in its name, as DHRoleInfo.GetInstanceIndex counts at runtime.
+
+A weapon slot's Amount is not generated, because the game doesn't read it yet (see the proposal's
+"Settings that do nothing today"). Slots are compared by item and attachment only.
+
+Each role's entries are written together under a comment naming the role, numbered in steps of
+BLOCK_SIZE so that an entry can be added to a role without renumbering. Unused indices are empty
+entries with no role, which match nothing.
 """
 import json
 import re
@@ -31,6 +38,12 @@ ROLE_SETTINGS = [
 # The weapon slot arrays DHMapData.ERoleItemSlot covers.
 ROLE_SLOTS = [('SLOT_Primary', 'PrimaryWeapons'), ('SLOT_Secondary', 'SecondaryWeapons'), ('SLOT_Grenade', 'Grenades')]
 SLOT_COUNT = 3
+
+# The index step between roles' entries.
+BLOCK_SIZE = 10
+
+# A role limit that means no limit.
+UNLIMITED = 255
 
 
 def split_top_level(text: str) -> list[str]:
@@ -145,22 +158,39 @@ def apply_properties(values: dict, props: dict[str, str], known_class, enums_as_
 
 
 @cache
-def class_defaults() -> dict[str, dict]:
-    """Returns each role class's compiled defaults, by lowercase class name."""
+def compiled_role_classes() -> dict[str, dict[str, str]]:
+    """Returns each role class's compiled default properties, by lowercase class name."""
     packages = sorted({package for _, package in role_classes().values()})
-    defaults = {}
+    classes = {}
     for package in packages:
         result = subprocess.run(['usagi', 'pkg', 'defaults', str(SYSTEM_DIR / f'{package}.u'), '--all', '--format',
                                  'json'], capture_output=True, check=True)
         for entry in json.loads(result.stdout.decode('utf-8')):
             name = re.fullmatch(r"Class'[\w-]+\.(\w+)'", entry['class']).group(1)
-            if name.lower() not in role_classes():
-                continue
-            props = {p['name'].lower(): p['value'] for p in entry['properties']}
-            values = empty_values()
-            apply_properties(values, props, class_name, enums_as_numbers=False)
-            defaults[name.lower()] = values
+            if name.lower() in role_classes():
+                classes[name.lower()] = {p['name'].lower(): p['value'] for p in entry['properties']}
+    return classes
+
+
+@cache
+def class_defaults() -> dict[str, dict]:
+    """Returns each role class's compiled defaults, by lowercase class name."""
+    defaults = {}
+    for name, props in compiled_role_classes().items():
+        values = empty_values()
+        apply_properties(values, props, class_name, enums_as_numbers=False)
+        defaults[name] = values
     return defaults
+
+
+def display_name(role: str) -> str:
+    """Returns a role class's in-game name, such as Machine-Gunner."""
+    return compiled_role_classes().get(role.lower(), {}).get('myname', '""').strip('"')
+
+
+def slot_key(item: list) -> list:
+    """Returns the parts of a weapon slot the game reads: the item and its attachment."""
+    return [item[0], item[2]]
 
 
 def name_number(object_name: str) -> int:
@@ -203,10 +233,9 @@ def role_entries(map_name: str, roles: list, known_class, warn) -> tuple[list, l
                     settings.append({**role, 'Setting': setting, 'Value': values[prop]})
             for slot, array in ROLE_SLOTS:
                 for index in range(SLOT_COUNT):
-                    if values[array][index] != defaults[array][index]:
-                        item, amount, attachment = values[array][index]
-                        items.append({**role, 'Slot': slot, 'Index': index, 'Item': item, 'Amount': amount,
-                                      'Attachment': attachment})
+                    if slot_key(values[array][index]) != slot_key(defaults[array][index]):
+                        item, _, attachment = values[array][index]
+                        items.append({**role, 'Slot': slot, 'Index': index, 'Item': item, 'Attachment': attachment})
             if values['GivenItems'] != defaults['GivenItems']:
                 for item in values['GivenItems'] or ['']:
                     given_items.append({**role, 'Item': item})
@@ -241,8 +270,6 @@ def format_setting(entry: dict) -> str:
 def format_item(entry: dict) -> str:
     text = f"({format_role(entry)},Slot={entry['Slot']},Index={entry['Index']},"
     text += f"Item=Class'{entry['Item']}'" if entry['Item'] else 'Item=None'
-    if entry['Amount']:
-        text += f",Amount={entry['Amount']}"
     if entry['Attachment']:
         text += f",Attachment=Class'{entry['Attachment']}'"
     return text + ')'
@@ -250,3 +277,30 @@ def format_item(entry: dict) -> str:
 
 def format_given_item(entry: dict) -> str:
     return f'({format_role(entry)},Item="{entry["Item"]}")'
+
+
+def role_block_lines(settings: list, items: list, given_items: list) -> list[str]:
+    """Returns the default property lines for all role entries, each role's together under a comment."""
+    blocks: dict[tuple, dict[str, list]] = {}
+    for name, entries in (('RoleSettings', settings), ('RoleItems', items), ('RoleGivenItems', given_items)):
+        for entry in entries:
+            key = (entry['Role'], entry['Instance'])
+            blocks.setdefault(key, {'RoleSettings': [], 'RoleItems': [], 'RoleGivenItems': []})[name].append(entry)
+    formats = {'RoleSettings': format_setting, 'RoleItems': format_item, 'RoleGivenItems': format_given_item}
+    lines = []
+    # Roles are in alphabetical order, then by instance.
+    ordered = sorted(blocks.items(), key=lambda item: (item[0][0].lower(), item[0][1]))
+    for number, ((role, instance), block) in enumerate(ordered):
+        if lines:
+            lines.append('')
+        title = f'{role} (instance {instance})' if instance else role
+        lines.append(f'// {title}: {display_name(role)}' if display_name(role) else f'// {title}')
+        for name, entries in block.items():
+            if len(entries) > BLOCK_SIZE:
+                raise ValueError(f'{role} has more than {BLOCK_SIZE} {name} entries')
+            for offset, entry in enumerate(entries):
+                line = f'{name}({number * BLOCK_SIZE + offset})={formats[name](entry)}'
+                if name == 'RoleSettings' and entry['Value'] == UNLIMITED and setting_kind(entry['Setting']) == 'int':
+                    line += ' // Unlimited.'
+                lines.append(line)
+    return lines

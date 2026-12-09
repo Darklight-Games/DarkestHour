@@ -28,12 +28,24 @@ defaultproperties
     SetupPhaseDuration=80
     SpawningEnabledTime=20
     PhaseEndReinforcements=(AxisReinforcements=12,AlliesReinforcements=12)
-    RoleSettings(0)=(Role=Class'DH_WHMarksman_Greatcoat',Setting=ROLE_Limit,Value=1)
+
+    // DH_RKKA_StandardSquadLeaderEarly: Squad Leader
     RoleItems(0)=(Role=Class'DH_RKKA_StandardSquadLeaderEarly',Slot=SLOT_Primary,Index=1,Item=Class'DH_SVT38Weapon',Attachment=Class'ROPPSh41AmmoPouch')
-    RoleItems(1)=(Role=Class'DH_WHAssault',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP38Weapon',Attachment=Class'ROMP40AmmoPouch')
-    RoleItems(2)=(Role=Class'DH_WHFireteamLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_G41Weapon',Attachment=Class'ROKar98AmmoPouch')
-    RoleItems(3)=(Role=Class'DH_WHFireteamLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_Kar98Weapon',Attachment=Class'ROKar98AmmoPouch')
-    RoleItems(4)=(Role=Class'DH_WHGunner_Greatcoat',Slot=SLOT_Primary,Index=0,Item=None)
-    RoleItems(5)=(Role=Class'DH_WHGunner_Greatcoat',Slot=SLOT_Primary,Index=2,Item=Class'DH_ZB30Weapon')
-    RoleItems(6)=(Role=Class'DH_WHSquadLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_PPSh41Weapon',Attachment=Class'ROPPSh41AmmoPouch')
+
+    // DH_WHAssault: Assault Trooper
+    RoleItems(10)=(Role=Class'DH_WHAssault',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP38Weapon',Attachment=Class'ROMP40AmmoPouch')
+
+    // DH_WHFireteamLeader: Corporal
+    RoleItems(20)=(Role=Class'DH_WHFireteamLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_G41Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleItems(21)=(Role=Class'DH_WHFireteamLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_Kar98Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WHGunner_Greatcoat: Machine-Gunner
+    RoleItems(30)=(Role=Class'DH_WHGunner_Greatcoat',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(31)=(Role=Class'DH_WHGunner_Greatcoat',Slot=SLOT_Primary,Index=2,Item=Class'DH_ZB30Weapon')
+
+    // DH_WHMarksman_Greatcoat: Marksman
+    RoleSettings(40)=(Role=Class'DH_WHMarksman_Greatcoat',Setting=ROLE_Limit,Value=1)
+
+    // DH_WHSquadLeader: Sergeant
+    RoleItems(50)=(Role=Class'DH_WHSquadLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_PPSh41Weapon',Attachment=Class'ROPPSh41AmmoPouch')
 }

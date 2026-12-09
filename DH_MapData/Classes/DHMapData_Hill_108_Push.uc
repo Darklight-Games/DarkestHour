@@ -23,11 +23,21 @@ defaultproperties
     TempFahrenheit=60
     MaxTeamVehicles(1)=1
     VehiclePools(0)=(Tag=stuart,VehicleClass=Class'DH_StuartTank',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
-    RoleSettings(0)=(Role=Class'DH_USSniper29th',Setting=ROLE_Limit,Value=2)
-    RoleSettings(1)=(Role=Class'DH_USTanker743rd',Setting=ROLE_Limit,Value=2)
-    RoleSettings(2)=(Role=Class'DH_WHAntiTankC',Setting=ROLE_Limit,Value=2)
-    RoleSettings(3)=(Role=Class'DH_WHMarksman',Setting=ROLE_Limit,Value=1)
-    RoleItems(0)=(Role=Class'DH_WHMarksman',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_USEngineer29th: Combat Engineer
     RoleGivenItems(0)=(Role=Class'DH_USEngineer29th',Item="DH_Weapons.DH_SatchelCharge10lb10sWeapon")
-    RoleGivenItems(1)=(Role=Class'DH_WHAntiTankC',Item="DH_Weapons.DH_PanzerFaustWeapon")
+
+    // DH_USSniper29th: Sniper
+    RoleSettings(10)=(Role=Class'DH_USSniper29th',Setting=ROLE_Limit,Value=2)
+
+    // DH_USTanker743rd: Tank Crewman
+    RoleSettings(20)=(Role=Class'DH_USTanker743rd',Setting=ROLE_Limit,Value=2)
+
+    // DH_WHAntiTankC: Tank Hunter
+    RoleSettings(30)=(Role=Class'DH_WHAntiTankC',Setting=ROLE_Limit,Value=2)
+    RoleGivenItems(30)=(Role=Class'DH_WHAntiTankC',Item="DH_Weapons.DH_PanzerFaustWeapon")
+
+    // DH_WHMarksman: Marksman
+    RoleSettings(40)=(Role=Class'DH_WHMarksman',Setting=ROLE_Limit,Value=1)
+    RoleItems(40)=(Role=Class'DH_WHMarksman',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
 }

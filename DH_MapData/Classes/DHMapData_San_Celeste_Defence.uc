@@ -35,15 +35,33 @@ defaultproperties
     MaxTeamVehicles(1)=0
     VehiclePools(0)=(VehicleClass=Class'DH_HigginsBoat',bIsInitiallyActive=true,bIsSpawnVehicle=true,MaxSpawns=255,MaxActive=3,bIgnoreMaxTeamVehicles=true)
     VehiclePools(1)=(VehicleClass=Class'DH_DUKWTransport',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    RoleSettings(0)=(Role=Class'DH_LivornoGunner',Setting=ROLE_Limit,Value=4)
+
+    // DH_BlackshirtAssault: Assault Trooper
     RoleItems(0)=(Role=Class'DH_BlackshirtAssault',Slot=SLOT_Grenade,Index=0,Item=None)
-    RoleItems(1)=(Role=Class'DH_LivornoCorporal',Slot=SLOT_Grenade,Index=1,Item=None)
-    RoleItems(2)=(Role=Class'DH_LivornoSergeant',Slot=SLOT_Grenade,Index=0,Item=None)
-    RoleItems(3)=(Role=Class'DH_USCorporal1stIDSicilyBeach',Slot=SLOT_Primary,Index=0,Item=None)
-    RoleItems(4)=(Role=Class'DH_USCorporal1stIDSicilyBeach',Slot=SLOT_Primary,Index=1,Item=None)
-    RoleItems(5)=(Role=Class'DH_USEngineer1stIDSicilyBeach',Slot=SLOT_Primary,Index=0,Item=Class'DH_Winchester1897Weapon')
-    RoleItems(6)=(Role=Class'DH_USRadioOperator1stIDSicilyBeach',Slot=SLOT_Primary,Index=2,Item=Class'DH_SpringfieldA1Weapon')
-    RoleItems(7)=(Role=Class'DH_USSergeant1stIDSicilyBeach',Slot=SLOT_Primary,Index=1,Item=None)
-    RoleItems(8)=(Role=Class'DH_USSquadMG1stIDSicilyBeach',Slot=SLOT_Primary,Index=1,Item=Class'DH_BARNoBipodWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
-    RoleItems(9)=(Role=Class'DH_USSquadMG1stIDSicilyBeach',Slot=SLOT_Grenade,Index=0,Item=Class'DH_M1GrenadeWeapon')
+
+    // DH_LivornoCorporal: Corporal
+    RoleItems(10)=(Role=Class'DH_LivornoCorporal',Slot=SLOT_Grenade,Index=1,Item=None)
+
+    // DH_LivornoGunner: Machine-Gunner
+    RoleSettings(20)=(Role=Class'DH_LivornoGunner',Setting=ROLE_Limit,Value=4)
+
+    // DH_LivornoSergeant: Sergeant
+    RoleItems(30)=(Role=Class'DH_LivornoSergeant',Slot=SLOT_Grenade,Index=0,Item=None)
+
+    // DH_USCorporal1stIDSicilyBeach: Corporal
+    RoleItems(40)=(Role=Class'DH_USCorporal1stIDSicilyBeach',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(41)=(Role=Class'DH_USCorporal1stIDSicilyBeach',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_USEngineer1stIDSicilyBeach: Combat Engineer
+    RoleItems(50)=(Role=Class'DH_USEngineer1stIDSicilyBeach',Slot=SLOT_Primary,Index=0,Item=Class'DH_Winchester1897Weapon')
+
+    // DH_USRadioOperator1stIDSicilyBeach: Radio Operator
+    RoleItems(60)=(Role=Class'DH_USRadioOperator1stIDSicilyBeach',Slot=SLOT_Primary,Index=2,Item=Class'DH_SpringfieldA1Weapon')
+
+    // DH_USSergeant1stIDSicilyBeach: Sergeant
+    RoleItems(70)=(Role=Class'DH_USSergeant1stIDSicilyBeach',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_USSquadMG1stIDSicilyBeach: Light Machine-Gunner
+    RoleItems(80)=(Role=Class'DH_USSquadMG1stIDSicilyBeach',Slot=SLOT_Primary,Index=1,Item=Class'DH_BARNoBipodWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
+    RoleItems(81)=(Role=Class'DH_USSquadMG1stIDSicilyBeach',Slot=SLOT_Grenade,Index=0,Item=Class'DH_M1GrenadeWeapon')
 }

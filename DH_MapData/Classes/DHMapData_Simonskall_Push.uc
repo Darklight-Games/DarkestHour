@@ -25,18 +25,40 @@ defaultproperties
     TempFahrenheit=58
     bResetRoundTimer=true
     PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
-    RoleSettings(0)=(Role=Class'DH_USSquadMGAutumn',Setting=ROLE_Limit,Value=3)
-    RoleSettings(1)=(Role=Class'DH_WHAssault_Autumn',Setting=ROLE_HandType,HandType=HAND_Gloved)
-    RoleSettings(2)=(Role=Class'DH_WHFireteamLeader_Autumn',Setting=ROLE_HandType,HandType=HAND_Gloved)
-    RoleSettings(3)=(Role=Class'DH_WHMortarman',Setting=ROLE_HandType,HandType=HAND_Gloved)
-    RoleSettings(4)=(Role=Class'DH_WHRifleman_Autumn',Setting=ROLE_HandType,HandType=HAND_Gloved)
-    RoleSettings(5)=(Role=Class'DH_WHSniper_Autumn',Setting=ROLE_HandType,HandType=HAND_Gloved)
-    RoleSettings(6)=(Role=Class'DH_WHSquadLeader_Autumn',Setting=ROLE_HandType,HandType=HAND_Gloved)
+
+    // DH_USAntiTankAutumn: Anti-Tank Soldier
     RoleItems(0)=(Role=Class'DH_USAntiTankAutumn',Slot=SLOT_Primary,Index=1,Item=None,Attachment=Class'DH_ThompsonAmmoPouch')
-    RoleItems(1)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_GreaseGunWeapon',Attachment=Class'DH_ThompsonAmmoPouch')
-    RoleItems(2)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_M1T17CarbineWeapon',Attachment=Class'DH_M1T17CarbineAmmoPouch')
-    RoleItems(3)=(Role=Class'DH_USRadioOperatorAutumn',Slot=SLOT_Primary,Index=1,Item=None,Attachment=Class'DH_ThompsonAmmoPouch')
-    RoleItems(4)=(Role=Class'DH_USRadioOperatorAutumn',Slot=SLOT_Primary,Index=2,Item=None,Attachment=Class'DH_ThompsonAmmoPouch')
-    RoleItems(5)=(Role=Class'DH_WHFireteamLeader_Autumn',Slot=SLOT_Primary,Index=0,Item=Class'DH_G43Weapon',Attachment=Class'ROKar98AmmoPouch')
-    RoleGivenItems(0)=(Role=Class'DH_USEngineerAutumn',Item="DH_Weapons.DH_SatchelCharge10lb10sWeapon")
+
+    // DH_USCorporalAutumn: Corporal
+    RoleItems(10)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_GreaseGunWeapon',Attachment=Class'DH_ThompsonAmmoPouch')
+    RoleItems(11)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_M1T17CarbineWeapon',Attachment=Class'DH_M1T17CarbineAmmoPouch')
+
+    // DH_USEngineerAutumn: Combat Engineer
+    RoleGivenItems(20)=(Role=Class'DH_USEngineerAutumn',Item="DH_Weapons.DH_SatchelCharge10lb10sWeapon")
+
+    // DH_USRadioOperatorAutumn: Radio Operator
+    RoleItems(30)=(Role=Class'DH_USRadioOperatorAutumn',Slot=SLOT_Primary,Index=1,Item=None,Attachment=Class'DH_ThompsonAmmoPouch')
+    RoleItems(31)=(Role=Class'DH_USRadioOperatorAutumn',Slot=SLOT_Primary,Index=2,Item=None,Attachment=Class'DH_ThompsonAmmoPouch')
+
+    // DH_USSquadMGAutumn: Light Machine-Gunner
+    RoleSettings(40)=(Role=Class'DH_USSquadMGAutumn',Setting=ROLE_Limit,Value=3)
+
+    // DH_WHAssault_Autumn: Assault Trooper
+    RoleSettings(50)=(Role=Class'DH_WHAssault_Autumn',Setting=ROLE_HandType,HandType=HAND_Gloved)
+
+    // DH_WHFireteamLeader_Autumn: Corporal
+    RoleSettings(60)=(Role=Class'DH_WHFireteamLeader_Autumn',Setting=ROLE_HandType,HandType=HAND_Gloved)
+    RoleItems(60)=(Role=Class'DH_WHFireteamLeader_Autumn',Slot=SLOT_Primary,Index=0,Item=Class'DH_G43Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WHMortarman: Mortar Operator
+    RoleSettings(70)=(Role=Class'DH_WHMortarman',Setting=ROLE_HandType,HandType=HAND_Gloved)
+
+    // DH_WHRifleman_Autumn: Rifleman
+    RoleSettings(80)=(Role=Class'DH_WHRifleman_Autumn',Setting=ROLE_HandType,HandType=HAND_Gloved)
+
+    // DH_WHSniper_Autumn: Sniper
+    RoleSettings(90)=(Role=Class'DH_WHSniper_Autumn',Setting=ROLE_HandType,HandType=HAND_Gloved)
+
+    // DH_WHSquadLeader_Autumn: Sergeant
+    RoleSettings(100)=(Role=Class'DH_WHSquadLeader_Autumn',Setting=ROLE_HandType,HandType=HAND_Gloved)
 }

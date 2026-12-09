@@ -21,29 +21,49 @@ defaultproperties
     RoundDuration=28
     AlliesToAxisRatio=0.515
     TempFahrenheit=72
+
+    // DH_FJAssault: Assault Trooper
     RoleSettings(0)=(Role=Class'DH_FJAssault',Setting=ROLE_Limit,Value=2)
-    RoleSettings(1)=(Role=Class'DH_FJFireteamLeader',Setting=ROLE_Limit33to44,Value=1)
-    RoleSettings(2)=(Role=Class'DH_FJFireteamLeader',Setting=ROLE_LimitOver44,Value=1)
-    RoleSettings(3)=(Role=Class'DH_FJMarksman',Setting=ROLE_Limit,Value=1)
-    RoleSettings(4)=(Role=Class'DH_FJRifleman',Instance=1,Setting=ROLE_Limit,Value=3)
     RoleItems(0)=(Role=Class'DH_FJAssault',Slot=SLOT_Primary,Index=0,Item=Class'DH_FG42Weapon',Attachment=Class'ROKar98AmmoPouch')
-    RoleItems(1)=(Role=Class'DH_FJFireteamLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_MAB38Weapon',Attachment=Class'ROMP40AmmoPouch')
-    RoleItems(2)=(Role=Class'DH_FJGunner',Slot=SLOT_Primary,Index=1,Item=None,Amount=6)
-    RoleItems(3)=(Role=Class'DH_FJMarksman',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedWeapon',Attachment=Class'ROKar98AmmoPouch')
-    RoleItems(4)=(Role=Class'DH_FJRifleman',Slot=SLOT_Grenade,Index=0,Item=None)
-    RoleItems(5)=(Role=Class'DH_FJRifleman',Instance=1,Slot=SLOT_Primary,Index=0,Item=Class'DH_G41Weapon',Attachment=Class'ROKar98AmmoPouch')
-    RoleItems(6)=(Role=Class'DH_FJRifleman',Instance=1,Slot=SLOT_Primary,Index=1,Item=Class'DH_G43Weapon',Amount=18,Attachment=Class'ROG43AmmoPouch')
-    RoleItems(7)=(Role=Class'DH_FJSquadLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon',Amount=6)
-    RoleItems(8)=(Role=Class'DH_FJSquadLeader',Slot=SLOT_Primary,Index=1,Item=None)
-    RoleItems(9)=(Role=Class'DH_FJSquadLeader',Slot=SLOT_Primary,Index=2,Item=None)
-    RoleItems(10)=(Role=Class'DH_FJSquadLeader',Slot=SLOT_Grenade,Index=1,Item=None,Amount=1)
-    RoleItems(11)=(Role=Class'DH_FJSquadLeader',Slot=SLOT_Grenade,Index=2,Item=None)
-    RoleItems(12)=(Role=Class'DH_USCorporal506101st',Slot=SLOT_Primary,Index=1,Item=Class'DH_M1GarandWeapon',Amount=6,Attachment=Class'DH_M1GarandAmmoPouch')
-    RoleItems(13)=(Role=Class'DH_USCorporal506101st',Slot=SLOT_Grenade,Index=1,Item=Class'DH_USSmokeGrenadeWeapon',Amount=1)
-    RoleItems(14)=(Role=Class'DH_USEngineer506101st',Slot=SLOT_Primary,Index=1,Item=None)
-    RoleItems(15)=(Role=Class'DH_USEngineer506101st',Slot=SLOT_Grenade,Index=0,Item=Class'DH_USSmokeGrenadeWeapon',Amount=2)
-    RoleItems(16)=(Role=Class'DH_USEngineer506101st',Slot=SLOT_Grenade,Index=1,Item=None)
-    RoleItems(17)=(Role=Class'DH_USRifleman506101st',Slot=SLOT_Secondary,Index=0,Item=None)
-    RoleItems(18)=(Role=Class'DH_USSergeant506101st',Slot=SLOT_Grenade,Index=0,Item=Class'DH_USSmokeGrenadeWeapon',Amount=1)
-    RoleItems(19)=(Role=Class'DH_USSergeant506101st',Slot=SLOT_Grenade,Index=1,Item=None)
+
+    // DH_FJFireteamLeader: Corporal
+    RoleSettings(10)=(Role=Class'DH_FJFireteamLeader',Setting=ROLE_Limit33to44,Value=1)
+    RoleSettings(11)=(Role=Class'DH_FJFireteamLeader',Setting=ROLE_LimitOver44,Value=1)
+    RoleItems(10)=(Role=Class'DH_FJFireteamLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_MAB38Weapon',Attachment=Class'ROMP40AmmoPouch')
+
+    // DH_FJGunner: Machine-Gunner
+    RoleItems(20)=(Role=Class'DH_FJGunner',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_FJMarksman: Marksman
+    RoleSettings(30)=(Role=Class'DH_FJMarksman',Setting=ROLE_Limit,Value=1)
+    RoleItems(30)=(Role=Class'DH_FJMarksman',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedWeapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_FJRifleman: Rifleman
+    RoleItems(40)=(Role=Class'DH_FJRifleman',Slot=SLOT_Grenade,Index=0,Item=None)
+
+    // DH_FJRifleman (instance 1): Rifleman
+    RoleSettings(50)=(Role=Class'DH_FJRifleman',Instance=1,Setting=ROLE_Limit,Value=3)
+    RoleItems(50)=(Role=Class'DH_FJRifleman',Instance=1,Slot=SLOT_Primary,Index=0,Item=Class'DH_G41Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleItems(51)=(Role=Class'DH_FJRifleman',Instance=1,Slot=SLOT_Primary,Index=1,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+
+    // DH_FJSquadLeader: Sergeant
+    RoleItems(60)=(Role=Class'DH_FJSquadLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon')
+    RoleItems(61)=(Role=Class'DH_FJSquadLeader',Slot=SLOT_Primary,Index=1,Item=None)
+    RoleItems(62)=(Role=Class'DH_FJSquadLeader',Slot=SLOT_Primary,Index=2,Item=None)
+    RoleItems(63)=(Role=Class'DH_FJSquadLeader',Slot=SLOT_Grenade,Index=1,Item=None)
+    RoleItems(64)=(Role=Class'DH_FJSquadLeader',Slot=SLOT_Grenade,Index=2,Item=None)
+
+    // DH_USCorporal506101st: Corporal
+    RoleItems(70)=(Role=Class'DH_USCorporal506101st',Slot=SLOT_Primary,Index=1,Item=Class'DH_M1GarandWeapon',Attachment=Class'DH_M1GarandAmmoPouch')
+
+    // DH_USEngineer506101st: Combat Engineer
+    RoleItems(80)=(Role=Class'DH_USEngineer506101st',Slot=SLOT_Primary,Index=1,Item=None)
+    RoleItems(81)=(Role=Class'DH_USEngineer506101st',Slot=SLOT_Grenade,Index=0,Item=Class'DH_USSmokeGrenadeWeapon')
+    RoleItems(82)=(Role=Class'DH_USEngineer506101st',Slot=SLOT_Grenade,Index=1,Item=None)
+
+    // DH_USRifleman506101st: Rifleman
+    RoleItems(90)=(Role=Class'DH_USRifleman506101st',Slot=SLOT_Secondary,Index=0,Item=None)
+
+    // DH_USSergeant506101st: Sergeant
+    RoleItems(100)=(Role=Class'DH_USSergeant506101st',Slot=SLOT_Grenade,Index=1,Item=None)
 }

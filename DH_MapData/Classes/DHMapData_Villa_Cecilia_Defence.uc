@@ -30,11 +30,19 @@ defaultproperties
     PhaseEndReinforcements=(AxisReinforcements=12,AlliesReinforcements=10)
     MaxTeamVehicles(0)=0
     MaxTeamVehicles(1)=0
+
+    // DH_LivornoAssault: Assault Trooper
     RoleSettings(0)=(Role=Class'DH_LivornoAssault',Setting=ROLE_Limit,Value=4)
-    RoleItems(0)=(Role=Class'DH_USCorporal82nd',Slot=SLOT_Primary,Index=0,Item=None)
-    RoleItems(1)=(Role=Class'DH_USCorporal82nd',Slot=SLOT_Primary,Index=2,Item=None)
-    RoleItems(2)=(Role=Class'DH_USRifleman82nd',Slot=SLOT_Primary,Index=1,Item=Class'DH_M1A1CarbineWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
-    RoleItems(3)=(Role=Class'DH_USSergeant82nd',Slot=SLOT_Primary,Index=0,Item=Class'DH_M1GarandWeapon',Attachment=Class'DH_M1GarandAmmoPouch')
-    RoleItems(4)=(Role=Class'DH_USSergeant82nd',Slot=SLOT_Primary,Index=1,Item=None)
-    RoleItems(5)=(Role=Class'DH_USSergeant82nd',Slot=SLOT_Primary,Index=2,Item=None)
+
+    // DH_USCorporal82nd: Corporal
+    RoleItems(10)=(Role=Class'DH_USCorporal82nd',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(11)=(Role=Class'DH_USCorporal82nd',Slot=SLOT_Primary,Index=2,Item=None)
+
+    // DH_USRifleman82nd: Rifleman
+    RoleItems(20)=(Role=Class'DH_USRifleman82nd',Slot=SLOT_Primary,Index=1,Item=Class'DH_M1A1CarbineWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
+
+    // DH_USSergeant82nd: Sergeant
+    RoleItems(30)=(Role=Class'DH_USSergeant82nd',Slot=SLOT_Primary,Index=0,Item=Class'DH_M1GarandWeapon',Attachment=Class'DH_M1GarandAmmoPouch')
+    RoleItems(31)=(Role=Class'DH_USSergeant82nd',Slot=SLOT_Primary,Index=1,Item=None)
+    RoleItems(32)=(Role=Class'DH_USSergeant82nd',Slot=SLOT_Primary,Index=2,Item=None)
 }

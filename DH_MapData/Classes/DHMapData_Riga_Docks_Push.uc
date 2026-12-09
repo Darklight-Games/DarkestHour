@@ -30,29 +30,49 @@ defaultproperties
     SpawningEnabledTime=10
     bResetRoundTimer=true
     PhaseEndReinforcements=(AxisReinforcements=200,AlliesReinforcements=200)
+
+    // DH_RKKA_GreatcoatAssaultLate: Assault Trooper
     RoleSettings(0)=(Role=Class'DH_RKKA_GreatcoatAssaultLate',Setting=ROLE_Limit,Value=1)
-    RoleSettings(1)=(Role=Class'DH_RKKA_GreatcoatSquadLeaderLate',Setting=ROLE_Limit,Value=1)
-    RoleSettings(2)=(Role=Class'DH_RKKA_TanTelogreikaFireteamLeaderLate',Setting=ROLE_Limit,Value=1)
-    RoleSettings(3)=(Role=Class'DH_WHAssault_Autumn',Setting=ROLE_Limit,Value=1)
-    RoleSettings(4)=(Role=Class'DH_WHFireteamLeader_Autumn',Setting=ROLE_Limit,Value=1)
-    RoleSettings(5)=(Role=Class'DH_WHGunner_Autumn',Setting=ROLE_Limit,Value=1)
-    RoleSettings(6)=(Role=Class'DH_WHSquadLeader_Autumn',Setting=ROLE_Limit,Value=1)
-    RoleItems(0)=(Role=Class'DH_RKKA_GreatcoatRiflemanLate',Slot=SLOT_Primary,Index=1,Item=None)
-    RoleItems(1)=(Role=Class'DH_RKKA_GreatcoatSquadLeaderLate',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon')
-    RoleItems(2)=(Role=Class'DH_RKKA_GreatcoatSquadLeaderLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_SVT40Weapon')
-    RoleItems(3)=(Role=Class'DH_RKKA_GreatcoatSquadLeaderLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_G43Weapon')
-    RoleItems(4)=(Role=Class'DH_RKKA_TanTelogreikaFireteamLeaderLate',Slot=SLOT_Primary,Index=0,Item=Class'DH_AVT40Weapon')
-    RoleItems(5)=(Role=Class'DH_RKKA_TanTelogreikaFireteamLeaderLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_PPSH41_StickWeapon')
-    RoleItems(6)=(Role=Class'DH_RKKA_TanTelogreikaSniperLate',Slot=SLOT_Primary,Index=0,Item=Class'DH_MN9130ScopedWeapon')
-    RoleItems(7)=(Role=Class'DH_WHAssault_Autumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
-    RoleItems(8)=(Role=Class'DH_WHAssault_Autumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_MP41RWeapon')
-    RoleItems(9)=(Role=Class'DH_WHFireteamLeader_Autumn',Slot=SLOT_Primary,Index=0,Item=Class'DH_G43Weapon')
-    RoleItems(10)=(Role=Class'DH_WHFireteamLeader_Autumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP40Weapon')
-    RoleItems(11)=(Role=Class'DH_WHFireteamLeader_Autumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_G41Weapon')
-    RoleItems(12)=(Role=Class'DH_WHFireteamLeader_Autumn',Slot=SLOT_Grenade,Index=1,Item=Class'DH_NebelGranate39Weapon')
-    RoleItems(13)=(Role=Class'DH_WHRifleman_Greatcoat',Slot=SLOT_Primary,Index=2,Item=Class'DH_Vz24Weapon')
-    RoleItems(14)=(Role=Class'DH_WHSquadLeader_Autumn',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedZF41Weapon')
-    RoleItems(15)=(Role=Class'DH_WHSquadLeader_Autumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43Weapon')
-    RoleItems(16)=(Role=Class'DH_WHSquadLeader_Autumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_SVT38Weapon')
-    RoleGivenItems(0)=(Role=Class'DH_RKKA_GreatcoatSquadLeaderLate',Item="")
+
+    // DH_RKKA_GreatcoatRiflemanLate: Rifleman
+    RoleItems(10)=(Role=Class'DH_RKKA_GreatcoatRiflemanLate',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_RKKA_GreatcoatSquadLeaderLate: Squad Leader
+    RoleSettings(20)=(Role=Class'DH_RKKA_GreatcoatSquadLeaderLate',Setting=ROLE_Limit,Value=1)
+    RoleItems(20)=(Role=Class'DH_RKKA_GreatcoatSquadLeaderLate',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon')
+    RoleItems(21)=(Role=Class'DH_RKKA_GreatcoatSquadLeaderLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_SVT40Weapon')
+    RoleItems(22)=(Role=Class'DH_RKKA_GreatcoatSquadLeaderLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_G43Weapon')
+    RoleGivenItems(20)=(Role=Class'DH_RKKA_GreatcoatSquadLeaderLate',Item="")
+
+    // DH_RKKA_TanTelogreikaFireteamLeaderLate: Fireteam Leader
+    RoleSettings(30)=(Role=Class'DH_RKKA_TanTelogreikaFireteamLeaderLate',Setting=ROLE_Limit,Value=1)
+    RoleItems(30)=(Role=Class'DH_RKKA_TanTelogreikaFireteamLeaderLate',Slot=SLOT_Primary,Index=0,Item=Class'DH_AVT40Weapon')
+    RoleItems(31)=(Role=Class'DH_RKKA_TanTelogreikaFireteamLeaderLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_PPSH41_StickWeapon')
+
+    // DH_RKKA_TanTelogreikaSniperLate: Sniper
+    RoleItems(40)=(Role=Class'DH_RKKA_TanTelogreikaSniperLate',Slot=SLOT_Primary,Index=0,Item=Class'DH_MN9130ScopedWeapon')
+
+    // DH_WHAssault_Autumn: Assault Trooper
+    RoleSettings(50)=(Role=Class'DH_WHAssault_Autumn',Setting=ROLE_Limit,Value=1)
+    RoleItems(50)=(Role=Class'DH_WHAssault_Autumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+    RoleItems(51)=(Role=Class'DH_WHAssault_Autumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_MP41RWeapon')
+
+    // DH_WHFireteamLeader_Autumn: Corporal
+    RoleSettings(60)=(Role=Class'DH_WHFireteamLeader_Autumn',Setting=ROLE_Limit,Value=1)
+    RoleItems(60)=(Role=Class'DH_WHFireteamLeader_Autumn',Slot=SLOT_Primary,Index=0,Item=Class'DH_G43Weapon')
+    RoleItems(61)=(Role=Class'DH_WHFireteamLeader_Autumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP40Weapon')
+    RoleItems(62)=(Role=Class'DH_WHFireteamLeader_Autumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_G41Weapon')
+    RoleItems(63)=(Role=Class'DH_WHFireteamLeader_Autumn',Slot=SLOT_Grenade,Index=1,Item=Class'DH_NebelGranate39Weapon')
+
+    // DH_WHGunner_Autumn: Machine-Gunner
+    RoleSettings(70)=(Role=Class'DH_WHGunner_Autumn',Setting=ROLE_Limit,Value=1)
+
+    // DH_WHRifleman_Greatcoat: Rifleman
+    RoleItems(80)=(Role=Class'DH_WHRifleman_Greatcoat',Slot=SLOT_Primary,Index=2,Item=Class'DH_Vz24Weapon')
+
+    // DH_WHSquadLeader_Autumn: Sergeant
+    RoleSettings(90)=(Role=Class'DH_WHSquadLeader_Autumn',Setting=ROLE_Limit,Value=1)
+    RoleItems(90)=(Role=Class'DH_WHSquadLeader_Autumn',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedZF41Weapon')
+    RoleItems(91)=(Role=Class'DH_WHSquadLeader_Autumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43Weapon')
+    RoleItems(92)=(Role=Class'DH_WHSquadLeader_Autumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_SVT38Weapon')
 }

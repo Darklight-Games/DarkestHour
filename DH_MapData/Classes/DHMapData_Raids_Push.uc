@@ -28,9 +28,17 @@ defaultproperties
     VehiclePools(2)=(VehicleClass=Class'DH_AchillesTank',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=2)
     VehiclePools(3)=(VehicleClass=Class'DH_PanzerIIINTank_CamoOne',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=2)
     VehiclePools(4)=(VehicleClass=Class'DH_StuartTank_British',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=6,MaxActive=2)
-    RoleSettings(0)=(Role=Class'DH_BritishTanker7th',Setting=ROLE_Limit,Value=4)
-    RoleSettings(1)=(Role=Class'DH_WHMarksman',Setting=ROLE_Limit,Value=1)
-    RoleSettings(2)=(Role=Class'DH_WHTanker',Setting=ROLE_Limit,Value=2)
+
+    // DH_BritishSergeantOx_Bucks: Corporal
     RoleItems(0)=(Role=Class'DH_BritishSergeantOx_Bucks',Slot=SLOT_Primary,Index=0,Item=Class'DH_M1928_50rndWeapon')
-    RoleItems(1)=(Role=Class'DH_WHMarksman',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_BritishTanker7th: Tank Crewman
+    RoleSettings(10)=(Role=Class'DH_BritishTanker7th',Setting=ROLE_Limit,Value=4)
+
+    // DH_WHMarksman: Marksman
+    RoleSettings(20)=(Role=Class'DH_WHMarksman',Setting=ROLE_Limit,Value=1)
+    RoleItems(20)=(Role=Class'DH_WHMarksman',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WHTanker: Tank Crewman
+    RoleSettings(30)=(Role=Class'DH_WHTanker',Setting=ROLE_Limit,Value=2)
 }

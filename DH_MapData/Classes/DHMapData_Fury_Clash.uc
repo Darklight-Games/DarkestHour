@@ -53,28 +53,50 @@ defaultproperties
     VehiclePools(20)=(Tag=pakwagen,VehicleClass=Class'DH_SdKfz2519DTransport',bIsInitiallyActive=true,RespawnTime=150.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(21)=(Tag=Kubelwagen,VehicleClass=Class'DH_KubelwagenCarTwo_SS',bIsInitiallyActive=true,RespawnTime=400.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(22)=(VehicleClass=Class'DH_ShermanTank_M4A375W',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1)
+
+    // DH_USAntiTankAutumn: Anti-Tank Soldier
     RoleSettings(0)=(Role=Class'DH_USAntiTankAutumn',Setting=ROLE_Limit,Value=2)
-    RoleSettings(1)=(Role=Class'DH_USCorporalAutumn',Setting=ROLE_Limit,Value=3)
-    RoleSettings(2)=(Role=Class'DH_USSergeantAutumn',Setting=ROLE_Limit,Value=3)
-    RoleSettings(3)=(Role=Class'DH_USSquadMGAutumn',Setting=ROLE_Limit,Value=3)
-    RoleSettings(4)=(Role=Class'DH_WSSAntiTank',Setting=ROLE_Limit,Value=3)
-    RoleSettings(5)=(Role=Class'DH_WSSFireteamLeader',Setting=ROLE_Limit,Value=3)
-    RoleSettings(6)=(Role=Class'DH_WSSSquadLeader',Setting=ROLE_Limit,Value=3)
-    RoleItems(0)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_M1GarandWeapon',Attachment=Class'DH_M1GarandAmmoPouch')
-    RoleItems(1)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_M1T17CarbineWeapon',Attachment=Class'DH_M1T17CarbineAmmoPouch')
-    RoleItems(2)=(Role=Class'DH_USEngineerAutumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_Winchester1897Weapon')
-    RoleItems(3)=(Role=Class'DH_USSniperAutumn',Slot=SLOT_Primary,Index=0,Item=Class'DH_SpringfieldScopedWeapon')
-    RoleItems(4)=(Role=Class'DH_USSquadMGAutumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_BARNoBipodWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
-    RoleItems(5)=(Role=Class'DH_USSquadMGAutumn',Slot=SLOT_Grenade,Index=0,Item=Class'DH_M1GrenadeWeapon')
-    RoleItems(6)=(Role=Class'DH_WSSAntiTank',Slot=SLOT_Primary,Index=1,Item=Class'DH_Kar98NoCoverWeapon',Attachment=Class'ROKar98AmmoPouch')
-    RoleItems(7)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
-    RoleItems(8)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Primary,Index=2,Item=None)
-    RoleItems(9)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Grenade,Index=1,Item=Class'DH_NebelGranate39Weapon')
-    RoleItems(10)=(Role=Class'DH_WSSSniper',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43ScopedWeapon',Attachment=Class'ROG43AmmoPouch')
-    RoleItems(11)=(Role=Class'DH_WSSSniper',Slot=SLOT_Primary,Index=2,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
-    RoleItems(12)=(Role=Class'DH_WSSTanker',Slot=SLOT_Primary,Index=0,Item=None)
-    RoleItems(13)=(Role=Class'DH_WSSTanker',Slot=SLOT_Primary,Index=1,Item=None)
-    RoleItems(14)=(Role=Class'DH_WSSTanker',Slot=SLOT_Secondary,Index=0,Item=Class'DH_P38Weapon')
     RoleGivenItems(0)=(Role=Class'DH_USAntiTankAutumn',Item="DH_Weapons.DH_BazookaM9Weapon")
-    RoleGivenItems(1)=(Role=Class'DH_WSSAntiTank',Item="DH_Weapons.DH_PanzerFaustWeapon")
+
+    // DH_USCorporalAutumn: Corporal
+    RoleSettings(10)=(Role=Class'DH_USCorporalAutumn',Setting=ROLE_Limit,Value=3)
+    RoleItems(10)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_M1GarandWeapon',Attachment=Class'DH_M1GarandAmmoPouch')
+    RoleItems(11)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_M1T17CarbineWeapon',Attachment=Class'DH_M1T17CarbineAmmoPouch')
+
+    // DH_USEngineerAutumn: Combat Engineer
+    RoleItems(20)=(Role=Class'DH_USEngineerAutumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_Winchester1897Weapon')
+
+    // DH_USSergeantAutumn: Sergeant
+    RoleSettings(30)=(Role=Class'DH_USSergeantAutumn',Setting=ROLE_Limit,Value=3)
+
+    // DH_USSniperAutumn: Sniper
+    RoleItems(40)=(Role=Class'DH_USSniperAutumn',Slot=SLOT_Primary,Index=0,Item=Class'DH_SpringfieldScopedWeapon')
+
+    // DH_USSquadMGAutumn: Light Machine-Gunner
+    RoleSettings(50)=(Role=Class'DH_USSquadMGAutumn',Setting=ROLE_Limit,Value=3)
+    RoleItems(50)=(Role=Class'DH_USSquadMGAutumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_BARNoBipodWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
+    RoleItems(51)=(Role=Class'DH_USSquadMGAutumn',Slot=SLOT_Grenade,Index=0,Item=Class'DH_M1GrenadeWeapon')
+
+    // DH_WSSAntiTank: Tank Hunter
+    RoleSettings(60)=(Role=Class'DH_WSSAntiTank',Setting=ROLE_Limit,Value=3)
+    RoleItems(60)=(Role=Class'DH_WSSAntiTank',Slot=SLOT_Primary,Index=1,Item=Class'DH_Kar98NoCoverWeapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleGivenItems(60)=(Role=Class'DH_WSSAntiTank',Item="DH_Weapons.DH_PanzerFaustWeapon")
+
+    // DH_WSSFireteamLeader: Corporal
+    RoleSettings(70)=(Role=Class'DH_WSSFireteamLeader',Setting=ROLE_Limit,Value=3)
+    RoleItems(70)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+    RoleItems(71)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Primary,Index=2,Item=None)
+    RoleItems(72)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Grenade,Index=1,Item=Class'DH_NebelGranate39Weapon')
+
+    // DH_WSSSniper: Sniper
+    RoleItems(80)=(Role=Class'DH_WSSSniper',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43ScopedWeapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(81)=(Role=Class'DH_WSSSniper',Slot=SLOT_Primary,Index=2,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WSSSquadLeader: Sergeant
+    RoleSettings(90)=(Role=Class'DH_WSSSquadLeader',Setting=ROLE_Limit,Value=3)
+
+    // DH_WSSTanker: Tank Crewman
+    RoleItems(100)=(Role=Class'DH_WSSTanker',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(101)=(Role=Class'DH_WSSTanker',Slot=SLOT_Primary,Index=1,Item=None)
+    RoleItems(102)=(Role=Class'DH_WSSTanker',Slot=SLOT_Secondary,Index=0,Item=Class'DH_P38Weapon')
 }

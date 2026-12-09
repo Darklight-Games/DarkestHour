@@ -45,23 +45,47 @@ defaultproperties
     VehiclePools(8)=(VehicleClass=Class'DH_Fiat626TruckSupport_Desert',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(9)=(Tag=R35_Unlock,VehicleClass=Class'DH_Fiat626TruckTransport_DesertCamo',RespawnTime=120.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(10)=(Tag=R35_Unlock,VehicleClass=Class'DH_Autoblinda41ArmoredCar',RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
+
+    // DH_ItalianTankCrewman: Tank Crewman
     RoleSettings(0)=(Role=Class'DH_ItalianTankCrewman',Setting=ROLE_Limit,Value=1)
     RoleSettings(1)=(Role=Class'DH_ItalianTankCrewman',Setting=ROLE_StartsLocked,Value=1)
-    RoleSettings(2)=(Role=Class'DH_LivornoCorporal',Setting=ROLE_Limit,Value=3)
-    RoleSettings(3)=(Role=Class'DH_LivornoGunner',Setting=ROLE_Limit,Value=4)
-    RoleSettings(4)=(Role=Class'DH_LivornoSergeant',Setting=ROLE_Limit,Value=3)
-    RoleSettings(5)=(Role=Class'DH_USCorporal1stIDSicilyBeach',Setting=ROLE_Limit,Value=3)
-    RoleSettings(6)=(Role=Class'DH_USSergeant1stIDSicilyBeach',Setting=ROLE_Limit,Value=3)
-    RoleSettings(7)=(Role=Class'DH_USSquadMG1stIDSicilyBeach',Setting=ROLE_Limit,Value=3)
-    RoleSettings(8)=(Role=Class'DH_USTanker743rd',Setting=ROLE_Limit,Value=1)
-    RoleSettings(9)=(Role=Class'DH_USTanker743rd',Setting=ROLE_StartsLocked,Value=1)
-    RoleItems(0)=(Role=Class'DH_USAntiTank1stIDSicilyBeach',Slot=SLOT_Primary,Index=1,Item=None)
-    RoleItems(1)=(Role=Class'DH_USCorporal1stIDSicilyBeach',Slot=SLOT_Primary,Index=0,Item=None)
-    RoleItems(2)=(Role=Class'DH_USCorporal1stIDSicilyBeach',Slot=SLOT_Primary,Index=1,Item=None)
-    RoleItems(3)=(Role=Class'DH_USEngineer1stIDSicilyBeach',Slot=SLOT_Primary,Index=0,Item=None)
-    RoleItems(4)=(Role=Class'DH_USRadioOperator1stIDSicilyBeach',Slot=SLOT_Primary,Index=2,Item=Class'DH_SpringfieldA1Weapon')
-    RoleItems(5)=(Role=Class'DH_USSergeant1stIDSicilyBeach',Slot=SLOT_Primary,Index=1,Item=None)
-    RoleItems(6)=(Role=Class'DH_USSquadMG1stIDSicilyBeach',Slot=SLOT_Primary,Index=1,Item=Class'DH_BARNoBipodWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
-    RoleItems(7)=(Role=Class'DH_USTanker743rd',Slot=SLOT_Primary,Index=0,Item=None)
-    RoleGivenItems(0)=(Role=Class'DH_USSniper1stIDSicilyBeach',Item="DH_Equipment.DHBinocularsItemAllied")
+
+    // DH_LivornoCorporal: Corporal
+    RoleSettings(10)=(Role=Class'DH_LivornoCorporal',Setting=ROLE_Limit,Value=3)
+
+    // DH_LivornoGunner: Machine-Gunner
+    RoleSettings(20)=(Role=Class'DH_LivornoGunner',Setting=ROLE_Limit,Value=4)
+
+    // DH_LivornoSergeant: Sergeant
+    RoleSettings(30)=(Role=Class'DH_LivornoSergeant',Setting=ROLE_Limit,Value=3)
+
+    // DH_USAntiTank1stIDSicilyBeach: Anti-Tank Soldier
+    RoleItems(40)=(Role=Class'DH_USAntiTank1stIDSicilyBeach',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_USCorporal1stIDSicilyBeach: Corporal
+    RoleSettings(50)=(Role=Class'DH_USCorporal1stIDSicilyBeach',Setting=ROLE_Limit,Value=3)
+    RoleItems(50)=(Role=Class'DH_USCorporal1stIDSicilyBeach',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(51)=(Role=Class'DH_USCorporal1stIDSicilyBeach',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_USEngineer1stIDSicilyBeach: Combat Engineer
+    RoleItems(60)=(Role=Class'DH_USEngineer1stIDSicilyBeach',Slot=SLOT_Primary,Index=0,Item=None)
+
+    // DH_USRadioOperator1stIDSicilyBeach: Radio Operator
+    RoleItems(70)=(Role=Class'DH_USRadioOperator1stIDSicilyBeach',Slot=SLOT_Primary,Index=2,Item=Class'DH_SpringfieldA1Weapon')
+
+    // DH_USSergeant1stIDSicilyBeach: Sergeant
+    RoleSettings(80)=(Role=Class'DH_USSergeant1stIDSicilyBeach',Setting=ROLE_Limit,Value=3)
+    RoleItems(80)=(Role=Class'DH_USSergeant1stIDSicilyBeach',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_USSniper1stIDSicilyBeach: Sniper
+    RoleGivenItems(90)=(Role=Class'DH_USSniper1stIDSicilyBeach',Item="DH_Equipment.DHBinocularsItemAllied")
+
+    // DH_USSquadMG1stIDSicilyBeach: Light Machine-Gunner
+    RoleSettings(100)=(Role=Class'DH_USSquadMG1stIDSicilyBeach',Setting=ROLE_Limit,Value=3)
+    RoleItems(100)=(Role=Class'DH_USSquadMG1stIDSicilyBeach',Slot=SLOT_Primary,Index=1,Item=Class'DH_BARNoBipodWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
+
+    // DH_USTanker743rd: Tank Crewman
+    RoleSettings(110)=(Role=Class'DH_USTanker743rd',Setting=ROLE_Limit,Value=1)
+    RoleSettings(111)=(Role=Class'DH_USTanker743rd',Setting=ROLE_StartsLocked,Value=1)
+    RoleItems(110)=(Role=Class'DH_USTanker743rd',Slot=SLOT_Primary,Index=0,Item=None)
 }

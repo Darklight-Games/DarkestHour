@@ -505,12 +505,6 @@ def setting_lines(name: str, value) -> list[str]:
         return [f'{name}=(AxisReinforcements={value[0]},AlliesReinforcements={value[1]})']
     if name == 'VehiclePools':
         return [f'{name}({i})=({format_pool(pool)})' for i, pool in enumerate(value)]
-    if name == 'RoleSettings':
-        return [f'{name}({i})={roles.format_setting(entry)}' for i, entry in enumerate(value)]
-    if name == 'RoleItems':
-        return [f'{name}({i})={roles.format_item(entry)}' for i, entry in enumerate(value)]
-    if name == 'RoleGivenItems':
-        return [f'{name}({i})={roles.format_given_item(entry)}' for i, entry in enumerate(value)]
     return [f'{name}={format_value(value)}']
 
 
@@ -537,12 +531,27 @@ def write_text(path: Path, text: str):
     path.write_bytes(codecs.BOM_UTF16_LE + text.replace('\n', '\r\n').encode('utf-16-le'))
 
 
-def write_data_class(map_name: str, settings: dict):
+# The role settings, which are written together as one block per role (see roles.role_block_lines).
+ROLE_NAMES = SETTING_GROUPS['roles']
+
+
+def settings_lines(settings: dict, names: list[str]) -> list[str]:
+    """Returns the defaultproperties lines for the named settings, leaving out default values."""
     lines = []
-    for name in ORDER:
-        if settings[name] != DEFAULTS[name]:
+    for name in names:
+        if name not in ROLE_NAMES and settings[name] != DEFAULTS[name]:
             lines += setting_lines(name, settings[name])
-    body = ''.join(f'    {line}\n' for line in lines)
+    if any(name in ROLE_NAMES for name in names) and any(settings[name] for name in ROLE_NAMES):
+        lines += [''] + roles.role_block_lines(*(settings[name] for name in ROLE_NAMES))
+    return lines
+
+
+def indent(lines: list[str]) -> list[str]:
+    return [f'    {line}' if line else '' for line in lines]
+
+
+def write_data_class(map_name: str, settings: dict):
+    body = ''.join(f'{line}\n' for line in indent(settings_lines(settings, ORDER)))
     text = (f'{HEADER}// Settings for {map_name}.\n'
             f'//==============================================================================\n\n'
             f'class {data_class_name(map_name)} extends DHMapData;\n\n'
@@ -565,12 +574,13 @@ def add_settings(map_name: str, settings: dict, names: list[str]):
     lines = read_text(path).split('\n')
     end = max(i for i, line in enumerate(lines) if line == '}')
     existing = {re.match(r'\s*(\w+)', line).group(1) for line in lines if re.match(r'\s+\w+[=(]', line)}
-    new_lines = []
+    # Role entries are written as one block per role, so they are added all together or not at all.
+    if existing & set(ROLE_NAMES):
+        existing |= set(ROLE_NAMES)
     for name in names:
         if name in existing:
             print(f'{map_name}: {name} is already set in {path.name}, left as it is')
-        elif settings[name] != DEFAULTS[name]:
-            new_lines += [f'    {line}' for line in setting_lines(name, settings[name])]
+    new_lines = indent(settings_lines(settings, [name for name in names if name not in existing]))
     if new_lines:
         lines[end:end] = new_lines
         write_text(path, '\n'.join(lines))

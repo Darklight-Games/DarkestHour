@@ -118,16 +118,19 @@ def compiled_settings(classes: dict[str, dict[str, str]], name: str) -> dict:
             if entry is not None:
                 s['VehiclePools'].append(compiled_pool(entry))
 
-    s['RoleSettings'], s['RoleItems'], s['RoleGivenItems'] = [], [], []
-    for source in included_classes(classes, name):
-        source_props = classes[source]
-        for i in range(len(source_props)):
-            if source_props.get(f'rolesettings({i})') is not None:
-                s['RoleSettings'].append(compiled_role_setting(source_props[f'rolesettings({i})']))
-            if source_props.get(f'roleitems({i})') is not None:
-                s['RoleItems'].append(compiled_role_item(source_props[f'roleitems({i})']))
-            if source_props.get(f'rolegivenitems({i})') is not None:
-                s['RoleGivenItems'].append(compiled_role_given_item(source_props[f'rolegivenitems({i})']))
+    # Role entries are numbered with gaps, and the unused indices are empty entries with no role.
+    parsers = {'RoleSettings': compiled_role_setting, 'RoleItems': compiled_role_item,
+               'RoleGivenItems': compiled_role_given_item}
+    for setting, parse in parsers.items():
+        s[setting] = []
+        for source in included_classes(classes, name):
+            source_props = classes[source]
+            indices = sorted(int(m.group(1)) for key in source_props
+                             if (m := re.fullmatch(rf'{setting.lower()}\((\d+)\)', key)))
+            for i in indices:
+                fields = parse_struct(source_props[f'{setting.lower()}({i})'])
+                if class_value(fields.get('role')) is not None:
+                    s[setting].append(parse(source_props[f'{setting.lower()}({i})']))
     return s
 
 
@@ -158,7 +161,7 @@ def compiled_role_item(text: str) -> dict:
     fields = parse_struct(text)
     return {**compiled_role(fields), 'Slot': fields.get('slot', roles.ROLE_SLOTS[0][0]),
             'Index': int(fields.get('index', 0)), 'Item': class_value(fields.get('item')),
-            'Amount': int(fields.get('amount', 0)), 'Attachment': class_value(fields.get('attachment'))}
+            'Attachment': class_value(fields.get('attachment'))}
 
 
 def compiled_role_given_item(text: str) -> dict:

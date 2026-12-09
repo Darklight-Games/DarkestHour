@@ -47,38 +47,52 @@ defaultproperties
     PhaseEndReinforcements=(AxisReinforcements=22,AlliesReinforcements=24)
     MaxTeamVehicles(0)=0
     MaxTeamVehicles(1)=0
+
+    // DH_RKKA_GreatcoatFireteamLeaderEarly: Fireteam Leader
     RoleSettings(0)=(Role=Class'DH_RKKA_GreatcoatFireteamLeaderEarly',Setting=ROLE_Limit,Value=3)
-    RoleSettings(1)=(Role=Class'DH_RKKA_GreenTelogreikaSniperEarly',Setting=ROLE_Limit,Value=3)
-    RoleSettings(2)=(Role=Class'DH_RKKA_GreenTelogreikaSquadLeaderEarly',Setting=ROLE_Limit,Value=1)
-    RoleSettings(3)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Setting=ROLE_Limit,Value=3)
-    RoleSettings(4)=(Role=Class'DH_WHGunner_Greatcoat',Setting=ROLE_Limit,Value=1)
-    RoleSettings(5)=(Role=Class'DH_WHSniper_Greatcoat',Setting=ROLE_Limit,Value=3)
-    RoleSettings(6)=(Role=Class'DH_WHSquadLeader_Greatcoat',Setting=ROLE_Limit,Value=1)
     RoleItems(0)=(Role=Class'DH_RKKA_GreatcoatFireteamLeaderEarly',Slot=SLOT_Primary,Index=0,Item=None,Attachment=Class'SVT40AmmoPouch')
     RoleItems(1)=(Role=Class'DH_RKKA_GreatcoatFireteamLeaderEarly',Slot=SLOT_Primary,Index=1,Item=Class'DH_PPD40Weapon',Attachment=Class'ROPPSh41AmmoPouch')
     RoleItems(2)=(Role=Class'DH_RKKA_GreatcoatFireteamLeaderEarly',Slot=SLOT_Primary,Index=2,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
-    RoleItems(3)=(Role=Class'DH_RKKA_GreenTelogreikaSniperEarly',Slot=SLOT_Secondary,Index=0,Item=Class'DH_Nagant1895BramitWeapon')
-    RoleItems(4)=(Role=Class'DH_RKKA_GreenTelogreikaSniperEarly',Slot=SLOT_Secondary,Index=1,Item=Class'DH_Nagant1895Weapon')
-    RoleItems(5)=(Role=Class'DH_RKKA_GreenTelogreikaSquadLeaderEarly',Slot=SLOT_Primary,Index=0,Item=None)
-    RoleItems(6)=(Role=Class'DH_RKKA_GreenTelogreikaSquadLeaderEarly',Slot=SLOT_Primary,Index=1,Item=None,Attachment=Class'ROPPSh41AmmoPouch')
-    RoleItems(7)=(Role=Class'DH_RKKA_GreenTelogreikaSquadLeaderEarly',Slot=SLOT_Primary,Index=2,Item=None,Attachment=Class'ROMN9130AmmoPouch')
-    RoleItems(8)=(Role=Class'DH_RKKA_GreenTelogreikaSquadLeaderEarly',Slot=SLOT_Grenade,Index=0,Item=None)
-    RoleItems(9)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
-    RoleItems(10)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Slot=SLOT_Secondary,Index=0,Item=None)
-    RoleItems(11)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Slot=SLOT_Secondary,Index=1,Item=None)
-    RoleItems(12)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Slot=SLOT_Grenade,Index=1,Item=Class'DH_NebelGranate39Weapon')
-    RoleItems(13)=(Role=Class'DH_WHGunner_Greatcoat',Slot=SLOT_Primary,Index=0,Item=None)
-    RoleItems(14)=(Role=Class'DH_WHSniper_Greatcoat',Slot=SLOT_Primary,Index=1,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
-    RoleItems(15)=(Role=Class'DH_WHSquadLeader_Greatcoat',Slot=SLOT_Primary,Index=0,Item=None,Attachment=Class'ROMP40AmmoPouch')
-    RoleItems(16)=(Role=Class'DH_WHSquadLeader_Greatcoat',Slot=SLOT_Primary,Index=1,Item=None,Attachment=Class'ROMP40AmmoPouch')
-    RoleItems(17)=(Role=Class'DH_WHSquadLeader_Greatcoat',Slot=SLOT_Secondary,Index=0,Item=Class'DH_P08LugerWeapon')
-    RoleItems(18)=(Role=Class'DH_WHSquadLeader_Greatcoat',Slot=SLOT_Secondary,Index=1,Item=Class'DH_P38Weapon')
-    RoleItems(19)=(Role=Class'DH_WHSquadLeader_Greatcoat',Slot=SLOT_Grenade,Index=0,Item=None)
     RoleGivenItems(0)=(Role=Class'DH_RKKA_GreatcoatFireteamLeaderEarly',Item="DH_Equipment.DHBinocularsItemSoviet")
     RoleGivenItems(1)=(Role=Class'DH_RKKA_GreatcoatFireteamLeaderEarly',Item="DH_Equipment.DH_USRadioItem")
-    RoleGivenItems(2)=(Role=Class'DH_RKKA_GreenTelogreikaSniperEarly',Item="DH_Equipment.DHBinocularsItemSoviet")
-    RoleGivenItems(3)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Item="DH_Equipment.DHBinocularsItemGerman")
-    RoleGivenItems(4)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Item="DH_Equipment.DH_GerRadioItem")
-    RoleGivenItems(5)=(Role=Class'DH_WHSniper_Greatcoat',Item="DH_Equipment.DHBinocularsItemGerman")
-    RoleGivenItems(6)=(Role=Class'DH_WHSquadLeader_Greatcoat',Item="DH_Equipment.DHBinocularsItemGerman")
+
+    // DH_RKKA_GreenTelogreikaSniperEarly: Sniper
+    RoleSettings(10)=(Role=Class'DH_RKKA_GreenTelogreikaSniperEarly',Setting=ROLE_Limit,Value=3)
+    RoleItems(10)=(Role=Class'DH_RKKA_GreenTelogreikaSniperEarly',Slot=SLOT_Secondary,Index=0,Item=Class'DH_Nagant1895BramitWeapon')
+    RoleItems(11)=(Role=Class'DH_RKKA_GreenTelogreikaSniperEarly',Slot=SLOT_Secondary,Index=1,Item=Class'DH_Nagant1895Weapon')
+    RoleGivenItems(10)=(Role=Class'DH_RKKA_GreenTelogreikaSniperEarly',Item="DH_Equipment.DHBinocularsItemSoviet")
+
+    // DH_RKKA_GreenTelogreikaSquadLeaderEarly: Squad Leader
+    RoleSettings(20)=(Role=Class'DH_RKKA_GreenTelogreikaSquadLeaderEarly',Setting=ROLE_Limit,Value=1)
+    RoleItems(20)=(Role=Class'DH_RKKA_GreenTelogreikaSquadLeaderEarly',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(21)=(Role=Class'DH_RKKA_GreenTelogreikaSquadLeaderEarly',Slot=SLOT_Primary,Index=1,Item=None,Attachment=Class'ROPPSh41AmmoPouch')
+    RoleItems(22)=(Role=Class'DH_RKKA_GreenTelogreikaSquadLeaderEarly',Slot=SLOT_Primary,Index=2,Item=None,Attachment=Class'ROMN9130AmmoPouch')
+    RoleItems(23)=(Role=Class'DH_RKKA_GreenTelogreikaSquadLeaderEarly',Slot=SLOT_Grenade,Index=0,Item=None)
+
+    // DH_WHFireteamLeader_Greatcoat: Corporal
+    RoleSettings(30)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Setting=ROLE_Limit,Value=3)
+    RoleItems(30)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(31)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Slot=SLOT_Secondary,Index=0,Item=None)
+    RoleItems(32)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Slot=SLOT_Secondary,Index=1,Item=None)
+    RoleItems(33)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Slot=SLOT_Grenade,Index=1,Item=Class'DH_NebelGranate39Weapon')
+    RoleGivenItems(30)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Item="DH_Equipment.DHBinocularsItemGerman")
+    RoleGivenItems(31)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Item="DH_Equipment.DH_GerRadioItem")
+
+    // DH_WHGunner_Greatcoat: Machine-Gunner
+    RoleSettings(40)=(Role=Class'DH_WHGunner_Greatcoat',Setting=ROLE_Limit,Value=1)
+    RoleItems(40)=(Role=Class'DH_WHGunner_Greatcoat',Slot=SLOT_Primary,Index=0,Item=None)
+
+    // DH_WHSniper_Greatcoat: Sniper
+    RoleSettings(50)=(Role=Class'DH_WHSniper_Greatcoat',Setting=ROLE_Limit,Value=3)
+    RoleItems(50)=(Role=Class'DH_WHSniper_Greatcoat',Slot=SLOT_Primary,Index=1,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleGivenItems(50)=(Role=Class'DH_WHSniper_Greatcoat',Item="DH_Equipment.DHBinocularsItemGerman")
+
+    // DH_WHSquadLeader_Greatcoat: Sergeant
+    RoleSettings(60)=(Role=Class'DH_WHSquadLeader_Greatcoat',Setting=ROLE_Limit,Value=1)
+    RoleItems(60)=(Role=Class'DH_WHSquadLeader_Greatcoat',Slot=SLOT_Primary,Index=0,Item=None,Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(61)=(Role=Class'DH_WHSquadLeader_Greatcoat',Slot=SLOT_Primary,Index=1,Item=None,Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(62)=(Role=Class'DH_WHSquadLeader_Greatcoat',Slot=SLOT_Secondary,Index=0,Item=Class'DH_P08LugerWeapon')
+    RoleItems(63)=(Role=Class'DH_WHSquadLeader_Greatcoat',Slot=SLOT_Secondary,Index=1,Item=Class'DH_P38Weapon')
+    RoleItems(64)=(Role=Class'DH_WHSquadLeader_Greatcoat',Slot=SLOT_Grenade,Index=0,Item=None)
+    RoleGivenItems(60)=(Role=Class'DH_WHSquadLeader_Greatcoat',Item="DH_Equipment.DHBinocularsItemGerman")
 }

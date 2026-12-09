@@ -29,20 +29,38 @@ defaultproperties
     Season=SEASON_Winter
     MaxTeamVehicles(0)=2
     MaxTeamVehicles(1)=2
+
+    // DH_RKKA_TanTelogreikaAssaultEarly_Winter: Assault Trooper
     RoleSettings(0)=(Role=Class'DH_RKKA_TanTelogreikaAssaultEarly_Winter',Setting=ROLE_Limit,Value=2)
-    RoleSettings(1)=(Role=Class'DH_RKKA_TanTelogreikaSquadLeaderEarly_Winter',Setting=ROLE_Limit,Value=1)
-    RoleSettings(2)=(Role=Class'DH_WHAssault_Greatcoat_Winter',Setting=ROLE_Limit,Value=2)
-    RoleSettings(3)=(Role=Class'DH_WHMarksman_SnowTwo',Setting=ROLE_Limit,Value=1)
-    RoleSettings(4)=(Role=Class'DH_WHSquadLeader_SnowTwo',Setting=ROLE_Limit,Value=1)
     RoleItems(0)=(Role=Class'DH_RKKA_TanTelogreikaAssaultEarly_Winter',Slot=SLOT_Primary,Index=0,Item=Class'DH_KorovinWeapon',Attachment=Class'ROMP40AmmoPouch')
     RoleItems(1)=(Role=Class'DH_RKKA_TanTelogreikaAssaultEarly_Winter',Slot=SLOT_Primary,Index=1,Item=None,Attachment=Class'ROPPSh41AmmoPouch')
-    RoleItems(2)=(Role=Class'DH_RKKA_TanTelogreikaSquadLeaderEarly_Winter',Slot=SLOT_Primary,Index=1,Item=None,Attachment=Class'ROMN9130AmmoPouch')
-    RoleItems(3)=(Role=Class'DH_WHAssault_Greatcoat_Winter',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP38Weapon',Attachment=Class'ROMP40AmmoPouch')
-    RoleItems(4)=(Role=Class'DH_WHFireteamLeader_Greatcoat_Winter',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
-    RoleItems(5)=(Role=Class'DH_WHGunner_Greatcoat_Winter',Slot=SLOT_Primary,Index=0,Item=None)
-    RoleItems(6)=(Role=Class'DH_WHMarksman_SnowTwo',Slot=SLOT_Primary,Index=1,Item=Class'DH_SVT40Weapon',Attachment=Class'ROG43AmmoPouch')
-    RoleItems(7)=(Role=Class'DH_WHRifleman_Greatcoat_Winter',Slot=SLOT_Grenade,Index=1,Item=Class'DH_M34GrenadeWeapon')
-    RoleItems(8)=(Role=Class'DH_WHSquadLeader_SnowTwo',Slot=SLOT_Primary,Index=1,Item=Class'DH_SVT40Weapon')
-    RoleGivenItems(0)=(Role=Class'DH_WHCombatEngineer_SnowTwo',Item="DH_Equipment.DHWireCuttersItem")
-    RoleGivenItems(1)=(Role=Class'DH_WHCombatEngineer_SnowTwo',Item="DH_Weapons.DH_SatchelCharge10lb10sWeapon")
+
+    // DH_RKKA_TanTelogreikaSquadLeaderEarly_Winter: Squad Leader
+    RoleSettings(10)=(Role=Class'DH_RKKA_TanTelogreikaSquadLeaderEarly_Winter',Setting=ROLE_Limit,Value=1)
+    RoleItems(10)=(Role=Class'DH_RKKA_TanTelogreikaSquadLeaderEarly_Winter',Slot=SLOT_Primary,Index=1,Item=None,Attachment=Class'ROMN9130AmmoPouch')
+
+    // DH_WHAssault_Greatcoat_Winter: Assault Trooper
+    RoleSettings(20)=(Role=Class'DH_WHAssault_Greatcoat_Winter',Setting=ROLE_Limit,Value=2)
+    RoleItems(20)=(Role=Class'DH_WHAssault_Greatcoat_Winter',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP38Weapon',Attachment=Class'ROMP40AmmoPouch')
+
+    // DH_WHCombatEngineer_SnowTwo: Combat Engineer
+    RoleGivenItems(30)=(Role=Class'DH_WHCombatEngineer_SnowTwo',Item="DH_Equipment.DHWireCuttersItem")
+    RoleGivenItems(31)=(Role=Class'DH_WHCombatEngineer_SnowTwo',Item="DH_Weapons.DH_SatchelCharge10lb10sWeapon")
+
+    // DH_WHFireteamLeader_Greatcoat_Winter: Corporal
+    RoleItems(40)=(Role=Class'DH_WHFireteamLeader_Greatcoat_Winter',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
+
+    // DH_WHGunner_Greatcoat_Winter: Machine-Gunner
+    RoleItems(50)=(Role=Class'DH_WHGunner_Greatcoat_Winter',Slot=SLOT_Primary,Index=0,Item=None)
+
+    // DH_WHMarksman_SnowTwo: Marksman
+    RoleSettings(60)=(Role=Class'DH_WHMarksman_SnowTwo',Setting=ROLE_Limit,Value=1)
+    RoleItems(60)=(Role=Class'DH_WHMarksman_SnowTwo',Slot=SLOT_Primary,Index=1,Item=Class'DH_SVT40Weapon',Attachment=Class'ROG43AmmoPouch')
+
+    // DH_WHRifleman_Greatcoat_Winter: Rifleman
+    RoleItems(70)=(Role=Class'DH_WHRifleman_Greatcoat_Winter',Slot=SLOT_Grenade,Index=1,Item=Class'DH_M34GrenadeWeapon')
+
+    // DH_WHSquadLeader_SnowTwo: Sergeant
+    RoleSettings(80)=(Role=Class'DH_WHSquadLeader_SnowTwo',Setting=ROLE_Limit,Value=1)
+    RoleItems(80)=(Role=Class'DH_WHSquadLeader_SnowTwo',Slot=SLOT_Primary,Index=1,Item=Class'DH_SVT40Weapon')
 }

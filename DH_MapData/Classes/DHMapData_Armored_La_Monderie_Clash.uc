@@ -53,11 +53,23 @@ defaultproperties
     VehiclePools(26)=(VehicleClass=Class'DH_ShermanTank_M4A3E2_Jumbo',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1)
     VehiclePools(27)=(VehicleClass=Class'DH_JacksonTank_Early',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
     VehiclePools(28)=(VehicleClass=Class'DH_ShermanTank_M4A3105_Howitzer',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1)
+
+    // DH_USAntiTank1st: Anti-Tank Soldier
     RoleSettings(0)=(Role=Class'DH_USAntiTank1st',Setting=ROLE_Limit,Value=2)
-    RoleSettings(1)=(Role=Class'DH_USTanker743rd',Setting=ROLE_Limit,Value=10)
-    RoleSettings(2)=(Role=Class'DH_WHAntiTankC',Setting=ROLE_Limit,Value=2)
-    RoleSettings(3)=(Role=Class'DH_WHAssaultC',Setting=ROLE_Limit,Value=6)
-    RoleSettings(4)=(Role=Class'DH_WHSPCrew',Setting=ROLE_Limit,Value=10)
-    RoleItems(0)=(Role=Class'DH_WHAssaultC',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
-    RoleItems(1)=(Role=Class'DH_WHFireteamLeaderC',Slot=SLOT_Primary,Index=0,Item=Class'DH_G43Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_USTanker743rd: Tank Crewman
+    RoleSettings(10)=(Role=Class'DH_USTanker743rd',Setting=ROLE_Limit,Value=10)
+
+    // DH_WHAntiTankC: Tank Hunter
+    RoleSettings(20)=(Role=Class'DH_WHAntiTankC',Setting=ROLE_Limit,Value=2)
+
+    // DH_WHAssaultC: Assault Trooper
+    RoleSettings(30)=(Role=Class'DH_WHAssaultC',Setting=ROLE_Limit,Value=6)
+    RoleItems(30)=(Role=Class'DH_WHAssaultC',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+
+    // DH_WHFireteamLeaderC: Corporal
+    RoleItems(40)=(Role=Class'DH_WHFireteamLeaderC',Slot=SLOT_Primary,Index=0,Item=Class'DH_G43Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WHSPCrew: Assault Gun Crewman
+    RoleSettings(50)=(Role=Class'DH_WHSPCrew',Setting=ROLE_Limit,Value=10)
 }

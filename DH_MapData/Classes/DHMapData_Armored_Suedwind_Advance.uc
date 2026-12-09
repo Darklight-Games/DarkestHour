@@ -60,22 +60,50 @@ defaultproperties
     VehiclePools(28)=(VehicleClass=Class'DH_SU76Destroyer_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
     VehiclePools(29)=(VehicleClass=Class'DH_ShermanTank_M4A276W_Soviet_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
     VehiclePools(30)=(VehicleClass=Class'DH_WespeTankWinter',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+
+    // DH_RKKA_GreatcoatAntiTank: Anti-Tank Soldier
     RoleSettings(0)=(Role=Class'DH_RKKA_GreatcoatAntiTank',Setting=ROLE_Limit,Value=2)
-    RoleSettings(1)=(Role=Class'DH_RKKA_GreatcoatAssaultLate',Setting=ROLE_Limit,Value=8)
-    RoleSettings(2)=(Role=Class'DH_RKKA_GreatcoatEngineerLate',Setting=ROLE_Limit,Value=4)
-    RoleSettings(3)=(Role=Class'DH_RKKA_GreatcoatGunner',Setting=ROLE_Limit,Value=3)
-    RoleSettings(4)=(Role=Class'DH_RKKA_GreatcoatSniper',Setting=ROLE_Limit,Value=2)
-    RoleSettings(5)=(Role=Class'DH_RKKA_TankCrewmanLate',Setting=ROLE_Limit,Value=25)
-    RoleSettings(6)=(Role=Class'DH_WSSAntiTank_Autumn',Setting=ROLE_Limit,Value=2)
-    RoleSettings(7)=(Role=Class'DH_WSSAssault_Autumn',Setting=ROLE_Limit,Value=6)
-    RoleSettings(8)=(Role=Class'DH_WSSCombatEngineer_Autumn',Setting=ROLE_Limit,Value=3)
-    RoleSettings(9)=(Role=Class'DH_WSSGunner_Autumn',Setting=ROLE_Limit,Value=3)
-    RoleSettings(10)=(Role=Class'DH_WSSTanker',Setting=ROLE_Limit,Value=25)
     RoleItems(0)=(Role=Class'DH_RKKA_GreatcoatAntiTank',Slot=SLOT_Primary,Index=1,Item=Class'DH_PPS43Weapon',Attachment=Class'ROPPS43AmmoPouch')
     RoleItems(1)=(Role=Class'DH_RKKA_GreatcoatAntiTank',Slot=SLOT_Secondary,Index=0,Item=Class'DH_TT33Weapon')
     RoleItems(2)=(Role=Class'DH_RKKA_GreatcoatAntiTank',Slot=SLOT_Grenade,Index=0,Item=Class'DH_RPG43GrenadeWeapon')
-    RoleItems(3)=(Role=Class'DH_RKKA_GreatcoatFireteamLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_AVT40Weapon',Attachment=Class'ROSVT40AmmoPouch')
-    RoleItems(4)=(Role=Class'DH_WSSAntiTank_Autumn',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
-    RoleItems(5)=(Role=Class'DH_WSSRadioman',Slot=SLOT_Grenade,Index=0,Item=Class'DH_NebelGranate39Weapon')
-    RoleGivenItems(0)=(Role=Class'DH_WSSSquadLeader_Autumn',Item="DH_Weapons.DH_PanzerfaustWeapon")
+
+    // DH_RKKA_GreatcoatAssaultLate: Assault Trooper
+    RoleSettings(10)=(Role=Class'DH_RKKA_GreatcoatAssaultLate',Setting=ROLE_Limit,Value=8)
+
+    // DH_RKKA_GreatcoatEngineerLate: Combat Engineer
+    RoleSettings(20)=(Role=Class'DH_RKKA_GreatcoatEngineerLate',Setting=ROLE_Limit,Value=4)
+
+    // DH_RKKA_GreatcoatFireteamLeader: Fireteam Leader
+    RoleItems(30)=(Role=Class'DH_RKKA_GreatcoatFireteamLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_AVT40Weapon',Attachment=Class'ROSVT40AmmoPouch')
+
+    // DH_RKKA_GreatcoatGunner: Machine-Gunner
+    RoleSettings(40)=(Role=Class'DH_RKKA_GreatcoatGunner',Setting=ROLE_Limit,Value=3)
+
+    // DH_RKKA_GreatcoatSniper: Sniper
+    RoleSettings(50)=(Role=Class'DH_RKKA_GreatcoatSniper',Setting=ROLE_Limit,Value=2)
+
+    // DH_RKKA_TankCrewmanLate: Tank Crewman
+    RoleSettings(60)=(Role=Class'DH_RKKA_TankCrewmanLate',Setting=ROLE_Limit,Value=25)
+
+    // DH_WSSAntiTank_Autumn: Tank Hunter
+    RoleSettings(70)=(Role=Class'DH_WSSAntiTank_Autumn',Setting=ROLE_Limit,Value=2)
+    RoleItems(70)=(Role=Class'DH_WSSAntiTank_Autumn',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
+
+    // DH_WSSAssault_Autumn: Assault Trooper
+    RoleSettings(80)=(Role=Class'DH_WSSAssault_Autumn',Setting=ROLE_Limit,Value=6)
+
+    // DH_WSSCombatEngineer_Autumn: Combat Engineer
+    RoleSettings(90)=(Role=Class'DH_WSSCombatEngineer_Autumn',Setting=ROLE_Limit,Value=3)
+
+    // DH_WSSGunner_Autumn: Machine-Gunner
+    RoleSettings(100)=(Role=Class'DH_WSSGunner_Autumn',Setting=ROLE_Limit,Value=3)
+
+    // DH_WSSRadioman: Radio Operator
+    RoleItems(110)=(Role=Class'DH_WSSRadioman',Slot=SLOT_Grenade,Index=0,Item=Class'DH_NebelGranate39Weapon')
+
+    // DH_WSSSquadLeader_Autumn: Sergeant
+    RoleGivenItems(120)=(Role=Class'DH_WSSSquadLeader_Autumn',Item="DH_Weapons.DH_PanzerfaustWeapon")
+
+    // DH_WSSTanker: Tank Crewman
+    RoleSettings(130)=(Role=Class'DH_WSSTanker',Setting=ROLE_Limit,Value=25)
 }

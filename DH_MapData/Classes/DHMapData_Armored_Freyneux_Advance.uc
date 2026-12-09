@@ -60,16 +60,29 @@ defaultproperties
     VehiclePools(26)=(VehicleClass=Class'DH_SdKfz2519DTransport_Snow',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=1)
     VehiclePools(27)=(VehicleClass=Class'DH_M7Priest_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
     VehiclePools(28)=(VehicleClass=Class'DH_WespeTankWinter',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+
+    // DH_USAntiTankWinter: Anti-Tank Soldier
     RoleSettings(0)=(Role=Class'DH_USAntiTankWinter',Setting=ROLE_Limit,Value=3)
-    RoleSettings(1)=(Role=Class'DH_USTanker743rd',Setting=ROLE_Limit,Value=23)
-    RoleSettings(2)=(Role=Class'DH_WSSAntiTank_Snow',Setting=ROLE_Limit,Value=2)
-    RoleSettings(3)=(Role=Class'DH_WSSAssault_Snow',Setting=ROLE_Limit,Value=2)
-    RoleSettings(4)=(Role=Class'DH_WSSRadioman',Setting=ROLE_HandType,HandType=HAND_Gloved)
-    RoleSettings(5)=(Role=Class'DH_WSSRadioman',Setting=ROLE_CustomHandTexture,Texture=Texture'Weapons1st_tex.Arms.hands_gergloves')
-    RoleSettings(6)=(Role=Class'DH_WSSTanker',Setting=ROLE_Limit,Value=22)
-    RoleItems(0)=(Role=Class'DH_USAntiTankWinter',Slot=SLOT_Primary,Index=1,Item=None,Amount=6)
-    RoleItems(1)=(Role=Class'DH_USEngineerWinter',Slot=SLOT_Primary,Index=2,Item=Class'DH_Winchester1897Weapon',Attachment=Class'DH_ThompsonAmmoPouch')
-    RoleItems(2)=(Role=Class'DH_USTanker743rd',Slot=SLOT_Primary,Index=0,Item=Class'DH_GreaseGunWeapon',Amount=6)
-    RoleItems(3)=(Role=Class'DH_USTanker743rd',Slot=SLOT_Primary,Index=1,Item=Class'DH_ThompsonWeapon')
-    RoleItems(4)=(Role=Class'DH_USTanker743rd',Slot=SLOT_Primary,Index=2,Item=Class'DH_STG44Weapon')
+    RoleItems(0)=(Role=Class'DH_USAntiTankWinter',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_USEngineerWinter: Combat Engineer
+    RoleItems(10)=(Role=Class'DH_USEngineerWinter',Slot=SLOT_Primary,Index=2,Item=Class'DH_Winchester1897Weapon',Attachment=Class'DH_ThompsonAmmoPouch')
+
+    // DH_USTanker743rd: Tank Crewman
+    RoleSettings(20)=(Role=Class'DH_USTanker743rd',Setting=ROLE_Limit,Value=23)
+    RoleItems(20)=(Role=Class'DH_USTanker743rd',Slot=SLOT_Primary,Index=1,Item=Class'DH_ThompsonWeapon')
+    RoleItems(21)=(Role=Class'DH_USTanker743rd',Slot=SLOT_Primary,Index=2,Item=Class'DH_STG44Weapon')
+
+    // DH_WSSAntiTank_Snow: Tank Hunter
+    RoleSettings(30)=(Role=Class'DH_WSSAntiTank_Snow',Setting=ROLE_Limit,Value=2)
+
+    // DH_WSSAssault_Snow: Assault Trooper
+    RoleSettings(40)=(Role=Class'DH_WSSAssault_Snow',Setting=ROLE_Limit,Value=2)
+
+    // DH_WSSRadioman: Radio Operator
+    RoleSettings(50)=(Role=Class'DH_WSSRadioman',Setting=ROLE_HandType,HandType=HAND_Gloved)
+    RoleSettings(51)=(Role=Class'DH_WSSRadioman',Setting=ROLE_CustomHandTexture,Texture=Texture'Weapons1st_tex.Arms.hands_gergloves')
+
+    // DH_WSSTanker: Tank Crewman
+    RoleSettings(60)=(Role=Class'DH_WSSTanker',Setting=ROLE_Limit,Value=22)
 }

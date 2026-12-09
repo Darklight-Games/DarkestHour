@@ -25,7 +25,11 @@ defaultproperties
     BaseMunitionPercentages(0)=100.0
     TempFahrenheit=0
     VehiclePools(0)=(Tag=HigginsBoat,VehicleClass=Class'DH_HigginsBoat',bIsInitiallyActive=true,bIsSpawnVehicle=true,MaxSpawns=255,MaxActive=4)
+
+    // DH_WHAssault: Assault Trooper
     RoleSettings(0)=(Role=Class'DH_WHAssault',Setting=ROLE_Limit,Value=2)
-    RoleSettings(1)=(Role=Class'DH_WHMarksman',Setting=ROLE_Limit,Value=1)
-    RoleItems(0)=(Role=Class'DH_WHMarksman',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WHMarksman: Marksman
+    RoleSettings(10)=(Role=Class'DH_WHMarksman',Setting=ROLE_Limit,Value=1)
+    RoleItems(10)=(Role=Class'DH_WHMarksman',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
 }
