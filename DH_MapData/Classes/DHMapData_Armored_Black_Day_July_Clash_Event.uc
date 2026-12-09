@@ -38,4 +38,8 @@ defaultproperties
     VehiclePools(6)=(VehicleClass=Class'DH_PanzerIIILTank_CamoTwo',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=5)
     VehiclePools(7)=(VehicleClass=Class'DH_SU76Destroyer_CamoA',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1)
     VehiclePools(8)=(VehicleClass=Class'DH_BT7Tank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
+    RoleSettings(0)=(Role=Class'DH_RKKA_TankCrewman',Setting=ROLE_Limit,Value=40)
+    RoleSettings(1)=(Role=Class'DH_WSSTanker',Setting=ROLE_Limit,Value=32)
+    RoleItems(0)=(Role=Class'DH_RKKA_TankCrewman',Slot=SLOT_Primary,Index=0,Item=None,Amount=6)
+    RoleItems(1)=(Role=Class'DH_WSSTanker',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
 }

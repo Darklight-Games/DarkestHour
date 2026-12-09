@@ -26,4 +26,16 @@ defaultproperties
     MaxTeamVehicles(1)=0
     VehiclePools(0)=(VehicleClass=Class'DH_PantherGTank_ArdennesTwo',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
     VehiclePools(1)=(VehicleClass=Class'DH_StuH42Destroyer_Snow',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
+    RoleSettings(0)=(Role=Class'DH_Ardennes_WSSTanker',Setting=ROLE_Limit,Value=2)
+    RoleSettings(1)=(Role=Class'DH_USCorporalWinter',Setting=ROLE_Limit,Value=1)
+    RoleSettings(2)=(Role=Class'DH_USSergeantWinter',Setting=ROLE_Limit,Value=1)
+    RoleSettings(3)=(Role=Class'DH_WHMarksman_Greatcoat_Winter',Setting=ROLE_Limit,Value=1)
+    RoleSettings(4)=(Role=Class'DH_WHSquadLeader_Snow',Setting=ROLE_Limit,Value=1)
+    RoleItems(0)=(Role=Class'DH_USAntiTankWinter',Slot=SLOT_Primary,Index=0,Item=Class'DH_M1A1CarbineWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
+    RoleItems(1)=(Role=Class'DH_USMortarmanWinter',Slot=SLOT_Primary,Index=0,Item=Class'DH_M1A1CarbineWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
+    RoleItems(2)=(Role=Class'DH_USRiflemanWinter',Slot=SLOT_Primary,Index=1,Item=Class'DH_M1A1CarbineWeapon')
+    RoleItems(3)=(Role=Class'DH_WHFireteamLeader_Snow',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98Weapon')
+    RoleItems(4)=(Role=Class'DH_WHFireteamLeader_Snow',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43Weapon')
+    RoleItems(5)=(Role=Class'DH_WHSquadLeader_Snow',Slot=SLOT_Primary,Index=0,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+    RoleItems(6)=(Role=Class'DH_WHSquadLeader_Snow',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP40Weapon')
 }

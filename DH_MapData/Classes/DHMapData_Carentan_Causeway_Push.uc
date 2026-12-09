@@ -21,4 +21,6 @@ defaultproperties
     AlliesReinforcementInterval=20
     AlliesToAxisRatio=0.57
     TempFahrenheit=68
+    RoleItems(0)=(Role=Class'DH_FJSniper',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43ScopedWeapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(1)=(Role=Class'DH_FJSniper',Slot=SLOT_Primary,Index=2,Item=Class'DH_FG42ScopedWeapon')
 }

@@ -28,4 +28,10 @@ defaultproperties
     PhaseEndReinforcements=(AxisReinforcements=10,AlliesReinforcements=10)
     MaxTeamVehicles(0)=0
     MaxTeamVehicles(1)=0
+    RoleSettings(0)=(Role=Class'DH_WSSAssault',Setting=ROLE_Limit,Value=2)
+    RoleItems(0)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(1)=(Role=Class'DH_USEngineerAutumn',Slot=SLOT_Grenade,Index=1,Item=None)
+    RoleItems(2)=(Role=Class'DH_WSSCombatEngineer',Slot=SLOT_Grenade,Index=1,Item=None)
+    RoleItems(3)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Grenade,Index=1,Item=Class'DH_NebelGranate39Weapon')
+    RoleItems(4)=(Role=Class'DH_WSSGunner',Slot=SLOT_Primary,Index=0,Item=None)
 }

@@ -28,4 +28,12 @@ defaultproperties
     VehiclePools(3)=(Tag=PanzerIV,VehicleClass=Class'DH_PanzerIVHTank_SnowTwo',RespawnTime=60.0,MaxSpawns=16,MaxActive=2)
     VehiclePools(4)=(Tag=kingtiger,VehicleClass=Class'DH_Tiger2BTank_Ardennes',RespawnTime=30.0,MaxSpawns=1,MaxActive=1)
     VehiclePools(5)=(Tag=m16,VehicleClass=Class'DH_M16Halftrack_Snow',bIsInitiallyActive=true,RespawnTime=600.0,MaxSpawns=3,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    RoleSettings(0)=(Role=Class'DH_Ardennes_WSSTanker',Setting=ROLE_Limit,Value=2)
+    RoleSettings(1)=(Role=Class'DH_USTanker743rd',Setting=ROLE_Limit,Value=2)
+    RoleItems(0)=(Role=Class'DH_WSSCombatEngineer_Snow',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(1)=(Role=Class'DH_WSSCombatEngineer_Snow',Slot=SLOT_Primary,Index=2,Item=Class'DH_Kar98Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleItems(2)=(Role=Class'DH_WSSFireteamLeader_Winter',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(3)=(Role=Class'DH_WSSSquadLeader_Snow',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon',Amount=6,Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(4)=(Role=Class'DH_WSSSquadLeader_Snow',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43Weapon',Amount=6,Attachment=Class'ROG43AmmoPouch')
+    RoleGivenItems(0)=(Role=Class'DH_WSSSquadLeader_Snow',Item="DH_Weapons.DH_PanzerFaustWeapon")
 }

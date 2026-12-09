@@ -36,4 +36,18 @@ defaultproperties
     SpawningEnabledTime=20
     PhaseEndReinforcements=(AxisReinforcements=17,AlliesReinforcements=18)
     VehiclePools(0)=(VehicleClass=Class'DH_Sdkfz251Transport',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=7,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    RoleSettings(0)=(Role=Class'DH_RKKA_StandardFireteamLeaderLate',Setting=ROLE_Limit,Value=1)
+    RoleSettings(1)=(Role=Class'DH_RKKA_StandardSquadLeaderLate',Setting=ROLE_Limit,Value=1)
+    RoleSettings(2)=(Role=Class'DH_WHAssault',Setting=ROLE_Limit,Value=2)
+    RoleSettings(3)=(Role=Class'DH_WHFireteamLeader',Setting=ROLE_Limit,Value=1)
+    RoleSettings(4)=(Role=Class'DH_WHMarksmanC',Setting=ROLE_Limit,Value=1)
+    RoleItems(0)=(Role=Class'DH_RKKA_StandardFireteamLeaderLate',Slot=SLOT_Primary,Index=0,Item=None,Attachment=Class'ROPPS43AmmoPouch')
+    RoleItems(1)=(Role=Class'DH_RKKA_StandardFireteamLeaderLate',Slot=SLOT_Primary,Index=1,Item=None,Attachment=Class'ROPPS43AmmoPouch')
+    RoleItems(2)=(Role=Class'DH_RKKA_StandardFireteamLeaderLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_SVT40Weapon',Attachment=Class'ROSVT40AmmoPouch')
+    RoleItems(3)=(Role=Class'DH_RKKA_StandardFireteamLeaderLate',Slot=SLOT_Secondary,Index=0,Item=Class'DH_Nagant1895Weapon')
+    RoleItems(4)=(Role=Class'DH_RKKA_StandardGunnerLate',Slot=SLOT_Primary,Index=0,Item=Class'DH_DP27Weapon')
+    RoleItems(5)=(Role=Class'DH_RKKA_StandardSquadLeaderLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(6)=(Role=Class'DH_WHCombatEngineer',Slot=SLOT_Primary,Index=2,Item=Class'DH_Vz24Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleItems(7)=(Role=Class'DH_WHFireteamLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_G41Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleItems(8)=(Role=Class'DH_WHGunner',Slot=SLOT_Secondary,Index=0,Item=None)
 }

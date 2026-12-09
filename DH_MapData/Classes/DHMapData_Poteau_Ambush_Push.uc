@@ -24,4 +24,9 @@ defaultproperties
     MaxTeamVehicles(1)=0
     VehiclePools(0)=(VehicleClass=Class'DH_JagdpanzerIVL70Destroyer_CamoTwo',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
     VehiclePools(1)=(VehicleClass=Class'DH_StuH42Destroyer',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
+    RoleSettings(0)=(Role=Class'DH_WSSAntiTank_Autumn',Setting=ROLE_Limit,Value=2)
+    RoleSettings(1)=(Role=Class'DH_WSSMarksman_Autumn',Setting=ROLE_Limit,Value=1)
+    RoleSettings(2)=(Role=Class'DH_WSSTanker',Setting=ROLE_Limit,Value=2)
+    RoleItems(0)=(Role=Class'DH_WSSMarksman_Autumn',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleGivenItems(0)=(Role=Class'DH_WSSAntiTank_Autumn',Item="DH_Weapons.DH_PanzerfaustWeapon")
 }

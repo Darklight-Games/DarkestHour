@@ -30,4 +30,22 @@ defaultproperties
     MaxTeamVehicles(0)=2
     MaxTeamVehicles(1)=0
     VehiclePools(0)=(VehicleClass=Class'DH_Stug3GDestroyer',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=3,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    RoleSettings(0)=(Role=Class'DH_RKKA_GreatcoatAntiTankEarly',Setting=ROLE_Limit,Value=3)
+    RoleSettings(1)=(Role=Class'DH_RKKA_GreenTelogreikaAssaultEarly',Setting=ROLE_Limit,Value=5)
+    RoleSettings(2)=(Role=Class'DH_RKKA_GreenTelogreikaSniperEarly',Setting=ROLE_Limit,Value=2)
+    RoleSettings(3)=(Role=Class'DH_WHGunner_Greatcoat',Setting=ROLE_Limit,Value=4)
+    RoleItems(0)=(Role=Class'DH_RKKA_GreatcoatFireteamLeaderEarly',Slot=SLOT_Primary,Index=1,Item=Class'DH_PPD40Weapon',Attachment=Class'ROPPSh41AmmoPouch')
+    RoleItems(1)=(Role=Class'DH_RKKA_GreatcoatFireteamLeaderEarly',Slot=SLOT_Primary,Index=2,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(2)=(Role=Class'DH_RKKA_GreenTelogreikaAssaultEarly',Slot=SLOT_Primary,Index=0,Item=Class'DH_PPSh41Weapon',Attachment=Class'ROPPSh41AmmoPouch')
+    RoleItems(3)=(Role=Class'DH_RKKA_GreenTelogreikaAssaultEarly',Slot=SLOT_Primary,Index=2,Item=Class'DH_PPD40Weapon',Attachment=Class'ROPPSh41AmmoPouch')
+    RoleItems(4)=(Role=Class'DH_RKKA_GreenTelogreikaSquadLeaderEarly',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP40Weapon',Attachment=Class'ROPPSh41AmmoPouch')
+    RoleItems(5)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP40Weapon')
+    RoleItems(6)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Slot=SLOT_Primary,Index=2,Item=Class'DH_G41Weapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(7)=(Role=Class'DH_WHGunner_Greatcoat',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(8)=(Role=Class'DH_WHGunner_Greatcoat',Slot=SLOT_Primary,Index=2,Item=Class'DH_ZB30Weapon')
+    RoleItems(9)=(Role=Class'DH_WHSniper_Greatcoat',Slot=SLOT_Primary,Index=1,Item=Class'DH_SVT40Weapon')
+    RoleItems(10)=(Role=Class'DH_WHSniper_Greatcoat',Slot=SLOT_Primary,Index=2,Item=Class'DH_Kar98ScopedZF41Weapon')
+    RoleItems(11)=(Role=Class'DH_WHSquadLeader_Greatcoat',Slot=SLOT_Primary,Index=0,Item=Class'DH_PPSh41Weapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(12)=(Role=Class'DH_WHSquadLeader_Greatcoat',Slot=SLOT_Primary,Index=2,Item=Class'DH_G41Weapon')
+    RoleItems(13)=(Role=Class'DH_WHTanker',Slot=SLOT_Primary,Index=1,Item=None)
 }

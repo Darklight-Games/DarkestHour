@@ -41,4 +41,11 @@ defaultproperties
     VehiclePools(15)=(VehicleClass=Class'DH_GMCTruckTransport',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
     VehiclePools(16)=(VehicleClass=Class'DH_M16Halftrack',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(17)=(VehicleClass=Class'DH_Sdkfz105TransportArmored',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    RoleSettings(0)=(Role=Class'DH_USAntiTank29th',Setting=ROLE_Limit,Value=2)
+    RoleSettings(1)=(Role=Class'DH_USSniper29th',Setting=ROLE_Limit,Value=2)
+    RoleSettings(2)=(Role=Class'DH_USTanker743rd',Setting=ROLE_Limit,Value=6)
+    RoleSettings(3)=(Role=Class'DH_WHAntiTank',Setting=ROLE_Limit,Value=2)
+    RoleSettings(4)=(Role=Class'DH_WHArtilleryGunner',Setting=ROLE_Limit,Value=6)
+    RoleItems(0)=(Role=Class'DH_USEngineer29th',Slot=SLOT_Primary,Index=1,Item=Class'DH_Winchester1897Weapon',Attachment=Class'DH_M1GarandAmmoPouch')
+    RoleItems(1)=(Role=Class'DH_WHAssault',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
 }

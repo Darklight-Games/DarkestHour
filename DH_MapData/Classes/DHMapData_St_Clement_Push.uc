@@ -30,4 +30,11 @@ defaultproperties
     VehiclePools(6)=(VehicleClass=Class'DH_PanzerIVGLateTank_CamoOne',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=4,MaxActive=1)
     VehiclePools(7)=(VehicleClass=Class'DH_Marder3MDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=3,MaxActive=1)
     VehiclePools(8)=(VehicleClass=Class'DH_Sdkfz105TransportArmored_Camo',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=3,MaxActive=1)
+    RoleSettings(0)=(Role=Class'DH_USAntiTank29th',Setting=ROLE_Limit,Value=2)
+    RoleSettings(1)=(Role=Class'DH_USTanker743rd',Setting=ROLE_Limit,Value=5)
+    RoleSettings(2)=(Role=Class'DH_WHAntiTank',Setting=ROLE_Limit,Value=2)
+    RoleSettings(3)=(Role=Class'DH_WHAssault',Setting=ROLE_Limit,Value=2)
+    RoleSettings(4)=(Role=Class'DH_WHGunner',Setting=ROLE_Limit,Value=3)
+    RoleSettings(5)=(Role=Class'DH_WHMarksman',Setting=ROLE_Limit,Value=1)
+    RoleItems(0)=(Role=Class'DH_WHMarksman',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
 }

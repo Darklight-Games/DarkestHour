@@ -15,6 +15,8 @@ import re
 import subprocess
 import sys
 
+import roles
+
 from generate import (DEFAULTS, MOD_DIR, POOL_FIELDS, class_name, data_class_name, effective_settings, export_map,
                       official_map_paths, parse_struct, split_top_level, unwrap)
 
@@ -115,7 +117,53 @@ def compiled_settings(classes: dict[str, dict[str, str]], name: str) -> dict:
             entry = source_props.get(f'vehiclepools({i})')
             if entry is not None:
                 s['VehiclePools'].append(compiled_pool(entry))
+
+    s['RoleSettings'], s['RoleItems'], s['RoleGivenItems'] = [], [], []
+    for source in included_classes(classes, name):
+        source_props = classes[source]
+        for i in range(len(source_props)):
+            if source_props.get(f'rolesettings({i})') is not None:
+                s['RoleSettings'].append(compiled_role_setting(source_props[f'rolesettings({i})']))
+            if source_props.get(f'roleitems({i})') is not None:
+                s['RoleItems'].append(compiled_role_item(source_props[f'roleitems({i})']))
+            if source_props.get(f'rolegivenitems({i})') is not None:
+                s['RoleGivenItems'].append(compiled_role_given_item(source_props[f'rolegivenitems({i})']))
     return s
+
+
+def compiled_role(fields: dict[str, str]) -> dict:
+    """Returns the Role and Instance of a compiled role entry."""
+    role = class_value(fields.get('role'))
+    return {'Role': roles.role_classes()[role.lower()][0], 'Instance': int(fields.get('instance', 0))}
+
+
+def compiled_role_setting(text: str) -> dict:
+    fields = parse_struct(text)
+    setting = fields.get('setting', roles.ROLE_SETTINGS[0][0])
+    kind = roles.setting_kind(setting)
+    if kind == 'hand':
+        value = fields.get('handtype', roles.HAND_TYPES[0])
+    elif kind == 'weapon':
+        value = fields.get('weapontype', roles.WEAPON_TYPES[0])
+    elif kind == 'object':
+        value = None if fields.get('texture') in (None, 'None') else fields['texture']
+    elif kind == 'bool':
+        value = int(fields.get('value', 0)) != 0
+    else:
+        value = int(fields.get('value', 0))
+    return {**compiled_role(fields), 'Setting': setting, 'Value': value}
+
+
+def compiled_role_item(text: str) -> dict:
+    fields = parse_struct(text)
+    return {**compiled_role(fields), 'Slot': fields.get('slot', roles.ROLE_SLOTS[0][0]),
+            'Index': int(fields.get('index', 0)), 'Item': class_value(fields.get('item')),
+            'Amount': int(fields.get('amount', 0)), 'Attachment': class_value(fields.get('attachment'))}
+
+
+def compiled_role_given_item(text: str) -> dict:
+    fields = parse_struct(text)
+    return {**compiled_role(fields), 'Item': fields.get('item', '""').strip('"')}
 
 
 def compiled_pool(text: str) -> dict:

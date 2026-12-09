@@ -21,4 +21,9 @@ defaultproperties
     AlliesReinforcementInterval=15
     RoundDuration=30
     TempFahrenheit=85
+    RoleSettings(0)=(Role=Class'DH_USSquadMG29th',Setting=ROLE_Limit,Value=1)
+    RoleSettings(1)=(Role=Class'DH_WHAssault',Setting=ROLE_Limit,Value=1)
+    RoleSettings(2)=(Role=Class'DH_WHSquadLeader',Setting=ROLE_Limit,Value=1)
+    RoleItems(0)=(Role=Class'DH_USRifleman29th',Slot=SLOT_Primary,Index=0,Item=Class'DH_M1GarandWeapon',Amount=2,Attachment=Class'DH_M1GarandAmmoPouch')
+    RoleItems(1)=(Role=Class'DH_USSergeant29th',Slot=SLOT_Primary,Index=0,Item=Class'DH_ThompsonWeapon',Amount=2)
 }

@@ -1,11 +1,12 @@
 """Generates DH_MapData classes from the settings saved in the official maps.
 
-Each map's DH_LevelInfo, DHSetupPhaseManager and DHSpawnManager are read with `usagi pkg obj`,
-which reads the local .rom files and uses no Git LFS bandwidth. Settings that equal the DHMapData
-defaults are left out.
+Each map's DH_LevelInfo, DHSetupPhaseManager, DHSpawnManager and role actors are read with
+`usagi pkg obj`, which reads the local .rom files and uses no Git LFS bandwidth. Settings that equal
+the DHMapData defaults are left out, and role entries only list what a map changes from the role
+class's defaults (see roles.py).
 
     python tools/mapdata/generate.py --map-database <old DHMapDatabase.uc> [--maps <name> ...]
-    python tools/mapdata/generate.py --add-settings setup vehicles [--maps <name> ...]
+    python tools/mapdata/generate.py --add-settings setup vehicles roles [--maps <name> ...]
 
 Without --map-database every map gets the default size (SIZE_Any). Existing data classes are
 hand-edited after generation, so they are only replaced with --force. --add-settings instead adds
@@ -21,6 +22,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+import roles
 
 ROOT = Path(__file__).resolve().parents[2]
 MOD_DIR = ROOT / 'DarkestHourDev'
@@ -86,6 +89,10 @@ DEFAULTS = {
     # DHSpawnManager.
     'MaxTeamVehicles': [32, 32],
     'VehiclePools': [],
+    # Role actors.
+    'RoleSettings': [],
+    'RoleItems': [],
+    'RoleGivenItems': [],
 }
 
 # Names that --add-settings accepts for several settings at once.
@@ -93,6 +100,7 @@ SETTING_GROUPS = {
     'setup': ['SetupPhaseDuration', 'SpawningEnabledTime', 'TeamAddSpawningEnabledTime',
               'bScaleUpPhaseEndReinforcements', 'bResetRoundTimer', 'PhaseEndReinforcements'],
     'vehicles': ['MaxTeamVehicles', 'VehiclePools'],
+    'roles': ['RoleSettings', 'RoleItems', 'RoleGivenItems'],
 }
 
 # The fields of a vehicle pool, in the order they are written, with their kind. A field that is zero
@@ -182,9 +190,10 @@ def class_name(text: str) -> str | None:
 
 
 def find_known_classes() -> set[str]:
-    """Returns the lowercase names of this repository's classes, leaving out deprecated stubs."""
+    """Returns the lowercase names of this repository's classes, including the base game's, leaving out
+    deprecated stubs."""
     names = set()
-    for path in ROOT.glob('DH_*/Classes/*.uc'):
+    for path in ROOT.glob('*/Classes/*.uc'):
         if not re.search(r'^class\s+\w+\s+extends\s+DHDeprecated\b', path.read_text(encoding='cp1252'), re.MULTILINE):
             names.add(path.stem.lower())
     return names
@@ -234,6 +243,7 @@ def export_map(map_path: Path) -> dict:
         'level': next(iter(level_infos.values())),
         'setup': export_objects(map_path, 'DHSetupPhaseManager'),
         'spawn': next(iter(spawn_managers.values()), {}),
+        'roles': roles.export_roles(map_path),
     }
 
 
@@ -325,6 +335,12 @@ def effective_settings(map_name: str, exported: dict, size: str) -> dict:
     properties = exported['level']
     setup_manager_settings(map_name, exported['setup'], s)
     spawn_manager_settings(map_name, exported['spawn'], s)
+
+    def known_class(text):
+        return None if text in (None, 'None', '') else existing_class_name(map_name, 'Roles', text)
+
+    s['RoleSettings'], s['RoleItems'], s['RoleGivenItems'] = roles.role_entries(
+        map_name, exported['roles'], known_class, lambda message: WARNINGS.setdefault(map_name, []).append(message))
 
     def get(name):
         return properties.get(name.lower())
@@ -489,6 +505,12 @@ def setting_lines(name: str, value) -> list[str]:
         return [f'{name}=(AxisReinforcements={value[0]},AlliesReinforcements={value[1]})']
     if name == 'VehiclePools':
         return [f'{name}({i})=({format_pool(pool)})' for i, pool in enumerate(value)]
+    if name == 'RoleSettings':
+        return [f'{name}({i})={roles.format_setting(entry)}' for i, entry in enumerate(value)]
+    if name == 'RoleItems':
+        return [f'{name}({i})={roles.format_item(entry)}' for i, entry in enumerate(value)]
+    if name == 'RoleGivenItems':
+        return [f'{name}({i})={roles.format_given_item(entry)}' for i, entry in enumerate(value)]
     return [f'{name}={format_value(value)}']
 
 

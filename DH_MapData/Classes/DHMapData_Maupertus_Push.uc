@@ -22,4 +22,13 @@ defaultproperties
     AlliesReinforcementInterval=12
     RoundDuration=31
     VehiclePools(0)=(Tag=DH_StuartFactory_British,VehicleClass=Class'DH_StuartTank_British',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1)
+    RoleSettings(0)=(Role=Class'DH_BritishLanceCorporalOx_Bucks',Setting=ROLE_Limit,Value=3)
+    RoleSettings(1)=(Role=Class'DH_BritishSergeantOx_Bucks',Setting=ROLE_Limit,Value=3)
+    RoleSettings(2)=(Role=Class'DH_FJFireteamLeader',Setting=ROLE_Limit,Value=3)
+    RoleSettings(3)=(Role=Class'DH_FJGunner',Setting=ROLE_Limit,Value=4)
+    RoleSettings(4)=(Role=Class'DH_FJMarksman',Setting=ROLE_Limit,Value=1)
+    RoleSettings(5)=(Role=Class'DH_FJSquadLeader',Setting=ROLE_Limit,Value=3)
+    RoleItems(0)=(Role=Class'DH_FJMarksman',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleItems(1)=(Role=Class'DH_FJSquadLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(2)=(Role=Class'DH_FJSquadLeader',Slot=SLOT_Primary,Index=2,Item=None)
 }

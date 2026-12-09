@@ -25,4 +25,14 @@ defaultproperties
     Season=SEASON_Spring
     MaxTeamVehicles(0)=0
     MaxTeamVehicles(1)=0
+    RoleSettings(0)=(Role=Class'DH_RKKA_StandardAssaultLate',Setting=ROLE_Limit,Value=2)
+    RoleSettings(1)=(Role=Class'DH_RKKA_StandardGunnerLate',Setting=ROLE_Limit,Value=2)
+    RoleSettings(2)=(Role=Class'DH_RKKA_StandardSniperLate',Setting=ROLE_Limit,Value=2)
+    RoleSettings(3)=(Role=Class'DH_RKKF_Assault',Setting=ROLE_Limit,Value=2)
+    RoleSettings(4)=(Role=Class'DH_WHAssault',Setting=ROLE_Limit,Value=2)
+    RoleSettings(5)=(Role=Class'DH_WHAssault',Instance=1,Setting=ROLE_Limit,Value=2)
+    RoleItems(0)=(Role=Class'DH_RKKA_StandardRiflemanLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_M44Weapon')
+    RoleItems(1)=(Role=Class'DH_WHAssault',Slot=SLOT_Primary,Index=0,Item=None,Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(2)=(Role=Class'DH_WHAssault',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+    RoleItems(3)=(Role=Class'DH_WHFireteamLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_G43Weapon',Attachment=Class'ROKar98AmmoPouch')
 }

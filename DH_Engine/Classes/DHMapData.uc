@@ -16,7 +16,8 @@ class DHMapData extends Object
     dependson(DHMapDatabase)
     dependson(DH_LevelInfo)
     dependson(DHSetupPhaseManager)
-    dependson(DHSpawnManager);
+    dependson(DHSpawnManager)
+    dependson(DHRoleInfo);
 
 // Map vote information.
 var DHMapDatabase.EMapSize Size;
@@ -72,8 +73,65 @@ var DHSetupPhaseManager.TeamReinf PhaseEndReinforcements; // -1 means infinite r
 var byte MaxTeamVehicles[2];
 var array<DHSpawnManager.VehiclePool> VehiclePools;
 
-// Classes whose Constructions, RestrictedConstructions and VehiclePools are added
-// before this class's own. Included classes may include further classes.
+// Roles. Each entry changes one setting of the placed role actors of one role class;
+// anything without an entry keeps the role class's default. Instance picks out a role
+// class placed more than once: 0 is the actor with the lowest number in its name.
+enum ERoleSetting
+{
+    ROLE_Limit, // Value
+    ROLE_Limit33to44, // Value
+    ROLE_LimitOver44, // Value
+    ROLE_HandType, // HandType
+    ROLE_CustomHandTexture, // Texture
+    ROLE_PrimaryWeaponType, // WeaponType
+    ROLE_StartsLocked, // Value (0 or 1)
+};
+
+struct SRoleSetting
+{
+    var class<DHRoleInfo> Role;
+    var byte Instance;
+    var ERoleSetting Setting;
+    var int Value;
+    var DHRoleInfo.EHandType HandType;
+    var RORoleInfo.EWeaponType WeaponType;
+    var Material Texture;
+};
+
+enum ERoleItemSlot
+{
+    SLOT_Primary,
+    SLOT_Secondary,
+    SLOT_Grenade,
+};
+
+// Replaces one weapon slot (Index 0 to 2) of a role. Item=None empties the slot.
+struct SRoleItem
+{
+    var class<DHRoleInfo> Role;
+    var byte Instance;
+    var ERoleItemSlot Slot;
+    var byte Index;
+    var class<Inventory> Item;
+    var int Amount;
+    var class<ROAmmoPouch> Attachment;
+};
+
+// If a role has any of these entries, they are its whole given items list, in order.
+// A single entry with an empty Item gives the role no items.
+struct SRoleGivenItem
+{
+    var class<DHRoleInfo> Role;
+    var byte Instance;
+    var string Item;
+};
+
+var array<SRoleSetting> RoleSettings;
+var array<SRoleItem> RoleItems;
+var array<SRoleGivenItem> RoleGivenItems;
+
+// Classes whose Constructions, RestrictedConstructions, VehiclePools and role entries are
+// added before this class's own. Included classes may include further classes.
 var array<class<DHMapData> > Includes;
 
 // Returns this class and every class it includes, directly or indirectly.
@@ -157,6 +215,163 @@ static function GetVehiclePools(out array<DHSpawnManager.VehiclePool> OutVehicle
         for (j = 0; j < Classes[i].default.VehiclePools.Length; ++j)
         {
             OutVehiclePools[OutVehiclePools.Length] = Classes[i].default.VehiclePools[j];
+        }
+    }
+}
+
+// Returns the role setting entries of this class and the classes it includes.
+static function GetRoleSettings(out array<SRoleSetting> OutRoleSettings)
+{
+    local array<class<DHMapData> > Classes;
+    local int i, j;
+
+    GetIncludedClasses(Classes);
+    OutRoleSettings.Length = 0;
+
+    for (i = 0; i < Classes.Length; ++i)
+    {
+        for (j = 0; j < Classes[i].default.RoleSettings.Length; ++j)
+        {
+            OutRoleSettings[OutRoleSettings.Length] = Classes[i].default.RoleSettings[j];
+        }
+    }
+}
+
+// Returns the role item entries of this class and the classes it includes.
+static function GetRoleItems(out array<SRoleItem> OutRoleItems)
+{
+    local array<class<DHMapData> > Classes;
+    local int i, j;
+
+    GetIncludedClasses(Classes);
+    OutRoleItems.Length = 0;
+
+    for (i = 0; i < Classes.Length; ++i)
+    {
+        for (j = 0; j < Classes[i].default.RoleItems.Length; ++j)
+        {
+            OutRoleItems[OutRoleItems.Length] = Classes[i].default.RoleItems[j];
+        }
+    }
+}
+
+// Returns the role given item entries of this class and the classes it includes.
+static function GetRoleGivenItems(out array<SRoleGivenItem> OutRoleGivenItems)
+{
+    local array<class<DHMapData> > Classes;
+    local int i, j;
+
+    GetIncludedClasses(Classes);
+    OutRoleGivenItems.Length = 0;
+
+    for (i = 0; i < Classes.Length; ++i)
+    {
+        for (j = 0; j < Classes[i].default.RoleGivenItems.Length; ++j)
+        {
+            OutRoleGivenItems[OutRoleGivenItems.Length] = Classes[i].default.RoleGivenItems[j];
+        }
+    }
+}
+
+// Applies this class's role entries to a placed role actor. Instance is which of the placed
+// actors of its class it is; see DHRoleInfo.GetInstanceIndex.
+static function ApplyRoleEntries(DHRoleInfo RI, int Instance)
+{
+    local array<SRoleSetting> Settings;
+    local array<SRoleItem> Items;
+    local array<SRoleGivenItem> GivenItems;
+    local RORoleInfo.ItemData Data;
+    local bool bHasGivenItems;
+    local int i;
+
+    if (RI == none)
+    {
+        return;
+    }
+
+    GetRoleSettings(Settings);
+
+    for (i = 0; i < Settings.Length; ++i)
+    {
+        if (Settings[i].Role != RI.Class || Settings[i].Instance != Instance)
+        {
+            continue;
+        }
+
+        switch (Settings[i].Setting)
+        {
+            case ROLE_Limit:
+                RI.Limit = Settings[i].Value;
+                break;
+            case ROLE_Limit33to44:
+                RI.Limit33to44 = Settings[i].Value;
+                break;
+            case ROLE_LimitOver44:
+                RI.LimitOver44 = Settings[i].Value;
+                break;
+            case ROLE_HandType:
+                RI.HandType = Settings[i].HandType;
+                break;
+            case ROLE_CustomHandTexture:
+                RI.CustomHandTexture = Settings[i].Texture;
+                break;
+            case ROLE_PrimaryWeaponType:
+                RI.PrimaryWeaponType = Settings[i].WeaponType;
+                break;
+            case ROLE_StartsLocked:
+                RI.bStartsLocked = Settings[i].Value != 0;
+                break;
+        }
+    }
+
+    GetRoleItems(Items);
+
+    for (i = 0; i < Items.Length; ++i)
+    {
+        if (Items[i].Role != RI.Class
+            || Items[i].Instance != Instance
+            || Items[i].Index >= arraycount(RI.PrimaryWeapons))
+        {
+            continue;
+        }
+
+        Data.Item = Items[i].Item;
+        Data.Amount = Items[i].Amount;
+        Data.AssociatedAttachment = Items[i].Attachment;
+
+        switch (Items[i].Slot)
+        {
+            case SLOT_Primary:
+                RI.PrimaryWeapons[Items[i].Index] = Data;
+                break;
+            case SLOT_Secondary:
+                RI.SecondaryWeapons[Items[i].Index] = Data;
+                break;
+            case SLOT_Grenade:
+                RI.Grenades[Items[i].Index] = Data;
+                break;
+        }
+    }
+
+    GetRoleGivenItems(GivenItems);
+
+    for (i = 0; i < GivenItems.Length; ++i)
+    {
+        if (GivenItems[i].Role != RI.Class || GivenItems[i].Instance != Instance)
+        {
+            continue;
+        }
+
+        // The first entry replaces the role's list.
+        if (!bHasGivenItems)
+        {
+            RI.GivenItems.Length = 0;
+            bHasGivenItems = true;
+        }
+
+        if (GivenItems[i].Item != "")
+        {
+            RI.GivenItems[RI.GivenItems.Length] = GivenItems[i].Item;
         }
     }
 }

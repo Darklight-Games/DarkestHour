@@ -20,4 +20,9 @@ defaultproperties
     RoundDuration=15
     bIsDangerZoneInitiallyEnabled=false
     TempFahrenheit=68
+    RoleSettings(0)=(Role=Class'DH_WSSGunner',Setting=ROLE_Limit,Value=1)
+    RoleItems(0)=(Role=Class'DH_USSquadMG2ndR',Slot=SLOT_Grenade,Index=0,Item=Class'DH_M1GrenadeWeapon')
+    RoleItems(1)=(Role=Class'DH_WSSGunner',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(2)=(Role=Class'DH_WSSGunner',Slot=SLOT_Secondary,Index=2,Item=Class'DH_C96Weapon',Attachment=Class'DH_C96AmmoPouch')
+    RoleItems(3)=(Role=Class'DH_WSSSniper',Slot=SLOT_Primary,Index=1,Item=None)
 }

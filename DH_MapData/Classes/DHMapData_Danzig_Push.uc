@@ -21,4 +21,17 @@ defaultproperties
     AxisReinforcementInterval=10
     AlliesReinforcementInterval=10
     RoundDuration=14
+    RoleSettings(0)=(Role=Class'DH_RKKA_GreatcoatFireteamLeaderLate',Setting=ROLE_Limit,Value=1)
+    RoleSettings(1)=(Role=Class'DH_RKKA_StandardAssaultLate',Setting=ROLE_Limit,Value=4)
+    RoleSettings(2)=(Role=Class'DH_RKKA_StandardSquadLeaderLate',Setting=ROLE_Limit,Value=1)
+    RoleSettings(3)=(Role=Class'DH_WHAssault',Setting=ROLE_Limit,Value=2)
+    RoleSettings(4)=(Role=Class'DH_WHFireteamLeader',Setting=ROLE_Limit,Value=1)
+    RoleItems(0)=(Role=Class'DH_RKKA_GreatcoatGunnerLate',Slot=SLOT_Secondary,Index=1,Item=Class'DH_P08LugerWeapon')
+    RoleItems(1)=(Role=Class'DH_RKKA_GreatcoatRiflemanLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_M44Weapon')
+    RoleItems(2)=(Role=Class'DH_RKKA_StandardSquadLeaderLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_AVT40Weapon',Attachment=Class'ROMN9130AmmoPouch')
+    RoleItems(3)=(Role=Class'DH_WHAssault',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+    RoleItems(4)=(Role=Class'DH_WHFireteamLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_G41Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleItems(5)=(Role=Class'DH_WHFireteamLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(6)=(Role=Class'DH_WHGunner',Slot=SLOT_Primary,Index=2,Item=Class'DH_ZB30Weapon')
+    RoleItems(7)=(Role=Class'DH_WHRifleman',Slot=SLOT_Primary,Index=2,Item=Class'DH_Vz24Weapon')
 }

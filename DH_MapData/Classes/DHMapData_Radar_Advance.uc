@@ -41,4 +41,13 @@ defaultproperties
     VehiclePools(10)=(Tag=pziii,VehicleClass=Class'DH_PanzerIIINTank_CamoTwo',RespawnTime=120.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(11)=(Tag=priest,VehicleClass=Class'DH_M7Priest',RespawnTime=50.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(12)=(VehicleClass=Class'DH_WillysJeep',bIsInitiallyActive=true,RespawnTime=600.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    RoleSettings(0)=(Role=Class'DH_USAntiTank3rd',Setting=ROLE_Limit,Value=2)
+    RoleSettings(1)=(Role=Class'DH_USSergeant3rd',Setting=ROLE_Limit,Value=1)
+    RoleSettings(2)=(Role=Class'DH_USTanker743rd',Setting=ROLE_Limit,Value=4)
+    RoleItems(0)=(Role=Class'DH_USEngineer3rd',Slot=SLOT_Grenade,Index=1,Item=None)
+    RoleItems(1)=(Role=Class'DH_USTanker743rd',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(2)=(Role=Class'DH_WHAntiTank',Slot=SLOT_Primary,Index=1,Item=Class'DH_Kar98Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleItems(3)=(Role=Class'DH_WHMarksman',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleItems(4)=(Role=Class'DH_WHTanker',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleGivenItems(0)=(Role=Class'DH_WHFireteamLeader',Item="DH_Weapons.DH_SatchelCharge10lb10sWeapon")
 }
