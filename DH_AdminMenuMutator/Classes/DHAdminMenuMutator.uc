@@ -5,8 +5,6 @@
 
 class DHAdminMenuMutator extends Mutator;
 
-#exec AUDIO IMPORT FILE="..\DH_AdminMenuMutator\Sounds\Submarine-Klaxon.wav" NAME="Klaxon"
-
 const BOTH_TEAMS_INDEX = 99; // an index no. representing that an action is to be performed on both teams (adding to RO's ALLIES_TEAM_INDEX & AXIS_TEAM_INDEX)
 const ERROR_INDEX = -1; // an index number representing an error return, e.g. could not find a match
 const NULL_VECTOR = vect(0.0, 0.0, 0.0); // just saves having lots of NullVector local variables
@@ -1683,5 +1681,5 @@ defaultproperties
     FriendlyName="Admin menu"
     Description="Screen menu options allowing an admin greater control over players, a realism match or during testing"
     bAddToServerPackages=true // this is necessary for the Replicator to be spawned on a client
-    WarningSound=Sound'DH_AdminMenuMutator.Klaxon' // can be overridden in server DarkestHour.ini file
+    WarningSound=Sound'DHMenuSounds.BuzzBuzz' // can be overridden in server DarkestHour.ini file
 }
