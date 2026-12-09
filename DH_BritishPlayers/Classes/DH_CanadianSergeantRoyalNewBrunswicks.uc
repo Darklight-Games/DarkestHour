@@ -7,8 +7,8 @@ class DH_CanadianSergeantRoyalNewBrunswicks extends DHCWSergeantRoles;
 
 defaultproperties
 {
-    RolePawns(0)=(PawnClass=Class'DH_CanadianSergeantBrunswicksPawn')
-    RolePawns(1)=(PawnClass=Class'DH_CanadianVestSergeantBrunswicksPawn')
+    RolePawns(0)=(PawnClass=Class'DH_CanadianSergeantBrunswicksPawn',Weight=2.0)
+    RolePawns(1)=(PawnClass=Class'DH_CanadianVestSergeantBrunswicksPawn',Weight=1.0)
     Headgear(0)=Class'DH_CanadianInfantryBeretRoyalNewBrunswicks'
     Headgear(1)=Class'DH_BritishTurtleHelmetNet'
     HeadgearProbabilities(0)=0.5
