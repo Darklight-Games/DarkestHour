@@ -1,0 +1,34 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Settings for DH-Armored_Wacht_am_Rhein_Advance.
+//==============================================================================
+
+class DHMapData_Armored_Wacht_am_Rhein_Advance extends DHMapData;
+
+defaultproperties
+{
+    GameTypeClass=Class'DHGameType_Armored_Advance'
+    // Date (high confidence): LSSAH vs 7th Armored: Ardennes.
+    Year=1944
+    Month=12
+    AxisUnitName="1st SS Panzer Division Leibstandarte"
+    AlliesUnitName="7th US Armored Division"
+    AxisUnitDescription="From: HQ 6.Panzer-Armee||To: 1st SS Panzer Division Leibstandarte||Form Kampfgruppe of sufficient strength to seize control of the entire Bois de Bellevaux area.||Attack through US defenses and cut their supply route to the north. This will isolate US forces in the area and large supplies of petrol will fall into our hands.||Intelligence indicates powerful tank and anti-tank forces of Regimental size currently hold unfortified positions throughout the area. Expect heavy enemy artillery support (15,5cm fire reported).||Elements of a Heavy Tank Battalion will be released to you. Take advantage of the open terrain and move forward with all possible speed.||Time is short."
+    AlliesUnitDescription="From: HQ XVIII Airborne Corps||To: CG 7th US Armored Division||FLASH...Major elements of the 6th Panzer Army are forming south of your positions at Bois de Bellevaux.||Expect attack soonest. NO AIR SUPPORT available at this time.||Defend our major supply artery to the north of your position. You must hold or several divisions will be cut off which are already low on supplies.||Corps Artillery units will give your fire missions top priority.||Good Luck!"
+    AxisReinforcementInterval=4
+    AlliesReinforcementInterval=6
+    RoundDuration=60
+    bHardTeamRatio=true
+    DangerZoneNeutral=255
+    TempFahrenheit=35
+    Season=SEASON_Winter
+    Constructions(0)=(TeamIndex=1,ConstructionClass=Class'DHConstruction_PlatoonHQ_USA',Limit=-1,MaxActive=8)
+    Constructions(1)=(TeamIndex=0,ConstructionClass=Class'DHConstruction_PlatoonHQ_Germany',Limit=-1,MaxActive=8)
+    Constructions(2)=(TeamIndex=1,ConstructionClass=Class'DH_AT57GunConstruction',Limit=-1,MaxActive=7)
+    Constructions(3)=(TeamIndex=1,ConstructionClass=Class'DH_M5GunConstruction',Limit=-1,MaxActive=5)
+    Constructions(4)=(TeamIndex=0,ConstructionClass=Class'DH_Pak40ATGunConstruction',Limit=-1,MaxActive=5)
+    Constructions(5)=(TeamIndex=0,ConstructionClass=Class'DH_Pak43ATGunConstruction',Limit=-1,MaxActive=2)
+    Constructions(6)=(TeamIndex=0,ConstructionClass=Class'DH_Flak88GunConstruction',Limit=-1,MaxActive=1)
+}

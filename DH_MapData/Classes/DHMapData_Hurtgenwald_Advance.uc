@@ -1,0 +1,36 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Settings for DH-Hurtgenwald_Advance.
+//==============================================================================
+
+class DHMapData_Hurtgenwald_Advance extends DHMapData;
+
+defaultproperties
+{
+    Size=SIZE_Medium
+    GameTypeClass=Class'DHGameType_Advance'
+    // Date (medium confidence): 28th Division in the Hürtgen Forest.
+    Year=1944
+    Month=11
+    AxisUnitName="12. Volksgrenadier Division, Infanterie Regiment 27"
+    AlliesUnitName="28th Infantry Division, 5th Armored Division"
+    AxisUnitDescription="A major American offensive is attempting to encircle us.  Our defensive line at Raffelsbrand will cause a major setback to their movement in the Huertgen forest.  The Americans must be prevented from advancing at all costs."
+    AlliesUnitDescription="German defensive strongpoints litter the forest surrounding the Raffelsbrand crossing.  German pillbox lines house heavy anti-tank guns.  Our objective is to clear and capture these pillboxes to secure the crossing to Vossenack."
+    AxisReinforcementInterval=20
+    AlliesReinforcementInterval=8
+    RoundDuration=0
+    AlliesToAxisRatio=0.52
+    bHardTeamRatio=true
+    TempFahrenheit=55
+    Season=SEASON_Autumn
+    Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DH_Flak38GunConstruction',Limit=2,MaxActive=1)
+    Constructions(1)=(TeamIndex=0,ConstructionClass=Class'DH_Flak88GunConstruction',Limit=1,MaxActive=1)
+    Constructions(2)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=3,MaxActive=2)
+    Constructions(3)=(TeamIndex=0,ConstructionClass=Class'DH_LeIG18GunConstruction',Limit=2,MaxActive=1)
+    Constructions(4)=(TeamIndex=1,ConstructionClass=Class'DH_M1MortarConstruction',Limit=4,MaxActive=2)
+    Constructions(5)=(TeamIndex=0,ConstructionClass=Class'DH_Pak40ATGunConstruction',Limit=3,MaxActive=1)
+    RestrictedConstructions(0)=Class'DH_Pak38ATGunConstruction'
+    RestrictedConstructions(1)=Class'DH_Pak36ATGunConstruction'
+}

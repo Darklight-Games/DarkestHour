@@ -1,0 +1,43 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Settings for DH-Armored_Kharkov_Advance.
+//==============================================================================
+
+class DHMapData_Armored_Kharkov_Advance extends DHMapData;
+
+defaultproperties
+{
+    GameTypeClass=Class'DHGameType_Advance'
+    AlliedNation=NATION_USSR
+    // Date (high confidence): Third Battle of Kharkov; description dates 15 March.
+    Year=1943
+    Month=3
+    AxisUnitName="2. SS-Panzer-Grenadier-Division "
+    AlliesUnitName="3rd Tank Army by Rybalko P.S."
+    AxisUnitDescription="Die dritte Schlacht um Charkow fand während des Kriegs gegen die Sowjetunion 1941–1945 im Februar und März 1943 statt und endete mit der Eroberung der Stadt durch die deutsche Wehrmacht. Nach der Niederlage in der Schlacht von Stalingrad drohte der gesamten deutschen Ostfront der Zusammenbruch, sowjetische Truppen konnten zunächst sogar Charkow befreien. Generalfeldmarschall Erich von Manstein gelang es jedoch, mit einem strategischen Manöver, das oft mit einer Rochade verglichen wird, die Südflanke zu stabilisieren und die Stadt Charkow erneut zu erobern."
+    AlliesUnitDescription="The Third Battle of Kharkov was a series of offensive operations on the Eastern Front of World War II, undertaken by the German Army Group South against the Red Army, around the city of Kharkov, between 19 February and 15 March 1943. Known to the Germans as the Donets Campaign, and to the Soviets as the Donbas and Kharkov operations, the German counterstrike led to the destruction of approximately 52 Soviet divisions and the recapture of the cities of Kharkov and Belgorod."
+    AxisReinforcementInterval=7
+    AlliesReinforcementInterval=15
+    RoundDuration=0
+    bHardTeamRatio=true
+    BaseMunitionPercentages(0)=85.0
+    BaseMunitionPercentages(1)=85.0
+    TempFahrenheit=0
+    Season=SEASON_Winter
+    Weather=WEATHER_Snowy
+    Constructions(0)=(TeamIndex=1,ConstructionClass=Class'DHConstruction_PlatoonHQ_USSR',Limit=-1,MaxActive=7)
+    Constructions(1)=(TeamIndex=0,ConstructionClass=Class'DHConstruction_PlatoonHQ_Germany',Limit=-1,MaxActive=8)
+    Constructions(2)=(TeamIndex=1,ConstructionClass=Class'DH_Zis3GunConstruction',Limit=-1,MaxActive=4)
+    Constructions(3)=(TeamIndex=1,ConstructionClass=Class'DH_45mmM1942GunConstruction',Limit=-1,MaxActive=6)
+    Constructions(4)=(TeamIndex=1,ConstructionClass=Class'DH_BM36MortarConstruction',Limit=4,MaxActive=2)
+    Constructions(5)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=4,MaxActive=2)
+    Constructions(6)=(TeamIndex=0,ConstructionClass=Class'DH_Pak40ATGunConstruction',Limit=-1,MaxActive=5)
+    Constructions(7)=(TeamIndex=0,ConstructionClass=Class'DH_Pak38ATGunConstruction',Limit=-1,MaxActive=4)
+    Constructions(8)=(TeamIndex=0,ConstructionClass=Class'DH_Pak36ATGunConstruction',Limit=-1,MaxActive=3)
+    Constructions(9)=(TeamIndex=0,ConstructionClass=Class'DH_Flak88GunConstruction',Limit=-1,MaxActive=2)
+    RestrictedConstructions(0)=Class'DH_PanzerfaustCrateConstruction'
+    RestrictedConstructions(1)=Class'DH_Zis2GunConstruction'
+    RestrictedConstructions(2)=Class'DH_Zis3GunLateConstruction'
+}

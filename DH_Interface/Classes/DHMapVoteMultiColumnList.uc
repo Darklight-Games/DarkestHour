@@ -199,7 +199,8 @@ function DrawItem(Canvas Canvas, int i, float X, float Y, float W, float H, bool
         // Type
         GetCellLeftWidth(3, CellLeft, CellWidth);
         DrawStyle.DrawText(
-            Canvas, MState, CellLeft, Y, CellWidth, H, TXTA_Left, MI.GameTypeClass.default.GameTypeName, FontScale
+            Canvas, MState, CellLeft, Y, CellWidth, H, TXTA_Left, MI.GameTypeClass.static.GetMapVoteGameTypeName(),
+            FontScale
             );
 
         // Map Size
@@ -260,7 +261,7 @@ function string GetSortString(int i)
         case 3: // Game Type
             if (bHasMapInfo)
             {
-                return MI.GameTypeClass.default.GameTypeName;
+                return MI.GameTypeClass.static.GetMapVoteGameTypeName();
             }
             break;
         case 4: // Map Size

@@ -1,0 +1,42 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Settings for DH-Ten_Aard_Advance.
+//==============================================================================
+
+class DHMapData_Ten_Aard_Advance extends DHMapData;
+
+defaultproperties
+{
+    Size=SIZE_Large
+    GameTypeClass=Class'DHGameType_Advance'
+    AlliedNation=NATION_Britain
+    // Date (high confidence): Level description: Kempen Canal crossing before Market Garden.
+    Year=1944
+    Month=9
+    AxisUnitName="Luftwaffe Flieger-Ausbildungs-Regiment 51, 53 and Panzerjäger-Abteilung 559"
+    AlliesUnitName="8th Battalion Royal Scots and Sherwood Rangers Yeomanry"
+    AxisUnitDescription=""
+    AlliesUnitDescription=""
+    AxisReinforcementInterval=20
+    AlliesReinforcementInterval=20
+    RoundDuration=0
+    AlliesToAxisRatio=0.51
+    BaseMunitionPercentages(0)=80.0
+    BaseMunitionPercentages(1)=80.0
+    TempFahrenheit=62
+    Constructions(0)=(TeamIndex=1,ConstructionClass=Class'DHConstruction_PlatoonHQ_Britain',Limit=-1,MaxActive=7)
+    Constructions(1)=(TeamIndex=0,ConstructionClass=Class'DHConstruction_PlatoonHQ_Germany',Limit=-1,MaxActive=6)
+    Constructions(2)=(TeamIndex=0,ConstructionClass=Class'DH_Pak36ATGunConstruction',Limit=-1,MaxActive=1)
+    Constructions(3)=(TeamIndex=0,ConstructionClass=Class'DH_Pak38ATGunConstruction',Limit=-1,MaxActive=1)
+    Constructions(4)=(TeamIndex=0,ConstructionClass=Class'DH_Pak40ATGunConstruction',Limit=-1,MaxActive=1)
+    Constructions(5)=(TeamIndex=0,ConstructionClass=Class'DH_Flak88GunConstruction',Limit=-1,MaxActive=1)
+    Constructions(6)=(TeamIndex=0,ConstructionClass=Class'DH_Flak38GunConstruction',Limit=-1,MaxActive=1)
+    Constructions(7)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=3,MaxActive=2)
+    Constructions(8)=(TeamIndex=1,ConstructionClass=Class'DH_M116GunConstruction',Limit=2,MaxActive=1)
+    Constructions(9)=(TeamIndex=1,ConstructionClass=Class'DH_6PounderGunConstruction',Limit=-1,MaxActive=3)
+    Constructions(10)=(TeamIndex=1,ConstructionClass=Class'DH_17PounderGunConstruction',Limit=-1,MaxActive=2)
+    Constructions(11)=(TeamIndex=1,ConstructionClass=Class'DH_Bofors40mmGunConstruction',Limit=-1,MaxActive=1)
+    RestrictedConstructions(0)=Class'DH_LeIG18GunConstruction'
+}

@@ -1,0 +1,25 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Settings for DH-Hurtgenwald_Push.
+//==============================================================================
+
+class DHMapData_Hurtgenwald_Push extends DHMapData;
+
+defaultproperties
+{
+    Size=SIZE_Medium
+    // Date (medium confidence): 28th Division in the Hürtgen Forest.
+    Year=1944
+    Month=11
+    AxisUnitName="12 Volksgrenadier Division, Infanterie Regiment 27"
+    AlliesUnitName="28th Infantry Division, 5th Armored Division"
+    AxisUnitDescription="A major American offensive is attempting to encircle us.  Our defensive line at Raffelsbrand will cause a major setback to their movement in the Huertgen forest.  The Americans must be prevented from advancing at all costs."
+    AlliesUnitDescription="German defensive strongpoints litter the forest surrounding the Raffelsbrand crossing.  German pillbox lines house heavy anti-tank guns.  Our objective is to clear and capture these pillboxes to secure the crossing to Vossenack."
+    AxisReinforcementInterval=20
+    AlliesReinforcementInterval=15
+    RoundDuration=40
+    TempFahrenheit=0
+    Season=SEASON_Autumn
+}

@@ -1,0 +1,188 @@
+"""Checks that the compiled DH_MapData package reproduces the settings saved in the official maps.
+
+    python tools/mapdata/verify.py [--maps <name> ...]
+
+Build first with `usagi build`. For each official map, this compares the values its data class
+compiles to, inherited and included values resolved, with the values saved in the map. It also
+checks that the registry lists every official map exactly once and nothing else.
+
+Size is only stored in the data classes, so it isn't compared. A difference is expected once a
+data class has been changed on purpose; before that, any difference is a generator bug.
+"""
+import argparse
+import json
+import re
+import subprocess
+import sys
+
+from generate import (DEFAULTS, MOD_DIR, class_name, data_class_name, effective_settings, export_level_info,
+                      official_map_paths, parse_struct, split_top_level, unwrap)
+
+PACKAGE_PATH = MOD_DIR / 'System' / 'DH_MapData.u'
+
+# The value an enum has when usagi leaves it out for being zero.
+FIRST_ENUM_VALUES = {
+    'Size': 'SIZE_Any',
+    'AxisNation': 'NATION_Germany',
+    'AlliedNation': 'NATION_USA',
+    'Season': 'SEASON_Spring',
+    'Weather': 'WEATHER_Clear',
+}
+
+
+def compiled_defaults() -> dict[str, dict[str, str]]:
+    """Returns every class's resolved default properties, keyed by class and lowercase property name."""
+    result = subprocess.run(['usagi', 'pkg', 'defaults', str(PACKAGE_PATH), '--all', '--format', 'json'],
+                            capture_output=True, check=True)
+    classes = {}
+    for entry in json.loads(result.stdout.decode('utf-8')):
+        name = re.fullmatch(r"Class'[\w-]+\.(\w+)'", entry['class']).group(1)
+        classes[name] = {p['name'].lower(): p['value'] for p in entry['properties']}
+    return classes
+
+
+def string_value(text: str | None) -> str:
+    return '' if text is None else text[1:-1]
+
+
+def class_value(text: str | None) -> str | None:
+    return None if text is None else class_name(text)
+
+
+def compiled_settings(classes: dict[str, dict[str, str]], name: str) -> dict:
+    """Returns the settings a data class applies, in the form effective_settings uses."""
+    props = classes[name]
+
+    def get(key):
+        return props.get(key.lower())
+
+    s = {}
+    for key, default in DEFAULTS.items():
+        value = get(key)
+        if key in FIRST_ENUM_VALUES:
+            s[key] = value if value is not None else FIRST_ENUM_VALUES[key]
+        elif isinstance(default, bool):
+            s[key] = value == 'True'
+        elif isinstance(default, int):
+            s[key] = int(value) if value is not None else 0
+        elif isinstance(default, float):
+            s[key] = float(value) if value is not None else 0.0
+        elif isinstance(default, str):
+            s[key] = class_value(value) if key == 'GameTypeClass' else string_value(value)
+
+    s['BaseMunitionPercentages'] = [float(get(f'BaseMunitionPercentages({i})') or 0) for i in range(2)]
+    s['TeamConstructionLoadoutClasses'] = [class_value(get(f'TeamConstructionLoadoutClasses({i})'))
+                                           for i in range(2)]
+    s['AttritionRateCurve'] = []
+    if get('AttritionRateCurve') is not None:
+        points = unwrap(parse_struct(get('AttritionRateCurve')).get('points', '()'))
+        # usagi prints a point that is all zeros as an empty element.
+        for point in points.split(',(') if points else []:
+            fields = parse_struct('(' + point.lstrip('(')) if point else {}
+            s['AttritionRateCurve'].append([float(fields.get('inval', 0)), float(fields.get('outval', 0))])
+
+    # Included classes' entries come first, as DHMapData.GetConstructions adds them.
+    s['Constructions'], s['RestrictedConstructions'] = [], []
+    for source in included_classes(classes, name):
+        source_props = classes[source]
+        for i in range(len(source_props)):
+            entry = source_props.get(f'constructions({i})')
+            if entry is None:
+                continue
+            fields = parse_struct(entry)
+            s['Constructions'].append({
+                'TeamIndex': int(fields.get('teamindex', '0')),
+                'ConstructionClass': class_value(fields.get('constructionclass')),
+                'Limit': int(fields.get('limit', '0')),
+                'MaxActive': int(fields.get('maxactive', '0')),
+            })
+        for i in range(len(source_props)):
+            restricted = class_value(source_props.get(f'restrictedconstructions({i})'))
+            if restricted is not None and restricted not in s['RestrictedConstructions']:
+                s['RestrictedConstructions'].append(restricted)
+    return s
+
+
+def included_classes(classes: dict[str, dict[str, str]], name: str, visited: set | None = None) -> list[str]:
+    """Returns a class's includes, recursively, followed by the class itself."""
+    visited = set() if visited is None else visited
+    if name in visited:
+        return []
+    visited.add(name)
+    props = classes[name]
+    result = []
+    for i in range(len(props)):
+        include = class_value(props.get(f'includes({i})'))
+        if include is not None:
+            result += included_classes(classes, include, visited)
+    return result + [name]
+
+
+def is_same(a, b) -> bool:
+    """Compares two values, allowing for float rounding."""
+    if isinstance(a, float) and isinstance(b, (int, float)):
+        return abs(a - b) < 1e-5
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(is_same(x, y) for x, y in zip(a, b))
+    return a == b
+
+
+def differences(expected: dict, actual: dict) -> list[str]:
+    result = []
+    for key in DEFAULTS:
+        e, a = expected[key], actual[key]
+        if key == 'AttritionRateCurve':
+            # usagi prints a single all-zero point as no points; both evaluate to 0 everywhere.
+            e, a = ([] if all(p == [0.0, 0.0] for p in c) else c for c in (e, a))
+        if key != 'Size' and not is_same(e, a):
+            result.append(f'{key}: map {e!r}, data class {a!r}')
+    return result
+
+
+def check_registry(classes: dict[str, dict[str, str]], map_names: list[str]) -> list[str]:
+    problems = []
+    registry = classes.get('DHMapDataRegistry_Official', {})
+    entries = []
+    for i in range(len(registry)):
+        entry = registry.get(f'entries({i})')
+        if entry is not None:
+            fields = parse_struct(entry)
+            entries.append((string_value(fields.get('mapname')), class_value(fields.get('mapdataclass'))))
+    names = [n.lower() for n, _ in entries]
+    for name in sorted({n for n in names if names.count(n) > 1}):
+        problems.append(f'Registry: {name} is listed more than once')
+    for name, data_class in entries:
+        if name.lower() not in {m.lower() for m in map_names}:
+            problems.append(f'Registry: {name} has no map file')
+        if data_class not in classes:
+            problems.append(f'Registry: {name} points to a missing class {data_class}')
+    for name in map_names:
+        if name.lower() not in names:
+            problems.append(f'Registry: official map {name} has no data class')
+    return problems
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--maps', nargs='*', help='Only these maps (names without .rom)')
+    args = parser.parse_args()
+
+    classes = compiled_defaults()
+    map_paths = official_map_paths()
+    problems = check_registry(classes, [p.stem for p in map_paths])
+
+    for path in map_paths:
+        if args.maps and path.stem not in args.maps:
+            continue
+        name = data_class_name(path.stem)
+        if name not in classes:
+            continue
+        expected = effective_settings(path.stem, export_level_info(path), 'SIZE_Any')
+        problems += [f'{path.stem}: {d}' for d in differences(expected, compiled_settings(classes, name))]
+
+    print('\n'.join(problems) if problems else f'All {len(map_paths)} maps match their data classes.')
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == '__main__':
+    main()

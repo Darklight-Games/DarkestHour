@@ -9,6 +9,8 @@ class DHGameType_Armored_Advance extends DHGameType
 defaultproperties
 {
     GameTypeName="Armored Advance"
+    // Armored map names already start with "Armored".
+    MapVoteGameTypeName="Advance"
 
     bAreObjectiveSpawnsEnabled=true
     bAreRallyPointsEnabled=true
