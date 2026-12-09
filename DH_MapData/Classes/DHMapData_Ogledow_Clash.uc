@@ -55,6 +55,7 @@ defaultproperties
 
     // DH_RKKA_StandardAssaultLate: Assault Trooper
     RoleSettings(10)=(Role=Class'DH_RKKA_StandardAssaultLate',Setting=ROLE_Limit,Value=6)
+    RolePawns(10)=(Role=Class'DH_RKKA_StandardAssaultLate',PawnClass=Class'DH_SovietTunicNocoatLatePawn',Weight=1.0)
 
     // DH_RKKA_StandardEngineerLate: Combat Engineer
     RoleItems(20)=(Role=Class'DH_RKKA_StandardEngineerLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_M44Weapon',Attachment=Class'ROMN9130AmmoPouch')
@@ -67,6 +68,7 @@ defaultproperties
 
     // DH_RKKA_StandardSniperLate: Sniper
     RoleSettings(50)=(Role=Class'DH_RKKA_StandardSniperLate',Setting=ROLE_Limit,Value=2)
+    RolePawns(50)=(Role=Class'DH_RKKA_StandardSniperLate',PawnClass=Class'DH_SovietTunicNocoatLatePawn',Weight=1.0)
 
     // DH_RKKA_TankCrewmanLate: Tank Crewman
     RoleItems(60)=(Role=Class'DH_RKKA_TankCrewmanLate',Slot=SLOT_Primary,Index=0,Item=Class'DH_PPS43Weapon')

@@ -118,6 +118,7 @@ def empty_values() -> dict:
         'SecondaryWeapons': [[None, 0, None] for _ in range(SLOT_COUNT)],
         'Grenades': [[None, 0, None] for _ in range(SLOT_COUNT)],
         'GivenItems': [],
+        'RolePawns': [],
     }
 
 
@@ -125,6 +126,12 @@ def parse_item(text: str, known_class) -> list:
     """Parses an ItemData struct into [item class, amount, attachment class]."""
     fields = parse_struct(text)
     return [known_class(fields.get('item')), int(fields.get('amount', 0)), known_class(fields.get('associatedattachment'))]
+
+
+def parse_pawn(text: str, known_class) -> list:
+    """Parses a RolePawn struct into [pawn class, weight]."""
+    fields = parse_struct(text)
+    return [known_class(fields.get('pawnclass')), round(float(fields.get('weight', 0)), 6)]
 
 
 def apply_properties(values: dict, props: dict[str, str], known_class, enums_as_numbers: bool):
@@ -149,6 +156,11 @@ def apply_properties(values: dict, props: dict[str, str], known_class, enums_as_
             key = array.lower() if index == 0 and array.lower() in props else f'{array.lower()}({index})'
             if props.get(key) is not None:
                 values[array][index] = parse_item(props[key], known_class)
+    if props.get('rolepawns') is not None:
+        values['RolePawns'] = [parse_pawn(p, known_class) for p in split_top_level(props['rolepawns'][1:-1])]
+    elif any(key.startswith('rolepawns(') for key in props):
+        pawns = sorted((int(key[10:-1]), value) for key, value in props.items() if key.startswith('rolepawns('))
+        values['RolePawns'] = [parse_pawn(value, known_class) for _, value in pawns]
     if props.get('givenitems') is not None:
         values['GivenItems'] = [item.strip('"') for item in split_top_level(props['givenitems'][1:-1])]
     elif any(key.startswith('givenitems(') for key in props):
@@ -210,11 +222,11 @@ def export_roles(map_path: Path) -> list[tuple[str, str, dict[str, str]]]:
     return [(cls, obj, props) for (cls, obj), props in actors.items()]
 
 
-def role_entries(map_name: str, roles: list, known_class, warn) -> tuple[list, list, list]:
-    """Returns the RoleSettings, RoleItems and RoleGivenItems entries for a map's role actors: what each
+def role_entries(map_name: str, roles: list, known_class, warn) -> tuple[list, list, list, list]:
+    """Returns the RoleSettings, RoleItems, RoleGivenItems and RolePawns entries for a map's role actors: what each
     actor changes from its class's defaults. known_class maps a class reference to its name, or None if
     the class is gone; warn records a message for the map."""
-    settings, items, given_items = [], [], []
+    settings, items, given_items, pawns = [], [], [], []
     by_class: dict[str, list] = {}
     for cls, obj, props in roles:
         by_class.setdefault(cls, []).append((obj, props))
@@ -239,7 +251,24 @@ def role_entries(map_name: str, roles: list, known_class, warn) -> tuple[list, l
             if values['GivenItems'] != defaults['GivenItems']:
                 for item in values['GivenItems'] or ['']:
                     given_items.append({**role, 'Item': item})
-    return settings, items, given_items
+            if None in (pawn for pawn, _ in values['RolePawns']):
+                warn(f'{cls} {obj}: a RolePawns entry has no pawn class and was left out')
+            if pawn_choices(values['RolePawns']) != pawn_choices(defaults['RolePawns']):
+                for pawn_class, weight in pawn_choices(values['RolePawns']):
+                    pawns.append({**role, 'PawnClass': pawn_class, 'Weight': weight})
+    return settings, items, given_items, pawns
+
+
+def pawn_choices(pawns: list) -> list:
+    """Returns the pawns that DHRoleInfo.GetRolePawnClass can pick, each class once with its weights added up.
+    A pawn with no weight is never picked while another has some."""
+    weights: dict[str, float] = {}
+    for pawn_class, weight in pawns:
+        if pawn_class is not None:
+            weights[pawn_class] = round(weights.get(pawn_class, 0) + max(0.0, weight), 6)
+    if any(weights.values()):
+        weights = {pawn_class: weight for pawn_class, weight in weights.items() if weight > 0}
+    return [[pawn_class, weight] for pawn_class, weight in weights.items()]
 
 
 def setting_kind(setting: str) -> str:
@@ -279,14 +308,20 @@ def format_given_item(entry: dict) -> str:
     return f'({format_role(entry)},Item="{entry["Item"]}")'
 
 
-def role_block_lines(settings: list, items: list, given_items: list) -> list[str]:
+def format_pawn(entry: dict) -> str:
+    weight = f"{entry['Weight']:.6f}".rstrip('0')
+    return f"({format_role(entry)},PawnClass=Class'{entry['PawnClass']}',Weight={weight}{'0' if weight.endswith('.') else ''})"
+
+
+def role_block_lines(settings: list, items: list, given_items: list, pawns: list) -> list[str]:
     """Returns the default property lines for all role entries, each role's together under a comment."""
+    formats = {'RoleSettings': format_setting, 'RoleItems': format_item, 'RoleGivenItems': format_given_item,
+               'RolePawns': format_pawn}
     blocks: dict[tuple, dict[str, list]] = {}
-    for name, entries in (('RoleSettings', settings), ('RoleItems', items), ('RoleGivenItems', given_items)):
+    for name, entries in zip(formats, (settings, items, given_items, pawns)):
         for entry in entries:
             key = (entry['Role'], entry['Instance'])
-            blocks.setdefault(key, {'RoleSettings': [], 'RoleItems': [], 'RoleGivenItems': []})[name].append(entry)
-    formats = {'RoleSettings': format_setting, 'RoleItems': format_item, 'RoleGivenItems': format_given_item}
+            blocks.setdefault(key, {name: [] for name in formats})[name].append(entry)
     lines = []
     # Roles are in alphabetical order, then by instance.
     ordered = sorted(blocks.items(), key=lambda item: (item[0][0].lower(), item[0][1]))

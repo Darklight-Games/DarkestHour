@@ -85,6 +85,7 @@ defaultproperties
     RoleSettings(50)=(Role=Class'DH_RKKA_StandardAssaultLate',Setting=ROLE_Limit,Value=8)
     RoleItems(50)=(Role=Class'DH_RKKA_StandardAssaultLate',Slot=SLOT_Primary,Index=1,Item=None,Attachment=Class'ROPPS43AmmoPouch')
     RoleItems(51)=(Role=Class'DH_RKKA_StandardAssaultLate',Slot=SLOT_Primary,Index=2,Item=None,Attachment=Class'ROPPS43AmmoPouch')
+    RolePawns(50)=(Role=Class'DH_RKKA_StandardAssaultLate',PawnClass=Class'DH_SovietTunicNocoatLatePawn',Weight=1.0)
 
     // DH_RKKA_StandardEngineerLate: Combat Engineer
     RoleSettings(60)=(Role=Class'DH_RKKA_StandardEngineerLate',Setting=ROLE_Limit,Value=4)
@@ -97,6 +98,7 @@ defaultproperties
     RoleItems(66)=(Role=Class'DH_RKKA_StandardEngineerLate',Slot=SLOT_Grenade,Index=1,Item=None)
     RoleGivenItems(60)=(Role=Class'DH_RKKA_StandardEngineerLate',Item="DH_Equipment.DHWireCuttersItem")
     RoleGivenItems(61)=(Role=Class'DH_RKKA_StandardEngineerLate',Item="dh_weapons.DH_satchelcharge10lb10sweapon")
+    RolePawns(60)=(Role=Class'DH_RKKA_StandardEngineerLate',PawnClass=Class'DH_SovietTunicNocoatLatePawn',Weight=1.0)
 
     // DH_RKKA_StandardSquadLeaderLate: Squad Leader
     RoleItems(70)=(Role=Class'DH_RKKA_StandardSquadLeaderLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_AVT40Weapon',Attachment=Class'ROMN9130AmmoPouch')

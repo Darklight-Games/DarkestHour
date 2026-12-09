@@ -122,4 +122,5 @@ defaultproperties
     RoleSettings(140)=(Role=Class'DH_WHTanker',Setting=ROLE_Limit,Value=1)
     RoleSettings(141)=(Role=Class'DH_WHTanker',Setting=ROLE_HandType,HandType=HAND_Gloved)
     RoleItems(140)=(Role=Class'DH_WHTanker',Slot=SLOT_Primary,Index=1,Item=None)
+    RolePawns(140)=(Role=Class'DH_WHTanker',PawnClass=Class'DH_GermanSPGunCrewPawn',Weight=1.0)
 }

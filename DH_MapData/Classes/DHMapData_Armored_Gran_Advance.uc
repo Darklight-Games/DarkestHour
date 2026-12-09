@@ -61,6 +61,7 @@ defaultproperties
     RoleSettings(10)=(Role=Class'DH_USCorporalAutumn',Setting=ROLE_Limit,Value=3)
     RoleItems(10)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=0,Item=Class'DH_M1CarbineWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
     RoleItems(11)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=1,Item=None)
+    RolePawns(10)=(Role=Class'DH_USCorporalAutumn',PawnClass=Class'DH_USTrenchcoatPawn',Weight=1.0)
 
     // DH_USEngineerAutumn: Combat Engineer
     RoleItems(20)=(Role=Class'DH_USEngineerAutumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_Winchester1897Weapon',Attachment=Class'DH_M1T17CarbineAmmoPouch')

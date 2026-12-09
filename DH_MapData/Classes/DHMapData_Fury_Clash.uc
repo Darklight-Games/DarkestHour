@@ -62,41 +62,77 @@ defaultproperties
     RoleSettings(10)=(Role=Class'DH_USCorporalAutumn',Setting=ROLE_Limit,Value=3)
     RoleItems(10)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_M1GarandWeapon',Attachment=Class'DH_M1GarandAmmoPouch')
     RoleItems(11)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_M1T17CarbineWeapon',Attachment=Class'DH_M1T17CarbineAmmoPouch')
+    RolePawns(10)=(Role=Class'DH_USCorporalAutumn',PawnClass=Class'DH_USWinterPawn',Weight=2.0)
 
     // DH_USEngineerAutumn: Combat Engineer
     RoleItems(20)=(Role=Class'DH_USEngineerAutumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_Winchester1897Weapon')
+    RolePawns(20)=(Role=Class'DH_USEngineerAutumn',PawnClass=Class'DH_USWinterPawn',Weight=2.0)
+
+    // DH_USMortarmanAutumn: Mortar Operator
+    RolePawns(30)=(Role=Class'DH_USMortarmanAutumn',PawnClass=Class'DH_USWinterPawn',Weight=2.0)
+
+    // DH_USPlatoonMGAutumn: Machine-Gunner
+    RolePawns(40)=(Role=Class'DH_USPlatoonMGAutumn',PawnClass=Class'DH_USWinterPawn',Weight=2.0)
+
+    // DH_USRadioOperatorAutumn: Radio Operator
+    RolePawns(50)=(Role=Class'DH_USRadioOperatorAutumn',PawnClass=Class'DH_USRadioWinterPawn',Weight=0.0)
+
+    // DH_USRiflemanAutumn: Rifleman
+    RolePawns(60)=(Role=Class'DH_USRiflemanAutumn',PawnClass=Class'DH_USWinterPawn',Weight=2.0)
 
     // DH_USSergeantAutumn: Sergeant
-    RoleSettings(30)=(Role=Class'DH_USSergeantAutumn',Setting=ROLE_Limit,Value=3)
+    RoleSettings(70)=(Role=Class'DH_USSergeantAutumn',Setting=ROLE_Limit,Value=3)
+    RolePawns(70)=(Role=Class'DH_USSergeantAutumn',PawnClass=Class'DH_USWinterPawn',Weight=2.0)
 
     // DH_USSniperAutumn: Sniper
-    RoleItems(40)=(Role=Class'DH_USSniperAutumn',Slot=SLOT_Primary,Index=0,Item=Class'DH_SpringfieldScopedWeapon')
+    RoleItems(80)=(Role=Class'DH_USSniperAutumn',Slot=SLOT_Primary,Index=0,Item=Class'DH_SpringfieldScopedWeapon')
+    RolePawns(80)=(Role=Class'DH_USSniperAutumn',PawnClass=Class'DH_USWinterPawn',Weight=2.0)
 
     // DH_USSquadMGAutumn: Light Machine-Gunner
-    RoleSettings(50)=(Role=Class'DH_USSquadMGAutumn',Setting=ROLE_Limit,Value=3)
-    RoleItems(50)=(Role=Class'DH_USSquadMGAutumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_BARNoBipodWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
-    RoleItems(51)=(Role=Class'DH_USSquadMGAutumn',Slot=SLOT_Grenade,Index=0,Item=Class'DH_M1GrenadeWeapon')
+    RoleSettings(90)=(Role=Class'DH_USSquadMGAutumn',Setting=ROLE_Limit,Value=3)
+    RoleItems(90)=(Role=Class'DH_USSquadMGAutumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_BARNoBipodWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
+    RoleItems(91)=(Role=Class'DH_USSquadMGAutumn',Slot=SLOT_Grenade,Index=0,Item=Class'DH_M1GrenadeWeapon')
+    RolePawns(90)=(Role=Class'DH_USSquadMGAutumn',PawnClass=Class'DH_USWinterPawn',Weight=2.0)
 
     // DH_WSSAntiTank: Tank Hunter
-    RoleSettings(60)=(Role=Class'DH_WSSAntiTank',Setting=ROLE_Limit,Value=3)
-    RoleItems(60)=(Role=Class'DH_WSSAntiTank',Slot=SLOT_Primary,Index=1,Item=Class'DH_Kar98NoCoverWeapon',Attachment=Class'ROKar98AmmoPouch')
-    RoleGivenItems(60)=(Role=Class'DH_WSSAntiTank',Item="DH_Weapons.DH_PanzerFaustWeapon")
+    RoleSettings(100)=(Role=Class'DH_WSSAntiTank',Setting=ROLE_Limit,Value=3)
+    RoleItems(100)=(Role=Class'DH_WSSAntiTank',Slot=SLOT_Primary,Index=1,Item=Class'DH_Kar98NoCoverWeapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleGivenItems(100)=(Role=Class'DH_WSSAntiTank',Item="DH_Weapons.DH_PanzerFaustWeapon")
+    RolePawns(100)=(Role=Class'DH_WSSAntiTank',PawnClass=Class'DH_GermanSpringSmockSSPawn',Weight=2.5)
+
+    // DH_WSSAssault: Assault Trooper
+    RolePawns(110)=(Role=Class'DH_WSSAssault',PawnClass=Class'DH_GermanSpringSmockSSPawn',Weight=2.5)
+
+    // DH_WSSCombatEngineer: Combat Engineer
+    RolePawns(120)=(Role=Class'DH_WSSCombatEngineer',PawnClass=Class'DH_GermanSpringSmockSSPawn',Weight=2.5)
 
     // DH_WSSFireteamLeader: Corporal
-    RoleSettings(70)=(Role=Class'DH_WSSFireteamLeader',Setting=ROLE_Limit,Value=3)
-    RoleItems(70)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
-    RoleItems(71)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Primary,Index=2,Item=None)
-    RoleItems(72)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Grenade,Index=1,Item=Class'DH_NebelGranate39Weapon')
+    RoleSettings(130)=(Role=Class'DH_WSSFireteamLeader',Setting=ROLE_Limit,Value=3)
+    RoleItems(130)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+    RoleItems(131)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Primary,Index=2,Item=None)
+    RoleItems(132)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Grenade,Index=1,Item=Class'DH_NebelGranate39Weapon')
+    RolePawns(130)=(Role=Class'DH_WSSFireteamLeader',PawnClass=Class'DH_GermanSpringSmockSSPawn',Weight=2.5)
+
+    // DH_WSSGunner: Machine-Gunner
+    RolePawns(140)=(Role=Class'DH_WSSGunner',PawnClass=Class'DH_GermanSpringSmockSSPawn',Weight=2.5)
+
+    // DH_WSSMortarman: Mortar Operator
+    RolePawns(150)=(Role=Class'DH_WSSMortarman',PawnClass=Class'DH_GermanSpringSmockSSPawn',Weight=1.0)
+
+    // DH_WSSRifleman: Rifleman
+    RolePawns(160)=(Role=Class'DH_WSSRifleman',PawnClass=Class'DH_GermanSpringSmockSSPawn',Weight=2.5)
 
     // DH_WSSSniper: Sniper
-    RoleItems(80)=(Role=Class'DH_WSSSniper',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43ScopedWeapon',Attachment=Class'ROG43AmmoPouch')
-    RoleItems(81)=(Role=Class'DH_WSSSniper',Slot=SLOT_Primary,Index=2,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleItems(170)=(Role=Class'DH_WSSSniper',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43ScopedWeapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(171)=(Role=Class'DH_WSSSniper',Slot=SLOT_Primary,Index=2,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RolePawns(170)=(Role=Class'DH_WSSSniper',PawnClass=Class'DH_GermanSpringSmockSSPawn',Weight=2.5)
 
     // DH_WSSSquadLeader: Sergeant
-    RoleSettings(90)=(Role=Class'DH_WSSSquadLeader',Setting=ROLE_Limit,Value=3)
+    RoleSettings(180)=(Role=Class'DH_WSSSquadLeader',Setting=ROLE_Limit,Value=3)
+    RolePawns(180)=(Role=Class'DH_WSSSquadLeader',PawnClass=Class'DH_GermanSpringSmockSSPawn',Weight=2.5)
 
     // DH_WSSTanker: Tank Crewman
-    RoleItems(100)=(Role=Class'DH_WSSTanker',Slot=SLOT_Primary,Index=0,Item=None)
-    RoleItems(101)=(Role=Class'DH_WSSTanker',Slot=SLOT_Primary,Index=1,Item=None)
-    RoleItems(102)=(Role=Class'DH_WSSTanker',Slot=SLOT_Secondary,Index=0,Item=Class'DH_P38Weapon')
+    RoleItems(190)=(Role=Class'DH_WSSTanker',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(191)=(Role=Class'DH_WSSTanker',Slot=SLOT_Primary,Index=1,Item=None)
+    RoleItems(192)=(Role=Class'DH_WSSTanker',Slot=SLOT_Secondary,Index=0,Item=Class'DH_P38Weapon')
 }

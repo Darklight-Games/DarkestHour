@@ -126,9 +126,20 @@ struct SRoleGivenItem
     var string Item;
 };
 
+// If a role has any of these entries, they are its whole pawn class list: a player taking the
+// role gets one of them, picked at random by weight.
+struct SRolePawn
+{
+    var class<DHRoleInfo> Role;
+    var byte Instance;
+    var class<Pawn> PawnClass;
+    var float Weight;
+};
+
 var array<SRoleSetting> RoleSettings;
 var array<SRoleItem> RoleItems;
 var array<SRoleGivenItem> RoleGivenItems;
+var array<SRolePawn> RolePawns;
 
 // Classes whose Constructions, RestrictedConstructions, VehiclePools and role entries are
 // added before this class's own. Included classes may include further classes.
@@ -273,6 +284,24 @@ static function GetRoleGivenItems(out array<SRoleGivenItem> OutRoleGivenItems)
     }
 }
 
+// Returns the role pawn entries of this class and the classes it includes.
+static function GetRolePawns(out array<SRolePawn> OutRolePawns)
+{
+    local array<class<DHMapData> > Classes;
+    local int i, j;
+
+    GetIncludedClasses(Classes);
+    OutRolePawns.Length = 0;
+
+    for (i = 0; i < Classes.Length; ++i)
+    {
+        for (j = 0; j < Classes[i].default.RolePawns.Length; ++j)
+        {
+            OutRolePawns[OutRolePawns.Length] = Classes[i].default.RolePawns[j];
+        }
+    }
+}
+
 // Applies this class's role entries to a placed role actor. Instance is which of the placed
 // actors of its class it is; see DHRoleInfo.GetInstanceIndex.
 static function ApplyRoleEntries(DHRoleInfo RI, int Instance)
@@ -280,8 +309,10 @@ static function ApplyRoleEntries(DHRoleInfo RI, int Instance)
     local array<SRoleSetting> Settings;
     local array<SRoleItem> Items;
     local array<SRoleGivenItem> GivenItems;
+    local array<SRolePawn> Pawns;
     local RORoleInfo.ItemData Data;
-    local bool bHasGivenItems;
+    local DHRoleInfo.RolePawn Pawn;
+    local bool bHasGivenItems, bHasPawns;
     local int i;
 
     if (RI == none)
@@ -373,6 +404,27 @@ static function ApplyRoleEntries(DHRoleInfo RI, int Instance)
         {
             RI.GivenItems[RI.GivenItems.Length] = GivenItems[i].Item;
         }
+    }
+
+    GetRolePawns(Pawns);
+
+    for (i = 0; i < Pawns.Length; ++i)
+    {
+        if (Pawns[i].Role != RI.Class || Pawns[i].Instance != Instance || Pawns[i].PawnClass == none)
+        {
+            continue;
+        }
+
+        // The first entry replaces the role's list.
+        if (!bHasPawns)
+        {
+            RI.RolePawns.Length = 0;
+            bHasPawns = true;
+        }
+
+        Pawn.PawnClass = Pawns[i].PawnClass;
+        Pawn.Weight = Pawns[i].Weight;
+        RI.RolePawns[RI.RolePawns.Length] = Pawn;
     }
 }
 

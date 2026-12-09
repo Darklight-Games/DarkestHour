@@ -120,7 +120,7 @@ def compiled_settings(classes: dict[str, dict[str, str]], name: str) -> dict:
 
     # Role entries are numbered with gaps, and the unused indices are empty entries with no role.
     parsers = {'RoleSettings': compiled_role_setting, 'RoleItems': compiled_role_item,
-               'RoleGivenItems': compiled_role_given_item}
+               'RoleGivenItems': compiled_role_given_item, 'RolePawns': compiled_role_pawn}
     for setting, parse in parsers.items():
         s[setting] = []
         for source in included_classes(classes, name):
@@ -167,6 +167,12 @@ def compiled_role_item(text: str) -> dict:
 def compiled_role_given_item(text: str) -> dict:
     fields = parse_struct(text)
     return {**compiled_role(fields), 'Item': fields.get('item', '""').strip('"')}
+
+
+def compiled_role_pawn(text: str) -> dict:
+    fields = parse_struct(text)
+    return {**compiled_role(fields), 'PawnClass': class_value(fields.get('pawnclass')),
+            'Weight': round(float(fields.get('weight', 0)), 6)}
 
 
 def compiled_pool(text: str) -> dict:

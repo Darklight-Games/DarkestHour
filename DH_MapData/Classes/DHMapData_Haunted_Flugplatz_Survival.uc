@@ -71,6 +71,14 @@ defaultproperties
     RoleItems(32)=(Role=Class'DH_RKKA_StandardAssaultLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_PanzerFaustWeapon',Attachment=Class'DH_ThompsonAmmoPouch')
     RoleItems(33)=(Role=Class'DH_RKKA_StandardAssaultLate',Slot=SLOT_Secondary,Index=0,Item=Class'DHShovelItem_Russian')
     RoleItems(34)=(Role=Class'DH_RKKA_StandardAssaultLate',Slot=SLOT_Grenade,Index=0,Item=None)
+    RolePawns(30)=(Role=Class'DH_RKKA_StandardAssaultLate',PawnClass=Class'DH_SovietTunicNocoatLatePawn',Weight=1.0)
+    RolePawns(31)=(Role=Class'DH_RKKA_StandardAssaultLate',PawnClass=Class'DH_SovietTunicLatePawn',Weight=1.0)
+    RolePawns(32)=(Role=Class'DH_RKKA_StandardAssaultLate',PawnClass=Class'DH_SovietTunicM43PawnA',Weight=1.0)
+    RolePawns(33)=(Role=Class'DH_RKKA_StandardAssaultLate',PawnClass=Class'DH_SovietTunicM43PawnB',Weight=1.0)
+    RolePawns(34)=(Role=Class'DH_RKKA_StandardAssaultLate',PawnClass=Class'DH_SovietTunicM43GreenPawnA',Weight=1.0)
+    RolePawns(35)=(Role=Class'DH_RKKA_StandardAssaultLate',PawnClass=Class'DH_SovietTunicM43GreenPawnB',Weight=1.0)
+    RolePawns(36)=(Role=Class'DH_RKKA_StandardAssaultLate',PawnClass=Class'DH_SovietTunicM43DarkPawnA',Weight=1.0)
+    RolePawns(37)=(Role=Class'DH_RKKA_StandardAssaultLate',PawnClass=Class'DH_SovietTunicM43DarkPawnB',Weight=1.0)
 
     // DH_SovietMadManHalloween: Mad Man
     RoleSettings(40)=(Role=Class'DH_SovietMadManHalloween',Setting=ROLE_Limit,Value=2)
@@ -84,6 +92,10 @@ defaultproperties
     RoleItems(53)=(Role=Class'DH_USRifleman29th',Slot=SLOT_Secondary,Index=1,Item=Class'DH_TT33Weapon')
     RoleItems(54)=(Role=Class'DH_USRifleman29th',Slot=SLOT_Secondary,Index=2,Item=Class'DH_P38Weapon')
     RoleItems(55)=(Role=Class'DH_USRifleman29th',Slot=SLOT_Grenade,Index=0,Item=None)
+    RolePawns(50)=(Role=Class'DH_USRifleman29th',PawnClass=Class'DH_USTrenchcoatPawn',Weight=1.0)
+    RolePawns(51)=(Role=Class'DH_USRifleman29th',PawnClass=Class'DH_USVest29thPawn',Weight=1.0)
+    RolePawns(52)=(Role=Class'DH_USRifleman29th',PawnClass=Class'DH_USAB101stPawn',Weight=1.0)
+    RolePawns(53)=(Role=Class'DH_USRifleman29th',PawnClass=Class'DH_USTankerPawn',Weight=1.0)
 
     // DH_WHSquadLeader: Sergeant
     RoleSettings(60)=(Role=Class'DH_WHSquadLeader',Setting=ROLE_Limit,Value=255) // Unlimited.

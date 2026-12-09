@@ -48,9 +48,11 @@ defaultproperties
 
     // DH_RKKA_GreatcoatGunnerLate: Machine-Gunner
     RoleSettings(30)=(Role=Class'DH_RKKA_GreatcoatGunnerLate',Setting=ROLE_Limit,Value=3)
+    RolePawns(30)=(Role=Class'DH_RKKA_GreatcoatGunnerLate',PawnClass=Class'DH_SovietGreatcoatGreyBagLatePawn',Weight=1.0)
 
     // DH_RKKA_GreatcoatRiflemanLate: Rifleman
     RoleItems(40)=(Role=Class'DH_RKKA_GreatcoatRiflemanLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_M44Weapon')
+    RolePawns(40)=(Role=Class'DH_RKKA_GreatcoatRiflemanLate',PawnClass=Class'DH_SovietGreatcoatGreyLatePawn',Weight=1.0)
 
     // DH_RKKA_GreatcoatSniperLate: Sniper
     RoleSettings(50)=(Role=Class'DH_RKKA_GreatcoatSniperLate',Setting=ROLE_Limit,Value=2)
@@ -58,6 +60,7 @@ defaultproperties
 
     // DH_RKKA_StandardAssaultLate: Assault Trooper
     RoleSettings(60)=(Role=Class'DH_RKKA_StandardAssaultLate',Setting=ROLE_Limit,Value=5)
+    RolePawns(60)=(Role=Class'DH_RKKA_StandardAssaultLate',PawnClass=Class'DH_SovietTunicNocoatLatePawn',Weight=1.0)
 
     // DH_RKKA_StandardSquadLeaderLate: Squad Leader
     RoleItems(70)=(Role=Class'DH_RKKA_StandardSquadLeaderLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_AVT40Weapon',Attachment=Class'ROMN9130AmmoPouch')

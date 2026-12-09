@@ -93,6 +93,7 @@ DEFAULTS = {
     'RoleSettings': [],
     'RoleItems': [],
     'RoleGivenItems': [],
+    'RolePawns': [],
 }
 
 # Names that --add-settings accepts for several settings at once.
@@ -100,7 +101,7 @@ SETTING_GROUPS = {
     'setup': ['SetupPhaseDuration', 'SpawningEnabledTime', 'TeamAddSpawningEnabledTime',
               'bScaleUpPhaseEndReinforcements', 'bResetRoundTimer', 'PhaseEndReinforcements'],
     'vehicles': ['MaxTeamVehicles', 'VehiclePools'],
-    'roles': ['RoleSettings', 'RoleItems', 'RoleGivenItems'],
+    'roles': ['RoleSettings', 'RoleItems', 'RoleGivenItems', 'RolePawns'],
 }
 
 # The fields of a vehicle pool, in the order they are written, with their kind. A field that is zero
@@ -339,7 +340,7 @@ def effective_settings(map_name: str, exported: dict, size: str) -> dict:
     def known_class(text):
         return None if text in (None, 'None', '') else existing_class_name(map_name, 'Roles', text)
 
-    s['RoleSettings'], s['RoleItems'], s['RoleGivenItems'] = roles.role_entries(
+    s['RoleSettings'], s['RoleItems'], s['RoleGivenItems'], s['RolePawns'] = roles.role_entries(
         map_name, exported['roles'], known_class, lambda message: WARNINGS.setdefault(map_name, []).append(message))
 
     def get(name):
