@@ -214,6 +214,8 @@ simulated function ApplyMapData()
 simulated function LogMapDataSettings()
 {
     local int i;
+    local class<DHNation> NationClass;
+    local class<DHConstructionLoadout> NationLoadoutClass;
 
     Log("Map data class:" @ MapDataClass @ "for map" @ GetMapPackageName());
     Log(
@@ -240,9 +242,23 @@ simulated function LogMapDataSettings()
         "TempFahrenheit=" $ TempFahrenheit @ "Season=" $ GetEnum(Enum'ESeason', Season) @ "Weather="
             $ GetEnum(Enum'EWeather', Weather)
         );
-    Log(
-        "TeamConstructionLoadoutClasses=" $ TeamConstructionLoadoutClasses[0] $ "," $ TeamConstructionLoadoutClasses[1]
-        );
+
+    // A loadout of none means the team uses its nation's default loadout.
+    for (i = 0; i < arraycount(TeamConstructionLoadoutClasses); ++i)
+    {
+        NationClass = GetTeamNationClass(i);
+        NationLoadoutClass = none;
+
+        if (NationClass != none)
+        {
+            NationLoadoutClass = NationClass.default.DefaultConstructionLoadoutClass;
+        }
+
+        Log(
+            "TeamConstructionLoadoutClasses[" $ i $ "]=" $ TeamConstructionLoadoutClasses[i] @ "(nation default:"
+                @ NationLoadoutClass $ ")"
+            );
+    }
 
     for (i = 0; i < Constructions.Length; ++i)
     {
