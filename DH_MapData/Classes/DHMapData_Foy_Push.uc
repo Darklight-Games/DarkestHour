@@ -22,4 +22,6 @@ defaultproperties
     RoundDuration=35
     AlliesToAxisRatio=0.55
     TempFahrenheit=28
+    VehiclePools(0)=(Tag=StugIIIG,VehicleClass=Class'DH_Stug3GDestroyer_Late_Snow',RespawnTime=60.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(1)=(Tag=Sdkfz105,VehicleClass=Class'DH_Sdkfz105TransportArmored_Snow',RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
 }

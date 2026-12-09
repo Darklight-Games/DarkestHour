@@ -25,4 +25,9 @@ defaultproperties
     DangerZoneNeutral=77
     TempFahrenheit=122
     Season=SEASON_Autumn
+    SetupPhaseDuration=30
+    SpawningEnabledTime=10
+    PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
+    MaxTeamVehicles(0)=0
+    MaxTeamVehicles(1)=0
 }

@@ -21,4 +21,6 @@ defaultproperties
     AlliesReinforcementInterval=25
     RoundDuration=24
     TempFahrenheit=60
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(Tag=stuart,VehicleClass=Class'DH_StuartTank',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
 }

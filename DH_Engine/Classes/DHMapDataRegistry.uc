@@ -52,6 +52,29 @@ static function class<DHMapData> GetMapDataClass(string MapName)
     return none;
 }
 
+// Returns the name of the package an object was loaded from, such as the map package of a placed actor.
+// Unlike the map URL, this is known before any actor initialises.
+static function string GetPackageName(Object O)
+{
+    if (O == none)
+    {
+        return "";
+    }
+
+    while (O.Outer != none)
+    {
+        O = O.Outer;
+    }
+
+    return string(O.Name);
+}
+
+// Returns the data class for the map a placed actor belongs to, or none if the map has none.
+static function class<DHMapData> GetMapDataClassForActor(Actor A)
+{
+    return GetMapDataClass(GetPackageName(A));
+}
+
 defaultproperties
 {
     RegistryClassName="DH_MapData.DHMapDataRegistry_Official"

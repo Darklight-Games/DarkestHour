@@ -20,4 +20,12 @@ defaultproperties
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=20
     Season=SEASON_Winter
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=2
+    VehiclePools(0)=(Tag=Jackson,VehicleClass=Class'DH_JacksonTank_Snow',RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(1)=(Tag=panther2,VehicleClass=Class'DH_PantherGTank_SnowTwo',RespawnTime=150.0,MaxSpawns=4,MaxActive=1)
+    VehiclePools(2)=(Tag=Sherman76,VehicleClass=Class'DH_ShermanTank_M4A376W_Snow',RespawnTime=60.0,MaxSpawns=16,MaxActive=2)
+    VehiclePools(3)=(Tag=PanzerIV,VehicleClass=Class'DH_PanzerIVHTank_SnowTwo',RespawnTime=60.0,MaxSpawns=16,MaxActive=2)
+    VehiclePools(4)=(Tag=kingtiger,VehicleClass=Class'DH_Tiger2BTank_Ardennes',RespawnTime=30.0,MaxSpawns=1,MaxActive=1)
+    VehiclePools(5)=(Tag=m16,VehicleClass=Class'DH_M16Halftrack_Snow',bIsInitiallyActive=true,RespawnTime=600.0,MaxSpawns=3,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 }

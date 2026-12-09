@@ -23,4 +23,23 @@ defaultproperties
     AlliesReinforcementInterval=15
     RoundDuration=0
     AlliesToAxisRatio=0.51
+    SetupPhaseDuration=125
+    SpawningEnabledTime=40
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=28,AlliesReinforcements=28)
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=2
+    VehiclePools(0)=(VehicleClass=Class'DH_M3A1HalftrackTransport_British',bIsInitiallyActive=true,RespawnTime=50.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(1)=(VehicleClass=Class'DH_Sdkfz251Transport_CamoTwo',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true,OnVehicleSpawnedEvent=5)
+    VehiclePools(2)=(VehicleClass=Class'DH_Cromwell6PdrTank',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(3)=(VehicleClass=Class'DH_ChurchillMkVIITank',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(4)=(VehicleClass=Class'DH_PantherGTank',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(5)=(VehicleClass=Class'DH_GMCTruckSupport_LL',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(6)=(VehicleClass=Class'DH_OpelBlitzSupport',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(7)=(VehicleClass=Class'DH_PanzerIVGLateTank_CamoOne',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(8)=(Tag=sdzd,VehicleClass=Class'DH_Sdkfz2341ArmoredCar_CamoTwo',RespawnTime=180.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(9)=(VehicleClass=Class'DH_BrenCarrierTransport',bIsInitiallyActive=true,RespawnTime=40.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(10)=(VehicleClass=Class'DH_ShermanFireflyTank',bIsInitiallyActive=true,RespawnTime=210.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(11)=(VehicleClass=Class'DH_Marder3MDestroyer',bIsInitiallyActive=true,RespawnTime=66.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(12)=(VehicleClass=Class'DH_Sdkfz2341ArmoredCar',bIsInitiallyActive=true,RespawnTime=210.0,MaxSpawns=3,MaxActive=1)
 }

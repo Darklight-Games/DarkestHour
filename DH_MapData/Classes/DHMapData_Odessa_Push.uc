@@ -23,4 +23,6 @@ defaultproperties
     RoundDuration=25
     TempFahrenheit=16
     Season=SEASON_Spring
+    MaxTeamVehicles(0)=0
+    MaxTeamVehicles(1)=0
 }

@@ -40,4 +40,9 @@ defaultproperties
     RestrictedConstructions(13)=Class'DH_M1MortarConstruction'
     RestrictedConstructions(14)=Class'DH_PanzerfaustCrateConstruction'
     RestrictedConstructions(15)=Class'DH_AT57GunConstruction'
+    SetupPhaseDuration=150
+    PhaseEndReinforcements=(AxisReinforcements=26,AlliesReinforcements=24)
+    VehiclePools(0)=(VehicleClass=Class'DH_HigginsBoat',bIsInitiallyActive=true,bIsSpawnVehicle=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=5,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(1)=(VehicleClass=Class'DH_KubelwagenCar_WH',RespawnTime=30.0,MaxSpawns=1,MaxActive=1)
+    VehiclePools(2)=(VehicleClass=Class'DH_DUKWTransport',bIsInitiallyActive=true,bIsSpawnVehicle=true,RespawnTime=30.0,MaxSpawns=4,MaxActive=2,bIgnoreMaxTeamVehicles=true)
 }

@@ -21,4 +21,11 @@ defaultproperties
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=20
     RoundDuration=25
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=2
+    VehiclePools(0)=(Tag=CromwellTank,VehicleClass=Class'DH_CromwellTank',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=4,MaxActive=2)
+    VehiclePools(1)=(VehicleClass=Class'DH_Stug3GDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=2)
+    VehiclePools(2)=(VehicleClass=Class'DH_AchillesTank',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=2)
+    VehiclePools(3)=(VehicleClass=Class'DH_PanzerIIINTank_CamoOne',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=2)
+    VehiclePools(4)=(VehicleClass=Class'DH_StuartTank_British',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=6,MaxActive=2)
 }

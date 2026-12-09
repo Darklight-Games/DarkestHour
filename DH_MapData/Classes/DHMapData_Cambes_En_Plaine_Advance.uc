@@ -25,4 +25,19 @@ defaultproperties
     BaseMunitionPercentages(0)=100.0
     BaseMunitionPercentages(1)=100.0
     TempFahrenheit=75
+    SetupPhaseDuration=120
+    SpawningEnabledTime=60
+    PhaseEndReinforcements=(AxisReinforcements=26,AlliesReinforcements=25)
+    MaxTeamVehicles(0)=3
+    MaxTeamVehicles(1)=4
+    VehiclePools(0)=(VehicleClass=Class'DH_Sdkfz105TransportArmored_Camo',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(1)=(VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(2)=(VehicleClass=Class'DH_GMCTruckSupport_LL',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(3)=(Tag=FireflyReinforcements,VehicleClass=Class'DH_ShermanFireflyTank',RespawnTime=140.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(4)=(Tag=Shermans,VehicleClass=Class'DH_ShermanTank_British',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(5)=(Tag=Panther,VehicleClass=Class'DH_PantherGTank_CamoThree',RespawnTime=300.0,MaxSpawns=1,MaxActive=1)
+    VehiclePools(6)=(Tag=PanzerIVReinforcements,VehicleClass=Class'DH_PanzerIVHTank_21stPanzerDiv_Normandy',RespawnTime=140.0,MaxSpawns=4,MaxActive=2,OnActivatedEvent=21st)
+    VehiclePools(7)=(VehicleClass=Class'DH_SdKfz2519DTransport',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(8)=(VehicleClass=Class'DH_OpelBlitzTransport_CamoOne',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(9)=(VehicleClass=Class'DH_BrenCarrierTransport',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
 }

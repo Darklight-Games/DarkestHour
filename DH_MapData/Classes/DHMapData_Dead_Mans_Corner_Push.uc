@@ -20,4 +20,7 @@ defaultproperties
     RoundDuration=15
     AlliesToAxisRatio=0.55
     TempFahrenheit=78
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(VehicleClass=Class'DH_StuartTank',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=3,MaxActive=1)
 }

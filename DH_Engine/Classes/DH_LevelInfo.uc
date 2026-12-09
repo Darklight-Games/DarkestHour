@@ -139,29 +139,13 @@ simulated function PreBeginPlay()
     ApplyMapData();
 }
 
-// Returns the name of the map package this actor was loaded from. Unlike the URL, this is known before
-// any actor initialises.
-simulated function string GetMapPackageName()
-{
-    local Object Package;
-
-    Package = self;
-
-    while (Package.Outer != none)
-    {
-        Package = Package.Outer;
-    }
-
-    return string(Package.Name);
-}
-
 // Copies the settings from this map's data class over the values saved in the map.
 // This runs on the server and on every client, before anything reads these settings.
 simulated function ApplyMapData()
 {
     local int i;
 
-    MapDataClass = Class'DHMapDataRegistry'.static.GetMapDataClass(GetMapPackageName());
+    MapDataClass = Class'DHMapDataRegistry'.static.GetMapDataClassForActor(self);
 
     if (MapDataClass == none)
     {
@@ -217,7 +201,7 @@ simulated function LogMapDataSettings()
     local class<DHNation> NationClass;
     local class<DHConstructionLoadout> NationLoadoutClass;
 
-    Log("Map data class:" @ MapDataClass @ "for map" @ GetMapPackageName());
+    Log("Map data class:" @ MapDataClass @ "for map" @ Class'DHMapDataRegistry'.static.GetPackageName(self));
     Log(
         "GameTypeClass=" $ GameTypeClass @ "AxisNation=" $ GetEnum(Enum'EAxisNation', AxisNation) @ "AlliedNation="
             $ GetEnum(Enum'EAlliedNation', AlliedNation) @ "Year=" $ Year @ "Month=" $ Month

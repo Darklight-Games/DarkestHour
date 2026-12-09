@@ -35,4 +35,15 @@ defaultproperties
     RestrictedConstructions(2)=Class'DH_M5GunConstruction'
     RestrictedConstructions(3)=Class'DH_Flak88GunConstruction'
     RestrictedConstructions(4)=Class'DH_Pak38ATGunConstruction'
+    SetupPhaseDuration=120
+    SpawningEnabledTime=45
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=27,AlliesReinforcements=22)
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(Tag=DH_StuartFactory_British,VehicleClass=Class'DH_StuartTank',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=6,MaxActive=1)
+    VehiclePools(1)=(VehicleClass=Class'DH_ShermanTank',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(2)=(VehicleClass=Class'DH_Stug3GDestroyer',bIsInitiallyActive=true,InitialSpawnTimer=180,RespawnTime=200.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(3)=(VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',bIsInitiallyActive=true,InitialSpawnTimer=90,RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(4)=(Tag=AlliedLogi,VehicleClass=Class'DH_GMCTruckSupport',RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 }

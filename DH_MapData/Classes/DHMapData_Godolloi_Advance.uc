@@ -33,4 +33,16 @@ defaultproperties
     Constructions(3)=(TeamIndex=0,ConstructionClass=Class'DH_Pak38ATGunConstruction',Limit=2,MaxActive=1)
     RestrictedConstructions(0)=Class'DH_M1927GunConstruction'
     RestrictedConstructions(1)=Class'DH_LeIG18GunConstruction'
+    SetupPhaseDuration=120
+    SpawningEnabledTime=45
+    PhaseEndReinforcements=(AxisReinforcements=30,AlliesReinforcements=28)
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=2
+    VehiclePools(0)=(VehicleClass=Class'DH_ShermanTank_M4A276W_Soviet_Snow',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(1)=(VehicleClass=Class'DH_HetzerDestroyer_SnowOne_Bushes',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(2)=(VehicleClass=Class'DH_UniversalCarrierTransport_Snow',bIsInitiallyActive=true,RespawnTime=40.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(3)=(VehicleClass=Class'DH_OpelBlitzTransport_Snow',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(4)=(VehicleClass=Class'DH_OpelBlitzSupport_Snow',bIsInitiallyActive=true,RespawnTime=70.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(5)=(VehicleClass=Class'DH_GMCTruckSupport_LL_Snow',bIsInitiallyActive=true,RespawnTime=70.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(6)=(VehicleClass=Class'DH_ShermanTank_M4A275W_Soviet_Snow',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=2)
 }

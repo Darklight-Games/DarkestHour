@@ -24,4 +24,9 @@ defaultproperties
     TempFahrenheit=85
     Season=SEASON_Winter
     Weather=WEATHER_Snowy
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(Tag=BT7,VehicleClass=Class'DH_BT7Tank_Snow',RespawnTime=150.0,MaxSpawns=4,MaxActive=1)
+    VehiclePools(1)=(Tag=T60,VehicleClass=Class'DH_T60Tank_Snow',RespawnTime=25.0,MaxSpawns=4,MaxActive=1,OnDepleteActivatePool=BT7)
+    VehiclePools(2)=(Tag=pziii,VehicleClass=Class'DH_PanzerIIIJTank_Snow',RespawnTime=20.0,MaxSpawns=1,MaxActive=1)
 }

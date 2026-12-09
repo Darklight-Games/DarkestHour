@@ -43,6 +43,35 @@ var private array<ROVehicle> Vehicles;
 var private array<DHSpawnPoint> SpawnPoints;
 var private DHGameReplicationInfo GRI;
 
+simulated function PreBeginPlay()
+{
+    ApplyMapData();
+
+    super.PreBeginPlay();
+}
+
+// Copies the vehicle settings from this map's data class over the values saved in the map.
+// This also runs on clients, which read the pools' vehicle classes for messages.
+simulated function ApplyMapData()
+{
+    local class<DHMapData> MapDataClass;
+    local int i;
+
+    MapDataClass = Class'DHMapDataRegistry'.static.GetMapDataClassForActor(self);
+
+    if (MapDataClass == none)
+    {
+        return;
+    }
+
+    for (i = 0; i < arraycount(MaxTeamVehicles); ++i)
+    {
+        MaxTeamVehicles[i] = MapDataClass.default.MaxTeamVehicles[i];
+    }
+
+    MapDataClass.static.GetVehiclePools(VehiclePools);
+}
+
 function PostBeginPlay()
 {
     local DHSpawnPoint SP;

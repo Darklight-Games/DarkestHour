@@ -25,4 +25,9 @@ defaultproperties
     BaseMunitionPercentages(0)=100.0
     BaseMunitionPercentages(1)=100.0
     TempFahrenheit=85
+    SetupPhaseDuration=90
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=12,AlliesReinforcements=10)
+    MaxTeamVehicles(0)=0
+    MaxTeamVehicles(1)=0
 }

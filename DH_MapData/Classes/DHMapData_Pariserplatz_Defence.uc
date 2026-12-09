@@ -43,4 +43,20 @@ defaultproperties
     RestrictedConstructions(7)=Class'DH_Flak38GunConstruction'
     RestrictedConstructions(8)=Class'DH_BM36MortarConstruction'
     RestrictedConstructions(9)=Class'DHConstruction_VehiclePool'
+    SetupPhaseDuration=90
+    SpawningEnabledTime=80
+    bScaleUpPhaseEndReinforcements=false
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=1100,AlliesReinforcements=1000)
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=2
+    VehiclePools(0)=(Tag=T3485Bonus,VehicleClass=Class'DH_T3485Tank_Berlin',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=6,MaxActive=2)
+    VehiclePools(1)=(VehicleClass=Class'DH_IS2Tank_Berlin',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(2)=(Tag=TigerReinf,VehicleClass=Class'DH_TigerTank_Ardennes',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=1,MaxActive=1)
+    VehiclePools(3)=(VehicleClass=Class'DH_PantherGTank_CamoThree',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(4)=(Tag=PakWagon,VehicleClass=Class'DH_SdKfz251_22Transport',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(5)=(VehicleClass=Class'DH_GMCTruckSupport_LL',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=4,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(6)=(VehicleClass=Class'DH_OpelBlitzSupport',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=3,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(7)=(Tag=SU76Unlock,VehicleClass=Class'DH_SU76Destroyer_Berlin',RespawnTime=90.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(8)=(Tag=ISU,VehicleClass=Class'DH_ISU152Destroyer_Berlin',RespawnTime=400.0,MaxSpawns=1,MaxActive=1)
 }

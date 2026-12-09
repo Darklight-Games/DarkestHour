@@ -1,13 +1,17 @@
 """Generates DH_MapData classes from the settings saved in the official maps.
 
-Each map's DH_LevelInfo is read with `usagi pkg obj`, which reads the local .rom files and
-uses no Git LFS bandwidth. Settings that equal the DHMapData defaults are left out.
+Each map's DH_LevelInfo, DHSetupPhaseManager and DHSpawnManager are read with `usagi pkg obj`,
+which reads the local .rom files and uses no Git LFS bandwidth. Settings that equal the DHMapData
+defaults are left out.
 
     python tools/mapdata/generate.py --map-database <old DHMapDatabase.uc> [--maps <name> ...]
+    python tools/mapdata/generate.py --add-settings setup vehicles [--maps <name> ...]
 
 Without --map-database every map gets the default size (SIZE_Any). Existing data classes are
-hand-edited after generation, so they are only replaced with --force. Run verify.py after
-building to check that every class reproduces its map's values.
+hand-edited after generation, so they are only replaced with --force. --add-settings instead adds
+the named settings (or groups, see SETTING_GROUPS) to existing classes, leaving any setting a
+class already has a line for untouched. Run verify.py after building to check that every class
+reproduces its map's values.
 """
 import argparse
 import codecs
@@ -72,6 +76,49 @@ DEFAULTS = {
     'TeamConstructionLoadoutClasses': [None, None],
     'Constructions': [],
     'RestrictedConstructions': [],
+    # DHSetupPhaseManager.
+    'SetupPhaseDuration': 60,
+    'SpawningEnabledTime': 30,
+    'TeamAddSpawningEnabledTime': [0, 0],
+    'bScaleUpPhaseEndReinforcements': True,
+    'bResetRoundTimer': False,
+    'PhaseEndReinforcements': [18, 18],
+    # DHSpawnManager.
+    'MaxTeamVehicles': [32, 32],
+    'VehiclePools': [],
+}
+
+# Names that --add-settings accepts for several settings at once.
+SETTING_GROUPS = {
+    'setup': ['SetupPhaseDuration', 'SpawningEnabledTime', 'TeamAddSpawningEnabledTime',
+              'bScaleUpPhaseEndReinforcements', 'bResetRoundTimer', 'PhaseEndReinforcements'],
+    'vehicles': ['MaxTeamVehicles', 'VehiclePools'],
+}
+
+# The fields of a vehicle pool, in the order they are written, with their kind. A field that is zero
+# (None, false, 0) is left out.
+POOL_FIELDS = [
+    ('Tag', 'name'),
+    ('VehicleClass', 'class'),
+    ('bIsInitiallyActive', 'bool'),
+    ('bIsSpawnVehicle', 'bool'),
+    ('InitialSpawnTimer', 'int'),
+    ('RespawnTime', 'float'),
+    ('MaxSpawns', 'int'),
+    ('MaxActive', 'int'),
+    ('bIgnoreMaxTeamVehicles', 'bool'),
+    ('OnActivatedEvent', 'name'),
+    ('OnDeactivatedEvent', 'name'),
+    ('OnDepletedEvent', 'name'),
+    ('OnDepleteActivatePool', 'name'),
+    ('OnVehicleDestroyedEvent', 'name'),
+    ('OnVehicleSpawnedEvent', 'name'),
+]
+
+# Maps that place more than one setup phase manager, and the manager whose values the data class
+# takes. Every manager runs, so the others must be removed from the map.
+SETUP_MANAGER_CHOICES = {
+    'DH-Armored_Bautzen_Advance': 'DHSetupPhaseManager1',
 }
 
 # The order settings are written in.
@@ -159,21 +206,40 @@ def existing_class_name(map_name: str, setting: str, text: str) -> str | None:
     return name
 
 
-def export_level_info(map_path: Path) -> dict[str, str]:
-    """Returns the map's DH_LevelInfo properties, keyed by name with any (index) suffix."""
-    result = subprocess.run(['usagi', 'pkg', 'obj', str(map_path), '--class', 'DH_LevelInfo', '--format', 'concise'],
+def export_objects(map_path: Path, class_name: str) -> dict[str, dict[str, str]]:
+    """Returns the properties of each object of a class in a map, keyed by object name and then by
+    lowercase property name with any (index) suffix."""
+    result = subprocess.run(['usagi', 'pkg', 'obj', str(map_path), '--class', class_name, '--format', 'concise'],
                             capture_output=True, check=True)
     text = result.stdout.decode('utf-8')
     # String values may contain line breaks, so properties are split on the object prefix.
-    prefix = re.compile(r"^DH_LevelInfo'[^\n]*?\.\w+' ", re.MULTILINE)
-    objects = set(re.findall(r"^DH_LevelInfo'([^\n]*?\.\w+)' ", text, re.MULTILINE))
-    if len(objects) != 1:
-        raise ValueError(f'{map_path.name}: expected one DH_LevelInfo, found {sorted(objects)}')
-    properties = {}
-    for chunk in prefix.split(text)[1:]:
+    prefix = re.compile(rf"^{class_name}'[^\n]*?\.(\w+)' ", re.MULTILINE)
+    parts = prefix.split(text)
+    objects: dict[str, dict[str, str]] = {}
+    for name, chunk in zip(parts[1::2], parts[2::2]):
         key, _, value = chunk.rstrip('\r\n').partition('=')
-        properties[key.lower()] = value
-    return properties
+        objects.setdefault(name, {})[key.lower()] = value
+    return objects
+
+
+def export_map(map_path: Path) -> dict:
+    """Returns the properties of the map's level info, setup phase managers and spawn manager."""
+    level_infos = export_objects(map_path, 'DH_LevelInfo')
+    if len(level_infos) != 1:
+        raise ValueError(f'{map_path.name}: expected one DH_LevelInfo, found {sorted(level_infos)}')
+    spawn_managers = export_objects(map_path, 'DHSpawnManager')
+    if len(spawn_managers) > 1:
+        raise ValueError(f'{map_path.name}: expected at most one DHSpawnManager, found {sorted(spawn_managers)}')
+    return {
+        'level': next(iter(level_infos.values())),
+        'setup': export_objects(map_path, 'DHSetupPhaseManager'),
+        'spawn': next(iter(spawn_managers.values()), {}),
+    }
+
+
+def export_level_info(map_path: Path) -> dict[str, str]:
+    """Returns the map's DH_LevelInfo properties."""
+    return export_map(map_path)['level']
 
 
 def read_map_database(path: Path) -> dict[str, str]:
@@ -186,10 +252,79 @@ def read_map_database(path: Path) -> dict[str, str]:
     return sizes
 
 
-def effective_settings(map_name: str, properties: dict[str, str], size: str) -> dict:
+def indexed_value(properties: dict[str, str], name: str, index: int) -> str | None:
+    """Returns element index of a static array property; usagi writes element 0 without an index."""
+    return properties.get(name.lower() if index == 0 else f'{name.lower()}({index})')
+
+
+def parse_pool(map_name: str, text: str) -> dict | None:
+    """Returns a vehicle pool's fields, or None if its vehicle class no longer exists (the spawn
+    manager removes such pools when the round starts)."""
+    fields = parse_struct(text)
+    pool = {}
+    for name, kind in POOL_FIELDS:
+        value = fields.get(name.lower())
+        if kind == 'name':
+            pool[name] = None if value in (None, 'None', '') else value
+        elif kind == 'class':
+            pool[name] = None if value is None else existing_class_name(map_name, 'VehiclePools', value)
+        elif kind == 'bool':
+            pool[name] = value == 'True'
+        elif kind == 'int':
+            pool[name] = int(value or 0)
+        else:
+            pool[name] = float(value or 0)
+    return pool if pool['VehicleClass'] is not None else None
+
+
+def setup_manager_settings(map_name: str, managers: dict[str, dict[str, str]], s: dict):
+    """Sets the setup phase settings from the map's setup phase manager, if it has one."""
+    if not managers:
+        return
+    if len(managers) > 1:
+        choice = SETUP_MANAGER_CHOICES.get(map_name)
+        if choice not in managers:
+            raise ValueError(f'{map_name}: has setup phase managers {sorted(managers)}; '
+                             f'choose one in SETUP_MANAGER_CHOICES')
+        WARNINGS.setdefault(map_name, []).append(f'has {len(managers)} setup phase managers; used {choice}')
+        props = managers[choice]
+    else:
+        props = next(iter(managers.values()))
+
+    for name in ('SetupPhaseDuration', 'SpawningEnabledTime'):
+        if props.get(name.lower()) is not None:
+            s[name] = int(props[name.lower()])
+    for name in ('bScaleUpPhaseEndReinforcements', 'bResetRoundTimer'):
+        if props.get(name.lower()) is not None:
+            s[name] = props[name.lower()] == 'True'
+    for index in range(2):
+        value = indexed_value(props, 'TeamAddSpawningEnabledTime', index)
+        if value is not None:
+            s['TeamAddSpawningEnabledTime'][index] = int(value)
+    if props.get('phaseendreinforcements') is not None:
+        fields = parse_struct(props['phaseendreinforcements'])
+        s['PhaseEndReinforcements'] = [int(fields.get('axisreinforcements', 0)),
+                                       int(fields.get('alliesreinforcements', 0))]
+
+
+def spawn_manager_settings(map_name: str, props: dict[str, str], s: dict):
+    """Sets the vehicle settings from the map's spawn manager."""
+    for index in range(2):
+        value = indexed_value(props, 'MaxTeamVehicles', index)
+        if value is not None:
+            s['MaxTeamVehicles'][index] = int(value)
+    if props.get('vehiclepools') is not None:
+        pools = [parse_pool(map_name, p) for p in split_top_level(unwrap(props['vehiclepools']))]
+        s['VehiclePools'] = [p for p in pools if p is not None]
+
+
+def effective_settings(map_name: str, exported: dict, size: str) -> dict:
     """Returns every covered setting's value as the map uses it today."""
     s = json.loads(json.dumps(DEFAULTS))
     s['Size'] = size
+    properties = exported['level']
+    setup_manager_settings(map_name, exported['setup'], s)
+    spawn_manager_settings(map_name, exported['spawn'], s)
 
     def get(name):
         return properties.get(name.lower())
@@ -348,7 +483,27 @@ def setting_lines(name: str, value) -> list[str]:
                 f"Limit={c['Limit']},MaxActive={c['MaxActive']})" for i, c in enumerate(value)]
     if name == 'RestrictedConstructions':
         return [f"{name}({i})=Class'{c}'" for i, c in enumerate(value)]
+    if name in ('TeamAddSpawningEnabledTime', 'MaxTeamVehicles'):
+        return [f'{name}({i})={v}' for i, v in enumerate(value) if v != DEFAULTS[name][i]]
+    if name == 'PhaseEndReinforcements':
+        return [f'{name}=(AxisReinforcements={value[0]},AlliesReinforcements={value[1]})']
+    if name == 'VehiclePools':
+        return [f'{name}({i})=({format_pool(pool)})' for i, pool in enumerate(value)]
     return [f'{name}={format_value(value)}']
+
+
+def format_pool(pool: dict) -> str:
+    """Returns a vehicle pool's non-zero fields as default property text."""
+    fields = []
+    for name, kind in POOL_FIELDS:
+        value = pool[name]
+        if not value:
+            continue
+        if kind == 'class':
+            fields.append(f"{name}=Class'{value}'")
+        else:
+            fields.append(f'{name}={format_value(value)}')
+    return ','.join(fields)
 
 
 def write_text(path: Path, text: str):
@@ -373,6 +528,32 @@ def write_data_class(map_name: str, settings: dict):
     write_text(CLASSES_DIR / f'{data_class_name(map_name)}.uc', text)
 
 
+def read_text(path: Path) -> str:
+    """Reads a .uc file written by write_text."""
+    data = path.read_bytes()
+    if not data.startswith(codecs.BOM_UTF16_LE):
+        raise ValueError(f'{path.name} is not UTF-16')
+    return data[len(codecs.BOM_UTF16_LE):].decode('utf-16-le').replace('\r\n', '\n')
+
+
+def add_settings(map_name: str, settings: dict, names: list[str]):
+    """Adds the named settings to an existing data class, before the end of its default properties.
+    A setting the class already has a line for is left as it is, because it may have been edited."""
+    path = CLASSES_DIR / f'{data_class_name(map_name)}.uc'
+    lines = read_text(path).split('\n')
+    end = max(i for i, line in enumerate(lines) if line == '}')
+    existing = {re.match(r'\s*(\w+)', line).group(1) for line in lines if re.match(r'\s+\w+[=(]', line)}
+    new_lines = []
+    for name in names:
+        if name in existing:
+            print(f'{map_name}: {name} is already set in {path.name}, left as it is')
+        elif settings[name] != DEFAULTS[name]:
+            new_lines += [f'    {line}' for line in setting_lines(name, settings[name])]
+    if new_lines:
+        lines[end:end] = new_lines
+        write_text(path, '\n'.join(lines))
+
+
 def write_registry(map_names: list[str]):
     entries = ''.join(f'    Entries({i})=(MapName="{name}",MapDataClass=Class\'{data_class_name(name)}\')\n'
                       for i, name in enumerate(map_names))
@@ -388,7 +569,15 @@ def main():
     parser.add_argument('--map-database', type=Path, help='The DHMapDatabase.uc that still lists MapInfos')
     parser.add_argument('--maps', nargs='*', help='Only these maps (names without .rom)')
     parser.add_argument('--force', action='store_true', help='Replace data classes that already exist')
+    parser.add_argument('--add-settings', nargs='+', metavar='SETTING',
+                        help='Add these settings or groups (' + ', '.join(SETTING_GROUPS) + ') to existing classes')
     args = parser.parse_args()
+
+    added = []
+    for name in args.add_settings or []:
+        if name not in SETTING_GROUPS and name not in DEFAULTS:
+            sys.exit(f'Unknown setting or group: {name}')
+        added += SETTING_GROUPS.get(name, [name])
 
     sizes = read_map_database(args.map_database) if args.map_database else {}
     map_paths = official_map_paths()
@@ -397,11 +586,14 @@ def main():
     CLASSES_DIR.mkdir(parents=True, exist_ok=True)
     for path in selected:
         class_path = CLASSES_DIR / f'{data_class_name(path.stem)}.uc'
-        if class_path.exists() and not args.force:
+        if class_path.exists() and not args.force and not added:
             print(f'{path.stem}: {class_path.name} already exists, use --force to replace it')
             continue
-        settings = effective_settings(path.stem, export_level_info(path), sizes.get(path.stem.lower(), 'SIZE_Any'))
-        write_data_class(path.stem, settings)
+        settings = effective_settings(path.stem, export_map(path), sizes.get(path.stem.lower(), 'SIZE_Any'))
+        if class_path.exists() and not args.force:
+            add_settings(path.stem, settings, added)
+        else:
+            write_data_class(path.stem, settings)
         print(f'{path.stem} -> {class_path.name}')
 
     # The registry always lists every official map.

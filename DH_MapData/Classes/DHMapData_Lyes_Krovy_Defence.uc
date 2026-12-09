@@ -26,4 +26,5 @@ defaultproperties
     bHardTeamRatio=true
     BaseMunitionPercentages(0)=100.0
     BaseMunitionPercentages(1)=40.0
+    PhaseEndReinforcements=(AxisReinforcements=12,AlliesReinforcements=5)
 }

@@ -20,4 +20,10 @@ defaultproperties
     bIsDangerZoneInitiallyEnabled=false
     TempFahrenheit=0
     Season=SEASON_Winter
+    SetupPhaseDuration=120
+    SpawningEnabledTime=5
+    TeamAddSpawningEnabledTime(0)=115
+    bScaleUpPhaseEndReinforcements=false
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=0)
 }

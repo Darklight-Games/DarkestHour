@@ -28,4 +28,11 @@ defaultproperties
     BaseMunitionPercentages(1)=100.0
     bIsDangerZoneInitiallyEnabled=false
     TempFahrenheit=85
+    SetupPhaseDuration=120
+    SpawningEnabledTime=110
+    PhaseEndReinforcements=(AxisReinforcements=17,AlliesReinforcements=16)
+    MaxTeamVehicles(0)=0
+    MaxTeamVehicles(1)=0
+    VehiclePools(0)=(VehicleClass=Class'DH_HigginsBoat',bIsInitiallyActive=true,bIsSpawnVehicle=true,MaxSpawns=255,MaxActive=3,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(1)=(VehicleClass=Class'DH_DUKWTransport',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 }

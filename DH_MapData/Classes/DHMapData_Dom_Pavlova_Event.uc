@@ -41,4 +41,10 @@ defaultproperties
     RestrictedConstructions(13)=Class'DHConstruction_Resupply_Vehicles_USSR'
     RestrictedConstructions(14)=Class'DH_LeIG18GunConstruction'
     RestrictedConstructions(15)=Class'DH_M1927GunConstruction'
+    SetupPhaseDuration=240
+    SpawningEnabledTime=10
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=22,AlliesReinforcements=24)
+    MaxTeamVehicles(0)=0
+    MaxTeamVehicles(1)=0
 }

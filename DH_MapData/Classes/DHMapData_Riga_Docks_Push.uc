@@ -26,4 +26,8 @@ defaultproperties
     BaseMunitionPercentages(1)=70.0
     TempFahrenheit=78
     Season=SEASON_Autumn
+    SetupPhaseDuration=90
+    SpawningEnabledTime=10
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=200,AlliesReinforcements=200)
 }

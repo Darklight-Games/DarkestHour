@@ -27,4 +27,8 @@ defaultproperties
     bIsDangerZoneInitiallyEnabled=false
     TempFahrenheit=120
     Season=SEASON_Autumn
+    SetupPhaseDuration=90
+    PhaseEndReinforcements=(AxisReinforcements=21,AlliesReinforcements=19)
+    MaxTeamVehicles(0)=0
+    MaxTeamVehicles(1)=0
 }

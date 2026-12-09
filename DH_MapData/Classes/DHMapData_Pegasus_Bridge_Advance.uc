@@ -37,4 +37,11 @@ defaultproperties
     RestrictedConstructions(6)=Class'DHConstruction_SupplyCache'
     RestrictedConstructions(7)=Class'DH_PanzerfaustCrateConstruction'
     RestrictedConstructions(8)=Class'DH_Pak36ATGunConstruction'
+    SetupPhaseDuration=120
+    SpawningEnabledTime=90
+    PhaseEndReinforcements=(AxisReinforcements=24,AlliesReinforcements=23)
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(Tag=UnlockLogi,VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',RespawnTime=120.0,MaxSpawns=4,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(1)=(Tag=UnlockHalftrack,VehicleClass=Class'DH_Sdkfz251Transport_CamoThree',MaxSpawns=1,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 }

@@ -22,4 +22,8 @@ defaultproperties
     AlliesToAxisRatio=0.51
     BaseMunitionPercentages(0)=100.0
     TempFahrenheit=50
+    SetupPhaseDuration=120
+    PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
+    VehiclePools(0)=(VehicleClass=Class'DH_HigginsBoat',bIsInitiallyActive=true,bIsSpawnVehicle=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=5,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(1)=(Tag=sdkz,VehicleClass=Class'DH_Sdkfz251Transport_CamoOne',MaxSpawns=1,MaxActive=1)
 }

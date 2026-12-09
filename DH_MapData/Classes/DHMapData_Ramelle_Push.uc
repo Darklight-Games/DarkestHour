@@ -20,4 +20,7 @@ defaultproperties
     AxisReinforcementInterval=12
     AlliesReinforcementInterval=15
     RoundDuration=17
+    MaxTeamVehicles(0)=2
+    MaxTeamVehicles(1)=2
+    VehiclePools(0)=(Tag=Tiger,VehicleClass=Class'DH_TigerTank_CamoOne',bIsInitiallyActive=true,RespawnTime=14.0,MaxSpawns=1,MaxActive=1)
 }

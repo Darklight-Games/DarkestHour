@@ -34,4 +34,27 @@ defaultproperties
     Constructions(7)=(TeamIndex=1,ConstructionClass=Class'DH_Bofors40mmGunConstruction',Limit=1,MaxActive=1)
     Constructions(8)=(TeamIndex=1,ConstructionClass=Class'DH_M116GunConstruction',Limit=1,MaxActive=1)
     RestrictedConstructions(0)=Class'DH_Flak88GunConstruction'
+    SetupPhaseDuration=180
+    SpawningEnabledTime=90
+    PhaseEndReinforcements=(AxisReinforcements=30,AlliesReinforcements=27)
+    MaxTeamVehicles(0)=2
+    MaxTeamVehicles(1)=4
+    VehiclePools(0)=(VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(1)=(VehicleClass=Class'DH_OpelBlitzTransport_CamoTwo',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(2)=(VehicleClass=Class'DH_Sdkfz251Transport_CamoFour',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(3)=(VehicleClass=Class'DH_GMCTruckSupport',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(4)=(Tag=trkkgmc,VehicleClass=Class'DH_GMCTruckTransport',RespawnTime=220.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(5)=(Tag=M3A1Halftrack,VehicleClass=Class'DH_BrenCarrierTransport',RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(6)=(VehicleClass=Class'DH_Cromwell95mmTank',bIsInitiallyActive=true,RespawnTime=330.0,MaxSpawns=1,MaxActive=1)
+    VehiclePools(7)=(VehicleClass=Class'DH_ShermanTank_British',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=2)
+    VehiclePools(8)=(Tag=Tiger1,VehicleClass=Class'DH_ShermanFireflyTank',RespawnTime=180.0,MaxSpawns=4,MaxActive=1,OnDepleteActivatePool=Wolverine)
+    VehiclePools(9)=(VehicleClass=Class'DH_Marder3MDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=50.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(10)=(Tag=pzivspawn,VehicleClass=Class'DH_PanzerIVHTank_21stPanzerDiv_Normandy',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=2,OnDepleteActivatePool=tigrspawn)
+    VehiclePools(11)=(VehicleClass=Class'DH_StuartTank_British',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(12)=(VehicleClass=Class'DH_CromwellTank',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=5,MaxActive=1)
+    VehiclePools(13)=(Tag=stummel,VehicleClass=Class'DH_SdKfz2519DTransport',RespawnTime=90.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true,OnDepleteActivatePool=Pakwagen)
+    VehiclePools(14)=(Tag=Tiger1,VehicleClass=Class'DH_TigerTank_CamoOne',RespawnTime=122.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(15)=(VehicleClass=Class'DH_Sdkfz2341ArmoredCar_CamoOne',bIsInitiallyActive=true,RespawnTime=220.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(16)=(Tag=Wolverine,VehicleClass=Class'DH_WolverineTank_British',InitialSpawnTimer=180,RespawnTime=120.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(17)=(Tag=Pakwagen,VehicleClass=Class'DH_SdKfz251_22Transport',MaxSpawns=1,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 }

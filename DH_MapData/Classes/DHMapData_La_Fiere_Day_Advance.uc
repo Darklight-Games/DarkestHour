@@ -33,4 +33,11 @@ defaultproperties
     RestrictedConstructions(3)=Class'DH_Pak40ATGunConstruction'
     RestrictedConstructions(4)=Class'DH_Flak88GunConstruction'
     RestrictedConstructions(5)=Class'DHConstruction_DragonsTooth'
+    SetupPhaseDuration=120
+    PhaseEndReinforcements=(AxisReinforcements=22,AlliesReinforcements=24)
+    MaxTeamVehicles(0)=2
+    MaxTeamVehicles(1)=0
+    VehiclePools(0)=(VehicleClass=Class'DH_PanzerIIILTank_CamoTwo',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(1)=(VehicleClass=Class'DH_PanzerIIINTank_CamoTwo',bIsInitiallyActive=true,RespawnTime=140.0,MaxSpawns=3,MaxActive=1,OnDepleteActivatePool=Puma)
+    VehiclePools(2)=(Tag=logi,VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',RespawnTime=50.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 }

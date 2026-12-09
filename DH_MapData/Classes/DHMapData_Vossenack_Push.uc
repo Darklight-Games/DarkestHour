@@ -19,4 +19,5 @@ defaultproperties
     AlliesReinforcementInterval=20
     RoundDuration=5
     TempFahrenheit=35
+    VehiclePools(0)=(VehicleClass=Class'DH_ShermanTank_Camo',bIsInitiallyActive=true,RespawnTime=144.0,MaxSpawns=8,MaxActive=1)
 }

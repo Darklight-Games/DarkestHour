@@ -27,4 +27,19 @@ defaultproperties
     Season=SEASON_Winter
     Weather=WEATHER_Snowy
     Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=3,MaxActive=2)
+    SetupPhaseDuration=120
+    PhaseEndReinforcements=(AxisReinforcements=36,AlliesReinforcements=34)
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=2
+    VehiclePools(0)=(Tag=AlliesTank75,VehicleClass=Class'DH_ShermanTank_M4A375W_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2)
+    VehiclePools(1)=(Tag=AlliesTankJumbo,VehicleClass=Class'DH_ShermanTank_M4A3E2_Snow',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=5,MaxActive=1)
+    VehiclePools(2)=(Tag=AlliesTank76,VehicleClass=Class'DH_HellcatTank_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(3)=(VehicleClass=Class'DH_ShermanTank_M4A3105_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=5,MaxActive=1)
+    VehiclePools(4)=(Tag=PIV,VehicleClass=Class'DH_PanzerIVJTank_SnowTwo',bIsInitiallyActive=true,InitialSpawnTimer=100,RespawnTime=60.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(5)=(Tag=Panther,VehicleClass=Class'DH_PantherGTank_SnowOne',RespawnTime=300.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(6)=(Tag=Stug,VehicleClass=Class'DH_JagdpanzerIVL48Destroyer_Snow',RespawnTime=180.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(7)=(Tag=Stug,VehicleClass=Class'DH_Stug3GDestroyer_Late_Snow',RespawnTime=180.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(8)=(VehicleClass=Class'DH_Sdkfz105TransportArmored_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=3,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(9)=(VehicleClass=Class'DH_OpelBlitzSupport_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(10)=(VehicleClass=Class'DH_GMCTruckSupport_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
 }

@@ -24,4 +24,10 @@ defaultproperties
     BaseMunitionPercentages(0)=100.0
     BaseMunitionPercentages(1)=100.0
     TempFahrenheit=75
+    SpawningEnabledTime=60
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
+    MaxTeamVehicles(0)=0
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(VehicleClass=Class'DH_ShermanTank_DDay',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=4,MaxActive=1)
 }

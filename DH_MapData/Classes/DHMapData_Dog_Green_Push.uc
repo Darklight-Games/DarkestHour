@@ -24,4 +24,5 @@ defaultproperties
     bHardTeamRatio=true
     BaseMunitionPercentages(0)=100.0
     TempFahrenheit=0
+    VehiclePools(0)=(Tag=HigginsBoat,VehicleClass=Class'DH_HigginsBoat',bIsInitiallyActive=true,bIsSpawnVehicle=true,MaxSpawns=255,MaxActive=4)
 }

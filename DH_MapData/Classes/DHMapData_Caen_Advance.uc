@@ -33,4 +33,17 @@ defaultproperties
     Constructions(5)=(TeamIndex=0,ConstructionClass=Class'DH_Pak40ATGunConstruction',Limit=2,MaxActive=1)
     RestrictedConstructions(0)=Class'DHConstruction_Watchtower'
     RestrictedConstructions(1)=Class'DH_Pak43ATGunConstruction'
+    SetupPhaseDuration=110
+    PhaseEndReinforcements=(AxisReinforcements=26,AlliesReinforcements=23)
+    MaxTeamVehicles(0)=2
+    MaxTeamVehicles(1)=2
+    VehiclePools(0)=(Tag=Cromwell,VehicleClass=Class'DH_CromwellTank',RespawnTime=150.0,MaxSpawns=255,MaxActive=2)
+    VehiclePools(1)=(Tag=Sherman,VehicleClass=Class'DH_ShermanTank_British',RespawnTime=120.0,MaxSpawns=10,MaxActive=1)
+    VehiclePools(2)=(VehicleClass=Class'DH_ShermanFireflyTank',bIsInitiallyActive=true,RespawnTime=380.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(3)=(VehicleClass=Class'DH_BrenCarrierTransport',bIsInitiallyActive=true,RespawnTime=240.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(4)=(VehicleClass=Class'DH_GMCTruckSupport_LL',bIsInitiallyActive=true,RespawnTime=50.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(5)=(VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(6)=(Tag=sdkfz,VehicleClass=Class'DH_Sdkfz251Transport_CamoThree',RespawnTime=500.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(7)=(VehicleClass=Class'DH_Sdkfz251Transport_Allies',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
+    VehiclePools(8)=(VehicleClass=Class'DH_GermanCarrierTransport',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
 }

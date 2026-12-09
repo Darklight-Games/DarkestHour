@@ -20,4 +20,15 @@ defaultproperties
     BaseMunitionPercentages(1)=80.0
     TempFahrenheit=48
     Season=SEASON_Spring
+    SetupPhaseDuration=20
+    SpawningEnabledTime=10
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=35,AlliesReinforcements=32)
+    MaxTeamVehicles(0)=9
+    MaxTeamVehicles(1)=9
+    VehiclePools(0)=(VehicleClass=Class'DH_KubelwagenCar_WH',bIsInitiallyActive=true,bIsSpawnVehicle=true,MaxSpawns=55,MaxActive=5)
+    VehiclePools(1)=(VehicleClass=Class'DH_M16Halftrack',bIsInitiallyActive=true,bIsSpawnVehicle=true,MaxSpawns=55,MaxActive=9)
+    VehiclePools(2)=(VehicleClass=Class'DH_WillysJeep_AirborneRoof',bIsInitiallyActive=true,bIsSpawnVehicle=true,MaxSpawns=55,MaxActive=5)
+    VehiclePools(3)=(VehicleClass=Class'DH_WirbelwindTank',bIsInitiallyActive=true,bIsSpawnVehicle=true,MaxSpawns=55,MaxActive=3)
+    VehiclePools(4)=(VehicleClass=Class'DH_Sdkfz105TransportArmored_Camo',bIsInitiallyActive=true,bIsSpawnVehicle=true,MaxSpawns=55,MaxActive=4)
 }

@@ -21,4 +21,6 @@ defaultproperties
     BaseMunitionPercentages(1)=70.0
     TempFahrenheit=122
     Season=SEASON_Autumn
+    MaxTeamVehicles(0)=0
+    MaxTeamVehicles(1)=0
 }

@@ -33,4 +33,7 @@ defaultproperties
     RestrictedConstructions(4)=Class'DH_Zis2GunConstruction'
     RestrictedConstructions(5)=Class'DH_Zis3GunConstruction'
     RestrictedConstructions(6)=Class'DH_Zis3GunLateConstruction'
+    SpawningEnabledTime=20
+    PhaseEndReinforcements=(AxisReinforcements=17,AlliesReinforcements=18)
+    VehiclePools(0)=(VehicleClass=Class'DH_Sdkfz251Transport',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=7,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 }

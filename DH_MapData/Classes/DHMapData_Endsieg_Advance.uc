@@ -43,4 +43,25 @@ defaultproperties
     Constructions(14)=(TeamIndex=1,ConstructionClass=Class'DH_M1927GunConstruction',Limit=4,MaxActive=2)
     Constructions(15)=(TeamIndex=1,ConstructionClass=Class'DH_Zis2GunConstruction',Limit=-1,MaxActive=3)
     Constructions(16)=(TeamIndex=1,ConstructionClass=Class'DH_45mmM1942GunConstruction',Limit=-1,MaxActive=6)
+    SetupPhaseDuration=180
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=43,AlliesReinforcements=47)
+    MaxTeamVehicles(0)=2
+    MaxTeamVehicles(1)=3
+    VehiclePools(0)=(Tag=Uglyaxisclownpanthera,VehicleClass=Class'DH_PantherGTank_CamoThree',RespawnTime=300.0,MaxSpawns=3,MaxActive=1,OnActivatedEvent=Pantheron)
+    VehiclePools(1)=(VehicleClass=Class'DH_PanzerIVJTank_CamoTwo',bIsInitiallyActive=true,RespawnTime=480.0,MaxSpawns=255,MaxActive=2)
+    VehiclePools(2)=(VehicleClass=Class'DH_Stug3GDestroyer_Late',bIsInitiallyActive=true,RespawnTime=480.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(3)=(Tag=smolyellowboi,VehicleClass=Class'DH_JagdpanzerIVL70Destroyer_CamoOne',RespawnTime=200.0,MaxSpawns=1,MaxActive=1)
+    VehiclePools(4)=(VehicleClass=Class'DH_Sdkfz251Transport_CamoFour',bIsInitiallyActive=true,bIsSpawnVehicle=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(5)=(VehicleClass=Class'DH_OpelBlitzSupport_Dunkelgelb',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(6)=(VehicleClass=Class'DH_IS2Tank_Berlin',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=6,MaxActive=1)
+    VehiclePools(7)=(VehicleClass=Class'DH_T3485Tank_Berlin',bIsInitiallyActive=true,RespawnTime=45.0,MaxSpawns=255,MaxActive=2)
+    VehiclePools(8)=(VehicleClass=Class'DH_ISU152Destroyer_Berlin',bIsInitiallyActive=true,RespawnTime=300.0,MaxSpawns=5,MaxActive=1)
+    VehiclePools(9)=(VehicleClass=Class'DH_ShermanTank_M4A276W_Berlin',bIsInitiallyActive=true,RespawnTime=75.0,MaxSpawns=4,MaxActive=1)
+    VehiclePools(10)=(VehicleClass=Class'DH_SU76Destroyer_Berlin',bIsInitiallyActive=true,RespawnTime=40.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(11)=(VehicleClass=Class'DH_M3A1HalftrackTransport_Soviet',bIsInitiallyActive=true,bIsSpawnVehicle=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(12)=(VehicleClass=Class'DH_ZiS5vTruckSupport',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(13)=(Tag=tigris,VehicleClass=Class'DH_TigerTank_Ardennes',RespawnTime=15.0,MaxSpawns=1,MaxActive=1)
+    VehiclePools(14)=(Tag=uwagaczolgi,VehicleClass=Class'DH_Tiger2BTank_Ardennes',MaxSpawns=1,MaxActive=1)
+    VehiclePools(15)=(VehicleClass=Class'DH_HetzerDestroyer_Berlin',bIsInitiallyActive=true,RespawnTime=300.0,MaxSpawns=3,MaxActive=1)
 }

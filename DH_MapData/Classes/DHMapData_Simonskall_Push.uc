@@ -23,4 +23,6 @@ defaultproperties
     BaseMunitionPercentages(0)=80.0
     BaseMunitionPercentages(1)=80.0
     TempFahrenheit=58
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
 }

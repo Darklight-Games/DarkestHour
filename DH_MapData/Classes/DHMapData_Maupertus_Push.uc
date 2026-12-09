@@ -21,4 +21,5 @@ defaultproperties
     AxisReinforcementInterval=12
     AlliesReinforcementInterval=12
     RoundDuration=31
+    VehiclePools(0)=(Tag=DH_StuartFactory_British,VehicleClass=Class'DH_StuartTank_British',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1)
 }
