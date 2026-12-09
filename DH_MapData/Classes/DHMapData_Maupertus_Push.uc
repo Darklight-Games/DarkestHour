@@ -1,0 +1,21 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Settings for DH-Maupertus_Push.
+//==============================================================================
+
+class DHMapData_Maupertus_Push extends DHMapData;
+
+defaultproperties
+{
+    Size=SIZE_Small
+    AlliedNation=NATION_Britain
+    AxisUnitName="3. Fallschirmjäger-Division"
+    AlliesUnitName="6th Airborne Division, Ox and Bucks Regiment, 2nd Battalion"
+    AxisUnitDescription="Achtung! Enemy infantry to the West, wake up now and repel them! Man the trenches and hold the village of Maupertus at all costs. "
+    AlliesUnitDescription="Bloody Hell! We have been blown off course, I dont even think we are in the right sector... Never mind, I saw some Krauts in that village, overrun their perimeter defenses now and push them out! Keep moving and keep them on their back foot, Good luck men."
+    AxisReinforcementInterval=12
+    AlliesReinforcementInterval=12
+    RoundDuration=31
+}

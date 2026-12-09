@@ -62,6 +62,10 @@ var(DH_Atmosphere) ESeason Season;
 // usagi:ignore[unused-variable]
 var(DH_Atmosphere) EWeather Weather;
 
+// The historical date of the battle (0 when unknown).
+var(DH_Atmosphere) int Year;
+var(DH_Atmosphere) int Month;
+
 var(DH_Nation) EAxisNation AxisNation;
 var private class<DHNation> AxisNationClass;
 var(DH_Nation) EAlliedNation AlliedNation;
@@ -120,9 +124,138 @@ var(DH_Constructions) protected array<SConstruction> Constructions;
 // The construction list in the GRI maps to this list by index.
 var array<SConstruction> ConstructionsEvaluated;
 
+// The map's data class, if it has one. Its values replace the map's own values for the settings it declares.
+var class<DHMapData> MapDataClass;
+
 singular static function bool DHDebugMode()
 {
     return default.bDHDebugMode;
+}
+
+simulated function PreBeginPlay()
+{
+    super.PreBeginPlay();
+
+    ApplyMapData();
+}
+
+// Returns the name of the map package this actor was loaded from. Unlike the URL, this is known before
+// any actor initialises.
+simulated function string GetMapPackageName()
+{
+    local Object Package;
+
+    Package = self;
+
+    while (Package.Outer != none)
+    {
+        Package = Package.Outer;
+    }
+
+    return string(Package.Name);
+}
+
+// Copies the settings from this map's data class over the values saved in the map.
+// This runs on the server and on every client, before anything reads these settings.
+simulated function ApplyMapData()
+{
+    local int i;
+
+    MapDataClass = Class'DHMapDataRegistry'.static.GetMapDataClass(GetMapPackageName());
+
+    if (MapDataClass == none)
+    {
+        return;
+    }
+
+    GameTypeClass = MapDataClass.default.GameTypeClass;
+    AxisNation = MapDataClass.default.AxisNation;
+    AlliedNation = MapDataClass.default.AlliedNation;
+    AxisNationClass = none;
+    AlliedNationClass = none;
+    Year = MapDataClass.default.Year;
+    Month = MapDataClass.default.Month;
+
+    Axis.UnitName = MapDataClass.default.AxisUnitName;
+    Allies.UnitName = MapDataClass.default.AlliesUnitName;
+    AxisUnitDescription = MapDataClass.default.AxisUnitDescription;
+    AlliesUnitDescription = MapDataClass.default.AlliesUnitDescription;
+
+    Axis.ReinforcementInterval = MapDataClass.default.AxisReinforcementInterval;
+    Allies.ReinforcementInterval = MapDataClass.default.AlliesReinforcementInterval;
+    RoundDuration = MapDataClass.default.RoundDuration;
+    AlliesToAxisRatio = MapDataClass.default.AlliesToAxisRatio;
+    bHardTeamRatio = MapDataClass.default.bHardTeamRatio;
+    AttritionRateCurve = MapDataClass.default.AttritionRateCurve;
+
+    bIsDangerZoneInitiallyEnabled = MapDataClass.default.bIsDangerZoneInitiallyEnabled;
+    DangerZoneNeutral = MapDataClass.default.DangerZoneNeutral;
+    DangerZoneBalance = MapDataClass.default.DangerZoneBalance;
+
+    TempFahrenheit = MapDataClass.default.TempFahrenheit;
+    Season = MapDataClass.default.Season;
+    Weather = MapDataClass.default.Weather;
+
+    for (i = 0; i < arraycount(BaseMunitionPercentages); ++i)
+    {
+        BaseMunitionPercentages[i] = MapDataClass.default.BaseMunitionPercentages[i];
+    }
+
+    for (i = 0; i < arraycount(TeamConstructionLoadoutClasses); ++i)
+    {
+        TeamConstructionLoadoutClasses[i] = MapDataClass.default.TeamConstructionLoadoutClasses[i];
+    }
+
+    MapDataClass.static.GetConstructions(Constructions);
+    MapDataClass.static.GetRestrictedConstructions(RestrictedConstructions);
+}
+
+// Logs the settings that map data classes cover, as they are now.
+simulated function LogMapDataSettings()
+{
+    local int i;
+
+    Log("Map data class:" @ MapDataClass @ "for map" @ GetMapPackageName());
+    Log(
+        "GameTypeClass=" $ GameTypeClass @ "AxisNation=" $ GetEnum(Enum'EAxisNation', AxisNation) @ "AlliedNation="
+            $ GetEnum(Enum'EAlliedNation', AlliedNation) @ "Year=" $ Year @ "Month=" $ Month
+        );
+    Log("Axis.UnitName=" $ Axis.UnitName @ "Allies.UnitName=" $ Allies.UnitName);
+    Log("AxisUnitDescription=" $ AxisUnitDescription);
+    Log("AlliesUnitDescription=" $ AlliesUnitDescription);
+    Log(
+        "Axis.ReinforcementInterval=" $ Axis.ReinforcementInterval @ "Allies.ReinforcementInterval="
+            $ Allies.ReinforcementInterval @ "RoundDuration=" $ RoundDuration @ "AlliesToAxisRatio="
+            $ AlliesToAxisRatio @ "bHardTeamRatio=" $ bHardTeamRatio
+        );
+    Log(
+        "BaseMunitionPercentages=" $ BaseMunitionPercentages[0] $ "," $ BaseMunitionPercentages[1]
+            @ "AttritionRateCurve points=" $ AttritionRateCurve.Points.Length
+        );
+    Log(
+        "bIsDangerZoneInitiallyEnabled=" $ bIsDangerZoneInitiallyEnabled @ "DangerZoneNeutral=" $ DangerZoneNeutral
+            @ "DangerZoneBalance=" $ DangerZoneBalance
+        );
+    Log(
+        "TempFahrenheit=" $ TempFahrenheit @ "Season=" $ GetEnum(Enum'ESeason', Season) @ "Weather="
+            $ GetEnum(Enum'EWeather', Weather)
+        );
+    Log(
+        "TeamConstructionLoadoutClasses=" $ TeamConstructionLoadoutClasses[0] $ "," $ TeamConstructionLoadoutClasses[1]
+        );
+
+    for (i = 0; i < Constructions.Length; ++i)
+    {
+        Log(
+            "Constructions[" $ i $ "]=" $ Constructions[i].TeamIndex @ Constructions[i].ConstructionClass
+                @ Constructions[i].Limit @ Constructions[i].MaxActive
+            );
+    }
+
+    for (i = 0; i < RestrictedConstructions.Length; ++i)
+    {
+        Log("RestrictedConstructions[" $ i $ "]=" $ RestrictedConstructions[i]);
+    }
 }
 
 simulated function PostBeginPlay()

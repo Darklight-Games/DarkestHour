@@ -7,6 +7,7 @@ class DHGameType extends Info
     abstract;
 
 var localized string GameTypeName;
+var localized string MapVoteGameTypeName; // The name shown in the map vote list, if different from GameTypeName
 var bool bUseInfiniteReinforcements; // Whether this gamemode uses infinite reinforcements
 var bool bUseReinforcementWarning; // Whether this gamemode gives out reinforcement warnings
 var bool bRoundEndsAtZeroReinf; // Whether the round ends as soon as a team hits 0 reinforcements
@@ -29,6 +30,17 @@ var int OutOfReinfRoundTime; // The round time to set when a team runs out of re
 // used to setup a pseudo time limit for Advance/Attrition game modes
 // this way if there are too many reinforcements, the round will end in a sane amount of time
 var InterpCurve ElapsedTimeAttritionCurve;
+
+// Returns the name shown for this game type in the map vote list.
+static function string GetMapVoteGameTypeName()
+{
+    if (default.MapVoteGameTypeName != "")
+    {
+        return default.MapVoteGameTypeName;
+    }
+
+    return default.GameTypeName;
+}
 
 defaultproperties
 {

@@ -1,0 +1,21 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Settings for DH-Raids_Push.
+//==============================================================================
+
+class DHMapData_Raids_Push extends DHMapData;
+
+defaultproperties
+{
+    Size=SIZE_Medium
+    AlliedNation=NATION_Britain
+    AxisUnitName="1/948 Regiment 275 Grenadier Division"
+    AlliesUnitName="9th Battalion, Parachute Regiment/ Royal Scots Greys"
+    AxisUnitDescription="From: HQ 275th Infanterie Division||To: 1. Abteilung, 984 Grenadiere Regiment||British Paratroopers have executed landings all around your position at Raids. Be prepared for them to link up with medium armored forces reported moving into your sector.||Raids is a critical element of our supply lines needed to opppose the invasion landings. You must destroy the enemy forces and retain control of Raids.||A detachment of assault guns is moving now to your support. Hold your positions!"
+    AlliesUnitDescription="From: HQ 3rd Parachute Brigade||To: 9th Battalion, Parachute Regiment||Advance on Raids with utmost speed and take control of the village.||You will link up on the West side with tanks of Royal Scots Greys.||Aerial reconaissance reports German self-propelled guns in the immediate area. Larger German units are moving toward Raids from the East so speed is of the essence.||Use your armoured support well, it is likely the key to victory."
+    AxisReinforcementInterval=20
+    AlliesReinforcementInterval=20
+    RoundDuration=25
+}

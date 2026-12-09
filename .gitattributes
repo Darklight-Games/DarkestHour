@@ -23,3 +23,7 @@
 /Web/** text=auto eol=crlf
 /bdk-default.json text eol=crlf
 /System/EditorSelectionFix/README.txt text eol=crlf
+
+# Generated map data classes are UTF-16 on disk, because the compiler only keeps Latin-1 text from
+# Windows-1252 files. Git stores them as UTF-8 so that they diff as text.
+/DH_MapData/**/*.uc text working-tree-encoding=UTF-16LE-BOM eol=crlf

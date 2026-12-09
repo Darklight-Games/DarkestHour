@@ -1,0 +1,22 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Settings for DH-Hill_400_Push.
+//==============================================================================
+
+class DHMapData_Hill_400_Push extends DHMapData;
+
+defaultproperties
+{
+    Size=SIZE_Medium
+    AxisUnitName="GrenRgt 1044, 2nd Bn GrenRgt 980"
+    AlliesUnitName="2nd Ranger Batallion; D and F Companies"
+    AxisUnitDescription="Enemy movement has been detected in Bergstein with the intent of circling and capturing this hill.  Defend this vital artillery observation position at all costs.  Retreat is not an option."
+    AlliesUnitDescription="30 November 1944||To: 2nd Ranger Battalion||From: CO/28th Infantry Regiment||“The batallion is to move to Bergstein with the mission of securing the town and taking the hill to the east.”"
+    AxisReinforcementInterval=21
+    AlliesReinforcementInterval=10
+    RoundDuration=45
+    TempFahrenheit=40
+    Season=SEASON_Autumn
+}

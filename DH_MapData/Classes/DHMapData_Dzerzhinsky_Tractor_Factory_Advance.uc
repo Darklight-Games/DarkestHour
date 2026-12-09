@@ -1,0 +1,44 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Settings for DH-Dzerzhinsky_Tractor_Factory_Advance.
+//==============================================================================
+
+class DHMapData_Dzerzhinsky_Tractor_Factory_Advance extends DHMapData;
+
+defaultproperties
+{
+    Size=SIZE_Medium
+    GameTypeClass=Class'DHGameType_Advance'
+    AlliedNation=NATION_USSR
+    AxisUnitName="14th Panzer and 389th Infantry Divisions"
+    AlliesUnitName="37th Guards Infantry Division and Factory Militia"
+    AxisUnitDescription="German 6th Army, Army Group South: The great offensive to capture the industrial northern section of Stalingrad begins. Bloody hand to hand combat, dense artillery barrages, and diving bombers churn the earth, concrete, steel, and men into powder. The last great German offensive to reach the Volga and the end of the epic struggle begins as German combined arms forces push into the Tractor Factory district, with their first objective, the seizure and control of the ''Administration Building''."
+    AlliesUnitDescription="RKKA 62nd Army, Stalingrad Front: Reinforced and mixed units of the Russian Army dig in and await one of the greatest assaults to this point of the war. With their backs to the Volga, thousands of green and seasoned veterans alike await the great hammer fall rolling toward them at the Tractor Factory. The desperate struggle for survival begins, anew, on this ground."
+    AxisReinforcementInterval=10
+    AlliesReinforcementInterval=15
+    RoundDuration=0
+    bHardTeamRatio=true
+    BaseMunitionPercentages(0)=80.0
+    BaseMunitionPercentages(1)=70.0
+    DangerZoneNeutral=160
+    TempFahrenheit=54
+    Season=SEASON_Autumn
+    Constructions(0)=(TeamIndex=1,ConstructionClass=Class'DH_45mmM1937GunConstruction',Limit=-1,MaxActive=2)
+    Constructions(1)=(TeamIndex=1,ConstructionClass=Class'DH_45mmM1942GunConstruction',Limit=-1,MaxActive=2)
+    Constructions(2)=(TeamIndex=1,ConstructionClass=Class'DH_Zis3GunConstruction',Limit=-1,MaxActive=1)
+    Constructions(3)=(TeamIndex=1,ConstructionClass=Class'DH_BM36MortarConstruction',Limit=3,MaxActive=2)
+    Constructions(4)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=3,MaxActive=2)
+    Constructions(5)=(TeamIndex=0,ConstructionClass=Class'DH_LeIG18GunConstruction',Limit=1,MaxActive=1)
+    Constructions(6)=(TeamIndex=0,ConstructionClass=Class'DH_Pak40ATGunConstruction',Limit=-1,MaxActive=1)
+    Constructions(7)=(TeamIndex=0,ConstructionClass=Class'DH_Pak38ATGunConstruction',Limit=-1,MaxActive=2)
+    Constructions(8)=(TeamIndex=0,ConstructionClass=Class'DH_Pak36ATGunConstruction',Limit=-1,MaxActive=2)
+    RestrictedConstructions(0)=Class'DHConstruction_VehiclePool'
+    RestrictedConstructions(1)=Class'DH_PanzerfaustCrateConstruction'
+    RestrictedConstructions(2)=Class'DH_Zis2GunConstruction'
+    RestrictedConstructions(3)=Class'DH_Zis3GunLateConstruction'
+    RestrictedConstructions(4)=Class'DH_M1927GunConstruction'
+    RestrictedConstructions(5)=Class'DH_Flak88GunConstruction'
+    RestrictedConstructions(6)=Class'DH_Flak38GunConstruction'
+}

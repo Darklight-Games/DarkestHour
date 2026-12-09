@@ -1,0 +1,25 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Settings for DH-Fury_Advance.
+//==============================================================================
+
+class DHMapData_Fury_Advance extends DHMapData;
+
+defaultproperties
+{
+    Size=SIZE_Large
+    GameTypeClass=Class'DHGameType_Advance'
+    AxisUnitName="Kampfgruppe Theel consisting of 38th Waffen SS company and remnants of 106th Panzer Brigade"
+    AlliesUnitName="Rear guard units of 89th Infantry Division reinforced by TF Patison and 4th Armored Division"
+    AxisUnitDescription="We are closing in on a vital crossroads threatening the flank of an American Infantry Division. Strike hard and push deep into the enemy territory. Our tanks are on their way and will be available shortly. The war is not over yet!"
+    AlliesUnitDescription="Quickly! Our scouts have spotted rapidly advancing formation of enemy soldiers closing in on our flank! Take defensive positions and push them back to the place they came from."
+    AxisReinforcementInterval=20
+    AlliesReinforcementInterval=10
+    RoundDuration=0
+    BaseMunitionPercentages(0)=70.0
+    BaseMunitionPercentages(1)=70.0
+    Season=SEASON_Spring
+    Weather=WEATHER_Rainy
+}

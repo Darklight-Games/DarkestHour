@@ -1,0 +1,24 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Settings for DH-Winter_Manor_1941_Push.
+//==============================================================================
+
+class DHMapData_Winter_Manor_1941_Push extends DHMapData;
+
+defaultproperties
+{
+    Size=SIZE_Medium
+    AlliedNation=NATION_USSR
+    AxisUnitName="Wehrmacht"
+    AlliesUnitName="Red Army"
+    AxisUnitDescription="Winter 1941. You are attached to a regimental HQ that supposedly is behind the front lines. Soon however you discover that the Russians have begun a winter offensive and you must scramble to defend the area and prevent being overrun."
+    AlliesUnitDescription="Winter 1941. You are the spearhead of an offensive to push the Germans back from the gates of Moscow. You have run into a headquarters of the regimental level, and you now attempt to overrun it."
+    AxisReinforcementInterval=15
+    AlliesReinforcementInterval=5
+    RoundDuration=33
+    TempFahrenheit=85
+    Season=SEASON_Winter
+    Weather=WEATHER_Snowy
+}

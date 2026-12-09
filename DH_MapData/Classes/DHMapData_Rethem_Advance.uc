@@ -1,0 +1,35 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Settings for DH-Rethem_Advance.
+//==============================================================================
+
+class DHMapData_Rethem_Advance extends DHMapData;
+
+defaultproperties
+{
+    Size=SIZE_Medium
+    GameTypeClass=Class'DHGameType_Advance'
+    AlliedNation=NATION_Britain
+    AxisUnitName="2nd Kriegsmarine Division and SS"
+    AlliesUnitName="53rd Welsh Division"
+    AxisUnitDescription="Brtish units have been spotted advancing towards our sector. We've gathered all the forces in the area we can muster into an adhoc Kampfgruppe to defend the village. We will have some very limited armor available, so make the Panzers count."
+    AlliesUnitDescription="We've been tasked with clearing a small German village today. Armor support is available. Exact enemy forces present are unknown, but expect a ragtag group of last ditch defenders."
+    AxisReinforcementInterval=20
+    AlliesReinforcementInterval=10
+    RoundDuration=0
+    BaseMunitionPercentages(0)=40.0
+    BaseMunitionPercentages(1)=80.0
+    DangerZoneNeutral=192
+    TempFahrenheit=62
+    Season=SEASON_Spring
+    Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DH_PanzerfaustCrateConstruction',Limit=3,MaxActive=3)
+    Constructions(1)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=1,MaxActive=1)
+    Constructions(2)=(TeamIndex=0,ConstructionClass=Class'DH_Flak88GunConstruction',Limit=1,MaxActive=1)
+    Constructions(3)=(TeamIndex=0,ConstructionClass=Class'DH_Flak38GunConstruction',Limit=2,MaxActive=1)
+    RestrictedConstructions(0)=Class'DH_LeIG18GunConstruction'
+    RestrictedConstructions(1)=Class'DH_Pak38ATGunConstruction'
+    RestrictedConstructions(2)=Class'DH_Pak40ATGunConstruction'
+    RestrictedConstructions(3)=Class'DH_Pak43ATGunConstruction'
+}

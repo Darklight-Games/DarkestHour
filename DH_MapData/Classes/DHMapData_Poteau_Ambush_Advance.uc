@@ -1,0 +1,39 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Settings for DH-Poteau_Ambush_Advance.
+//==============================================================================
+
+class DHMapData_Poteau_Ambush_Advance extends DHMapData;
+
+defaultproperties
+{
+    Size=SIZE_Medium
+    GameTypeClass=Class'DHGameType_Advance'
+    AxisUnitName="Kampfgruppe Hansen, 1. SS-Panzer-Division Leibstandarte SS Adolf Hitler"
+    AlliesUnitName="Task Force Mayes, 14th Cavalry Group"
+    AxisUnitDescription="In dense fog conditions, Kampfgruppe Hansen of the 1.SS.Pz.Dv. LSSAH has encountered and engaged a task force of the US 14th Cavalry Group along the Poteau-Recht road. Now the surviving US forces have retreated and set up a defensive position in the town itself. Continue the advance and destroy them!"
+    AlliesUnitDescription="Our Convoy has been ambushed on the road between Poteau and Recht by SS Panzer Grenadiers and tank destroyers and most of our vehicles have been lost. Fall back to Poteau, regroup and establish a defensive perimeter!"
+    AxisReinforcementInterval=10
+    AlliesReinforcementInterval=20
+    RoundDuration=0
+    AlliesToAxisRatio=0.49
+    bHardTeamRatio=true
+    BaseMunitionPercentages(0)=80.0
+    BaseMunitionPercentages(1)=80.0
+    TempFahrenheit=40
+    Season=SEASON_Winter
+    Weather=WEATHER_Rainy
+    Constructions(0)=(TeamIndex=1,ConstructionClass=Class'DH_AT57GunConstruction',Limit=-1,MaxActive=2)
+    Constructions(1)=(TeamIndex=1,ConstructionClass=Class'DH_M1MortarConstruction',Limit=1,MaxActive=1)
+    Constructions(2)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=2,MaxActive=1)
+    Constructions(3)=(TeamIndex=1,ConstructionClass=Class'DH_M5GunConstruction',Limit=-1,MaxActive=1)
+    Constructions(4)=(TeamIndex=0,ConstructionClass=Class'DH_Pak40ATGunConstruction',Limit=-1,MaxActive=2)
+    RestrictedConstructions(0)=Class'DH_M45QuadmountGunConstruction'
+    RestrictedConstructions(1)=Class'DH_M116GunConstruction'
+    RestrictedConstructions(2)=Class'DH_LeIG18GunConstruction'
+    RestrictedConstructions(3)=Class'DH_Flak88GunConstruction'
+    RestrictedConstructions(4)=Class'DH_Pak38ATGunConstruction'
+    RestrictedConstructions(5)=Class'DH_Pak36ATGunConstruction'
+}

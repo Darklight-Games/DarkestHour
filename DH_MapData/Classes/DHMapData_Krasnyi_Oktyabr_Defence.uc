@@ -1,0 +1,25 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Settings for DH-Krasnyi_Oktyabr_Defence.
+//==============================================================================
+
+class DHMapData_Krasnyi_Oktyabr_Defence extends DHMapData;
+
+defaultproperties
+{
+    Size=SIZE_Medium
+    GameTypeClass=Class'DHGameType_Defence'
+    AlliedNation=NATION_USSR
+    AxisUnitName="54th Infantry Regiment of 100th Jäger Division"
+    AlliesUnitName="308 (Siberian) Rifle Division of 62nd Army"
+    AxisUnitDescription="The troops of 100th Jäger are relatively fresh to the fighting in Stalingrad and are keen to take on the Soviet defenders.||Objectives:||You have 4 Objectives to take, starting with the parallel Objectives of the Central Yard and the Petrol Yard, outside the main factory buildings. There are a number of possible routes to the Objectives and the Soviets are forced to split their defences, unless all the Germans follow one route! With these two Objectives taken, the fighting moves indoors, with the Objectives of the Garage and the Construction Hall. Both of these can be retaken by the Soviets, so be careful!"
+    AlliesUnitDescription="This is a division raised in Siberia. These are tough men, keen to prove their worth. Many of these men have prior military experience, making them formidable opposition to the German attackers.||Objectives:||The Germans have to start by attacking the areas outside the factory. They have a number of approach routes, so your forces will have to be split to cover as many as possible. But remember to communicate! If the two outside Objectives cannot be held, then the Garage and the Construction Hall must both be defended, although both can be retaken if lost!"
+    AxisReinforcementInterval=20
+    AlliesReinforcementInterval=20
+    RoundDuration=0
+    AlliesToAxisRatio=0.48
+    bHardTeamRatio=true
+    Weather=WEATHER_Rainy
+}

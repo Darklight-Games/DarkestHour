@@ -31,6 +31,7 @@ This repository is written in UnrealScript.
 # UnrealScript
 * This project uses UnrealScript 2 syntax and conventions.
 * All `*.uc` files must be encoded with Windows-1252.
+    * Exception: `DH_MapData` classes are UTF-16 LE with a byte order mark, so that their text can contain characters outside Latin-1, such as curly quotes or dashes. The compiler maps each byte of a Windows-1252 file to the character with the same code, which garbles those characters. Git stores these files as UTF-8 (see `.gitattributes`).
 * All `Object` and `Actor` references can be `none`, so always check for `None` before using them.
 * If a function with a return type reaches its end without executing a `return` statement, it does **not** return a default value. The result is left untouched, so an assignment such as `X = Func();` leaves `X` unchanged. Always return a value explicitly on every code path, and take care when adding a missing `return` to an existing function, because it changes what callers that assign the result will see.
 

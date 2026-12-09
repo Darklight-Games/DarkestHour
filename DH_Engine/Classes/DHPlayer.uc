@@ -4168,6 +4168,20 @@ function ServerBotsFillSquads()
     }
 }
 
+// Logs the level settings that map data classes cover, as this client applied them.
+exec function DebugMapData()
+{
+    local DH_LevelInfo LI;
+
+    LI = Class'DH_LevelInfo'.static.GetInstance(Level);
+
+    if (LI != none)
+    {
+        LI.LogMapDataSettings();
+        ClientMessage("Map data settings were written to the log.");
+    }
+}
+
 // Debug exec for queued hints
 exec function DebugHints()
 {
