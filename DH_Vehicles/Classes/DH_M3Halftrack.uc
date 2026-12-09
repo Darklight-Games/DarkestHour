@@ -73,7 +73,6 @@ defaultproperties
     VehHitpoints(2)=(PointRadius=22.0,PointBone="Wheel_L_1",DamageMultiplier=1.0,HitPointType=HP_Driver) // wheel
     VehHitpoints(3)=(PointRadius=30.0,PointBone="body",PointOffset=(X=-31.0,Y=52.0,Z=95.0),DamageMultiplier=1.0,HitPointType=HP_AmmoStore) // right fuel tank
     VehHitpoints(4)=(PointRadius=30.0,PointBone="body",PointOffset=(X=-31.0,Y=-52.0,Z=95.0),DamageMultiplier=1.0,HitPointType=HP_AmmoStore) // left fuel tank
-    DamagedWheelSpeedFactor=0.4
     EngineDamageFromGrenadeModifier=0.05
     DirectHEImpactDamageMult=4.0
     ImpactWorldDamageMult=2.0

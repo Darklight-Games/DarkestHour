@@ -133,7 +133,6 @@ var bool bCanCrash; // vehicle can be damaged by static geometry during impacts 
 var bool bWheelsAreDamaged; // if wheels are damaged, the vehicle is slowed down
 var bool bCanCrushObstacles; // vehicle can crush (clear) crushable obstacles by touching them
 var float EngineDamageFromGrenadeModifier; // if engine can be damaged, by grenades (can't check bAPC & bTreaded, because there might be a vehile with engine exposed)
-var float DamagedWheelSpeedFactor; // the max speed the vehicle can go if wheels are damaged (1.0 is no change)
 var float ImpactWorldDamageMult; // multiplier for world geometry impact damage when vehicle bCanCrash
 var float DirectHEImpactDamageMult; // damage multiplier for direct HE impact (direct hits with HE rounds) defaults: 1.0
 var array<Material> DestroyedMeshSkins; // option to skin destroyed vehicle static mesh to match camo variant (avoiding need for multiple destroyed meshes)
@@ -225,7 +224,6 @@ var StaticMesh SupplyAttachmentStaticMesh;
 
 // TODO: These should just be on the attachment class, probably,
 // as there's no reason to have them on the vehicle class.
-var() int SupplyDropInterval; // the amount of seconds that must elapse between supply drops
 var() int SupplyDropCountMax; // How many supplies this vehicle can drop at a time.
 var() int SupplyLoadCountMax; // How many supplies this vehicle can load at a time.
 
@@ -5044,7 +5042,6 @@ defaultproperties
     // Supply
     SupplyDropCountMax=250
     SupplyLoadCountMax=250
-    SupplyDropInterval=5
     TouchingSupplyCount=-1
     SupplyDropSound=Sound'Inf_Weapons_Foley.AmmoPickup'
     SupplyDropSoundRadius=10.0
@@ -5072,7 +5069,6 @@ defaultproperties
     bCanCrushObstacles=true
     SatchelResistance=1.0
     DirectHEImpactDamageMult=1.0
-    DamagedWheelSpeedFactor=0.35
     ImpactDamageThreshold=33.0
     ImpactDamageMult=0.001
     ImpactWorldDamageMult=0.001

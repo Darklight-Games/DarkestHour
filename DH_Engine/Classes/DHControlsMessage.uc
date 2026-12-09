@@ -15,7 +15,6 @@ struct Control
 var Color KeyColor;
 
 var localized string HeaderText;
-var Color HeaderColor;
 
 var array<Control> Controls;
 

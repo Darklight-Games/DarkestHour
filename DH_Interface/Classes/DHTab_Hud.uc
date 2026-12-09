@@ -14,7 +14,7 @@ var automated moCheckBox ch_UseNativeItemNames;
 var bool bSimpleColours;
 var bool bShowChatMessages;
 var bool bShowDeathMessages;
-var bool bUseTechnicalAmmoNames, bUseTechnicalAmmoNamesD;
+var bool bUseTechnicalAmmoNames;
 var bool bUseNativeItemNames, bUseNativeItemNamesD;
 
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
@@ -101,7 +101,7 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
             break;
 
         case ch_UseNativeItemNames:
-            if (H != none)
+            if (DHP != none)
             {
                 bUseNativeItemNames = DHP.bUseNativeItemNames;
             }
@@ -109,6 +109,7 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
             {
                 bUseNativeItemNames = Class'DHPlayer'.default.bUseNativeItemNames;
             }
+            bUseNativeItemNamesD = bUseNativeItemNames;
             ch_UseNativeItemNames.SetComponentValue(bUseNativeItemNames, true);
             break;
         case ch_ShowCompass:
@@ -123,11 +124,27 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
             ch_ShowCompass.SetComponentValue(bShowCompass, true);
             break;
         case sl_Opacity:
-            fOpacity = (PlayerOwner().myHUD.HudOpacity / 255) * 100;
+            if (PlayerOwner().myHUD != none)
+            {
+                fOpacity = (PlayerOwner().myHUD.HudOpacity / 255) * 100;
+            }
+            else
+            {
+                fOpacity = (Class'DHHud'.default.HudOpacity / 255) * 100;
+            }
+
             sl_Opacity.SetValue(fOpacity);
             break;
         case sl_Scale:
-            fScale = PlayerOwner().myHUD.HudScale * 100;
+            if (PlayerOwner().myHUD != none)
+            {
+                fScale = PlayerOwner().myHUD.HudScale * 100;
+            }
+            else
+            {
+                fScale = Class'DHHud'.default.HudScale * 100;
+            }
+
             sl_Scale.SetValue(fScale);
             break;
         case co_Hints:
@@ -276,13 +293,6 @@ function SaveSettings()
             bSave = true;
         }
 
-        if (PC != none && PC.bUseNativeItemNames != bUseNativeItemNames)
-        {
-            PC.bUseNativeItemNames = bUseNativeItemNames;
-            PC.ConsoleCommand("set DH_Engine.DHPlayer bUseNativeItemNames" @ string(bUseNativeItemNames));
-            bSave = true;
-        }
-
         if (bSave)
         {
             H.SaveConfig();
@@ -296,6 +306,51 @@ function SaveSettings()
         Class'DHHud'.default.bUseTechnicalAmmoNames = bUseTechnicalAmmoNames;
         Class'DHHud'.static.StaticSaveConfig();
     }
+}
+
+// Resets the DH-specific HUD options, which the parent class does not know about.
+function ResetClicked()
+{
+    local DHPlayer PC;
+    local DHHud H;
+    local ROHud ROH;
+
+    Class'DHHud'.static.ResetConfig("bSimpleColours");
+    Class'DHHud'.static.ResetConfig("bShowDeathMessages");
+    Class'DHHud'.static.ResetConfig("bUseTechnicalAmmoNames");
+    Class'ROHud'.static.ResetConfig("bShowCompass");
+    Class'DHPlayer'.static.ResetConfig("bUseNativeRoleNames");
+    Class'DHPlayer'.static.ResetConfig("bUseNativeItemNames");
+    Class'DHPlayer'.static.ResetConfig("bShowHints");
+
+    // Resetting the config doesn't affect existing instances, which the options are loaded from, so update them here.
+    PC = DHPlayer(PlayerOwner());
+
+    if (PC != none)
+    {
+        PC.bUseNativeRoleNames = Class'DHPlayer'.default.bUseNativeRoleNames;
+        PC.bUseNativeItemNames = Class'DHPlayer'.default.bUseNativeItemNames;
+        PC.bShowHints = Class'DHPlayer'.default.bShowHints;
+        PC.UpdateHintManagement(PC.bShowHints);
+
+        H = DHHud(PC.myHUD);
+    }
+
+    if (H != none)
+    {
+        H.bSimpleColours = Class'DHHud'.default.bSimpleColours;
+        H.bShowDeathMessages = Class'DHHud'.default.bShowDeathMessages;
+        H.bUseTechnicalAmmoNames = Class'DHHud'.default.bUseTechnicalAmmoNames;
+    }
+
+    ROH = ROHud(PlayerOwner().myHUD);
+
+    if (ROH != none)
+    {
+        ROH.bShowCompass = Class'ROHud'.default.bShowCompass;
+    }
+
+    super.ResetClicked();
 }
 
 function InternalOnChange(GUIComponent Sender)

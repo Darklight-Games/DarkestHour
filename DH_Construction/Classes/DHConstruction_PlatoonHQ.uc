@@ -23,7 +23,7 @@ var Rotator RadioRotationOffset;
 
 replication
 {
-    reliable if (Role == ROLE_Authority && bNetDirty)
+    reliable if (bNetDirty && Role == ROLE_Authority)
         SpawnPoint;
 }
 

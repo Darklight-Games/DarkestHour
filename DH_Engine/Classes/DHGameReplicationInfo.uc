@@ -7,7 +7,6 @@ class DHGameReplicationInfo extends ROGameReplicationInfo;
 
 const RADIOS_MAX = 32;
 const ROLES_MAX = 16;
-const MORTAR_TARGETS_MAX = 2;
 const VEHICLE_POOLS_MAX = 32;
 const SPAWN_POINTS_MAX = 63;
 const OBJECTIVES_MAX = 32;
@@ -80,8 +79,6 @@ var SupplyPoint SupplyPoints[SUPPLY_POINTS_MAX];
 
 var DHRadio Radios[RADIOS_MAX];
 
-var int AxisNationID;
-var int AlliedNationID;
 var int AlliesVictoryMusicIndex;
 var int AxisVictoryMusicIndex;
 
@@ -148,7 +145,6 @@ struct ConstructionInfo
 };
 
 var ConstructionInfo Constructions[CONSTRUCTION_CLASSES_MAX];
-var DHConstructionManager ConstructionManager;
 
 var bool bAreConstructionsEnabled;
 var bool bAllChatEnabled;
@@ -239,7 +235,7 @@ replication
         DHNoArtyVolumeIsActives, TeamScores;
 
     reliable if (bNetInitial && Role == ROLE_Authority)
-        AxisNationID, AlliedNationID, MapMarkerClasses;
+        MapMarkerClasses;
 }
 
 simulated event PreBeginPlay()

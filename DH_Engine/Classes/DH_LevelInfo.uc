@@ -58,6 +58,9 @@ var(Artillery) array<ArtilleryType> ArtilleryTypes;
 
 // These are used as hints for skinning dynamically placed objects.
 var(DH_Atmosphere) ESeason Season;
+// We don't use this anywhere yet, but some maps may have it set, so we need to keep it around for backwards compatibility
+// and if we ever want to use it for something in the future.
+// usagi:ignore[unused-variable]
 var(DH_Atmosphere) EWeather Weather;
 
 var(DH_Nation) EAxisNation AxisNation;
@@ -74,17 +77,14 @@ var(DH_GameSettings) bool bHardTeamRatio; // Determines if AlliesToAxisRatio sho
 var(DH_GameSettings) class<DHGameType> GameTypeClass;
 var(DH_GameSettings) ESpawnMode SpawnMode;
 
-var(DH_GameSettings) int InfantrySpawnVehicleDuration;
 var(DH_GameSettings) InterpCurve AttritionRateCurve;
 
 var(DH_GameSettings) bool bIsDangerZoneInitiallyEnabled;
 var(DH_GameSettings) byte DangerZoneNeutral; // Affects the size of the neutral area
 var(DH_GameSettings) int DangerZoneBalance; // Shifts the balance between Axis and Allied zones (range: -127..127)
-var(DH_GameSettings) float DangerZoneIntensityScale; // DEPRECATED
 
 var(DH_GameSettings) float ObjectiveSpawnDistanceThreshold; // Distance away an objective must be to be considered for an active Obj Spawn
 var(DH_GameSettings) int ObjectiveSpawnMinimumDepth; // Override of gametype's minimum depth for calculating the closest valid Obj Spawn
-var(DH_SpecialEvents) float ZombieHealthMultiplier;
 
 // Colin: AttritionRateCurve defines the rate of reinforcement drain per minute
 // when the enemy controls more objectives.
@@ -96,6 +96,7 @@ var(DH_SpecialEvents) float ZombieHealthMultiplier;
 
 // Used to stop loading screen image from being removed on save (not otherwise used)
 // Must be set to myLevel.GUI.LoadingScreen to work!
+// usagi:ignore[unused-variable]
 var() Material LoadingScreenRef;
 
 // TODO: remove this, since we never use this thing when debugging.
@@ -740,7 +741,6 @@ defaultproperties
     SpawnMode=ESM_RedOrchestra
     Season=SEASON_Summer
     GameTypeClass=Class'DHGameType_Push'
-    InfantrySpawnVehicleDuration=60
 
     // TODO: delay, limit and request interval need to be gotten from elsewhere?
     ArtilleryTypes(0)=(TeamIndex=0,ArtilleryClass=Class'DHArtillery_Legacy',bIsInitiallyActive=true,Limit=1,ConfirmIntervalSeconds=0)
@@ -754,6 +754,4 @@ defaultproperties
 
     ObjectiveSpawnDistanceThreshold=125.0
     ObjectiveSpawnMinimumDepth=-1
-
-    ZombieHealthMultiplier=1.0
 }

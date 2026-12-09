@@ -34,7 +34,6 @@ var Texture ProgressSegmentTexture;
 
 var Color SelectedColor;
 var Color DisabledColor;
-var Color SubmenuColor;
 
 var DHGameReplicationInfo GRI;
 
@@ -760,7 +759,6 @@ defaultproperties
 
     SelectedColor=(R=255,G=255,B=64,A=255)
     DisabledColor=(R=32,G=32,B=32,A=255)
-    SubmenuColor=(R=255,G=64,B=255,A=255)
 
     SelectSound=Sound'ROMenuSounds.msfxMouseClick'
     HoverSound=Sound'ROMenuSounds.msfxDown'

@@ -26,6 +26,4 @@ defaultproperties
     DeflectedMesh=none
     SpeedFudgeScale=1.0
     TracerHue=0
-
-    WhizSoundEffect=Class'DHBulletWhizUFO'
 }

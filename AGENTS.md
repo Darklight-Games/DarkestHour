@@ -16,6 +16,9 @@ This repository is written in UnrealScript.
 * Use `usagi lint --format=concise` to find lint errors and warnings.
 * Use `usagi format` to automatically format the entire codebase.
 
+# Engine Source Code
+* Depending on the user's environment, you may have access to the engine's source code. This source code would likely be located at `../UT2k4_v3369` relative to the `Red Orchestra` directory. This engine code will differ only very slightly from the shipped binaries.
+
 # Pull Requests
 * Always `lint` and `format` before opening a PR or making any commits.
 
@@ -29,12 +32,7 @@ This repository is written in UnrealScript.
 * This project uses UnrealScript 2 syntax and conventions.
 * All `*.uc` files must be encoded with Windows-1252.
 * All `Object` and `Actor` references can be `none`, so always check for `None` before using them.
-* If no return statement is provided in a function, it will implicity return a default value based on the return type:
-    * `int` and `float` return types default to `0` and `0.0` respectively.
-    * `bool` return types default to `false`.
-    * `string` return types default to an empty string `""`.
-    * Reference types (e.g., `Object` and `Actor`) return types default to `None`.
-    * Dynamic arrays (e.g., `array<int>`) return types default to an empty array.
+* If a function with a return type reaches its end without executing a `return` statement, it does **not** return a default value. The result is left untouched, so an assignment such as `X = Func();` leaves `X` unchanged. Always return a value explicitly on every code path, and take care when adding a missing `return` to an existing function, because it changes what callers that assign the result will see.
 
 # Style
 * Avoid repetitive casting by storing the result of a cast in a local variable.

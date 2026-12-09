@@ -21,7 +21,6 @@ var int MaxNumPrimaryMags; // the maximum number of mags a solder can carry for 
 var int InitialNumPrimaryMags; // the number of mags the soldier starts with, should move to the role info
 var int CurrentMagIndex; // the index of the magazine currently in use
 var int NextMagAmmoCount; // the amount of ammo being loaded into the next magazine
-var bool bUsesMagazines; // this weapon uses magazines, not single bullets, etc
 var bool bTwoMagsCapacity; // this weapon can be loaded with two magazines
 var bool bPlusOneLoading; // can have an extra round in the chamber when you reload before empty
 var EUnloadedMunitionsPolicy UnloadedMunitionsPolicy;
@@ -110,13 +109,8 @@ var float PlayerDeployFOV; // the FOV that the player's view will be when the bi
 var name IdleToBipodDeploy; // anim for bipod rest state to deployed state
 var name IdleToBipodDeployEmpty; // anim for bipod rest state to deployed empty state
 var name IronToBipodDeploy;
-var name IronToBipodDeployEmpty;
 var name BipodDeployToIdle; // anim for bipod deployed state to rest state
-var name BipodIdleToHip; // anim for bipod rest state to hip state
-var name BipodHipToIdle; // anim for bipod hip state to rest state
 var name BipodHipIdle; // anim for idle bipod hip state
-var name BipodHipToDeploy; // anim for bipod hip state to deployed state
-var name BipodDeployToHip; // anim for bipod deployed state to hip state
 var name BipodDeployToIdleEmpty; // anim for bipod deployed state to rest empty state
 
 var bool bDoBipodPhysicsSimulation;
@@ -137,12 +131,6 @@ var float ScopeOverlaySize; // size of the scope overlay (1.0 means full screen 
 var float OverlayCorrectionX; // scope center correction in pixels, in case an overlay is off-center by pixel or two
 var float OverlayCorrectionY;
 var int LensMaterialID; // used since material id's seem to change alot
-
-// Not sure if these pitch vars are still needed now that we use Scripted Textures. We'll keep for now in case they are. - Ramm 08/14/04
-var() int ScopePitch; // Tweaks the pitch of the scope firing angle
-var() int ScopeYaw; // Tweaks the yaw of the scope firing angle
-var() int ScopePitchHigh; // Tweaks the pitch of the scope firing angle high detail scope
-var() int ScopeYawHigh; // Tweaks the yaw of the scope firing angle high detail scope
 
 // 3d Scope vars
 var ScriptedTexture ScopeScriptedTexture; // Scripted texture for 3d scopes
@@ -413,8 +401,9 @@ exec simulated function LogAmmo()
     }
 }
 
-// Called by animations to force the scope rendering.
-simulated event DHForceRenderScope()
+// Force the scope rendering. Called by animation notifies.
+// usagi:ignore[unused-function]
+simulated function DHForceRenderScope()
 {
     if (bHasScope)
     {
@@ -3268,48 +3257,35 @@ simulated function float GetScopePortalFOV()
 {
     switch (ScopeDetail)
     {
-        case RO_ModelScope:
-            return ScopePortalFOV;
         case RO_ModelScopeHigh:
             return ScopePortalFOVHigh;
-        case RO_TextureScope:
-        case RO_None:
-            break;
+        default:
+            return ScopePortalFOV;
     }
-
-    return 0.0;
 }
 
 simulated function Vector GetScopePlayerViewOffset()
 {
     switch (ScopeDetail)
     {
-        case RO_ModelScope:
-            return XoffsetScoped;
         case RO_ModelScopeHigh:
             return XoffsetHighDetail;
-        case RO_TextureScope:
-        case RO_None:
-            break;
+        default:
+            return XoffsetScoped;
     }
-
-    return vect(0.0, 0.0, 0.0);
 }
 
 simulated function GetScopeScriptedTextureSize(out int Width, out int Height)
 {
     switch (ScopeDetail)
     {
-        case RO_TextureScope:
-        case RO_ModelScope:
-            Width = default.ScopeScriptedTextureSize / 2;
-            Height = default.ScopeScriptedTextureSize / 2;
-            break;
         case RO_ModelScopeHigh:
             Width = default.ScopeScriptedTextureSize;
             Height = default.ScopeScriptedTextureSize;
             break;
-        case RO_None:
+        default:
+            Width = default.ScopeScriptedTextureSize / 2;
+            Height = default.ScopeScriptedTextureSize / 2;
             break;
     }
 }
@@ -3480,9 +3456,10 @@ private simulated function float GetWeaponComponentAnimationTheta(EWeaponCompone
     }
 }
 
-// Animation notify hook to call when the magazine is being swapped off-screen during a reload.
+// Called by animation notifies when the magazine is being swapped off-screen during a reload.
 // This sets the weapon component to have the correct amount of rounds for the incoming magazine.
-simulated event UpdateMagazineAmmunitionMidReload()
+// usagi:ignore[unused-function]
+simulated function UpdateMagazineAmmunitionMidReload()
 {
     local float Theta;
 

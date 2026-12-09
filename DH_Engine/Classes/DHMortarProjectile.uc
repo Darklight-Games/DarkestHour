@@ -35,8 +35,6 @@ var Vector DebugRight;
 var Vector DebugLocation;
 var bool bDebug;
 
-var Texture HudTexture;
-
 var class<DHMapMarker_ArtilleryHit> HitMapMarkerClass;
 
 var bool bHitWater;

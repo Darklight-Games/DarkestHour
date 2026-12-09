@@ -252,12 +252,14 @@ function DriverLeft()
 }
 
 // Called by notifies from the animation
+// usagi:ignore[unused-function]
 simulated function RampUpIdle()
 {
     LoopAnim(RampUpIdleAnim);
     DestroyedAnimName = RampUpIdleAnim;
 }
 
+// usagi:ignore[unused-function]
 simulated function RampDownIdle()
 {
     LoopAnim(RampDownIdleAnim);

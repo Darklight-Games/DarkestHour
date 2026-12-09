@@ -40,9 +40,6 @@ enum EShapePrimitive
     LongTick,
 };
 
-var EShapePrimitive MiddleTick;
-var EShapePrimitive CurrentValueIndicator;
-
 struct SSegmentTick
 {
     var EShapePrimitive Shape;

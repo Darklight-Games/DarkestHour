@@ -41,7 +41,6 @@ var globalconfig bool bDebugROBallistics; // if true, set bDebugBallistics to tr
 const MIN_PENETRATE_VELOCITY = 163; // minimum bullet speed in Unreal units to damage anything (equivalent to 2.7 m/sec or 8.86 feet/sec)
 
 var class<DHHitEffect> ImpactEffect; // effect to spawn when bullets hits something other than a vehicle (handles sound & visual effect)
-var class<ROBulletWhiz> WhizSoundEffect; // bullet whip sound effect class
 var class<Actor> SplashEffect; // water splash effect class
 var Actor WallHitActor; // internal var used for storing the wall that was hit so the same wall doesn't get hit again
 
@@ -830,7 +829,6 @@ simulated function Destroyed()
 defaultproperties
 {
     WhizType=1
-    WhizSoundEffect=Class'DHBulletWhiz'
     ImpactEffect=Class'DHBulletHitEffect'
     WaterHitSound=SoundGroup'ProjectileSounds.Impact_Water'
     VehiclePenetrateEffectClass=Class'DHBulletHitMetalArmorEffect'

@@ -5,42 +5,22 @@
 
 class DHBrowser_Footer extends UT2k4Browser_Footer;
 
-var automated GUIButton b_Main;
-
-function bool InternalOnClick(GUIComponent Sender)
-{
-    local DHPlayer PC;
-
-    if (Sender == b_Main)
-    {
-        // Open main menu
-        PC = DHPlayer(PlayerOwner());
-        PC.ConsoleCommand("DISCONNECT");
-        Controller.CloseAll(false, true);
-        Controller.OpenMenu("DH_Interface.DHMainMenu");
-        return true;
-    }
-
-    return super.InternalOnClick(Sender);
-}
-
 // Override to fix an epic bug that would allow this footer function to play with other UI elements in other GUI pages
 // Ex- "FILTERS" was showing up in the deploy menu in MP only...
 // This also allows a proper override of the Captions for the footer buttons
 function UpdateActiveButtons(UT2K4Browser_Page CurrentPanel)
 {
-    if (CurrentPanel == none
-        || CurrentPanel != Class'DHBrowser_ServerListPageInternet'
-        || CurrentPanel != Class'DHBrowser_ServerListPageLAN'
-        || CurrentPanel != Class'DHBrowser_ServerListPageFavorites')
+    if (DHBrowser_ServerListPageInternet(CurrentPanel) == none
+        && DHBrowser_ServerListPageLAN(CurrentPanel) == none
+        && DHBrowser_ServerListPageFavorites(CurrentPanel) == none)
     {
         return;
     }
 
-    UpdateButtonState(b_Join, CurrentPanel.IsJoinAvailable(b_Join.default.Caption));
-    UpdateButtonState(b_Refresh, CurrentPanel.IsRefreshAvailable(b_Refresh.default.Caption));
-    UpdateButtonState(b_Spectate, CurrentPanel.IsSpectateAvailable(b_Spectate.default.Caption));
-    UpdateButtonState(b_Filter, CurrentPanel.IsFilterAvailable(b_Filter.default.Caption));
+    UpdateButtonState(b_Join, CurrentPanel.IsJoinAvailable(b_Join.Caption));
+    UpdateButtonState(b_Refresh, CurrentPanel.IsRefreshAvailable(b_Refresh.Caption));
+    UpdateButtonState(b_Spectate, CurrentPanel.IsSpectateAvailable(b_Spectate.Caption));
+    UpdateButtonState(b_Filter, CurrentPanel.IsFilterAvailable(b_Filter.Caption));
 
     if (b_Filter.MenuState == MSAT_Disabled)
     {
@@ -113,19 +93,6 @@ defaultproperties
         OnKeyEvent=BrowserSpec.InternalOnKeyEvent
     End Object
     b_Spectate=GUIButton'DH_Interface.BrowserSpec'
-
-    Begin Object class=GUIButton Name=BrowserMain
-        Caption="Main"
-        StyleName="DHSmallTextButtonStyle"
-        WinTop=0.5
-        WinHeight=0.036482
-        RenderWeight=2.0
-        TabOrder=4
-        bBoundToParent=true
-        OnClick=DHBrowser_Footer.InternalOnClick
-        OnKeyEvent=BrowserMain.InternalOnKeyEvent
-    End Object
-    b_Main=GUIButton'DH_Interface.BrowserMain'
 
     Begin Object Class=GUIButton Name=BrowserBack
         Caption="Back"

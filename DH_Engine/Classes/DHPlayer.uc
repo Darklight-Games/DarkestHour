@@ -6,9 +6,7 @@
 class DHPlayer extends ROPlayer
     dependson(DHSquadReplicationInfo);
 
-const MORTAR_TARGET_TIME_INTERVAL = 5;
 const SPAWN_KILL_RESPAWN_TIME = 2;
-const DEATH_PENALTY_FACTOR = 10;
 const SIGNALS_MAX = 4;
 
 enum EMapMode

@@ -11,9 +11,6 @@ var localized string DeployingText;
 var localized string AuthorText;
 var localized string UnspecifiedText;
 
-var Material DHTextLogo;
-var Material DefaultControlsImage;
-
 var CacheManager.MapRecord LoadingMapRecord;
 
 simulated event Init()

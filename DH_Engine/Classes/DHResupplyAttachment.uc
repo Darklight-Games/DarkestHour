@@ -12,7 +12,6 @@ var private int TeamIndex; // Team this volume resupplies
 var private int SquadIndex; // Squad this volume resupplies. When set, vehicles are only resupplied when controlled by a squad memeber.
 var DHResupplyStrategy.EResupplyType ResupplyType; // Who this volume will resupply
 var array<Pawn> ResupplyActors;
-var float UpdateTime; // How often this thing needs to do it's business
 
 var class<DHMapIconAttachment> MapIconAttachmentClass;
 var DHMapIconAttachment MapIconAttachment;
@@ -310,7 +309,6 @@ defaultproperties
 
     TeamIndex=-1
     SquadIndex=-1
-    UpdateTime=2.5
     ResupplyType=RT_All
     bDramaticLighting=true
     CollisionRadius=300

@@ -5,7 +5,6 @@
 
 class DHTab_ServerRulesPanel extends UT2K4Tab_ServerRulesPanel;
 
-var GUIController localController;
 var automated GUISectionBackground sb_Background;
 
 // **************************************************************************************************************************************************************************
@@ -174,7 +173,6 @@ function AddRule(PlayInfo.PlayInfoData NewRule, int Index)
 
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
 {
-    localController = MyController;
     super(IAMultiColumnRulesPanel).InitComponent(MyController, MyOwner);
     RemoveComponent(b_Symbols);
     sb_Background.ManageComponent(lb_Rules);

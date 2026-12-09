@@ -8,10 +8,8 @@ class DHNation extends Object
 
 // Name
 var localized string NationName;
+// usagi:ignore[variable-set-but-never-read]
 var string NativeNationName;
-
-var Texture FlagIconTexture; // The icon used for the nation on the map.
-var Texture TeamSelectTexture; // TODO: set this up on the team select page!
 
 var class<DHVoicePack> VoicePackClass;
 

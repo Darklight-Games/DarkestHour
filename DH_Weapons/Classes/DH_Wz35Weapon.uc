@@ -85,7 +85,6 @@ defaultproperties
     IronSightDisplayFOV=55
 
     bCanHaveInitialNumMagsChanged=false
-    bUsesMagazines=true
     MaxNumPrimaryMags=6
     InitialNumPrimaryMags=6
 

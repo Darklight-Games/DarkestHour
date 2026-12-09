@@ -3,10 +3,6 @@
 //-----------------------------------------------------------
 class DH_GapVehicle extends ROChopperCraft;
 
-#exec OBJ LOAD FILE=..\Animations\allies_ba64_anm.ukx
-#exec OBJ LOAD FILE=..\Textures\Vehicle_Optic.utx
-#exec OBJ LOAD FILE=..\textures\DH_UFO_tex.utx
-
 // wheel params
 var() float WheelSoftness;
 var() float WheelPenScale;
@@ -17,15 +13,11 @@ var() float WheelInertia;
 var() InterpCurve WheelLongFrictionFunc;
 var() float WheelLongSlip;
 var() InterpCurve WheelLatSlipFunc;
-var() float WheelLongFrictionScale;
-var() float WheelLatFrictionScale;
 var() float WheelHandbrakeSlip;
 var() float WheelHandbrakeFriction;
 var() float WheelSuspensionTravel;
 var() float WheelSuspensionOffset;
 var() float WheelSuspensionMaxRenderTravel;
-
-var() float MinBrakeFriction;
 
 var() float MaxPitchSpeed;
 
@@ -253,13 +245,10 @@ defaultproperties
      WheelLongFrictionFunc=(Points=(,(InVal=100.000000,OutVal=1.000000),(InVal=200.000000,OutVal=0.900000),(InVal=10000000000.000000,OutVal=0.900000)))
      WheelLongSlip=0.001000
      WheelLatSlipFunc=(Points=(,(InVal=30.000000,OutVal=0.009000),(InVal=45.000000),(InVal=10000000000.000000)))
-     WheelLongFrictionScale=1.100000
-     WheelLatFrictionScale=1.550000
      WheelHandbrakeSlip=0.010000
      WheelHandbrakeFriction=0.100000
      WheelSuspensionTravel=10.000000
      WheelSuspensionMaxRenderTravel=5.000000
-     MinBrakeFriction=40.000000
      MaxPitchSpeed=2000.000000
      UprightStiffness=100.000000
      UprightDamping=300.000000

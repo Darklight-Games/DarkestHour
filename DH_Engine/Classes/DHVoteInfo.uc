@@ -21,7 +21,6 @@ var array<PlayerController> Nominators;
 var DateTime StartedAt;
 var DateTime EndedAt;
 
-var class<DHPromptInteraction> VoteInteractionClass;
 var localized string QuestionText;
 
 // Rules
