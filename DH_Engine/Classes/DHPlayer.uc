@@ -2785,9 +2785,9 @@ exec function LeanLeft()
             ServerLeanLeft(true);
         }
     }
-    else if (VehicleWeaponPawn(Pawn) != none && VehicleWeaponPawn(Pawn).Gun != none)
+    else if (VehicleWeaponPawn(Pawn) != none)
     {
-        VehicleWeaponPawn(Pawn).Gun.DecrementRange();
+        VehicleWeaponPawn(Pawn).DecrementRange();
     }
 }
 

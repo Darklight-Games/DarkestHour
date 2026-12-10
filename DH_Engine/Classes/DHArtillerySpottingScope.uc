@@ -7,6 +7,8 @@ class DHArtillerySpottingScope extends Object
     abstract
     dependson(DHUnits);
 
+const GROUND_TRACE_HEIGHT = 10000; // [UU] How far above and below the map's center to trace for the ground if there is no terrain.
+
 // Range table
 struct SRangeTableRecord
 {
@@ -25,6 +27,8 @@ struct STargetInfo
     var int MarkerIndex; // index in the array of fire requests sorted by squad index
     var int MarkersTotal; // how many on-map fire support requests are there
     var int Distance; // distance between the player and the target
+    var int HeightDifference; // [m] height of the target above the weapon, rounded to the contour interval
+    var bool bIsHeightKnown;
     var int YawCorrection; // how many ticks on the dial is the target deflected from current aiming direction
     var string SquadName; // name of the squad that requests fire support
     var DHGameReplicationInfo.MapMarker Marker; // Fire_Support or Ruler
@@ -56,6 +60,19 @@ var localized string ElevationString;
 var localized string LeftString, RightString;
 var localized string CorrectionString;
 var localized string DistanceString;
+var localized string HeightString;
+var localized string HeightCorrectionHeaderString;
+
+// The ground height of the player's measurement marker, which is placed on the map and so has no height of its own.
+// It is cached because finding it can be expensive.
+var bool bHasMeasurementHeight;
+var bool bIsMeasurementHeightKnown;
+var Vector MeasurementLocation;
+var float MeasurementHeight;
+
+// [m] The height interval that target heights are rounded to, like the contour interval of a map. The range table's
+// height correction column also gives the pitch change for each interval of height.
+var int ContourInterval;
 var Texture SpottingScopeOverlay; // Periscope overlay texture
 
 var float YawScaleStep; // The step of the yaw dial in the angle units.
@@ -78,13 +95,21 @@ var int TargetTickLength;
 var bool bIsTableInitialized;
 var DHDataTable RenderTable;
 
+// Range table column headers. A "|" starts a new line, and {0} is replaced with the unit or step.
 var localized string RangeHeaderString;
 var localized string PitchHeaderString;
+
+// Unit names for the range table's column headers.
+var localized string MetersUnitName;
+var localized string YardsUnitName;
+var localized string DegreesUnitName;
+var localized string MilsUnitName;
 
 var Color Green;
 var Color White;
 var Color Orange;
 var Color Red;
+var Color HeightColor; // Used for both the target's height and the range table's height correction column.
 
 var Texture GradientOverlayX; // used for dimming the dials
 var Texture GradientOverlayY; // used for dimming the dials
@@ -110,6 +135,7 @@ enum ETargetWidgetLineType
     TWLT_ExpiryTime,
     TWLT_Distance,
     TWLT_Correction,
+    TWLT_Height,
 };
 
 struct STargetWidgetLayout
@@ -118,10 +144,19 @@ struct STargetWidgetLayout
     var int HeaderOffsetX; // [px]
     var int IconOffsetX; // [px]
     var int IconOffsetY; // [px]
-    var ETargetWidgetLineType LineConfig[5]; // add more lines?
+    var ETargetWidgetLineType LineConfig[6]; // add more lines?
 };
 
 var STargetWidgetLayout TargetWidgetLayout;
+
+// An elevation that the player has marked on the pitch dial, so they can return to it.
+var bool bHasPitchNotch;
+var float PitchNotch; // In the dial's angle unit.
+var Color PitchNotchColor;
+var localized string SetPitchNotchHint;
+var localized string ClearPitchNotchHint;
+var string SetPitchNotchButtonText;
+var string ClearPitchNotchButtonText;
 
 var localized string TargetToggleHint;
 var localized string SelectTargetHint;
@@ -140,30 +175,152 @@ function CreateRenderTable(Canvas C)
     RenderTable = new Class'DHDataTable';
 
     RenderTable.Font = Class'DHHud'.static.GetTinyFont(C);
-    RenderTable.Columns.Insert(0, 2);
+    RenderTable.Columns.Insert(0, 3);
 
-    RenderTable.Columns[0].Header = RangeHeaderString @ "("
-        $ Class'DHUnits'.static.GetDistanceUnitSymbol(DistanceUnit) $ ")";
+    RenderTable.Columns[0].Header = Repl(RangeHeaderString, "{0}", GetDistanceUnitName(DistanceUnit));
     RenderTable.Columns[0].TextColor = Class'UColor'.default.White;
     RenderTable.Columns[0].Width = 80;
     RenderTable.Columns[0].HeaderJustification = 2;
     RenderTable.Columns[0].RowJustification = 2;
-    RenderTable.Columns[1].Header = PitchHeaderString @ "(" $ Class'UUnits'.static.GetAngleUnitString(PitchAngleUnit)
-        $ ")";
+    RenderTable.Columns[1].Header = Repl(PitchHeaderString, "{0}", GetAngleUnitName(PitchAngleUnit));
     RenderTable.Columns[1].TextColor = Class'UColor'.default.White;
     RenderTable.Columns[1].Width = 80;
     RenderTable.Columns[1].HeaderJustification = 0;
     RenderTable.Columns[1].RowJustification = 0;
+    RenderTable.Columns[2].Header = Repl(
+        HeightCorrectionHeaderString,
+        "{0}",
+        ContourInterval $ Class'DHUnits'.static.GetDistanceUnitSymbol(DU_Meters)
+        );
+    RenderTable.Columns[2].TextColor = Class'UColor'.default.White;
+    RenderTable.Columns[2].Width = 80;
+    RenderTable.Columns[2].HeaderJustification = 0;
+    RenderTable.Columns[2].RowJustification = 0;
+
+    // Widen any column whose header would otherwise be cut off.
+    for (i = 0; i < RenderTable.Columns.Length; ++i)
+    {
+        RenderTable.Columns[i].Width = Max(
+            RenderTable.Columns[i].Width,
+            RenderTable.GetHeaderWidth(C, i) + (RenderTable.PaddingHorizontal * 2)
+            );
+    }
 
     RenderTable.Rows.Insert(0, RangeTable.Length);
 
     for (i = 0; i < RangeTable.Length; ++i)
     {
-        RenderTable.Rows[i].Columns.Insert(0, 2);
+        RenderTable.Rows[i].Columns.Insert(0, 3);
         RenderTable.Rows[i].Columns[0].Value = string(RangeTable[i].Range);
         RenderTable.Rows[i].Columns[0].TextColor = Class'UColor'.default.Green;
         RenderTable.Rows[i].Columns[1].Value = Class'UFloat'.static.Format(RangeTable[i].Pitch, PitchDecimalsTable);
         RenderTable.Rows[i].Columns[1].TextColor = Class'UColor'.default.White;
+        RenderTable.Rows[i].Columns[2].Value = GetHeightCorrectionString(RangeTable[i]);
+        RenderTable.Rows[i].Columns[2].TextColor = HeightColor;
+    }
+}
+
+// Gets the pitch change needed for a target one contour interval higher than the weapon, or "-" if there is none.
+// It is estimated from the record by assuming a trajectory without drag.
+function string GetHeightCorrectionString(SRangeTableRecord Record)
+{
+    local float Theta, X, A, Discriminant, TanTheta, Correction;
+
+    Theta = Class'UUnits'.static.ConvertAngleUnit(Record.Pitch, PitchAngleUnit, AU_Radians);
+    X = float(Record.Range);
+
+    if (Theta <= 0.0 || Theta >= Pi * 0.5 || X <= 0.0)
+    {
+        return "-";
+    }
+
+    // A trajectory through (X, Height) satisfies A * Tan^2 - X * Tan + (A + Height) = 0, where A = X^2 / (2 * V^2 / g),
+    // and V^2 / g = X / Sin(2 * Theta) for a record on level ground.
+    A = X * Sin(2.0 * Theta) * 0.5;
+    Discriminant = Square(X) - (4.0 * A * (A + float(ContourInterval)));
+
+    if (A <= 0.0 || Discriminant < 0.0)
+    {
+        return "-"; // The higher target is out of reach.
+    }
+
+    // Use the high angle solution for high angle fire, and the low angle one otherwise.
+    if (Theta > Pi * 0.25)
+    {
+        TanTheta = (X + Sqrt(Discriminant)) / (2.0 * A);
+    }
+    else
+    {
+        TanTheta = (X - Sqrt(Discriminant)) / (2.0 * A);
+    }
+
+    Correction = Class'UUnits'.static.ConvertAngleUnit(Atan(TanTheta, 1.0) - Theta, AU_Radians, PitchAngleUnit);
+
+    return GetSignedString(Correction, 1);
+}
+
+// Gets the value with an explicit sign, rounded to the given number of decimal places.
+static function string GetSignedString(float Value, int Decimals)
+{
+    local string Sign, Fraction;
+    local int Scale, Scaled, Whole;
+
+    if (Value < 0.0)
+    {
+        Sign = "-";
+    }
+    else
+    {
+        Sign = "+";
+    }
+
+    Scale = 10 ** Max(Decimals, 0);
+    Scaled = Round(Abs(Value) * Scale);
+
+    if (Scale == 1)
+    {
+        return Sign $ Scaled;
+    }
+
+    // UnrealScript only has a float modulo, so the remainder is calculated with integers instead.
+    Whole = Scaled / Scale;
+    Fraction = string(Scaled - (Whole * Scale));
+
+    // Pad the fractional part with leading zeros (e.g., 0.05 rather than 0.5).
+
+    while (Len(Fraction) < Decimals)
+    {
+        Fraction = "0" $ Fraction;
+    }
+
+    return Sign $ Whole $ "." $ Fraction;
+}
+
+// Gets the name of a distance unit for the range table's headers, or its symbol if it has no name here.
+function string GetDistanceUnitName(DHUnits.EDistanceUnit Unit)
+{
+    switch (Unit)
+    {
+        case DU_Meters:
+            return MetersUnitName;
+        case DU_Yards:
+            return YardsUnitName;
+        default:
+            return Class'DHUnits'.static.GetDistanceUnitSymbol(Unit);
+    }
+}
+
+// Gets the name of an angle unit for the range table's headers, or its symbol if it has no name here.
+function string GetAngleUnitName(UUnits.EAngleUnit Unit)
+{
+    switch (Unit)
+    {
+        case AU_Degrees:
+            return DegreesUnitName;
+        case AU_Milliradians:
+            return MilsUnitName;
+        default:
+            return Class'UUnits'.static.GetAngleUnitString(Unit);
     }
 }
 
@@ -235,6 +392,7 @@ function array<STargetInfo> PrepareTargetInfo(DHPlayer PC, VehicleWeapon VW)
     local array<DHGameReplicationInfo.MapMarker> TargetMapMarkers, GlobalArtilleryRequests, PersonalMapMarkers;
     local Rotator WeaponRotation;
     local Vector WeaponLocation;
+    local float WeaponHeight, TargetHeight;
 
     if (PC == none || PC.SquadReplicationInfo == none || VW == none)
     {
@@ -249,6 +407,7 @@ function array<STargetInfo> PrepareTargetInfo(DHPlayer PC, VehicleWeapon VW)
     }
 
     WeaponLocation = VW.Location;
+    WeaponHeight = WeaponLocation.Z;
     WeaponLocation.Z = 0.0;
 
     WeaponRotation = VW.Rotation;
@@ -332,6 +491,14 @@ function array<STargetInfo> PrepareTargetInfo(DHPlayer PC, VehicleWeapon VW)
         }
 
         TargetInfo.Distance = Distance;
+        TargetInfo.bIsHeightKnown = GetTargetHeight(GRI, MapMarker, TargetHeight);
+
+        if (TargetInfo.bIsHeightKnown)
+        {
+            PC.QueueHint(70, false); // Height correction, once a target with a known height is shown.
+        }
+
+        TargetInfo.HeightDifference = GetRoundedHeight(TargetHeight - WeaponHeight);
         TargetInfo.MarkerIndex = MarkerIndex;
         TargetInfo.MarkersTotal = MarkersTotal;
         TargetInfo.SquadName = SquadName;
@@ -342,6 +509,58 @@ function array<STargetInfo> PrepareTargetInfo(DHPlayer PC, VehicleWeapon VW)
     }
 
     return Targets;
+}
+
+// Gets the height [UU] of the ground at a target. Fire support requests are placed by looking at the target, so they
+// already have its height. Measurement markers are placed on the map, so their height is found from the terrain, or
+// by tracing for the ground if there is no terrain. Returns false if the height cannot be found.
+function bool GetTargetHeight(DHGameReplicationInfo GRI, DHGameReplicationInfo.MapMarker Marker, out float Height)
+{
+    local Vector SurfaceLocation;
+
+    if (Marker.MapMarkerClass == none || Marker.MapMarkerClass.default.Type != MT_Measurement)
+    {
+        Height = Marker.WorldLocation.Z;
+
+        return true;
+    }
+
+    if (bHasMeasurementHeight && MeasurementLocation == Marker.WorldLocation)
+    {
+        Height = MeasurementHeight;
+
+        return bIsMeasurementHeightKnown;
+    }
+
+    if (GRI == none)
+    {
+        return false;
+    }
+
+    bHasMeasurementHeight = true;
+    MeasurementLocation = Marker.WorldLocation;
+    bIsMeasurementHeightKnown = GRI.GetTerrainHeight(Marker.WorldLocation, MeasurementHeight);
+
+    if (!bIsMeasurementHeightKnown)
+    {
+        SurfaceLocation = GRI.GetSurfaceLocation(Marker.WorldLocation, GROUND_TRACE_HEIGHT);
+        bIsMeasurementHeightKnown = SurfaceLocation != vect(0, 0, 0);
+        MeasurementHeight = SurfaceLocation.Z;
+    }
+
+    Height = MeasurementHeight;
+
+    return bIsMeasurementHeightKnown;
+}
+
+// Rounds a height difference [UU] to the nearest contour interval [m], as a gunner reading a map would.
+function int GetRoundedHeight(float HeightDifference)
+{
+    local int Interval;
+
+    Interval = Max(ContourInterval, 1);
+
+    return Round(Class'DHUnits'.static.UnrealToMeters(HeightDifference) / Interval) * Interval;
 }
 
 function Draw(DHPlayer PC, Canvas C, DHVehicleWeaponPawn VWP)
@@ -567,6 +786,31 @@ function DrawTargetWidget(
                 {
                     Labels[1] = TargetInfo.Marker.MapMarkerClass.default.CalculatingString;
                     LabelColors[1] = Orange;
+                }
+                break;
+            case TWLT_Height:
+                Labels[0] = default.HeightString $ ": ";
+
+                if (!TargetInfo.Marker.MapMarkerClass.static.IsMarkerActive(PC, TargetInfo.Marker))
+                {
+                    Labels[1] = TargetInfo.Marker.MapMarkerClass.default.CalculatingString;
+                    LabelColors[1] = Orange;
+                }
+                else if (!TargetInfo.bIsHeightKnown)
+                {
+                    Labels[1] = "?";
+                    LabelColors[1] = HeightColor;
+                }
+                else
+                {
+                    if (TargetInfo.HeightDifference > 0)
+                    {
+                        Labels[1] = "+";
+                    }
+
+                    Labels[1] = Labels[1] $ TargetInfo.HeightDifference
+                        $ Class'DHUnits'.static.GetDistanceUnitSymbol(DU_Meters);
+                    LabelColors[1] = HeightColor;
                 }
                 break;
         }
@@ -980,6 +1224,38 @@ function float GetPitchUpperBound(float CurrentPitch)
     return CurrentPitch + PitchScaleStep * NumberOfPitchSegments * PitchSegmentSchema.Length * 0.5;
 }
 
+// Gets the weapon's pitch as shown on the pitch dial, before it is rounded down to the dial's step.
+function float GetDialPitch(DHVehicleWeaponPawn VWP)
+{
+    if (VWP == none || VWP.VehicleBase == none)
+    {
+        return 0.0;
+    }
+
+    return Class'UUnits'.static.ConvertAngleUnit(
+        VWP.GetGunPitch() + Normalize(VWP.VehicleBase.Rotation).Pitch,
+        AU_Unreal,
+        PitchAngleUnit
+        );
+}
+
+// Marks the weapon's current elevation on the pitch dial, replacing any previous mark.
+function SetPitchNotch(DHVehicleWeaponPawn VWP)
+{
+    if (VWP == none)
+    {
+        return;
+    }
+
+    bHasPitchNotch = true;
+    PitchNotch = GetDialPitch(VWP);
+}
+
+function ClearPitchNotch()
+{
+    bHasPitchNotch = false;
+}
+
 function DrawPitch(Canvas C, DHVehicleWeaponPawn VWP)
 {
     local float CurrentPitch, GunPitchOffset;
@@ -991,7 +1267,9 @@ function DrawPitch(Canvas C, DHVehicleWeaponPawn VWP)
     local int Quotient, Index, VisiblePitchSegmentsNumber, PitchSegmentSchemaIndex;
     local int StrikeThroughStart, StrikeThroughEnd;
     local int StrikeThroughEndIndex, StrikeThroughStartIndex, TickPosition;
-    local float CurvatureConstant;
+    local float CurvatureConstant, NotchIndex, ClearTextWidth, ClearTextHeight, HintX, HintY;
+    local PlayerController PC;
+    local string ClearLabel;
     local string Label;
 
     if (C == none || VWP == none || VWP.VehicleBase == none)
@@ -999,13 +1277,12 @@ function DrawPitch(Canvas C, DHVehicleWeaponPawn VWP)
         return;
     }
 
-    CurrentPitch = Class'UUnits'.static.ConvertAngleUnit(VWP.GetGunPitch(), AU_Unreal, PitchAngleUnit);
     GunPitchOffset = Class'UUnits'.static.ConvertAngleUnit(
         Normalize(VWP.VehicleBase.Rotation).Pitch,
         AU_Unreal,
         PitchAngleUnit
         );
-    CurrentPitch = Class'UMath'.static.Floor(CurrentPitch + GunPitchOffset, PitchScaleStep);
+    CurrentPitch = Class'UMath'.static.Floor(GetDialPitch(VWP), PitchScaleStep);
 
     GunPitchMin = Class'UUnits'.static.ConvertAngleUnit(VWP.GetGunPitchMin(), AU_Unreal, PitchAngleUnit)
         + GunPitchOffset;
@@ -1145,6 +1422,43 @@ function DrawPitch(Canvas C, DHVehicleWeaponPawn VWP)
     CurvatureConstant = PitchTicksCurvature[0.5 * VisiblePitchSegmentsNumber - 1];
     TickPosition = IndicatorTopLeftCornerY + CurvatureConstant * PitchIndicatorLength;
     C.DrawHorizontal(TickPosition, SmallSizeTickLength);
+
+    // Draw the elevation notch, pinned to the end of the dial if it is out of view.
+    if (bHasPitchNotch && VisiblePitchSegmentsNumber > 0)
+    {
+        NotchIndex = VisiblePitchSegmentsNumber - ((PitchNotch - PitchLowerBound) / PitchScaleStep) - 1;
+        NotchIndex = FClamp(NotchIndex, 0.0, VisiblePitchSegmentsNumber - 1);
+        TickPosition = IndicatorTopLeftCornerY
+            + Class'UInterp'.static.DialRounding(NotchIndex / VisiblePitchSegmentsNumber, PitchDialSpan)
+                * PitchIndicatorLength;
+
+        C.DrawColor = PitchNotchColor;
+        C.CurX = IndicatorTopLeftCornerX + 2;
+        C.DrawHorizontal(TickPosition, MiddleSizeTickLength);
+        C.CurX = IndicatorTopLeftCornerX + 2;
+        C.DrawHorizontal(TickPosition + 1, MiddleSizeTickLength);
+    }
+
+    // Draw the control hints for setting and clearing the notch below the dial, stacked and left aligned. The block is
+    // centered using both hints, so that it doesn't shift when the clear hint appears.
+    PC = PlayerController(VWP.Controller);
+    Label = Class'ROTeamGame'.static.ParseLoadingHintNoColor(SetPitchNotchButtonText, PC) @ SetPitchNotchHint;
+    ClearLabel = Class'ROTeamGame'.static.ParseLoadingHintNoColor(ClearPitchNotchButtonText, PC) @ ClearPitchNotchHint;
+
+    C.StrLen(Label, TextWidthFloat, TextHeightFloat);
+    C.StrLen(ClearLabel, ClearTextWidth, ClearTextHeight);
+    HintX = IndicatorTopLeftCornerX - FMax(TextWidthFloat, ClearTextWidth) * 0.5;
+    HintY = IndicatorTopLeftCornerY + PitchIndicatorLength + 2 * LargeSizeTickLength;
+
+    C.DrawColor = White;
+    C.SetPos(HintX, HintY);
+    C.DrawText(Label);
+
+    if (bHasPitchNotch)
+    {
+        C.SetPos(HintX, HintY + TextHeightFloat);
+        C.DrawText(ClearLabel);
+    }
 }
 
 defaultproperties
@@ -1165,12 +1479,19 @@ defaultproperties
     WidgetsPanelHintOffsetY=30
     WidgetsPanelEntryHeight=100
 
-    RangeHeaderString="Range"
-    PitchHeaderString="Pitch"
+    RangeHeaderString="Range,|{0}"
+    PitchHeaderString="Pitch,|{0}"
+    MetersUnitName="meters"
+    YardsUnitName="yards"
+    DegreesUnitName="degrees"
+    MilsUnitName="mils"
     LeftString="Left"
     RightString="Right"
     CorrectionString="Correction"
     DistanceString="Distance"
+    HeightString="Height"
+    HeightCorrectionHeaderString="Pitch,|per {0}"
+    ContourInterval=10
 
     LargeSizeTickLength=30.0
     MiddleSizeTickLength=15.0
@@ -1185,8 +1506,15 @@ defaultproperties
     White=(R=255,G=255,B=255,A=255)
     Orange=(R=255,G=165,B=0,A=255)
     Red=(R=255,G=0,B=0,A=255)
+    HeightColor=(R=150,G=150,B=150,A=255)
 
-    TargetWidgetLayout=(LineHeight=15,HeaderOffsetX=50,IconOffsetX=41,IconOffsetY=20,LineConfig[0]=TWLT_Header,LineConfig[1]=TWLT_MarkerType,LineConfig[2]=TWLT_Correction,LineConfig[3]=TWLT_Distance,LineConfig[4]=TWLT_ExpiryTime)
+    TargetWidgetLayout=(LineHeight=15,HeaderOffsetX=50,IconOffsetX=41,IconOffsetY=20,LineConfig[0]=TWLT_Header,LineConfig[1]=TWLT_MarkerType,LineConfig[2]=TWLT_Correction,LineConfig[3]=TWLT_Distance,LineConfig[4]=TWLT_Height,LineConfig[5]=TWLT_ExpiryTime)
+    PitchNotchColor=(R=180,G=90,B=255,A=255)
+    SetPitchNotchHint="Mark Elevation"
+    ClearPitchNotchHint="Clear Mark"
+    SetPitchNotchButtonText="[%LEANRIGHT%]"
+    ClearPitchNotchButtonText="[%LEANLEFT%]"
+
     TargetToggleHint="Change Target"
     SelectTargetHint="Select Target"
     ToggleButtonText="[%TOGGLESELECTEDARTILLERYTARGET%]"
