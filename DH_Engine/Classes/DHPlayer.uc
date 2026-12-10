@@ -124,6 +124,9 @@ var bool bLockJump;
 var bool bMantleDebug;
 var int MantleLoopCount;
 
+// TEMP: fire rate debugging (see DebugFireRate exec), remove when testing is done
+var bool bDebugFireRate; // server-side flag for logging this player's automatic weapon rates of fire
+
 // Spawning
 var int SpawnPointIndex;
 var int VehiclePoolIndex;
@@ -243,6 +246,7 @@ replication
 
     // Functions a client can call on the server
     reliable if (Role < ROLE_Authority)
+        ServerDebugFireRate, // TEMP: fire rate debugging
         ServerSetPlayerInfo, ServerSetIsInSpawnMenu, ServerSetLockTankOnEntry, ServerLoadATAmmo, ServerThrowMortarAmmo,
         ServerSetBayonetAtSpawn, ServerClearObstacle, ServerCutConstruction, ServerAddMapMarker, ServerRemoveMapMarker,
         ServerSquadCreate, ServerSquadRename, ServerSquadJoin, ServerSquadJoinAuto, ServerSquadLeave, ServerSquadInvite,
@@ -4091,6 +4095,36 @@ exec function DebugLockWeapons(int Seconds)
 function ServerLockWeapons(int Seconds)
 {
     LockWeapons(Seconds);
+}
+
+// TEMP: debug exec to toggle logging of this player's automatic weapon shots & measured rates of fire. Remove when testing is done.
+// Works in single player, in debug mode, or for an admin on a server. Shots are measured on the server, which writes each one to its
+// log & sends a summary of each burst to this player's console. See DHFireRateDebug.
+exec function DebugFireRate()
+{
+    ServerDebugFireRate();
+}
+
+// TEMP: toggles fire rate debugging for this player on the server. Remove when testing is done.
+function ServerDebugFireRate()
+{
+    if (!IsDebugModeAllowed() && !IsLoggedInAsAdmin())
+    {
+        ClientMessage("Fire rate debugging needs single player, debug mode or admin");
+
+        return;
+    }
+
+    bDebugFireRate = !bDebugFireRate;
+
+    if (bDebugFireRate)
+    {
+        ClientMessage("Fire rate debugging enabled");
+    }
+    else
+    {
+        ClientMessage("Fire rate debugging disabled");
+    }
 }
 
 // Modified to work in debug mode, as well as in single player
