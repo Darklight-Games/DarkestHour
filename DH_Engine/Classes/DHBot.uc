@@ -507,9 +507,11 @@ function bool NotifyPhysicsVolumeChange(PhysicsVolume NewVolume)
     {
         Pawn.SetPhysics(PHYS_Falling);
 
+        // Only water jump if what's in front is too steep to walk up (JumpDir is the reversed surface normal).
         if (Destination.Z >= Pawn.Location.Z
             && (Abs(Pawn.Acceleration.X) + Abs(Pawn.Acceleration.Y)) > 0.0
-            && Pawn.CheckWaterJump(JumpDir))
+            && Pawn.CheckWaterJump(JumpDir)
+            && -JumpDir.Z < 0.7)
         {
             Pawn.JumpOutOfWater(JumpDir);
             bNotifyApex = true;
