@@ -222,6 +222,12 @@ var float LastListClientGUIDTime;
 // I'd love to put this elsewhere, but I can't seem to poll any relevant state in the HUD.
 var bool bHideMapActivateMousePrompt;
 
+// Vehicle Hit Point stuff.
+var bool bDebugVHP;
+var int HPIndex;
+var DHVehicle DebugVehicle;
+var bool bIsNewVHP;
+
 // Restrictions
 var bool bRestrictOutboundMessages; // Disable ability to send text messages
 var bool bRestrictVehicleAccess; // Disable entering vehicles as driver or gunner
@@ -4043,6 +4049,99 @@ simulated function bool AreWeaponsLocked(optional bool bNoScreenMessage)
     return false;
 }
 
+// New debug function that allows us change vhp's position and radius with keyboard.
+function VehicleHitPointPosRadiusDebug(byte Index, optional bool bIsNewDHPoint)
+{
+    bIsNewVHP = bIsNewDHPoint;
+
+    if (IsVehicleDebugModeAllowed(DebugVehicle)
+        && DebugVehicle != none
+        && ((bIsNewVHP && Index < DebugVehicle.NewVehHitpoints.Length) || Index < DebugVehicle.VehHitpoints.Length))
+    {
+        bDebugVHP = true;
+
+        HPIndex = Index;
+        Player.InteractionMaster.AddInteraction("DH_Engine.DHVHPDebugInteraction", Player);
+    }
+    else
+    {
+        ConsoleCommand("showlog");
+        Log(
+            "Something went wrong and debug has not started! Probably there is no vehicle or debugging is not allowed."
+            );
+    }
+}
+
+// Go to the next hitpoint.
+function NextVHPIndex()
+{
+    if ((bIsNewVHP && HPIndex < DebugVehicle.NewVehHitpoints.Length - 1)
+        || HPIndex < DebugVehicle.VehHitpoints.Length - 1)
+    {
+        HPIndex += 1;
+    }
+    else
+    {
+        HPIndex = 0;
+    }
+}
+
+function SetHitPointRadius(float Change)
+{
+    if (bIsNewVHP)
+    {
+        DebugVehicle.NewVehHitpoints[HPIndex].PointRadius += Change;
+
+        DebugVehicle.NewVehHitpoints[HPIndex].PointRadius = FClamp(
+            DebugVehicle.NewVehHitpoints[HPIndex].PointRadius,
+            0.1,
+            100.0
+            );
+    }
+    else
+    {
+        DebugVehicle.VehHitpoints[HPIndex].PointRadius += Change;
+    }
+}
+
+// Hit Point Position debug text.
+function string GetVHPPos()
+{
+    if (bIsNewVHP)
+    {
+        return string(DebugVehicle.NewVehHitpoints[HPIndex].PointOffset);
+    }
+
+    return string(DebugVehicle.VehHitpoints[HPIndex].PointOffset);
+}
+
+// Hit Point Radius debug text.
+function string GetVHPRadius()
+{
+    if (bIsNewVHP)
+    {
+        return string(DebugVehicle.NewVehHitpoints[HPIndex].PointRadius);
+    }
+
+    return string(DebugVehicle.VehHitpoints[HPIndex].PointRadius);
+}
+
+function MoveHitPoint(float X, float Y, float Z)
+{
+    if (bIsNewVHP)
+    {
+        DebugVehicle.NewVehHitpoints[HPIndex].PointOffset.X += X;
+        DebugVehicle.NewVehHitpoints[HPIndex].PointOffset.Y += Y;
+        DebugVehicle.NewVehHitpoints[HPIndex].PointOffset.Z += Z;
+    }
+    else
+    {
+        DebugVehicle.VehHitpoints[HPIndex].PointOffset.X += X;
+        DebugVehicle.VehHitpoints[HPIndex].PointOffset.Y += Y;
+        DebugVehicle.VehHitpoints[HPIndex].PointOffset.Z += Z;
+    }
+}
+
 ///////////////////////////////////////////////////////////////////////////////////////
 //  *************************** DEBUG EXEC FUNCTIONS  *****************************  //
 ///////////////////////////////////////////////////////////////////////////////////////
@@ -5339,6 +5438,7 @@ exec function SetAngDamp(float NewValue)
 }
 
 // New debug exec to adjust position & radius if vehicle hit points
+// TODO: we have new debug function to do the same faster, so this should be removed?
 exec function SetHitPoint(
     byte Index,
     string NewX,

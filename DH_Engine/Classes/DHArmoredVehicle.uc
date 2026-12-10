@@ -43,6 +43,8 @@ var float AmmoIgnitionProbability; // chance that direct hit on ammo store will 
 var float SpikeTime; // saved future time when a disabled vehicle will be automatically blown up, if empty at that time
 var bool bPeriscopeOpticsDestroyed;
 var Material DestroyedOpticsOverlay; // texture overlay for shattered glass to display "under" the gunsight
+var bool bEngineStoppedProjectile;
+var bool bAmmoDetonation;
 
 // The naming on these are extremely deceptive.
 // These are not "chances", but are damage thresholds that, when reached, will have a base 100% chance of doing damage to the thing in question.
@@ -1791,7 +1793,6 @@ function TakeDamage(
     local Controller InstigatorController;
     local float DamageModifier, TreadDamageMod, HullChanceModifier, TurretChanceModifier;
     local int InstigatorTeam, i;
-    local bool bEngineStoppedProjectile, bAmmoDetonation;
 
     // Suicide/self-destruction
     if (DamageType == Class'Suicided' || DamageType == Class'ROSuicided')
@@ -1875,6 +1876,8 @@ function TakeDamage(
 
     Damage *= DamageModifier;
 
+    NewPointTakeDamage(Damage, HitLocation, Momentum);
+
     // Exit if no damage
     if (Damage < 1)
     {
@@ -1949,68 +1952,6 @@ function TakeDamage(
 
     if (!bEngineStoppedProjectile && !bAmmoDetonation) // we can skip lots of checks if either has been flagged true
     {
-        if ((bProjectilePenetrated || NewVehHitpoints.Length > 0) && Cannon != none)
-        {
-            CannonPawn = DHVehicleCannonPawn(Cannon.WeaponPawn);
-        }
-
-        // Check additional DH NewVehHitPoints
-        for (i = 0; i < NewVehHitpoints.Length; ++i)
-        {
-            if (IsNewPointShot(HitLocation, Momentum, i))
-            {
-                if (bLogDebugPenetration)
-                {
-                    Log(
-                        "We hit NewVehHitpoints[" $ i $ "]:"
-                            @ GetEnum(Enum'EHitPointType', NewVehHitpoints[i].NewHitPointType)
-                        );
-                }
-
-                // Hit periscope optics
-                if (NewVehHitpoints[i].NewHitPointType == NHP_PeriscopeOptics)
-                {
-                    CannonPawn.DamagePeriscopeOptics();
-                }
-                else if (CannonPawn != none)
-                {
-                    // Hit exposed gunsight optics
-                    if (NewVehHitpoints[i].NewHitPointType == NHP_GunOptics)
-                    {
-                        if (bDebuggingText)
-                        {
-                            Log("Hit gunsight optics");
-                        }
-
-                        CannonPawn.DamageGunsightOptics();
-                    }
-                    else if (bProjectilePenetrated)
-                    {
-                        // Hit turret ring or gun traverse mechanism
-                        if (NewVehHitpoints[i].NewHitPointType == NHP_Traverse)
-                        {
-                            if (bDebuggingText)
-                            {
-                                Log("Hit gun/turret traverse");
-                            }
-
-                            CannonPawn.bTraverseDamaged = true;
-                        }
-                        // Hit gun pivot mechanism
-                        else if (NewVehHitpoints[i].NewHitPointType == NHP_Elevation)
-                        {
-                            if (bDebuggingText)
-                            {
-                                Log("Hit gun pivot");
-                            }
-
-                            CannonPawn.bElevationDamaged = true;
-                        }
-                    }
-                }
-            }
-        }
-
         // Random damage to crew or vehicle components due to spalling or fragmentation inside vehicle
         if (bProjectilePenetrated)
         {
@@ -2183,6 +2124,68 @@ function TakeDamage(
     ResetTakeDamageVariables();
 }
 
+function NewPointTakeDamage(int Damage, Vector HitLocation, Vector Momentum)
+{
+    local DHVehicleWeaponPawn VWP;
+    local int i;
+
+    if (bEngineStoppedProjectile && bAmmoDetonation)
+    {
+        return;
+    }
+
+    // Check additional DH NewVehHitPoints
+    for (i = 0; i < NewVehHitpoints.Length; ++i)
+    {
+        if (!IsNewPointShot(HitLocation, Momentum, i) || (!NewVehHitpoints[i].bAllCalibersDamage && Damage < 1))
+        {
+            continue;
+        }
+
+        if (bProjectilePenetrated || NewVehHitpoints.Length > 0)
+        {
+            VWP = DHVehicleWeaponPawn(WeaponPawns[NewVehHitpoints[i].WeaponIndex]);
+        }
+
+        if (VWP == none)
+        {
+            continue;
+        }
+
+        if (bLogDebugPenetration)
+        {
+            Log(
+                "We hit NewVehHitpoints[" $ i $ "]:" @ GetEnum(Enum'EHitPointType', NewVehHitpoints[i].NewHitPointType)
+                );
+        }
+
+        switch (NewVehHitpoints[i].NewHitPointType)
+        {
+            case NHP_PeriscopeOptics:
+                VWP.DamagePeriscopeOptics();
+                break;
+
+            case NHP_GunOptics:
+                VWP.DamageGunsightOptics();
+                break;
+
+            case NHP_Traverse:
+                if (bProjectilePenetrated)
+                {
+                    VWP.bTraverseDamaged = true;
+                    break;
+                }
+
+            case NHP_Elevation:
+                if (bProjectilePenetrated)
+                {
+                    VWP.bElevationDamaged = true;
+                    break;
+                }
+        }
+    }
+}
+
 // New function to reset all variables used in TakeDamage, ready for next penetration
 function ResetTakeDamageVariables()
 {
@@ -2192,6 +2195,8 @@ function ResetTakeDamageVariables()
     bHEATPenetration = false;
     HullFirePercent = 0.0;
     bVehicleHit = false;
+    bEngineStoppedProjectile = false;
+    bAmmoDetonation = false;
 }
 
 // Modified to add random chance of engine fire breaking out

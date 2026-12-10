@@ -375,43 +375,8 @@ function TakeDamage(
 
     Damage *= DamageModifier;
 
-    // Check additional DH NewVehHitPoints
-    for (i = 0; i < NewVehHitpoints.Length; ++i)
-    {
-        if (!IsNewPointShot(HitLocation, Momentum, i))
-        {
-            continue;
-        }
-
-        for (w = 0; w < WeaponPawns.Length; w++)
-        {
-            VWP = DHVehicleWeaponPawn(WeaponPawns[w]);
-
-            if (VWP == none || (Damage < 1 && !NewVehHitpoints[i].bAllCalibersDamage))
-            {
-                continue;
-            }
-
-            switch (NewVehHitpoints[i].NewHitPointType)
-            {
-                case NHP_PeriscopeOptics:
-                    VWP.DamagePeriscopeOptics();
-                    break;
-
-                case NHP_GunOptics:
-                    VWP.DamageGunsightOptics();
-                    break;
-
-                case NHP_Traverse:
-                    VWP.bTraverseDamaged = true;
-                    break;
-
-                case NHP_Elevation:
-                    VWP.bElevationDamaged = true;
-                    break;
-            }
-        }
-    }
+    // Check additional DH NewVehHitPoints.
+    NewPointTakeDamage(Damage, HitLocation, Momentum);
 
     // Exit if no damage
     if (Damage < 1)
@@ -436,6 +401,46 @@ function TakeDamage(
 
     // Call the Super from Vehicle (skip over others)
     super(Vehicle).TakeDamage(Damage, InstigatedBy, HitLocation, Momentum, DamageType);
+}
+
+function NewPointTakeDamage(int Damage, Vector HitLocation, Vector Momentum)
+{
+    local int i;
+    local DHVehicleWeaponPawn VWP;
+
+    for (i = 0; i < NewVehHitpoints.Length; ++i)
+    {
+        if (!IsNewPointShot(HitLocation, Momentum, i))
+        {
+            continue;
+        }
+
+        VWP = DHVehicleWeaponPawn(WeaponPawns[NewVehHitpoints[i].WeaponIndex]);
+
+        if (VWP == none || (Damage < 1 && !NewVehHitpoints[i].bAllCalibersDamage))
+        {
+            continue;
+        }
+
+        switch (NewVehHitpoints[i].NewHitPointType)
+        {
+            case NHP_PeriscopeOptics:
+                VWP.DamagePeriscopeOptics();
+                break;
+
+            case NHP_GunOptics:
+                VWP.DamageGunsightOptics();
+                break;
+
+            case NHP_Traverse:
+                VWP.bTraverseDamaged = true;
+                break;
+
+            case NHP_Elevation:
+                VWP.bElevationDamaged = true;
+                break;
+        }
+    }
 }
 
 function Died(Controller Killer, class<DamageType> DamageType, Vector HitLocation)

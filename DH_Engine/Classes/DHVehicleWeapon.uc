@@ -1296,7 +1296,7 @@ function TakeDamage(
 
     if (V != none)
     {
-        V.TakeDamage(Damage, InstigatedBy, HitLocation, Momentum, DamageType, HitIndex);
+        V.NewPointTakeDamage(Damage, HitLocation, Momentum);
     }
 }
 

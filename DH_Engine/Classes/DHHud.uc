@@ -6175,12 +6175,31 @@ function PlayerCollisionDebug()
 }
 
 // New debug exec showing all vehicles' special hit points for engine (blue), ammo stores (red), & DHArmoredVehicle's extra hit points (gold for gun traverse/pivot, pink for periscopes)
-exec function VehicleHitPointDebug()
+// Also can start hitpoint position & radius debug if user wants to.
+exec function VehicleHitPointDebug(
+    optional bool bStartPosRadiusDebug,
+    optional byte Index,
+    optional bool bIsNewDHPoint
+    )
 {
+    local DHPlayer PC;
+
     if (IsDebugModeAllowed())
     {
         bDebugVehicleHitPoints = !bDebugVehicleHitPoints;
         SetSkyOff(bDebugVehicleHitPoints);
+
+        if (!bStartPosRadiusDebug)
+        {
+            return;
+        }
+
+        PC = DHPlayer(PlayerOwner);
+
+        if (PC != none)
+        {
+            PC.VehicleHitPointPosRadiusDebug(Index, bIsNewDHPoint);
+        }
     }
 }
 

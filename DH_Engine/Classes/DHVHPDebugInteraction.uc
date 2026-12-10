@@ -1,0 +1,130 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Vehicle Hit Points position & radius debug interaction.
+//==============================================================================
+
+class DHVHPDebugInteraction extends DHInteraction;
+
+var DHPlayer PC;
+var float MoveSpeed;
+
+var config Color TextColour;
+
+var localized string OffsetStr, RadiusStr, SpeedStr, DebugModeName;
+var localized array<string> ControlsStrings;
+
+function Initialized()
+{
+    PC = DHPlayer(ViewportOwner.Actor);
+}
+
+simulated function PostRender(Canvas C)
+{
+    local int i;
+
+    super.PostRender(C);
+
+    if (PC == none || !PC.bDebugVHP)
+    {
+        return;
+    }
+
+    C.Font = Class'DHHUD'.static.GetSmallerMenuFont(C);
+
+    C.SetPos(0, 0);
+
+    C.SetDrawColor(TextColour.B, TextColour.G, TextColour.R);
+
+    C.DrawText(DebugModeName);
+    C.DrawText(OffsetStr @ PC.GetVHPPos());
+    C.DrawText(RadiusStr @ PC.GetVHPRadius());
+    C.DrawText(SpeedStr @ MoveSpeed);
+
+    for (i = 0; i < ControlsStrings.Length; i++)
+    {
+        C.DrawText(ControlsStrings[i]);
+    }
+}
+
+function bool KeyEvent(EInputKey Key, EInputAction Action, float Delta)
+{
+    PC = DHPlayer(ViewportOwner.Actor);
+
+    if (PC == none || !PC.bDebugVHP)
+    {
+        return false;
+    }
+
+    switch (Key)
+    {
+        case IK_E:
+            MoveSpeed += 0.1;
+            return true;
+
+        case IK_Q:
+            MoveSpeed -= 0.1;
+            MoveSpeed = FClamp(MoveSpeed, 0.1, 20.0);
+            return true;
+
+        case IK_Up:
+            PC.MoveHitPoint(MoveSpeed, 0.0, 0.0);
+            return true;
+
+        case IK_Down:
+            PC.MoveHitPoint(-MoveSpeed, 0.0, 0.0);
+            return true;
+
+        case IK_Left:
+            PC.MoveHitPoint(0.0, -MoveSpeed, 0.0);
+            return true;
+
+        case IK_Right:
+            PC.MoveHitPoint(0.0, MoveSpeed, 0.0);
+            return true;
+
+        case IK_PageUp:
+            PC.MoveHitPoint(0.0, 0.0, MoveSpeed);
+            return true;
+
+        case IK_PageDown:
+            PC.MoveHitPoint(0.0, 0.0, -MoveSpeed);
+            return true;
+
+        case IK_Minus:
+            PC.SetHitPointRadius(-0.2);
+            return true;
+
+        case IK_Equals:
+            PC.SetHitPointRadius(0.2);
+            return true;
+
+        case IK_Escape:
+            PC.bDebugVHP = false;
+            return true;
+
+        case IK_Space:
+            PC.NextVHPIndex();
+            return true;
+
+        default:
+            return false;
+    }
+}
+
+defaultproperties
+{
+    ControlsStrings(0)="Arrows/ PgUp/ PgDown - move hp"
+    ControlsStrings(1)="-/+ - change radius"
+    ControlsStrings(2)="Q/E - change speed"
+    ControlsStrings(3)="Esc - exit debug mode"
+
+    OffsetStr="Offset"
+    RadiusStr="Radius"
+    SpeedStr="Move speed"
+    DebugModeName="Darkest Hour Vehicle Hit point debug mode"
+
+    bVisible=true
+    TextColour=(B=255,G=255,R=255)
+}

@@ -2546,6 +2546,10 @@ function TakeDamage(
     }
 }
 
+// New function to remove new veh hitpoints functionality from TakeDamage().
+// Because sometimes we need to check them without damaging the vehicle.
+function NewPointTakeDamage(int Damage, Vector HitPointLocation, Vector Momentum);
+
 // New function to remove lengthy functionality from the already very long TakeDamage() function
 // Uses new method for track hit detection that works properly - TreadHitMaxHeight is the height (in Unreal units) of the top of tracks above hull mesh origin
 // Problem with original RO method (TreadHitMinAngle) was the InAngle calculation was distorted by the position of the hit along the vehicle mesh's X axis
@@ -3097,6 +3101,8 @@ simulated function Vector GetNewHitPointLocation(int Index)
         VW = DHVehicleWeapon(VWP.Gun);
     }
 
+    // TODO: bone check does not make any sense as we have bIsGun. But there is still some gun hit points which have bIsGun=false in properties.
+    // Set bIsGun=true on all of them and remove this junky yaw bone check.
     if (VW != none && (NewVehHitpoints[Index].bIsGun || NewVehHitpoints[Index].PointBone == VW.YawBone))
     {
         HitPointCoords = VW.GetBoneCoords(NewVehHitpoints[Index].PointBone);
