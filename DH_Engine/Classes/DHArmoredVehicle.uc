@@ -1337,7 +1337,7 @@ simulated function bool ShouldPenetrate(
             return false;
         }
 
-        // Added side armor (schurzen) defeat HEAT projectiles if angle of shot is above 45�
+        // Added side armor (schurzen) defeat HEAT projectiles if angle of shot is above 45 degrees
         if (bSideHit && bHasAddedSideArmor && (P.RoundType == RT_HEAT && AngleOfIncidence > 45))
         {
             ResetTakeDamageVariables();

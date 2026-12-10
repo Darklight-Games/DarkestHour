@@ -353,9 +353,8 @@ function TakeDamage(
     optional int HitIndex
     )
 {
-    local DHVehicleWeaponPawn VWP;
     local float DamageModifier;
-    local int i, w;
+    local int i;
 
     ServerExitRotation();
 
