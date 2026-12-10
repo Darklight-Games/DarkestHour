@@ -90,7 +90,7 @@ var() config bool bBigBalloony;
 var bool bDebugConstructions;
 
 var DHScoreManager TeamScoreManagers[2];
-var DHCounterBatteryManager CounterBatteryManagers[2];
+var DHSoundRangingManager SoundRangingManagers[2];
 
 // The response types for requests.
 enum EArtilleryResponseType
@@ -422,11 +422,11 @@ function PostBeginPlay()
         TeamScoreManagers[i].bSkipLimits = true;
     }
 
-    // Set up counter-battery managers for each team.
-    for (i = 0; i < arraycount(CounterBatteryManagers); ++i)
+    // Set up sound ranging managers for each team.
+    for (i = 0; i < arraycount(SoundRangingManagers); ++i)
     {
-        CounterBatteryManagers[i] = Spawn(Class'DHCounterBatteryManager', self);
-        CounterBatteryManagers[i].TeamIndex = i;
+        SoundRangingManagers[i] = Spawn(Class'DHSoundRangingManager', self);
+        SoundRangingManagers[i].TeamIndex = i;
     }
 
     foreach AllActors(Class'ROMineVolume', MV)
@@ -6002,16 +6002,47 @@ function bool HandleDeath(ROPlayer Player)
     return super.HandleDeath(Player);
 }
 
-// Event for when on-map artillery is fired. Used to feed to the counter-battery managers.
-simulated function OnArtilleryFired(int TeamIndex, class<DHVehicleWeapon> VehicleWeaponClass, Vector FireLocation)
+// Event for when on-map artillery is fired. Both teams' sound ranging hear the noise, and the enemy team's tries to
+// locate the gun.
+simulated function OnArtilleryFired(int TeamIndex, DHVehicleWeapon VehicleWeapon, Vector FireLocation)
 {
-    if (TeamIndex < 0 || TeamIndex >= arraycount(CounterBatteryManagers) || CounterBatteryManagers[TeamIndex] == none)
+    local int i;
+
+    if (TeamIndex < 0 || TeamIndex >= arraycount(SoundRangingManagers))
     {
         return;
     }
 
-    // Send the OnArtilleryFired call to the enemy team's counter-battery manager.
-    CounterBatteryManagers[int(!bool(TeamIndex))].OnArtilleryFired(VehicleWeaponClass, FireLocation);
+    for (i = 0; i < arraycount(SoundRangingManagers); ++i)
+    {
+        if (SoundRangingManagers[i] == none)
+        {
+            continue;
+        }
+
+        SoundRangingManagers[i].AddNoise(VehicleWeapon);
+
+        if (i != TeamIndex)
+        {
+            SoundRangingManagers[i].OnArtilleryFired(VehicleWeapon, FireLocation);
+        }
+    }
+}
+
+// Event for when an on-map artillery shell hits without being observed. Used to feed the firing team's sound ranging manager.
+function OnArtilleryImpact(
+    int TeamIndex,
+    DHVehicleWeapon VehicleWeapon,
+    DHPlayerReplicationInfo Author,
+    Vector HitLocation
+    )
+{
+    if (TeamIndex < 0 || TeamIndex >= arraycount(SoundRangingManagers) || SoundRangingManagers[TeamIndex] == none)
+    {
+        return;
+    }
+
+    SoundRangingManagers[TeamIndex].OnArtilleryImpact(VehicleWeapon, Author, HitLocation);
 }
 
 defaultproperties

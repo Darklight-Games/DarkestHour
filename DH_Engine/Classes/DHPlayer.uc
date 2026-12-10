@@ -282,7 +282,11 @@ event InitInputSystem()
 }
 
 // Allows the server to tell the client to set a personal map marker
-simulated function ClientAddPersonalMapMarker(class<DHMapMarker> MapMarkerClass, Vector MarkerLocation)
+simulated function ClientAddPersonalMapMarker(
+    class<DHMapMarker> MapMarkerClass,
+    Vector MarkerLocation,
+    optional DHPlayerReplicationInfo Author
+    )
 {
     local DHGameReplicationInfo GRI;
     local Vector MapLocation;
@@ -292,7 +296,7 @@ simulated function ClientAddPersonalMapMarker(class<DHMapMarker> MapMarkerClass,
     if (GRI != none)
     {
         GRI.GetMapCoords(MarkerLocation, MapLocation.X, MapLocation.Y);
-        AddPersonalMarker(MapMarkerClass, MapLocation.X, MapLocation.Y, MarkerLocation);
+        AddPersonalMarker(MapMarkerClass, MapLocation.X, MapLocation.Y, MarkerLocation, Author);
     }
 }
 
@@ -6544,7 +6548,8 @@ function AddPersonalMarker(
     class<DHMapMarker> MapMarkerClass,
     float MapLocationX,
     float MapLocationY,
-    Vector WorldLocation
+    Vector WorldLocation,
+    optional DHPlayerReplicationInfo Author
     )
 {
     local DHGameReplicationInfo GRI;
@@ -6589,6 +6594,7 @@ function AddPersonalMarker(
     PMM.LocationX = byte(255.0 * FClamp(MapLocationX, 0.0, 1.0));
     PMM.LocationY = byte(255.0 * FClamp(MapLocationY, 0.0, 1.0));
     PMM.WorldLocation = WorldLocation;
+    PMM.Author = Author;
 
     if (MapMarkerClass.default.LifetimeSeconds != -1)
     {

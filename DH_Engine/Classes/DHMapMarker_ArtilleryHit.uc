@@ -8,6 +8,7 @@ class DHMapMarker_ArtilleryHit extends DHMapMarker
 
 // TODO: i don't think this should be responsible for storing the range
 var int VisibilityRange; // [m]
+var bool bCanBeSoundRanged; // Whether unobserved hits are located by the firing team's sound ranging.
 
 defaultproperties
 {
