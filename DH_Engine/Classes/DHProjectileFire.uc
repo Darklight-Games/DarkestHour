@@ -516,8 +516,10 @@ function bool PreLaunchTrace(Vector Start, Vector Direction)
     }
 
     // Update hit effect (not if we hit a player, as blood effects etc get handled in ProcessLocationalDamage/TakeDamage)
+    // Not for a high ROF weapon on a dedicated server, as net clients spawn their own bullets for its shots, which make the hit effects
     if (HitPlayer == none
         && ROWeaponAttachment(Weapon.ThirdPersonActor) != none
+        && !(Level.NetMode == NM_DedicatedServer && DHHighROFWeaponAttachment(Weapon.ThirdPersonActor) != none)
         && Other != none
         && (Other.bWorldGeometry || Other.IsA('Vehicle') || Other.IsA('VehicleWeapon'))
         || Other.Physics == PHYS_MovingBrush)

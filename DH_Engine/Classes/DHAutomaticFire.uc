@@ -51,9 +51,9 @@ function Projectile SpawnProjectile(Vector Start, Rotator Dir)
 
     SpawnedProjectile = super.SpawnProjectile(Start, Dir);
 
-    // No projectile means the pre-launch trace already handled a close hit & replicates its own hit effect,
-    // so sending the shot to net clients as well would make them spawn a second impact.
-    if (Level.NetMode == NM_Standalone || SpawnedProjectile == none)
+    // Shots handled by the pre-launch trace are sent too, so net clients see their tracers & impacts.
+    // A dedicated server doesn't replicate the pre-launch trace's own hit effect for them, so there's only one impact.
+    if (Level.NetMode == NM_Standalone)
     {
         return SpawnedProjectile;
     }
