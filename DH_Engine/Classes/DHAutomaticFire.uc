@@ -4,7 +4,8 @@
 //==============================================================================
 
 class DHAutomaticFire extends DHProjectileFire
-    abstract;
+    abstract
+    dependson(DHFireRateDebug); // TEMP: fire rate debugging
 
 // Firing animations when player has a bipod deployed
 // For weapons that can be fired three ways - from the hip, from ironsights, or from bipod deployed, e.g. Bren gun
@@ -27,6 +28,9 @@ var float IronLoopFireAnimRate; // The rate to play the looped fire animation wh
 // Shot packing (used when the weapon attachment is a DHHighROFWeaponAttachment)
 var DHHighROFWeaponAttachment HiROFWeaponAttachment; // Cached high ROF weapon attachment that shot info is packed into
 var bool bHasCheckedForHiROFWeaponAttachment; // True once the weapon attachment has been checked for being a high ROF one
+
+// TEMP: fire rate debugging (see DHFireRateDebug), remove when testing is done
+var DHFireRateDebug.FireRateLog FireRateLog;
 
 // Returns true if this fire mode auto fires using the FireLoop state & a looping ambient fire sound.
 simulated function bool UsesFireLoop()
@@ -129,6 +133,8 @@ simulated function UpdateMagazineDriver()
 event ModeDoFire()
 {
     local ROWeapon W;
+    local int AmmoBefore; // TEMP: fire rate debugging
+    local float LateBy; // TEMP: fire rate debugging
 
     if (UsesFireLoop())
     {
@@ -142,7 +148,38 @@ event ModeDoFire()
         UpdateMagazineDriver();
     }
 
+    // TEMP: fire rate debugging for automatic fire, remove when testing is done.
+    if (bWaitForRelease
+        || Weapon == none
+        || Instigator == none
+        || !Class'DHFireRateDebug'.static.IsEnabled(Instigator.Controller))
+    {
+        super.ModeDoFire();
+
+        return;
+    }
+
+    AmmoBefore = Weapon.AmmoAmount(ThisModeNum);
+
+    // How much later than its allowed time this shot is. ModeDoFire discards any lateness beyond one FireRate.
+    LateBy = Level.TimeSeconds - (NextFireTime + FireRate);
+
     super.ModeDoFire();
+
+    // Only log if a round was actually fired.
+    if (Weapon != none && Instigator != none && Weapon.AmmoAmount(ThisModeNum) < AmmoBefore)
+    {
+        Class'DHFireRateDebug'.static.LogShot(
+            Level, FireRateLog, Instigator.Controller, Weapon.ItemName, FireRate, LateBy, "lost"
+            );
+    }
+}
+
+// TEMP: implemented to log the fire rate debug burst summary when a weapon that doesn't use the fire loop stops firing.
+// Weapons using the fire loop log it when leaving the FireLoop state instead. Remove when testing is done.
+function StopFiring()
+{
+    Class'DHFireRateDebug'.static.LogBurst(Level, FireRateLog);
 }
 
 // New state to handle looping the firing animations & ambient fire sounds as well as firing rounds.
@@ -190,6 +227,8 @@ state FireLoop
         {
             HiROFWeaponAttachment.FlushShot();
         }
+
+        Class'DHFireRateDebug'.static.LogBurst(Level, FireRateLog); // TEMP: fire rate debugging
 
         PlayAmbientSound(none);
 

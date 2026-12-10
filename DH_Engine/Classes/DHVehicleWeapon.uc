@@ -5,7 +5,8 @@
 
 class DHVehicleWeapon extends ROVehicleWeapon
     abstract
-    dependson(DHShotPacking);
+    dependson(DHShotPacking)
+    dependson(DHFireRateDebug); // TEMP: fire rate debugging
 
 // Vehicle weapon & weapon pawn
 var DHVehicleWeaponPawn WeaponPawn; // convenient reference to VehicleWeaponPawn actor
@@ -83,6 +84,9 @@ var byte TracerFrequency; // how often a tracer is loaded in, as in 1 in X (depr
 var DHShotPacking.ShotPacket ShotPacket; // bullets fired on the server, packed for replication to net clients
 var DHShotPacking.ShotPackState ShotPackState;
 var bool bHasReceivedInitialReplication; // net client has finished receiving this actor's initial replication
+
+// TEMP: fire rate debugging (see DHFireRateDebug), remove when testing is done
+var DHFireRateDebug.FireRateLog FireRateLog;
 
 // Reloading
 struct ReloadStage
@@ -541,6 +545,7 @@ simulated function Timer()
 event bool AttemptFire(Controller C, bool bAltFire)
 {
     local byte AmmoIndex;
+    local float FireRateOvershoot; // TEMP: fire rate debugging
 
     if (Role < ROLE_Authority)
     {
@@ -582,6 +587,9 @@ event bool AttemptFire(Controller C, bool bAltFire)
     AmmoIndex = GetAmmoIndex(bAltFire);
     ConsumeAmmo(AmmoIndex);
 
+    // TEMP: the time the countdown ran past zero, which is carried into the next countdown below.
+    FireRateOvershoot = -FireCountdown;
+
     // Cannon's coaxial MG fire
     if (bAltFire)
     {
@@ -602,6 +610,12 @@ event bool AttemptFire(Controller C, bool bAltFire)
     if (WeaponPawn != none)
     {
         WeaponPawn.MakeNoise(1.0);
+    }
+
+    // TEMP: fire rate debugging for automatic weapons, remove when testing is done.
+    if ((bAltFire || bUsesMags) && Class'DHFireRateDebug'.static.IsEnabled(C))
+    {
+        LogFireRateShot(C, bAltFire, FireRateOvershoot);
     }
 
     // Cease fire & try to start a reload, if weapon doesn't use mags or just fired the last round in a mag
@@ -628,6 +642,28 @@ event bool AttemptFire(Controller C, bool bAltFire)
     }
 
     return true;
+}
+
+// TEMP: logs an automatic weapon shot for fire rate debugging. Remove when testing is done.
+// Overshoot is how far FireCountdown had run past zero (game seconds), which is carried into the next countdown.
+function LogFireRateShot(Controller C, bool bAltFire, float Overshoot)
+{
+    local float Interval;
+
+    if (bAltFire)
+    {
+        Interval = AltFireInterval;
+    }
+    else
+    {
+        Interval = FireInterval;
+    }
+
+    // Fire intervals are in real seconds at normal game speed, so convert to game seconds as the countdown does.
+    Class'DHFireRateDebug'.static.LogShot(
+        Level, FireRateLog, C, string(Class.Name), Interval * Class'LevelInfo'.default.TimeDilation, Overshoot,
+        "carried", bAltFire
+        );
 }
 
 // Starts the countdown to an automatic weapon's next shot.
@@ -1174,6 +1210,8 @@ function CeaseFire(Controller C, bool bWasAltFire)
     //  HitCount = 0;
 
     FlushShot();
+
+    Class'DHFireRateDebug'.static.LogBurst(Level, FireRateLog); // TEMP: fire rate debugging
 
     if (AmbientEffectEmitter != none)
     {
