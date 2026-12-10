@@ -745,7 +745,7 @@ static function bool PreLaunchTrace(
     local int WhizType, i;
     local array<int> HitPoints;
     local array<WhizInfo> SavedWhizzes;
-    local bool bTraceHitBulletProofColMesh, bSavedUseCollisionStaticMesh;
+    local bool bTraceHitBulletProofColMesh, bSavedUseCollisionStaticMesh, bSavedBlockHitPointTraces;
 
     HitEffectActor = none;
 
@@ -766,8 +766,11 @@ static function bool PreLaunchTrace(
 
     // Temporarily match the tracer's bUseCollisionStaticMesh to the bullet's, meaning the trace detects collision meshes on vehicles
     // The tracer can't be our Instigator pawn, as it has bBlockHitPointTraces=false, meaning it won't detect hits on bullet whip attachments, which we need
+    // So we temporarily force bBlockHitPointTraces on, as a vehicle weapon with collision meshes turns it off
     bSavedUseCollisionStaticMesh = Tracer.bUseCollisionStaticMesh;
+    bSavedBlockHitPointTraces = Tracer.bBlockHitPointTraces;
     Tracer.bUseCollisionStaticMesh = ProjectileClass.default.bUseCollisionStaticMesh;
+    Tracer.bBlockHitPointTraces = true;
 
     foreach Tracer.TraceActors(Class'Actor', A, HitLocation, HitNormal, Start + (Distance * Direction), Start)
     {
@@ -916,7 +919,9 @@ static function bool PreLaunchTrace(
         }
     }
 
-    Tracer.bUseCollisionStaticMesh = bSavedUseCollisionStaticMesh; // reset, now we've finished using the tracer to do traces
+    // Reset, now we've finished using the tracer to do traces
+    Tracer.bUseCollisionStaticMesh = bSavedUseCollisionStaticMesh;
+    Tracer.bBlockHitPointTraces = bSavedBlockHitPointTraces;
 
     // We didn't trace a valid hit on anything within pre-launch trace range, so return false & spawn a projectile as normal
     if (Other == none && HitPlayer == none)
