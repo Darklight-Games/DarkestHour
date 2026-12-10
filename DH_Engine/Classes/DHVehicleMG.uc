@@ -155,6 +155,12 @@ function Vector GetProjectileFireLocation(class<Projectile> ProjClass)
     return super.GetProjectileFireLocation(ProjClass);
 }
 
+// Modified so an MG with multiple barrels doesn't pack its bullets, as it fires more shots at once than one packet can hold
+function bool ShouldPackShot(class<Projectile> ProjClass)
+{
+    return !bHasMultipleBarrels && super.ShouldPackShot(ProjClass);
+}
+
 // Modified to spawn & set up a separate BarrelEffectEmitter for each barrel
 simulated function InitEffects()
 {

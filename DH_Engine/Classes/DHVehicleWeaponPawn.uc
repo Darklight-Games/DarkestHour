@@ -1615,6 +1615,7 @@ function DriverLeft()
         VehWep.NetUpdateFrequency = VehWep.default.NetUpdateFrequency;
         VehWep.NetPriority = VehWep.default.NetPriority;
         VehWep.PauseAnyReloads();
+        VehWep.FlushShot();
     }
 
     DeactivateAllAnimationDrivers(Driver);

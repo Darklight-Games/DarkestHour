@@ -420,6 +420,17 @@ function Fire(Controller C)
     }
 }
 
+// Modified as a cannon's packed shots are always from its coaxial MG, as only automatic bullets are packed
+simulated function class<Projectile> GetPackedShotClass(bool bTracer)
+{
+    if (bTracer && bUsesTracers && TracerProjectileClass != none)
+    {
+        return TracerProjectileClass;
+    }
+
+    return AltFireProjectileClass;
+}
+
 // Modified so if we're using bDebugRangeManually mode, we draw any tracer as full size to make it easier to see (instead of its usual MaximumDrawScale reduction)
 function Projectile SpawnProjectile(class<Projectile> ProjClass, bool bAltFire)
 {
