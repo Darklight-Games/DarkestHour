@@ -712,6 +712,7 @@ function AltFire(Controller C)
 // Advantages are that spread can be applied separately for each projectile for weapons that fire multiple projectiles,
 // and also WeaponFireRotation is preserved as the direction the weapon is aimed (spread is only relevant to one specific projectile, not the weapon's aim)
 // Also to do a pre-launch trace for bullets, & to pack bullets for replication to net clients instead of replicating each bullet actor
+// Shots handled by the pre-launch trace are packed too, so net clients see their tracers & impacts at any range
 // Returns none if the pre-launch trace handled the shot, as no projectile is spawned
 function Projectile SpawnProjectile(class<Projectile> ProjClass, bool bAltFire)
 {
@@ -730,16 +731,19 @@ function Projectile SpawnProjectile(class<Projectile> ProjClass, bool bAltFire)
         {
             return none;
         }
+    }
 
-        if (ShouldPackShot(ProjClass) && DHBullet(P) != none)
+    if (ShouldPackShot(ProjClass))
+    {
+        if (DHBullet(P) != none)
         {
             DHBullet(P).SetAsServerBullet();
+        }
 
-            // Automatic fire is sent in pairs, with any unpaired shot sent when the weapon ceases fire
-            if (Class'DHShotPacking'.static.AddShot(ShotPacket, ShotPackState, Start, Dir, bAltFire || bUsesMags))
-            {
-                NetUpdateTime = Level.TimeSeconds - 1.0;
-            }
+        // Automatic fire is sent in pairs, with any unpaired shot sent when the weapon ceases fire
+        if (Class'DHShotPacking'.static.AddShot(ShotPacket, ShotPackState, Start, Dir, bAltFire || bUsesMags))
+        {
+            NetUpdateTime = Level.TimeSeconds - 1.0;
         }
     }
 
@@ -804,18 +808,24 @@ function bool PreLaunchTrace(class<Projectile> ProjClass, Vector Start, Rotator 
         return false;
     }
 
-    if (HitEffectActor != none)
+    if (HitEffectActor == none)
     {
-        // Replicate the hit location to net clients, where a changed HitCount makes native code call ClientSpawnHitEffects()
-        // HitCount skips zero, as native code ignores a change to zero
+        return true;
+    }
+
+    // Replicate the hit location to net clients, where a changed HitCount makes native code call ClientSpawnHitEffects()
+    // HitCount skips zero, as native code ignores a change to zero
+    // Not for a packed shot, as net clients spawn their own bullet for it, which makes the hit effect
+    if (!ShouldPackShot(ProjClass))
+    {
         LastHitLocation = HitLocation;
         HitCount = (HitCount % 255) + 1;
         NetUpdateTime = Level.TimeSeconds - 1.0;
+    }
 
-        if (Level.NetMode != NM_DedicatedServer)
-        {
-            SpawnBulletHitEffect(HitEffectActor, HitLocation, HitNormal);
-        }
+    if (Level.NetMode != NM_DedicatedServer)
+    {
+        SpawnBulletHitEffect(HitEffectActor, HitLocation, HitNormal);
     }
 
     return true;
@@ -833,8 +843,9 @@ simulated event ClientSpawnHitEffects()
         return;
     }
 
-    // Do a very short trace spanning the replicated hit location, to check what we hit, so we know what hit effect to spawn
-    Offset = 20.0 * Normal(Location - LastHitLocation);
+    // Do a short trace spanning the replicated hit location, to check what we hit, so we know what hit effect to spawn
+    // It's long enough to still find the surface at a shallow angle, as the replicated location is rounded
+    Offset = 100.0 * Normal(Location - LastHitLocation);
     HitActor = Trace(HitLocation, HitNormal, LastHitLocation - Offset, LastHitLocation + Offset, true);
 
     if (DHCollisionMeshActor(HitActor) != none)
