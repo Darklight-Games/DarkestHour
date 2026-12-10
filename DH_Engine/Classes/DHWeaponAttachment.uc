@@ -54,6 +54,40 @@ simulated function Vector GetTipLocation()
     return GetBoneCoords(MuzzleBoneName).Origin;
 }
 
+// Moves a tracer's start to the tip of this third person weapon, for anyone who doesn't see the shooter in first person.
+// The direction is adjusted so the tracer still hits about where it would have from its original start.
+// A shot that hits nothing (e.g. a sky shot) is aimed at the end of the trace, so it doesn't appear to come from the shooter's head.
+// Returns false if the tracer isn't moved, either because the shooter is in first person or it would spawn inside something.
+simulated function bool GetThirdPersonTracerStart(out Vector TracerLoc, out Rotator TracerDir)
+{
+    local Vector MuzzleLocation, HitLocation, HitNormal, TraceEnd;
+
+    if (Instigator != none && Instigator.IsFirstPerson())
+    {
+        return false;
+    }
+
+    MuzzleLocation = GetBoneCoords(MuzzleBoneName).Origin;
+
+    // Don't move the tracer if there's something right in front of the muzzle.
+    if (Trace(HitLocation, HitNormal, MuzzleLocation + (Vector(TracerDir) * 15.0), MuzzleLocation, true) != none)
+    {
+        return false;
+    }
+
+    TraceEnd = TracerLoc + (65525.0 * Vector(TracerDir));
+
+    if (Trace(HitLocation, HitNormal, TraceEnd, TracerLoc, true) == none)
+    {
+        HitLocation = TraceEnd;
+    }
+
+    TracerDir = Rotator(Normal(HitLocation - MuzzleLocation));
+    TracerLoc = MuzzleLocation;
+
+    return true;
+}
+
 // Modified to avoid spawning a barrel steam emitter - instead wait until weapon is selected
 simulated function PostBeginPlay()
 {

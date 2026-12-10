@@ -98,94 +98,34 @@ simulated function bool ShouldSpawnTracer()
 }
 
 // Handles unpacking and spawning the correct client side hit effect rounds
-// Modified (from deprecated ROHighROFWeaponAttachment) to correctly handle adjustment of the tracer direction (in 3rd person view) for a sky shot or similar
-// Without this any sky shots in a burst are seen by other players to come from player's head & travel in a significantly different direction to shots that hit something
-// All we do differently is if the trace hits nothing, we just use its end location for the direction adjustment & spawn tracer from 3rd person muzzle bone as usual
-// Also some re-factoring to optimise & make clearer, by removing repetition & redundancy
+// Tracers are spawned from the tip of the third person weapon, for anyone who doesn't see the shooter in first person
 simulated function SpawnClientRounds(bool bFirstRoundOnly)
 {
-    local Vector ProjectileLoc, HitLocation, TestHitLocation, HitNormal, TraceEnd, MuzzleLocation;
+    SpawnClientRound(SavedDualShot.FirstShot);
+
+    if (!bFirstRoundOnly)
+    {
+        SpawnClientRound(SavedDualShot.SecondShot);
+    }
+}
+
+// Spawns a net client's own round for a shot replicated from the server.
+simulated function SpawnClientRound(ShotInfo Shot)
+{
+    local Vector ProjectileLoc;
     local Rotator ProjectileDir;
 
-    // First shot, or single shot
-    // Get replicated start location & direction for this shot
-    ProjectileLoc = SavedDualShot.FirstShot.ShotLocation;
-    Int2Rot(SavedDualShot.FirstShot.ShotRotation, ProjectileDir);
+    ProjectileLoc = Shot.ShotLocation;
+    Int2Rot(Shot.ShotRotation, ProjectileDir);
 
     if (ShouldSpawnTracer())
     {
-        // If looking at someone else firing (or firing in behind view), spawn the tracer from the tip of the third person weapon attachment
-        if (Instigator == none || !Instigator.IsFirstPerson()) // removed !IsLocallyControlled() check as !IsFirstPerson() covers that
-        {
-            MuzzleLocation = GetBoneCoords(MuzzleBoneName).Origin;
-
-            // As we're adjusting tracer's start location, we also adjust its direction a little so it hits approx the same place it would have
-            // We trace to get location it would hit in a straight line along its original replicated direction
-            TraceEnd = ProjectileLoc + (65525.0 * Vector(ProjectileDir));
-
-            // If trace didn't hit anything, e.g. it's a sky shot, we'll just use trace's end location for tracer direction adjustment
-            // Added this to fix bug where sky shots were seen to come from player's head, because they weren't adjusted to spawn from the muzzle
-            if (Trace(HitLocation, HitNormal, TraceEnd, ProjectileLoc, true) == none)
-            {
-                HitLocation = TraceEnd;
-            }
-
-            // Switch the spawn location to the muzzle location & adjust tracer direction based on our hit location
-            // But first just make sure the tracer wouldn't spawn inside something if we spawn it from the 3rd person weapon's muzzle
-            // So do another very short trace forwards from our hit location to make sure there's nothing right in front of it
-            if (Trace(
-                TestHitLocation, HitNormal, MuzzleLocation + (Vector(ProjectileDir) * 15.0), MuzzleLocation, true
-                )
-                == none)
-            {
-                ProjectileDir = Rotator(Normal(HitLocation - ProjectileLoc));
-                ProjectileLoc = MuzzleLocation;
-            }
-        }
-
+        GetThirdPersonTracerStart(ProjectileLoc, ProjectileDir);
         Spawn(ClientTracerClass,,, ProjectileLoc, ProjectileDir);
     }
     else
     {
         Spawn(ClientProjectileClass,,, ProjectileLoc, ProjectileDir);
-    }
-
-    // Second shot
-    if (!bFirstRoundOnly)
-    {
-        // Get replicated start location & direction for this shot
-        ProjectileLoc = SavedDualShot.Secondshot.ShotLocation;
-        Int2Rot(SavedDualShot.Secondshot.ShotRotation, ProjectileDir);
-
-        if (ShouldSpawnTracer())
-        {
-            // If looking at someone else firing (or firing in behind view), spawn the tracer from the tip of the third person weapon attachment
-            if (Instigator == none || !Instigator.IsFirstPerson())
-            {
-                MuzzleLocation = GetBoneCoords(MuzzleBoneName).Origin;
-                TraceEnd = ProjectileLoc + (65525.0 * Vector(ProjectileDir));
-
-                if (Trace(HitLocation, HitNormal, TraceEnd, ProjectileLoc, true) == none)
-                {
-                    HitLocation = TraceEnd;
-                }
-
-                if (Trace(
-                    TestHitLocation, HitNormal, MuzzleLocation + (Vector(ProjectileDir) * 15.0), MuzzleLocation, true
-                    )
-                    == none)
-                {
-                    ProjectileDir = Rotator(Normal(HitLocation - ProjectileLoc));
-                    ProjectileLoc = MuzzleLocation;
-                }
-            }
-
-            Spawn(ClientTracerClass,,, ProjectileLoc, ProjectileDir);
-        }
-        else
-        {
-            Spawn(ClientProjectileClass,,, ProjectileLoc, ProjectileDir);
-        }
     }
 }
 
