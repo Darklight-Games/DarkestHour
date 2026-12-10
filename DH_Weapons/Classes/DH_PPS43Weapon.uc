@@ -3,7 +3,7 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_PPS43Weapon extends DHFastAutoWeapon;
+class DH_PPS43Weapon extends DHAutoWeapon;
 
 defaultproperties
 {

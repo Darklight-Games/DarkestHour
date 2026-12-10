@@ -3,7 +3,7 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_PPD40Fire extends DHFastAutoFire;
+class DH_PPD40Fire extends DHAutomaticFire;
 
 defaultproperties
 {
@@ -16,6 +16,7 @@ defaultproperties
     RecoilRate=0.05
     MaxVerticalRecoilAngle=270
     MaxHorizontalRecoilAngle=80
+    NoAmmoSound=Sound'Inf_Weapons_Foley.dryfire_smg'
     RecoilCurve=(Points=((InVal=0.0,OutVal=0.33),(InVal=2.0,OutVal=0.6),(InVal=4.0,OutVal=0.85),(InVal=10.0,OutVal=1.1),(InVal=15.0,OutVal=1.0),(InVal=10000000000.0,OutVal=1.0)))
     RecoilFallOffFactor=14.0
 

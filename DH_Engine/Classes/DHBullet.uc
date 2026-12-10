@@ -45,6 +45,37 @@ var class<ROBulletWhiz> WhizSoundEffect; // bullet whip sound effect class
 var class<Actor> SplashEffect; // water splash effect class
 var Actor WallHitActor; // internal var used for storing the wall that was hit so the same wall doesn't get hit again
 
+// Moves a replicated bullet fired by an infantry weapon to the tip of the shooter's third person weapon, if that's how this
+// player sees the shooter. Bullets spawned by a net client from packed shots are moved when they're spawned instead.
+simulated function MoveToThirdPersonMuzzle()
+{
+    local DHWeaponAttachment WA;
+    local Vector NewLocation;
+    local Rotator NewDirection;
+
+    if (ROPawn(Instigator) != none)
+    {
+        WA = DHWeaponAttachment(ROPawn(Instigator).WeaponAttachment);
+    }
+
+    if (WA == none)
+    {
+        return;
+    }
+
+    NewLocation = Location;
+    NewDirection = Rotator(Velocity);
+
+    if (!WA.GetThirdPersonTracerStart(NewLocation, NewDirection) || !SetLocation(NewLocation))
+    {
+        return;
+    }
+
+    SetRotation(NewDirection);
+    Velocity = Vector(NewDirection) * VSize(Velocity);
+    OrigLoc = Location;
+}
+
 // Modified to move bDebugBallistics stuff to PostNetBeginPlay, as net client won't yet have Instigator here
 simulated function PostBeginPlay()
 {
@@ -62,6 +93,7 @@ simulated function PostBeginPlay()
 }
 
 // Modified to set InstigatorController, to set tracer properties if this is a tracer bullet, & to move bDebugBallistics stuff here from PostBeginPlay (with bDebugROBallistics option)
+// Also to move a replicated tracer on a net client to the tip of the shooter's third person weapon
 simulated function PostNetBeginPlay()
 {
     local Actor TraceHitActor;
@@ -71,6 +103,12 @@ simulated function PostNetBeginPlay()
     if (Instigator != none)
     {
         InstigatorController = Instigator.Controller;
+    }
+
+    // A replicated tracer starts where the server spawned it, which is usually the shooter's eye position.
+    if (bIsTracerBullet && Role < ROLE_Authority)
+    {
+        MoveToThirdPersonMuzzle();
     }
 
     if (bIsTracerBullet && Level.NetMode != NM_DedicatedServer)
@@ -131,7 +169,7 @@ simulated function PostNetBeginPlay()
     }
 }
 
-// New function, called by DHFastAutoFire's SpawnProjectile function to set this as a server bullet, meaning won't be replicated as a separate client bullet will be spawned on client
+// New function, called by DHAutomaticFire's SpawnProjectile function to set this as a server bullet, meaning won't be replicated as a separate client bullet will be spawned on client
 // RemoteRole = none was the only change in DH_ServerBullet that had any effect, so simply doing this means server bullet classes can be deprecated
 function SetAsServerBullet()
 {

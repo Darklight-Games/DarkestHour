@@ -3,7 +3,7 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_M1928_30rndFire extends DHFastAutoFire;
+class DH_M1928_30rndFire extends DHAutomaticFire;
 
 defaultproperties
 {
