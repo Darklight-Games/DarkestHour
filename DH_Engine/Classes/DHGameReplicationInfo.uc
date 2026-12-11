@@ -171,10 +171,11 @@ struct MapMarker
     var Vector WorldLocation; // World location of the marker
 };
 
-// This handles the mutable artillery type info (classes, team indices can be fetched from static data in DH_LevelInfo).
-// TODO: reset this somewhere on round begin
+// The state of each entry in DH_LevelInfo.ArtilleryEvaluated, set at round start.
 struct ArtilleryTypeInfo
 {
+    var class<DHArtillery> ArtilleryClass; // None for an empty entry.
+    var byte TeamIndex;
     var bool bIsAvailable; // Whether or not this type of artillery is available (can be made available and unavailable during a round).
     var int UsedCount; // The amount of times this artillery type has been confirmed.
     var int Limit; // The amount of these types of artillery strikes that are available.
@@ -2049,25 +2050,35 @@ simulated function Vector GetAdjustedHudLocation(Vector HudLoc, optional bool bI
     return HudLoc;
 }
 
+// Returns the artillery class of an entry, or none if the entry is empty or out of range.
+simulated function class<DHArtillery> GetArtilleryClass(int ArtilleryTypeIndex)
+{
+    if (ArtilleryTypeIndex < 0 || ArtilleryTypeIndex >= arraycount(ArtilleryTypeInfos))
+    {
+        return none;
+    }
+
+    return ArtilleryTypeInfos[ArtilleryTypeIndex].ArtilleryClass;
+}
+
+// Returns whether an entry exists and belongs to the team.
+simulated function bool IsArtilleryTypeValid(int ArtilleryTypeIndex, int TeamIndex)
+{
+    return GetArtilleryClass(ArtilleryTypeIndex) != none
+        && ArtilleryTypeInfos[ArtilleryTypeIndex].TeamIndex == TeamIndex;
+}
+
 simulated function EArtilleryTypeError GetArtilleryTypeError(DHPlayer PC, int ArtilleryTypeIndex)
 {
     local ArtilleryTypeInfo ATI;
-    local DH_LevelInfo LI;
     local class<DHArtillery> ArtilleryClass;
 
-    LI = Class'DH_LevelInfo'.static.GetInstance(Level);
-
-    if (PC == none
-        || LI == none
-        || ArtilleryTypeIndex < 0
-        || ArtilleryTypeIndex >= arraycount(ArtilleryTypeInfos)
-        || LI.ArtilleryTypes[ArtilleryTypeIndex].ArtilleryClass == none
-        || LI.ArtilleryTypes[ArtilleryTypeIndex].TeamIndex != PC.GetTeamNum())
+    if (PC == none || !IsArtilleryTypeValid(ArtilleryTypeIndex, PC.GetTeamNum()))
     {
         return ERROR_Fatal;
     }
 
-    ArtilleryClass = LI.ArtilleryTypes[ArtilleryTypeIndex].ArtilleryClass;
+    ArtilleryClass = ArtilleryTypeInfos[ArtilleryTypeIndex].ArtilleryClass;
 
     if (!ArtilleryClass.static.HasQualificationToRequest(PC))
     {
@@ -2351,22 +2362,14 @@ simulated function bool IsNoArtyVolumeActive(RONoArtyVolume NoArtyVolume)
 simulated function array<SAvailableArtilleryInfoEntry> GetTeamOffMapFireSupportCountRemaining(int TeamIndex)
 {
     local int i, ArtilleryCount, ParadropCount, AirstrikesCount;
-    local DH_LevelInfo LI;
     local array<SAvailableArtilleryInfoEntry> Result;
     local SAvailableArtilleryInfoEntry Entry;
 
-    LI = Class'DH_LevelInfo'.static.GetInstance(Level);
-
-    if (LI == none)
+    for (i = 0; i < arraycount(ArtilleryTypeInfos); ++i)
     {
-        return Result;
-    }
-
-    for (i = 0; i < LI.ArtilleryTypes.Length; ++i)
-    {
-        if (LI.ArtilleryTypes[i].TeamIndex == TeamIndex && ArtilleryTypeInfos[i].bIsAvailable)
+        if (IsArtilleryTypeValid(i, TeamIndex) && ArtilleryTypeInfos[i].bIsAvailable)
         {
-            switch (LI.ArtilleryTypes[i].ArtilleryClass.default.ArtilleryType)
+            switch (ArtilleryTypeInfos[i].ArtilleryClass.default.ArtilleryType)
             {
                 case ArtyType_Barrage:
                     ArtilleryCount += ArtilleryTypeInfos[i].Limit - ArtilleryTypeInfos[i].UsedCount;

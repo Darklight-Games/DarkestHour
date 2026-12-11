@@ -1,0 +1,9 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Soviet field artillery: 122 mm M-30 howitzers.
+//==============================================================================
+
+class DHArtilleryPackage_Field_USSR extends DHArtilleryPackage_Field
+    abstract;
