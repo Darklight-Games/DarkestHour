@@ -12,4 +12,5 @@ class DHArtilleryPackage_Field_Italy extends DHArtilleryPackage_Field
 defaultproperties
 {
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_75mm')
+    Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_Smoke',ShellClass=Class'DHArtilleryShellSmoke_75mm')
 }

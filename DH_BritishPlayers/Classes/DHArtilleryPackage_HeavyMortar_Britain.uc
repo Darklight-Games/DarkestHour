@@ -7,3 +7,8 @@
 
 class DHArtilleryPackage_HeavyMortar_Britain extends DHArtilleryPackage_HeavyMortar
     abstract;
+
+defaultproperties
+{
+    Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_WP',ShellClass=Class'DHArtilleryShellSmokeWP')
+}

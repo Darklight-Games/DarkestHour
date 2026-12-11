@@ -7,6 +7,7 @@ class DHArtilleryRequest extends Object;
 
 var int TeamIndex;
 var int ArtilleryTypeIndex;
+var int MunitionIndex; // In the support package's Munitions.
 var Vector Location;
 var DHPlayer Sender; // TODO: objects holding refs to actors = bad news, use ROID?
 

@@ -11,4 +11,5 @@ class DHArtilleryPackage_Field_USSR extends DHArtilleryPackage_Field
 defaultproperties
 {
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_122mm')
+    Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_Smoke',ShellClass=Class'DHArtilleryShellSmoke')
 }

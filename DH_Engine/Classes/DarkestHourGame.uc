@@ -5937,8 +5937,7 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
         if (FireMission != none)
         {
             FireMission.StartFireMission(
-                PackageClass,
-                UsedCount,
+                PackageClass, Request.MunitionIndex, UsedCount,
                 DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].Spread,
                 DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].DelaySeconds
                 );
