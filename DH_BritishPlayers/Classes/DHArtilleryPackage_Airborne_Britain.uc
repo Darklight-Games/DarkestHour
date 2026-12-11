@@ -7,3 +7,8 @@
 
 class DHArtilleryPackage_Airborne_Britain extends DHArtilleryPackage_Airborne
     abstract;
+
+defaultproperties
+{
+    Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_Smoke',ShellClass=Class'DHArtilleryShellSmoke_75mm')
+}

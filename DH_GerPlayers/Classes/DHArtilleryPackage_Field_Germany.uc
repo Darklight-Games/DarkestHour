@@ -7,3 +7,8 @@
 
 class DHArtilleryPackage_Field_Germany extends DHArtilleryPackage_Field
     abstract;
+
+defaultproperties
+{
+    Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_Smoke',ShellClass=Class'DHArtilleryShellSmoke')
+}

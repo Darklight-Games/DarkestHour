@@ -35,23 +35,30 @@ function PostBeginPlay()
     }
 }
 
-// Starts a fire mission of a number of shells. Destroys this actor if the package has no
-// munition to fire.
-function StartFireMission(class<DHArtilleryPackage> PackageClass, int NewRoundCount, int NewSpread, int DelaySeconds)
+// Starts a fire mission of a number of shells of one of the package's munitions. Destroys this
+// actor if the package doesn't have that munition.
+function StartFireMission(
+    class<DHArtilleryPackage> PackageClass,
+    int MunitionIndex,
+    int NewRoundCount,
+    int NewSpread,
+    int DelaySeconds
+    )
 {
     local float Delay, MaxSalvoDuration;
     local int SalvoCount;
 
     if (PackageClass == none
-        || PackageClass.default.Munitions.Length == 0
-        || PackageClass.default.Munitions[0].ShellClass == none)
+        || MunitionIndex < 0
+        || MunitionIndex >= PackageClass.default.Munitions.Length
+        || PackageClass.default.Munitions[MunitionIndex].ShellClass == none)
     {
-        Warn("Package" @ PackageClass @ "has no munition to fire.");
+        Warn("Package" @ PackageClass @ "has no munition" @ MunitionIndex @ "to fire.");
         Destroy();
         return;
     }
 
-    ShellClass = PackageClass.default.Munitions[0].ShellClass;
+    ShellClass = PackageClass.default.Munitions[MunitionIndex].ShellClass;
     GunCount = Max(1, PackageClass.default.GunCount);
     RoundCount = Max(1, NewRoundCount);
     SalvoCount = (RoundCount + GunCount - 1) / GunCount;
