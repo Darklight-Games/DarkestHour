@@ -8,6 +8,7 @@
 class DHVHPDebugInteraction extends DHInteraction;
 
 var float MoveSpeed;
+var float RadiusChange;
 
 var config Color TextColour;
 
@@ -98,11 +99,11 @@ function bool KeyEvent(EInputKey Key, EInputAction Action, float Delta)
             return true;
 
         case IK_Minus:
-            PC.SetHitPointRadius(-0.2);
+            PC.SetHitPointRadius(-RadiusChange);
             return true;
 
         case IK_Equals:
-            PC.SetHitPointRadius(0.2);
+            PC.SetHitPointRadius(RadiusChange);
             return true;
 
         case IK_Escape:
@@ -133,6 +134,7 @@ defaultproperties
     IndexStr="Current Index:"
 
     MoveSpeed=1.0
+    RadiusChange=0.2
 
     bVisible=true
     TextColour=(B=255,G=255,R=255)
