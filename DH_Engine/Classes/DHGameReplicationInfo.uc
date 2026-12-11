@@ -2075,6 +2075,39 @@ simulated function class<DHArtilleryPackage> GetArtilleryPackageClass(int Artill
     return ArtilleryPackageClasses[ArtilleryTypeIndex];
 }
 
+// Gets the middle of a team's side of the map: the average location of its active spawn points,
+// leaving out combat and airborne spawns, which move with the fighting. Returns false if the team
+// has none.
+function bool GetTeamSideLocation(int TeamIndex, out Vector SideLocation)
+{
+    local int i, Count;
+    local Vector Total;
+
+    for (i = 0; i < arraycount(SpawnPoints); ++i)
+    {
+        if (SpawnPoints[i] == none
+            || SpawnPoints[i].GetTeamIndex() != TeamIndex
+            || !SpawnPoints[i].IsActive()
+            || SpawnPoints[i].bCombatSpawn
+            || SpawnPoints[i].bAirborneSpawn)
+        {
+            continue;
+        }
+
+        Total += SpawnPoints[i].Location;
+        Count++;
+    }
+
+    if (Count == 0)
+    {
+        return false;
+    }
+
+    SideLocation = Total / Count;
+
+    return true;
+}
+
 // Returns whether an entry exists and belongs to the team.
 simulated function bool IsArtilleryTypeValid(int ArtilleryTypeIndex, int TeamIndex)
 {

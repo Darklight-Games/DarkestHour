@@ -5840,6 +5840,34 @@ function ResetArtilleryTypeInfos()
     }
 }
 
+// Returns whether a request's mission and munition are allowed: the team's doctrine must list the
+// mission, and the mission must be able to fire the munition. Call-ins that aren't support
+// packages have no mission.
+function bool IsArtilleryMissionValid(DHArtilleryRequest Request)
+{
+    local class<DHArtilleryPackage> PackageClass;
+    local class<DHArtilleryLoadout> LoadoutClass;
+
+    if (Request == none || DHLevelInfo == none || GRI == none)
+    {
+        return false;
+    }
+
+    PackageClass = GRI.GetArtilleryPackageClass(Request.ArtilleryTypeIndex);
+
+    if (PackageClass == none)
+    {
+        return true;
+    }
+
+    LoadoutClass = DHLevelInfo.GetTeamArtilleryLoadoutClass(Request.TeamIndex);
+
+    return LoadoutClass != none
+        && LoadoutClass.default.DoctrineClass != none
+        && LoadoutClass.default.DoctrineClass.static.HasMission(Request.MissionClass)
+        && Request.MissionClass.static.CanFire(PackageClass, Request.MunitionIndex);
+}
+
 // Attempts to creates an artillery strike from an artillery request object.
 // Response object contains the response type, and the artillery actor, if one
 // was created.
@@ -5852,7 +5880,7 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
     local class<DHArtillery> ArtilleryClass;
     local class<DHArtilleryPackage> PackageClass;
     local DHArtillery_FireMission FireMission;
-    local int UsedCount, IntervalSeconds;
+    local int UsedCount, IntervalSeconds, SalvoCount;
 
     if (Request == none
         || GRI == none
@@ -5897,6 +5925,11 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
     {
         Response.Type = RESPONSE_NoTarget;
     }
+    else if (!IsArtilleryMissionValid(Request))
+    {
+        // The doctrine or the package doesn't allow the mission or its munition.
+        Response.Type = RESPONSE_BadRequest;
+    }
     else
     {
         // Don't let the player call in an artillery strike on a location that has
@@ -5927,7 +5960,14 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
 
         if (PackageClass != none)
         {
-            UsedCount = PackageClass.static.GetMissionRoundCount(
+            SalvoCount = Request.MissionClass.static.GetSalvoCount(
+                PackageClass.default.Munitions[Request.MunitionIndex].ShellClass,
+                Request.RoundsPerGun,
+                Request.DurationSeconds
+                );
+            UsedCount = Clamp(
+                PackageClass.default.GunCount * SalvoCount,
+                1,
                 GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].Limit
                     - GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].UsedCount
                 );
@@ -5937,8 +5977,7 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
         if (FireMission != none)
         {
             FireMission.StartFireMission(
-                PackageClass, Request.MunitionIndex, UsedCount,
-                DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].Spread,
+                Request, PackageClass, UsedCount, DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].Spread,
                 DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].DelaySeconds
                 );
         }

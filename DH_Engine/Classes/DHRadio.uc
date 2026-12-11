@@ -174,6 +174,7 @@ function RequestArtillery(Pawn Sender, int ArtilleryTypeIndex)
     Request.Sender = PC;
     Request.ArtilleryTypeIndex = ArtilleryTypeIndex;
     Request.Location = PC.SavedArtilleryCoords;
+    Request.ObserverLocation = PC.SavedArtilleryObserverLocation;
 
     GotoState('Requesting');
 }

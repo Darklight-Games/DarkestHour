@@ -81,6 +81,7 @@ var config bool bUseNativeItemNames; // client option to display native item nam
 var globalconfig bool bIsIncognito; // when true, patron & developer tags are not displayed on the scoreboard
 
 var byte ArtillerySupportSquadIndex;
+var Vector SavedArtilleryObserverLocation; // Server only. Where the player was when they marked SavedArtilleryCoords.
 
 // View FOV
 var globalconfig float ConfigViewFOV; // allows player to set their own preferred view FOV, within acceptable limits
@@ -1203,9 +1204,17 @@ function UpdateRotation(float DeltaTime, float MaxPitch)
     }
 }
 
+// Saves the off-map artillery target, and where the player marked it from, which orients lines
+// of fire across their line of sight.
 function ServerSaveArtilleryTarget(Vector Location)
 {
     SavedArtilleryCoords = Location;
+    SavedArtilleryObserverLocation = vect(0.0, 0.0, 0.0);
+
+    if (Location != vect(0.0, 0.0, 0.0) && Pawn != none)
+    {
+        SavedArtilleryObserverLocation = Pawn.Location;
+    }
 }
 
 function ServerSaveArtillerySupportSquadIndex(int Index)

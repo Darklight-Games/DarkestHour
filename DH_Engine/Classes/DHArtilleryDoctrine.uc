@@ -10,9 +10,33 @@ class DHArtilleryDoctrine extends Object;
 
 var float DelayMultiplier; // Scales the time from a request to the first salvo.
 var float SpreadMultiplier; // Scales how far shells land from the target.
+var array<class<DHArtilleryMission> > Missions; // The fire missions the nation can call.
+
+// Returns whether the nation can call a mission.
+static function bool HasMission(class<DHArtilleryMission> MissionClass)
+{
+    local int i;
+
+    if (MissionClass == none)
+    {
+        return false;
+    }
+
+    for (i = 0; i < default.Missions.Length; ++i)
+    {
+        if (MissionClass == default.Missions[i])
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
 
 defaultproperties
 {
     DelayMultiplier=1.0
     SpreadMultiplier=1.0
+    Missions(0)=Class'DHArtilleryMission_Concentration'
+    Missions(1)=Class'DHArtilleryMission_SmokeScreen'
 }
