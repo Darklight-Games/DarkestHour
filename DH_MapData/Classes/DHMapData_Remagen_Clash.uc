@@ -9,26 +9,38 @@ class DHMapData_Remagen_Clash extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Small
     GameTypeClass=Class'DHGameType_Clash'
     // Date (high confidence): Remagen bridge.
     Year=1945
     Month=3
+
+    // --- Briefing ---
     AxisUnitName="Kampfgruppe Bratge"
     AlliesUnitName="27th Armored Infantry Battalion, 9th Armored Division"
     AxisUnitDescription=""
     AlliesUnitDescription=""
+
+    // --- Round ---
+    RoundDuration=20
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=20
-    RoundDuration=20
     DangerZoneBalance=1
+
+    // --- Environment ---
     TempFahrenheit=0
+
+    // --- Setup phase ---
     SetupPhaseDuration=70
     bResetRoundTimer=true
     PhaseEndReinforcements=(AxisReinforcements=10,AlliesReinforcements=10)
-    MaxTeamVehicles(0)=0
-    MaxTeamVehicles(1)=0
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=0 // Axis.
+    MaxTeamVehicles(1)=0 // Allies.
+
+    // --- Roles ---
     // DH_USCorporalAutumn: Corporal
     RoleItems(0)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=0,Item=None)
 

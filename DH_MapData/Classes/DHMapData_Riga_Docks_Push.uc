@@ -9,28 +9,38 @@ class DHMapData_Riga_Docks_Push extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_ExtraSmall
-    AlliedNation=NATION_USSR
     // Date (high confidence): Level description: October 10 to 29, 1944.
     Year=1944
     Month=10
+    AlliedNation=NATION_USSR
+
+    // --- Briefing ---
     AxisUnitName="329. Infantry Division"
     AlliesUnitName=" 22nd Guards Rifle Corps"
     AxisUnitDescription="During the Soviet occupation of Riga, the last remaining German forces, members of the 329. Infantery Division and parts of the parts of the newly formed XXXVIII. Armygroup “Grasser” need to make their way through to the harbour and secure the docks in order to have an organized retreat."
     AlliesUnitDescription="Shortly after having arrived the Riga harbour district by train, soldiers of the 22nd Guards Rifle Corps need to secure the unprotected docks and prevent a german breakthrough."
+
+    // --- Round ---
+    RoundDuration=11
     AxisReinforcementInterval=13
     AlliesReinforcementInterval=15
-    RoundDuration=11
     AlliesToAxisRatio=0.45
     bHardTeamRatio=true
-    BaseMunitionPercentages(1)=70.0
+    BaseMunitionPercentages(1)=70.0 // Allies.
+
+    // --- Environment ---
     TempFahrenheit=78
     Season=SEASON_Autumn
+
+    // --- Setup phase ---
     SetupPhaseDuration=90
     SpawningEnabledTime=10
     bResetRoundTimer=true
     PhaseEndReinforcements=(AxisReinforcements=200,AlliesReinforcements=200)
 
+    // --- Roles ---
     // DH_RKKA_GreatcoatAssaultLate: Assault Trooper
     RoleSettings(0)=(Role=Class'DH_RKKA_GreatcoatAssaultLate',Setting=ROLE_Limit,Value=1)
 

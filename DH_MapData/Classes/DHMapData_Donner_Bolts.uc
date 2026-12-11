@@ -9,17 +9,23 @@ class DHMapData_Donner_Bolts extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_ExtraSmall
     GameTypeClass=Class'DHGameType_Stalemate'
+
+    // --- Briefing ---
     AxisUnitDescription=""
     AlliesUnitDescription=""
+
+    // --- Round ---
+    RoundDuration=15
     AxisReinforcementInterval=5
     AlliesReinforcementInterval=5
-    RoundDuration=15
-    BaseMunitionPercentages(0)=0.0
-    BaseMunitionPercentages(1)=0.0
+    BaseMunitionPercentages(0)=0.0 // Axis.
+    BaseMunitionPercentages(1)=0.0 // Allies.
     bIsDangerZoneInitiallyEnabled=false
 
+    // --- Roles ---
     // DH_BritishRifleman: Rifleman
     RoleItems(0)=(Role=Class'DH_BritishRifleman',Slot=SLOT_Grenade,Index=0,Item=None)
 

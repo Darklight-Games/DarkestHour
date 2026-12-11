@@ -9,15 +9,21 @@ class DHMapData_Turqueville_Push extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_ExtraSmall
     // Date (medium confidence): Turqueville: D-Day; no units named.
     Year=1944
     Month=6
+
+    // --- Round ---
+    RoundDuration=20
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=15
-    RoundDuration=20
+
+    // --- Environment ---
     TempFahrenheit=72
 
+    // --- Roles ---
     // DH_FJGunner: Machine-Gunner
     RoleItems(0)=(Role=Class'DH_FJGunner',Slot=SLOT_Primary,Index=0,Item=None)
 

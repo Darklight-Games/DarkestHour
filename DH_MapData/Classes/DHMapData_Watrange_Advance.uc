@@ -9,40 +9,59 @@ class DHMapData_Watrange_Advance extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Large
     GameTypeClass=Class'DHGameType_Advance'
     // Date (medium confidence): Level description: 3rd Army racing to relieve the 101st at Bastogne.
     Year=1944
     Month=12
+
+    // --- Briefing ---
     AxisUnitName="1. SS-PzDiv LSSAH"
     AlliesUnitName="4th AD, 35th ID"
     AxisUnitDescription="The 1st SS Panzer Divsion approaches the area from the Northeast. Blitz the Northeast Village and setup a small defense. Utilize the additional armor you are granted for controlling objectives. Make use of the heavier armor and mortars. The deployment area can be serviced to quickly get to areas you control. The enemy will be constantly moving so ambushing and counter-attacking tactics should prevail."
     AlliesUnitDescription="The 4th Armored and 35th Infantry Divisions approach the area from the South. Quickly take and keep control of the Southwest Village. Defense of the areas you control are just as important as taking the areas. Additional armor is obtained for controlling objectives. Take advantage of the deployment area to quickly get to areas you control. You have an abundance of artillery so make use of it."
+
+    // --- Round ---
+    RoundDuration=0 // No time limit.
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=20
-    RoundDuration=0
-    BaseMunitionPercentages(0)=70.0
-    BaseMunitionPercentages(1)=70.0
+    BaseMunitionPercentages(0)=70.0 // Axis.
+    BaseMunitionPercentages(1)=70.0 // Allies.
+
+    // --- Environment ---
     TempFahrenheit=12
     Season=SEASON_Winter
     Weather=WEATHER_Snowy
+
+    // --- Constructions ---
+    // Axis constructions
     Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=3,MaxActive=2)
+
+    // --- Setup phase ---
     SetupPhaseDuration=120
     PhaseEndReinforcements=(AxisReinforcements=36,AlliesReinforcements=34)
-    MaxTeamVehicles(0)=1
-    MaxTeamVehicles(1)=2
-    VehiclePools(0)=(Tag=AlliesTank75,VehicleClass=Class'DH_ShermanTank_M4A375W_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2)
-    VehiclePools(1)=(Tag=AlliesTankJumbo,VehicleClass=Class'DH_ShermanTank_M4A3E2_Snow',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=5,MaxActive=1)
-    VehiclePools(2)=(Tag=AlliesTank76,VehicleClass=Class'DH_HellcatTank_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(3)=(VehicleClass=Class'DH_ShermanTank_M4A3105_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=5,MaxActive=1)
-    VehiclePools(4)=(Tag=PIV,VehicleClass=Class'DH_PanzerIVJTank_SnowTwo',bIsInitiallyActive=true,InitialSpawnTimer=100,RespawnTime=60.0,MaxSpawns=255,MaxActive=1)
-    VehiclePools(5)=(Tag=Panther,VehicleClass=Class'DH_PantherGTank_SnowOne',RespawnTime=300.0,MaxSpawns=3,MaxActive=1)
-    VehiclePools(6)=(Tag=Stug,VehicleClass=Class'DH_JagdpanzerIVL48Destroyer_Snow',RespawnTime=180.0,MaxSpawns=3,MaxActive=1)
-    VehiclePools(7)=(Tag=Stug,VehicleClass=Class'DH_Stug3GDestroyer_Late_Snow',RespawnTime=180.0,MaxSpawns=3,MaxActive=1)
-    VehiclePools(8)=(VehicleClass=Class'DH_Sdkfz105TransportArmored_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=3,MaxActive=1,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(9)=(VehicleClass=Class'DH_OpelBlitzSupport_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
-    VehiclePools(10)=(VehicleClass=Class'DH_GMCTruckSupport_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=1 // Axis.
+    MaxTeamVehicles(1)=2 // Allies.
+
+    // Axis vehicles
+    VehiclePools(0)=(Tag=PIV,VehicleClass=Class'DH_PanzerIVJTank_SnowTwo',bIsInitiallyActive=true,InitialSpawnTimer=100,RespawnTime=60.0,MaxSpawns=255,MaxActive=1) // Respawn 1:00, unlimited spawns.
+    VehiclePools(1)=(Tag=Panther,VehicleClass=Class'DH_PantherGTank_SnowOne',RespawnTime=300.0,MaxSpawns=3,MaxActive=1) // Respawn 5:00.
+    VehiclePools(2)=(Tag=Stug,VehicleClass=Class'DH_JagdpanzerIVL48Destroyer_Snow',RespawnTime=180.0,MaxSpawns=3,MaxActive=1) // Respawn 3:00.
+    VehiclePools(3)=(Tag=Stug,VehicleClass=Class'DH_Stug3GDestroyer_Late_Snow',RespawnTime=180.0,MaxSpawns=3,MaxActive=1) // Respawn 3:00.
+    VehiclePools(4)=(VehicleClass=Class'DH_Sdkfz105TransportArmored_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=3,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 1:00.
+    VehiclePools(5)=(VehicleClass=Class'DH_OpelBlitzSupport_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true) // Unlimited spawns.
+
+    // Allies vehicles
+    VehiclePools(6)=(Tag=AlliesTank75,VehicleClass=Class'DH_ShermanTank_M4A375W_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2) // Respawn 1:30, unlimited spawns.
+    VehiclePools(7)=(Tag=AlliesTankJumbo,VehicleClass=Class'DH_ShermanTank_M4A3E2_Snow',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=5,MaxActive=1) // Respawn 3:00.
+    VehiclePools(8)=(Tag=AlliesTank76,VehicleClass=Class'DH_HellcatTank_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1) // Respawn 1:30, unlimited spawns.
+    VehiclePools(9)=(VehicleClass=Class'DH_ShermanTank_M4A3105_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=5,MaxActive=1) // Respawn 1:30.
+    VehiclePools(10)=(VehicleClass=Class'DH_GMCTruckSupport_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true) // Unlimited spawns.
+
+    // --- Roles ---
     // DH_Ardennes_WSSTanker: Tank Crewman
     RoleSettings(0)=(Role=Class'DH_Ardennes_WSSTanker',Setting=ROLE_Limit,Value=2)
     RoleItems(0)=(Role=Class'DH_Ardennes_WSSTanker',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')

@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 
+import layout
 import roles
 
 from generate import (DEFAULTS, MOD_DIR, POOL_FIELDS, class_name, data_class_name, effective_settings, export_map,
@@ -223,10 +224,21 @@ def is_same(a, b) -> bool:
     return a == b
 
 
+def by_team(key: str, entries: list[dict]) -> list[dict]:
+    """Returns constructions or vehicle pools grouped by team, keeping each team's order, as layout.py
+    writes them. The game finds constructions by class and team, and lists each team's vehicles in pool
+    order, so this order works the same as the map's."""
+    if key == 'Constructions':
+        return sorted(entries, key=lambda c: c['TeamIndex'])
+    return sorted(entries, key=lambda p: layout.vehicle_teams()[p['VehicleClass'].lower()])
+
+
 def differences(expected: dict, actual: dict) -> list[str]:
     result = []
     for key in DEFAULTS:
         e, a = expected[key], actual[key]
+        if key in ('Constructions', 'VehiclePools'):
+            e, a = by_team(key, e), by_team(key, a)
         if key == 'AttritionRateCurve':
             # usagi prints a single all-zero point as no points; both evaluate to 0 everywhere.
             e, a = ([] if all(p == [0.0, 0.0] for p in c) else c for c in (e, a))

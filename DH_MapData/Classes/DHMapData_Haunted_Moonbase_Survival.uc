@@ -9,24 +9,32 @@ class DHMapData_Haunted_Moonbase_Survival extends DHMapData;
 
 defaultproperties
 {
+    // --- Briefing ---
     AxisUnitName="Army of the dead"
     AlliesUnitName="Surivors"
     AxisUnitDescription="Axis"
     AlliesUnitDescription="Allies"
+
+    // --- Round ---
+    RoundDuration=15
     AxisReinforcementInterval=5
     AlliesReinforcementInterval=15
-    RoundDuration=15
     AlliesToAxisRatio=0.55
     bIsDangerZoneInitiallyEnabled=false
+
+    // --- Environment ---
     TempFahrenheit=0
     Season=SEASON_Winter
+
+    // --- Setup phase ---
     SetupPhaseDuration=120
     SpawningEnabledTime=5
-    TeamAddSpawningEnabledTime(0)=115
+    TeamAddSpawningEnabledTime(0)=115 // Axis.
     bScaleUpPhaseEndReinforcements=false
     bResetRoundTimer=true
     PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=0)
 
+    // --- Roles ---
     // DH_BritishRiflemanRMCommando: Rifleman
     RoleItems(0)=(Role=Class'DH_BritishRiflemanRMCommando',Slot=SLOT_Primary,Index=0,Item=None)
     RoleItems(1)=(Role=Class'DH_BritishRiflemanRMCommando',Slot=SLOT_Secondary,Index=0,Item=Class'DH_BHPWeapon')

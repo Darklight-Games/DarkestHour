@@ -9,25 +9,40 @@ class DHMapData_Facing_Worlds_Clash extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     GameTypeClass=Class'DHGameType_Defence'
+
+    // --- Briefing ---
     AxisUnitName="Nazis from the Moon"
     AlliesUnitName="League of Nations 355th Special Space Brigade"
     AxisUnitDescription="Axis"
     AlliesUnitDescription=""
+
+    // --- Round ---
+    RoundDuration=0 // No time limit.
     AxisReinforcementInterval=1
     AlliesReinforcementInterval=1
-    RoundDuration=0
     bIsDangerZoneInitiallyEnabled=false
+
+    // --- Environment ---
     TempFahrenheit=-50
+
+    // --- Setup phase ---
     SetupPhaseDuration=0
     SpawningEnabledTime=0
     PhaseEndReinforcements=(AxisReinforcements=14,AlliesReinforcements=14)
-    VehiclePools(0)=(VehicleClass=Class'DH_JagdtigerTank',bIsInitiallyActive=true,InitialSpawnTimer=1,MaxSpawns=255,MaxActive=1)
-    VehiclePools(1)=(VehicleClass=Class'DH_BA64ArmoredCar',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1)
-    VehiclePools(2)=(VehicleClass=Class'DH_AchillesTank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1)
-    VehiclePools(3)=(VehicleClass=Class'DH_T60Tank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1)
-    VehiclePools(4)=(VehicleClass=Class'DH_Marder3MDestroyer_SnowSolidWhite',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1)
 
+    // --- Vehicles ---
+    // Axis vehicles
+    VehiclePools(0)=(VehicleClass=Class'DH_JagdtigerTank',bIsInitiallyActive=true,InitialSpawnTimer=1,MaxSpawns=255,MaxActive=1) // Unlimited spawns.
+    VehiclePools(1)=(VehicleClass=Class'DH_Marder3MDestroyer_SnowSolidWhite',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1) // Unlimited spawns.
+
+    // Allies vehicles
+    VehiclePools(2)=(VehicleClass=Class'DH_BA64ArmoredCar',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1) // Unlimited spawns.
+    VehiclePools(3)=(VehicleClass=Class'DH_AchillesTank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1) // Unlimited spawns.
+    VehiclePools(4)=(VehicleClass=Class'DH_T60Tank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1) // Unlimited spawns.
+
+    // --- Roles ---
     // DH_12thSSAntiTank: Tank Hunter
     RoleGivenItems(0)=(Role=Class'DH_12thSSAntiTank',Item="DH_Weapons.DH_PanzerFaustWeapon")
 

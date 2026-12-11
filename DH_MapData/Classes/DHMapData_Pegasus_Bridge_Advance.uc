@@ -9,25 +9,31 @@ class DHMapData_Pegasus_Bridge_Advance extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
-    AlliedNation=NATION_Britain
     // Date (high confidence): Pegasus Bridge: D-Day.
     Year=1944
     Month=6
+    AlliedNation=NATION_Britain
+
+    // --- Briefing ---
     AxisUnitName="736. Grenadierregiment, 716. Infanterie-Division"
     AlliesUnitName=" 'D' Company, 2nd (Airborne) Battalion, Oxfordshire and Buckinghamshire Light Infantry, 6th Airlanding Brigade, 6th Airborne Division"
     AxisUnitDescription="Our objective is to hold the Caen canal bridge at all costs. The invasion is imminenent and this bridge is one of the most critical points in Normandy! If the Allies are allowed to capture it, then they will have a clear path to breakout from the beaches. Furthermore, our forces being held in reserve inland will have no route for a counter attack."
     AlliesUnitDescription="Our objective is to capture the vital road bridge over the Caen canal intact. Taking the bridge will be  crucial to ensuring the breakout of our landing forces at Sword beach and preventing the Germans from sending any reinforcements. Once secured, do everything you can to stop any German counter attacks. Hold until relieved!"
+
+    // --- Round ---
+    RoundDuration=0 // No time limit.
     AxisReinforcementInterval=40
     AlliesReinforcementInterval=5
-    RoundDuration=0
     AlliesToAxisRatio=0.53
-    BaseMunitionPercentages(0)=100.0
-    BaseMunitionPercentages(1)=100.0
+    BaseMunitionPercentages(0)=100.0 // Axis.
+    BaseMunitionPercentages(1)=100.0 // Allies.
     DangerZoneNeutral=255
     DangerZoneBalance=55
-    Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DH_Flak38GunConstruction',Limit=2,MaxActive=1)
+
+    // --- Constructions ---
     RestrictedConstructions(0)=Class'DH_Flak88GunConstruction'
     RestrictedConstructions(1)=Class'DH_LeIG18GunConstruction'
     RestrictedConstructions(2)=Class'DH_Pak40ATGunConstruction'
@@ -37,14 +43,24 @@ defaultproperties
     RestrictedConstructions(6)=Class'DHConstruction_SupplyCache'
     RestrictedConstructions(7)=Class'DH_PanzerfaustCrateConstruction'
     RestrictedConstructions(8)=Class'DH_Pak36ATGunConstruction'
+
+    // Axis constructions
+    Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DH_Flak38GunConstruction',Limit=2,MaxActive=1)
+
+    // --- Setup phase ---
     SetupPhaseDuration=120
     SpawningEnabledTime=90
     PhaseEndReinforcements=(AxisReinforcements=24,AlliesReinforcements=23)
-    MaxTeamVehicles(0)=1
-    MaxTeamVehicles(1)=1
-    VehiclePools(0)=(Tag=UnlockLogi,VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',RespawnTime=120.0,MaxSpawns=4,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=1 // Axis.
+    MaxTeamVehicles(1)=1 // Allies.
+
+    // Axis vehicles
+    VehiclePools(0)=(Tag=UnlockLogi,VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',RespawnTime=120.0,MaxSpawns=4,MaxActive=1,bIgnoreMaxTeamVehicles=true) // Respawn 2:00.
     VehiclePools(1)=(Tag=UnlockHalftrack,VehicleClass=Class'DH_Sdkfz251Transport_CamoThree',MaxSpawns=1,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 
+    // --- Roles ---
     // DH_BritishAntiTankOx_Bucks: Tank Hunter
     RoleSettings(0)=(Role=Class'DH_BritishAntiTankOx_Bucks',Setting=ROLE_Limit,Value=2)
     RoleItems(0)=(Role=Class'DH_BritishAntiTankOx_Bucks',Slot=SLOT_Secondary,Index=0,Item=Class'DH_ColtM1911Weapon')

@@ -9,41 +9,61 @@ class DHMapData_Rethem_Advance extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Medium
     GameTypeClass=Class'DHGameType_Advance'
-    AlliedNation=NATION_Britain
     // Date (high confidence): 53rd Welsh Division at Rethem.
     Year=1945
     Month=4
+    AlliedNation=NATION_Britain
+
+    // --- Briefing ---
     AxisUnitName="2nd Kriegsmarine Division and SS"
     AlliesUnitName="53rd Welsh Division"
     AxisUnitDescription="Brtish units have been spotted advancing towards our sector. We've gathered all the forces in the area we can muster into an adhoc Kampfgruppe to defend the village. We will have some very limited armor available, so make the Panzers count."
     AlliesUnitDescription="We've been tasked with clearing a small German village today. Armor support is available. Exact enemy forces present are unknown, but expect a ragtag group of last ditch defenders."
+
+    // --- Round ---
+    RoundDuration=0 // No time limit.
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=10
-    RoundDuration=0
-    BaseMunitionPercentages(0)=40.0
-    BaseMunitionPercentages(1)=80.0
+    BaseMunitionPercentages(0)=40.0 // Axis.
+    BaseMunitionPercentages(1)=80.0 // Allies.
     DangerZoneNeutral=192
+
+    // --- Environment ---
     TempFahrenheit=62
     Season=SEASON_Spring
-    Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DH_PanzerfaustCrateConstruction',Limit=3,MaxActive=3)
-    Constructions(1)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=1,MaxActive=1)
-    Constructions(2)=(TeamIndex=0,ConstructionClass=Class'DH_Flak88GunConstruction',Limit=1,MaxActive=1)
-    Constructions(3)=(TeamIndex=0,ConstructionClass=Class'DH_Flak38GunConstruction',Limit=2,MaxActive=1)
+
+    // --- Constructions ---
     RestrictedConstructions(0)=Class'DH_LeIG18GunConstruction'
     RestrictedConstructions(1)=Class'DH_Pak38ATGunConstruction'
     RestrictedConstructions(2)=Class'DH_Pak40ATGunConstruction'
     RestrictedConstructions(3)=Class'DH_Pak43ATGunConstruction'
+
+    // Axis constructions
+    Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DH_PanzerfaustCrateConstruction',Limit=3,MaxActive=3)
+    Constructions(1)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=1,MaxActive=1)
+    Constructions(2)=(TeamIndex=0,ConstructionClass=Class'DH_Flak88GunConstruction',Limit=1,MaxActive=1)
+    Constructions(3)=(TeamIndex=0,ConstructionClass=Class'DH_Flak38GunConstruction',Limit=2,MaxActive=1)
+
+    // --- Setup phase ---
     SetupPhaseDuration=90
     PhaseEndReinforcements=(AxisReinforcements=17,AlliesReinforcements=17)
-    MaxTeamVehicles(0)=1
-    MaxTeamVehicles(1)=1
-    VehiclePools(0)=(VehicleClass=Class'DH_CromwellTank',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=6,MaxActive=1)
-    VehiclePools(1)=(VehicleClass=Class'DH_PanzerIVJTank',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=1,MaxActive=1)
-    VehiclePools(2)=(VehicleClass=Class'DH_SdKfz2519DTransport',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
-    VehiclePools(3)=(VehicleClass=Class'DH_Stug3GDestroyer',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=1 // Axis.
+    MaxTeamVehicles(1)=1 // Allies.
+
+    // Axis vehicles
+    VehiclePools(0)=(VehicleClass=Class'DH_PanzerIVJTank',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=1,MaxActive=1) // Respawn 3:00.
+    VehiclePools(1)=(VehicleClass=Class'DH_SdKfz2519DTransport',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
+    VehiclePools(2)=(VehicleClass=Class'DH_Stug3GDestroyer',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
+
+    // Allies vehicles
+    VehiclePools(3)=(VehicleClass=Class'DH_CromwellTank',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=6,MaxActive=1) // Respawn 1:00.
+
+    // --- Roles ---
     // DH_BritishEngineer: Combat Engineer
     RoleGivenItems(0)=(Role=Class'DH_BritishEngineer',Item="DH_Weapons.DH_SatchelCharge10lb10sWeapon")
     RoleGivenItems(1)=(Role=Class'DH_BritishEngineer',Item="DH_Equipment.DHShovelItem_US")

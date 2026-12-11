@@ -9,27 +9,42 @@ class DHMapData_Armored_Celles_Clash extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     GameTypeClass=Class'DHGameType_Clash'
     // Date (high confidence): Celles: 2nd Panzer vs US 2nd Armored at Christmas 1944.
     Year=1944
     Month=12
+
+    // --- Briefing ---
     AxisUnitName="2nd Panzer Division"
     AlliesUnitName="2nd Armored Division"
     AxisUnitDescription="Elements of 2nd Panzer Division"
     AlliesUnitDescription="Elements of the 2nd Armored Division"
+
+    // --- Round ---
+    RoundDuration=50
     AxisReinforcementInterval=5
     AlliesReinforcementInterval=5
-    RoundDuration=50
     bHardTeamRatio=true
     bIsDangerZoneInitiallyEnabled=false
+
+    // --- Environment ---
     TempFahrenheit=20
     Season=SEASON_Winter
     Weather=WEATHER_Snowy
+
+    // --- Setup phase ---
     SpawningEnabledTime=10
     PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
-    VehiclePools(0)=(VehicleClass=Class'DH_ShermanTank_M4A375W_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=255)
-    VehiclePools(1)=(VehicleClass=Class'DH_PanzerIVGLateTank_SnowOne',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=255,bIgnoreMaxTeamVehicles=true)
 
+    // --- Vehicles ---
+    // Axis vehicles
+    VehiclePools(0)=(VehicleClass=Class'DH_PanzerIVGLateTank_SnowOne',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=255,bIgnoreMaxTeamVehicles=true) // Unlimited spawns, unlimited active.
+
+    // Allies vehicles
+    VehiclePools(1)=(VehicleClass=Class'DH_ShermanTank_M4A375W_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=255) // Unlimited spawns, unlimited active.
+
+    // --- Roles ---
     // DH_USAntiTankWinter: Anti-Tank Soldier
     RoleSettings(0)=(Role=Class'DH_USAntiTankWinter',Setting=ROLE_Limit,Value=3)
     RoleSettings(1)=(Role=Class'DH_USAntiTankWinter',Setting=ROLE_PrimaryWeaponType,WeaponType=WT_SemiAuto)

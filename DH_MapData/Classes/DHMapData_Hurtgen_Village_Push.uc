@@ -9,29 +9,45 @@ class DHMapData_Hurtgen_Village_Push extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     // Date (high confidence): 8th Division takes Hürtgen.
     Year=1944
     Month=11
+
+    // --- Briefing ---
     AxisUnitName="Elements of the 275 ID"
     AlliesUnitName="8th ID; 121st IR; 1st Bn/131st IR  "
     AxisUnitDescription="The remnants of the 275 ID are trying to hold Hürtgen Village."
     AlliesUnitDescription="The Americans are launching the final push to conquer Hürtgen Village."
+
+    // --- Round ---
+    RoundDuration=20
     AxisReinforcementInterval=17
     AlliesReinforcementInterval=10
-    RoundDuration=20
     AlliesToAxisRatio=0.51
-    BaseMunitionPercentages(1)=75.0
+    BaseMunitionPercentages(1)=75.0 // Allies.
+
+    // --- Environment ---
     TempFahrenheit=32
     Season=SEASON_Autumn
+
+    // --- Setup phase ---
     SpawningEnabledTime=20
     bResetRoundTimer=true
     PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
-    MaxTeamVehicles(0)=1
-    MaxTeamVehicles(1)=2
-    VehiclePools(0)=(VehicleClass=Class'DH_HetzerDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=8,MaxActive=1)
-    VehiclePools(1)=(VehicleClass=Class'DH_ShermanTank_M4A375W',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=8,MaxActive=1)
-    VehiclePools(2)=(VehicleClass=Class'DH_ShermanTank_M4A376W',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=8,MaxActive=1)
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=1 // Axis.
+    MaxTeamVehicles(1)=2 // Allies.
+
+    // Axis vehicles
+    VehiclePools(0)=(VehicleClass=Class'DH_HetzerDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=8,MaxActive=1) // Respawn 2:00.
+
+    // Allies vehicles
+    VehiclePools(1)=(VehicleClass=Class'DH_ShermanTank_M4A375W',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=8,MaxActive=1) // Respawn 2:00.
+    VehiclePools(2)=(VehicleClass=Class'DH_ShermanTank_M4A376W',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=8,MaxActive=1) // Respawn 2:00.
+
+    // --- Roles ---
     // DH_USAntiTankAutumn: Anti-Tank Soldier
     RoleItems(0)=(Role=Class'DH_USAntiTankAutumn',Slot=SLOT_Primary,Index=1,Item=None)
     RoleItems(1)=(Role=Class'DH_USAntiTankAutumn',Slot=SLOT_Grenade,Index=0,Item=Class'DH_M1GrenadeWeapon')

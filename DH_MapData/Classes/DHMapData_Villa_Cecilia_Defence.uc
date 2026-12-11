@@ -9,28 +9,40 @@ class DHMapData_Villa_Cecilia_Defence extends DHMapData;
 
 defaultproperties
 {
+    // --- Map ---
     Size=SIZE_Small
     GameTypeClass=Class'DHGameType_Defence'
-    AxisNation=NATION_Italy
     // Date (high confidence): Sicily landings.
     Year=1943
     Month=7
+    AxisNation=NATION_Italy
+
+    // --- Briefing ---
     AxisUnitName="4ª Divisione di fanteria “Livorno”"
     AlliesUnitName="US 82nd Airborne Division"
     AxisUnitDescription="Axis"
     AlliesUnitDescription="Allies"
+
+    // --- Round ---
+    RoundDuration=20
     AxisReinforcementInterval=12
     AlliesReinforcementInterval=12
-    RoundDuration=20
-    BaseMunitionPercentages(0)=100.0
-    BaseMunitionPercentages(1)=100.0
+    BaseMunitionPercentages(0)=100.0 // Axis.
+    BaseMunitionPercentages(1)=100.0 // Allies.
+
+    // --- Environment ---
     TempFahrenheit=85
+
+    // --- Setup phase ---
     SetupPhaseDuration=90
     bResetRoundTimer=true
     PhaseEndReinforcements=(AxisReinforcements=12,AlliesReinforcements=10)
-    MaxTeamVehicles(0)=0
-    MaxTeamVehicles(1)=0
 
+    // --- Vehicles ---
+    MaxTeamVehicles(0)=0 // Axis.
+    MaxTeamVehicles(1)=0 // Allies.
+
+    // --- Roles ---
     // DH_LivornoAssault: Assault Trooper
     RoleSettings(0)=(Role=Class'DH_LivornoAssault',Setting=ROLE_Limit,Value=4)
 

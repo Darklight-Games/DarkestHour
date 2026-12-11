@@ -12,7 +12,11 @@ Without --map-database every map gets the default size (SIZE_Any). Existing data
 hand-edited after generation, so they are only replaced with --force. --add-settings instead adds
 the named settings (or groups, see SETTING_GROUPS) to existing classes, leaving any setting a
 class already has a line for untouched. Run verify.py after building to check that every class
-reproduces its map's values.
+reproduces its map's values. Classes are laid out in sections, as layout.py does.
+
+To add a new official map, save its settings in UnrealEd as usual, then run
+`python tools/mapdata/generate.py --maps <name>`. This writes the map's data class and adds it to the
+registry. From then on, change the map's settings in its data class, not in the map.
 """
 import argparse
 import codecs
@@ -557,7 +561,7 @@ def write_data_class(map_name: str, settings: dict):
             f'//==============================================================================\n\n'
             f'class {data_class_name(map_name)} extends DHMapData;\n\n'
             f'defaultproperties\n{{\n{body}}}\n')
-    write_text(CLASSES_DIR / f'{data_class_name(map_name)}.uc', text)
+    write_text(CLASSES_DIR / f'{data_class_name(map_name)}.uc', lay_out(text))
 
 
 def read_text(path: Path) -> str:
@@ -566,6 +570,12 @@ def read_text(path: Path) -> str:
     if not data.startswith(codecs.BOM_UTF16_LE):
         raise ValueError(f'{path.name} is not UTF-16')
     return data[len(codecs.BOM_UTF16_LE):].decode('utf-16-le').replace('\r\n', '\n')
+
+
+def lay_out(text: str) -> str:
+    """Lays out a data class's default properties, as layout.py does."""
+    import layout  # layout imports this module.
+    return layout.lay_out(text)
 
 
 def add_settings(map_name: str, settings: dict, names: list[str]):
@@ -584,7 +594,7 @@ def add_settings(map_name: str, settings: dict, names: list[str]):
     new_lines = indent(settings_lines(settings, [name for name in names if name not in existing]))
     if new_lines:
         lines[end:end] = new_lines
-        write_text(path, '\n'.join(lines))
+        write_text(path, lay_out('\n'.join(lines)))
 
 
 def write_registry(map_names: list[str]):
