@@ -1,0 +1,66 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// Holds a smoke screen for a chosen duration. Each gun keeps one aim point,
+// along a line across the observer's line of sight, and fires on it again
+// before its smoke clears. DH has no wind, so the line stands in for smoke
+// laid upwind and drifting across the area.
+//==============================================================================
+
+class DHArtilleryMission_SmokeScreen extends DHArtilleryMission
+    abstract;
+
+var float PointSpacing; // The distance between aim points, in Unreal units.
+var float RefireFraction; // How far through a smoke cloud's life its point is fired on again.
+
+// One salvo to lay the screen, then one each time it needs renewing.
+static function int GetSalvoCount(class<DHArtilleryShell> ShellClass, int RoundsPerGun, int DurationSeconds)
+{
+    local float MinSeconds, MaxSeconds;
+
+    GetSalvoInterval(ShellClass, MinSeconds, MaxSeconds);
+
+    return 1 + int(Clamp(DurationSeconds, default.MinDurationSeconds, default.MaxDurationSeconds) / MaxSeconds);
+}
+
+// Renews each point shortly before its smoke clears.
+static function GetSalvoInterval(class<DHArtilleryShell> ShellClass, out float MinSeconds, out float MaxSeconds)
+{
+    local class<DHArtilleryShellSmoke> SmokeShellClass;
+
+    SmokeShellClass = class<DHArtilleryShellSmoke>(ShellClass);
+    MaxSeconds = 30.0;
+
+    if (SmokeShellClass != none)
+    {
+        MaxSeconds = FMax(5.0, SmokeShellClass.default.SmokeSoundDuration * default.RefireFraction);
+    }
+
+    MinSeconds = MaxSeconds;
+}
+
+// The points are evenly spaced, whatever the sheaf.
+static function Vector GetAimOffset(
+    int GunIndex,
+    int GunCount,
+    ESheaf Sheaf,
+    Vector LineDirection,
+    class<DHArtilleryShell> ShellClass
+    )
+{
+    return LineDirection * default.PointSpacing * (GunIndex - ((GunCount - 1) * 0.5));
+}
+
+defaultproperties
+{
+    MenuName="Smoke Screen"
+    bHasDuration=true
+    bIsAcrossLineOfSight=true
+    MinDurationSeconds=60
+    MaxDurationSeconds=180
+    Munitions(0)=Class'DHArtilleryMunition_Smoke'
+    Munitions(1)=Class'DHArtilleryMunition_WP'
+    PointSpacing=1000.0
+    RefireFraction=0.9
+}

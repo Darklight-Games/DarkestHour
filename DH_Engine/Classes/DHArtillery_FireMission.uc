@@ -6,9 +6,13 @@
 // shell per gun, until the mission's shells are spent.
 //==============================================================================
 
-class DHArtillery_FireMission extends DHArtillery;
+class DHArtillery_FireMission extends DHArtillery
+    dependson(DHArtilleryMission);
 
 var class<DHArtilleryShell> ShellClass;
+var class<DHArtilleryMission> MissionClass;
+var DHArtilleryMission.ESheaf Sheaf;
+var Vector LineDirection; // A unit vector along the guns' line.
 var int GunCount;
 var int RoundCount; // The shells the mission fires.
 var int Spread;
@@ -35,43 +39,83 @@ function PostBeginPlay()
     }
 }
 
-// Starts a fire mission of a number of shells of one of the package's munitions. Destroys this
-// actor if the package doesn't have that munition.
+// Starts a requested fire mission of a number of shells. Destroys this actor if the mission
+// can't fire the requested munition.
 function StartFireMission(
+    DHArtilleryRequest Request,
     class<DHArtilleryPackage> PackageClass,
-    int MunitionIndex,
     int NewRoundCount,
     int NewSpread,
     int DelaySeconds
     )
 {
-    local float Delay, MaxSalvoDuration;
+    local float Delay, MaxSalvoDuration, MinInterval, MaxInterval;
     local int SalvoCount;
+    local Vector FireFromLocation;
 
-    if (PackageClass == none
-        || MunitionIndex < 0
-        || MunitionIndex >= PackageClass.default.Munitions.Length
-        || PackageClass.default.Munitions[MunitionIndex].ShellClass == none)
+    if (Request == none
+        || Request.MissionClass == none
+        || !Request.MissionClass.static.CanFire(PackageClass, Request.MunitionIndex))
     {
-        Warn("Package" @ PackageClass @ "has no munition" @ MunitionIndex @ "to fire.");
+        Warn("Package" @ PackageClass @ "can't fire the requested mission.");
         Destroy();
         return;
     }
 
-    ShellClass = PackageClass.default.Munitions[MunitionIndex].ShellClass;
+    ShellClass = PackageClass.default.Munitions[Request.MunitionIndex].ShellClass;
+    MissionClass = Request.MissionClass;
+    Sheaf = Request.Sheaf;
     GunCount = Max(1, PackageClass.default.GunCount);
     RoundCount = Max(1, NewRoundCount);
     SalvoCount = (RoundCount + GunCount - 1) / GunCount;
     Spread = NewSpread;
     Delay = DelaySeconds * (0.85 + (FRand() * 0.3));
 
+    // The guns' line runs across the line of fire, taken as coming from the team's side of the
+    // map, or across the observer's line of sight if the mission asks for it or the team's side
+    // is unknown. Failing both, it runs in a random direction.
+    if ((MissionClass.default.bIsAcrossLineOfSight
+            || !GRI.GetTeamSideLocation(TeamIndex, FireFromLocation)
+            || !GetLineAcross(FireFromLocation, LineDirection))
+        && !GetLineAcross(Request.ObserverLocation, LineDirection))
+    {
+        LineDirection = Vector(RotRand());
+        LineDirection.Z = 0.0;
+        LineDirection = Normal(LineDirection);
+    }
+
     // A minimum avoids setting a null timer.
     SetTimer(FMax(Delay, 1.0), false);
 
     // A fail-safe in case the sequence of timers is interrupted, which would leave the mission
     // live and stop the team from calling more. It lasts as long as the longest possible mission.
+    MissionClass.static.GetSalvoInterval(ShellClass, MinInterval, MaxInterval);
     MaxSalvoDuration = 1.5 * (GunCount - 1);
-    LifeSpan = Delay + (20.0 * (SalvoCount - 1)) + (SalvoCount * MaxSalvoDuration) + 1.0;
+    LifeSpan = Delay + (MaxInterval * (SalvoCount - 1)) + (SalvoCount * MaxSalvoDuration) + 1.0;
+}
+
+// Gets a unit vector across the line from a location to the mark. Returns false if the location
+// is unknown (zero) or on the mark.
+function bool GetLineAcross(Vector FromLocation, out Vector Direction)
+{
+    local Vector LineOfFire;
+
+    if (FromLocation == vect(0.0, 0.0, 0.0))
+    {
+        return false;
+    }
+
+    LineOfFire = Location - FromLocation;
+    LineOfFire.Z = 0.0;
+
+    if (VSize(LineOfFire) < 1.0)
+    {
+        return false;
+    }
+
+    Direction = Normal(LineOfFire) cross vect(0.0, 0.0, 1.0);
+
+    return true;
 }
 
 // The mission counts as started once the first shell has been fired.
@@ -136,6 +180,7 @@ function bool IsInvalid()
 function Timer()
 {
     local Vector RandomSpread;
+    local float MinInterval, MaxInterval;
 
     if (IsInvalid())
     {
@@ -155,7 +200,10 @@ function Timer()
 
         LastSpawnedShell = Spawn(
             ShellClass,,,
-            Location + vect(0.0, 0.0, 3000.0) + RandomSpread,
+            Location
+                + vect(0.0, 0.0, 3000.0)
+                + RandomSpread
+                + MissionClass.static.GetAimOffset(ShellCounter, GunCount, Sheaf, LineDirection, ShellClass),
             Rotator(PhysicsVolume.Gravity)
             );
 
@@ -178,9 +226,9 @@ function Timer()
 
     if (RoundsFired < RoundCount)
     {
-        // 10 to 20 seconds between salvoes.
         ShellCounter = 0;
-        SetTimer(10.0 + (FRand() * 10.0), false);
+        MissionClass.static.GetSalvoInterval(ShellClass, MinInterval, MaxInterval);
+        SetTimer(FMax(MinInterval + (FRand() * (MaxInterval - MinInterval)), 0.1), false);
     }
     else
     {
