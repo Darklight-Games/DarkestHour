@@ -10,6 +10,7 @@ class DHArtilleryPackage_Field_Britain extends DHArtilleryPackage_Field
 
 defaultproperties
 {
+    Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_88mm')
     GunCount=8
     RoundCount=144
 }

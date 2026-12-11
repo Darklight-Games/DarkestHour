@@ -21,8 +21,15 @@ enum EArtilleryAmount
     AMOUNT_High,
 };
 
+// A munition the battery can fire, and the shell its gun fires for it.
+struct SMunition
+{
+    var class<DHArtilleryMunition> MunitionClass;
+    var class<DHArtilleryShell> ShellClass;
+};
+
 var localized string MenuName;
-var array<class<DHArtilleryMunition> > Munitions;
+var array<SMunition> Munitions;
 
 var int GunCount; // The guns in the battery. Each salvo fires one shell per gun.
 var int RoundCount; // The shells the battery can fire in a round, at the Normal amount.
@@ -61,7 +68,7 @@ static function int GetCooldownSeconds(int MissionRoundCount)
 defaultproperties
 {
     MenuName="Artillery"
-    Munitions(0)=Class'DHArtilleryMunition_HE'
+    Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_105mm')
     GunCount=4
     RoundCount=72
     RoundsPerGun=3

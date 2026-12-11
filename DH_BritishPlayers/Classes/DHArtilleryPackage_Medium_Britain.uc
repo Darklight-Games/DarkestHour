@@ -8,3 +8,8 @@
 
 class DHArtilleryPackage_Medium_Britain extends DHArtilleryPackage_Medium
     abstract;
+
+defaultproperties
+{
+    Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_150mm')
+}

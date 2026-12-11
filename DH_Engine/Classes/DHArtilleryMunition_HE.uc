@@ -8,5 +8,5 @@ class DHArtilleryMunition_HE extends DHArtilleryMunition
 
 defaultproperties
 {
-    ShellClass=Class'DHArtilleryShell'
+    MenuName="HE"
 }

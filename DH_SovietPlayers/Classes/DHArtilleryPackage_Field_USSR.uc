@@ -7,3 +7,8 @@
 
 class DHArtilleryPackage_Field_USSR extends DHArtilleryPackage_Field
     abstract;
+
+defaultproperties
+{
+    Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_122mm')
+}
