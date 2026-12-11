@@ -10,6 +10,8 @@ class DHArtilleryPackage_HeavyMortar extends DHArtilleryPackage
 
 defaultproperties
 {
+    RangeErrorMeters=30.0
+    DeflectionErrorMeters=10.0
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_HeavyMortar')
     MenuName="Heavy Mortars"
     RoundCount=48

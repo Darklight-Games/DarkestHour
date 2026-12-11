@@ -10,6 +10,8 @@ class DHArtilleryPackage_Medium extends DHArtilleryPackage
 
 defaultproperties
 {
+    RangeErrorMeters=25.0
+    DeflectionErrorMeters=6.0
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_155mm')
     MenuName="Medium Artillery"
     RoundCount=32

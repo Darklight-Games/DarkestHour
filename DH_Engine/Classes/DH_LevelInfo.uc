@@ -92,7 +92,7 @@ struct SArtilleryEvaluated
     var int ModifierIndex;
     var int Limit; // The shells for the round for a support package, or the call-ins otherwise.
     var int IntervalSeconds; // For call-ins that aren't support packages, the time until another can be confirmed.
-    var int Spread; // For support packages, after the doctrine's multiplier.
+    var float DispersionMultiplier; // For support packages, the doctrine's.
     var int DelaySeconds; // For support packages, after the doctrine's multiplier.
 };
 
@@ -526,7 +526,7 @@ function AddPackageEntry(
     Entry.bIsInitiallyActive = bIsInitiallyActive;
     Entry.ModifierIndex = ModifierIndex;
     Entry.Limit = PackageClass.static.GetRoundCount(Amount);
-    Entry.Spread = PackageClass.default.Spread;
+    Entry.DispersionMultiplier = 1.0;
     Entry.DelaySeconds = PackageClass.default.DelaySeconds;
 
     LoadoutClass = GetTeamArtilleryLoadoutClass(TeamIndex);
@@ -538,7 +538,7 @@ function AddPackageEntry(
 
     if (DoctrineClass != none)
     {
-        Entry.Spread = Round(Entry.Spread * DoctrineClass.default.SpreadMultiplier);
+        Entry.DispersionMultiplier = DoctrineClass.default.DispersionMultiplier;
         Entry.DelaySeconds = Round(Entry.DelaySeconds * DoctrineClass.default.DelayMultiplier);
     }
 
