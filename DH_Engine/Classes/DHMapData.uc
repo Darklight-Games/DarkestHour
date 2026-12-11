@@ -66,7 +66,7 @@ var int SpawningEnabledTime; // Round time in seconds at which players can spawn
 var int TeamAddSpawningEnabledTime[2]; // Extra seconds before each team can spawn (can be negative).
 var bool bScaleUpPhaseEndReinforcements;
 var bool bResetRoundTimer;
-var DHSetupPhaseManager.TeamReinf PhaseEndReinforcements; // -1 means no change.
+var DHSetupPhaseManager.TeamReinf PhaseEndReinforcements; // -1 means infinite reinforcements.
 
 // Vehicles (DHSpawnManager). Spawn points refer to pools by their position in this list.
 var byte MaxTeamVehicles[2];
