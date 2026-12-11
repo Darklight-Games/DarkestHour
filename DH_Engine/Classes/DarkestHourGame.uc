@@ -310,16 +310,6 @@ function PostBeginPlay()
 
     GRI.bIsSurrenderVoteEnabled = bIsSurrenderVoteEnabled;
 
-    // Artillery
-    GRI.ArtilleryStrikeLimit[AXIS_TEAM_INDEX] = LevelInfo.Axis.ArtilleryStrikeLimit;
-    GRI.ArtilleryStrikeLimit[ALLIES_TEAM_INDEX] = LevelInfo.Allies.ArtilleryStrikeLimit;
-    GRI.bArtilleryAvailable[AXIS_TEAM_INDEX] = 0;
-    GRI.bArtilleryAvailable[ALLIES_TEAM_INDEX] = 0;
-    GRI.LastArtyStrikeTime[AXIS_TEAM_INDEX] = LevelInfo.GetStrikeInterval(AXIS_TEAM_INDEX);
-    GRI.LastArtyStrikeTime[ALLIES_TEAM_INDEX] = LevelInfo.GetStrikeInterval(ALLIES_TEAM_INDEX);
-    GRI.TotalStrikes[AXIS_TEAM_INDEX] = 0;
-    GRI.TotalStrikes[ALLIES_TEAM_INDEX] = 0;
-
     for (k = 0; k < arraycount(GRI.AxisRallyPoints); ++k)
     {
         GRI.AlliedRallyPoints[k].OfficerPRI = none;
@@ -2404,7 +2394,7 @@ function UpdateArtilleryAvailability()
             GRI.bOffMapArtilleryEnabled[AXIS_TEAM_INDEX] = 1;
             GRI.bOffMapArtilleryEnabled[ALLIES_TEAM_INDEX] = 1;
         }
-        else if (DHLevelInfo.ArtilleryTypes[DHLevelInfo.ArtilleryTypes[i].TeamIndex].Limit > 0)
+        else if (DHLevelInfo.GetArtilleryLimit(i) > 0)
         {
             GRI.bOffMapArtilleryEnabled[DHLevelInfo.ArtilleryTypes[i].TeamIndex] = 1;
         }
@@ -2619,15 +2609,6 @@ state RoundInPlay
             }
         }
 
-        // LEGACY: These variables correspond to the old artillery system.
-        GRI.bArtilleryAvailable[AXIS_TEAM_INDEX] = 0;
-        GRI.bArtilleryAvailable[ALLIES_TEAM_INDEX] = 0;
-        GRI.LastArtyStrikeTime[AXIS_TEAM_INDEX] = ElapsedTime - LevelInfo.GetStrikeInterval(AXIS_TEAM_INDEX);
-        GRI.LastArtyStrikeTime[ALLIES_TEAM_INDEX] = ElapsedTime - LevelInfo.GetStrikeInterval(ALLIES_TEAM_INDEX);
-        GRI.TotalStrikes[AXIS_TEAM_INDEX] = 0;
-        GRI.TotalStrikes[ALLIES_TEAM_INDEX] = 0;
-
-        // New artillery!
         for (i = 0; i < arraycount(GRI.ArtilleryTypeInfos); ++i)
         {
             GRI.ArtilleryTypeInfos[i].ArtilleryActor = none;
@@ -3019,7 +3000,7 @@ state RoundInPlay
 
     function Timer()
     {
-        local int i, ArtilleryStrikeInt;
+        local int i;
         local Controller P;
 
         global.Timer();
@@ -3116,24 +3097,6 @@ state RoundInPlay
             }
         }
 
-        // Go through both teams and update artillery availability
-        for (i = 0; i < 2; ++i)
-        {
-            ArtilleryStrikeInt = LevelInfo.GetStrikeInterval(i);
-
-            // Artillery is not available if out of strikes, if still waiting on next call, or a strike is currently in progress
-            if ((GRI.TotalStrikes[i] < GRI.ArtilleryStrikeLimit[i])
-                && ElapsedTime > (GRI.LastArtyStrikeTime[i] + ArtilleryStrikeInt)
-                && GRI.ArtyStrikeLocation[i] == vect(0.0, 0.0, 0.0))
-            {
-                GRI.bArtilleryAvailable[i] = 1;
-            }
-            else
-            {
-                GRI.bArtilleryAvailable[i] = 0;
-            }
-        }
-
         // If round time is up, decide the winner
         if (GRI.DHRoundDuration != 0 && GRI.ElapsedTime > GRI.RoundEndTime)
         {
@@ -3150,11 +3113,9 @@ state RoundInPlay
 
 state ResetGameCountdown
 {
-    // Modified to replace ROArtillerySpawner with DHArtillerySpawner
+    // Modified to swap teams when requested and to broadcast DHResetGameMsg.
     function BeginState()
     {
-        local DHArtillerySpawner AS;
-
         if (bSwapTeams)
         {
             ChangeSides(); // Change sides if bSwapTeams is true
@@ -3165,12 +3126,6 @@ state ResetGameCountdown
 
         ROGameReplicationInfo(GameReplicationInfo).bReinforcementsComing[AXIS_TEAM_INDEX] = 0;
         ROGameReplicationInfo(GameReplicationInfo).bReinforcementsComing[ALLIES_TEAM_INDEX] = 0;
-
-        // Destroy any artillery spawners so they don't keep calling arty.
-        foreach DynamicActors(Class'DHArtillerySpawner', AS)
-        {
-            AS.Destroy();
-        }
 
         Level.Game.BroadcastLocalized(none, Class'DHResetGameMsg', 10);
     }
@@ -3248,23 +3203,15 @@ function ResetScores()
 
 state RoundOver
 {
-    // Modified to replace ROArtillerySpawner with DHArtillerySpawner
+    // Modified to record how long was left in the round and to flag the round as over.
     function BeginState()
     {
-        local DHArtillerySpawner AS;
-
         RoundStartTime = ElapsedTime;
 
         GRI.RoundOverTime = GRI.RoundEndTime - GRI.ElapsedTime;
         GRI.bReinforcementsComing[AXIS_TEAM_INDEX] = 0;
         GRI.bReinforcementsComing[ALLIES_TEAM_INDEX] = 0;
         GRI.bRoundIsOver = true;
-
-        // Destroy any artillery spawners so they don't keep calling arty
-        foreach DynamicActors(Class'DHArtillerySpawner', AS)
-        {
-            AS.Destroy();
-        }
     }
 
     // Modified to spawn a DHClientResetGame actor on a server, which replicates to net clients to remove any temporary client-only actors, e.g. smoke effects

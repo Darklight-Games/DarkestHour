@@ -94,7 +94,7 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
 
                 if (LevelInfo != none && PC != none && PC.SquadReplicationInfo != none)
                 {
-                    ArtilleryClass = LevelInfo.GetArtilleryClass(OptionIndex);
+                    ArtilleryClass = LevelInfo.GetArtilleryClass(Index);
 
                     if (ArtilleryClass != none)
                     {
