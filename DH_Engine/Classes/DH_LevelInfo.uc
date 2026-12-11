@@ -4,6 +4,7 @@
 //==============================================================================
 
 class DH_LevelInfo extends ROLevelInfo
+    dependson(DHArtilleryPackage)
     placeable;
 
 enum EAxisNation
@@ -43,17 +44,52 @@ enum EWeather
     WEATHER_Snowy,
 };
 
+// Off-map call-ins. A DHArtillery_Legacy entry becomes the nation's legacy package with the
+// SideData artillery settings, so its Limit and ConfirmIntervalSeconds are ignored.
 struct ArtilleryType
 {
     var() int TeamIndex;
     var() class<DHArtillery> ArtilleryClass; // The artillery class to use.
     var() bool bIsInitiallyActive; // Whether or not this type of artillery is initially available (can be made available and unavailable during a round).
-    var() int DelaySeconds; // The amount of seconds it will take until the artillery actor is spawned.
+    var() int DelaySeconds; // Not used.
     var() int Limit; // The amount of these types of artillery strikes that are available.
     var() int ConfirmIntervalSeconds; // The amount of seconds it will take until another request can be confirmed.
 };
 
 var(Artillery) array<ArtilleryType> ArtilleryTypes;
+
+// A support package added for one team, after the ArtilleryTypes entries.
+struct SArtillery
+{
+    var() byte TeamIndex;
+    var() class<DHArtilleryPackage> PackageClass;
+    var() bool bStartsInactive; // Whether DH_ModifyArtillery must activate it before it can be called.
+};
+
+// A support package removed from one team. A category base, such as DHArtilleryPackage_Field,
+// removes every nation's version.
+struct SRestrictedArtillery
+{
+    var() byte TeamIndex;
+    var() class<DHArtilleryPackage> PackageClass;
+};
+
+var(Artillery) array<SArtillery> Artillery;
+var(Artillery) array<SRestrictedArtillery> RestrictedArtillery;
+
+// One entry of the evaluated artillery list. An empty entry has no artillery class.
+struct SArtilleryEvaluated
+{
+    var byte TeamIndex;
+    var class<DHArtillery> ArtilleryClass;
+    var class<DHArtilleryPackage> PackageClass; // None for call-ins that aren't support packages.
+    var bool bIsInitiallyActive;
+    var DHArtilleryPackage.SBatterySettings BatterySettings; // Limit and IntervalSeconds apply to every entry.
+};
+
+// Server only. Built from ArtilleryTypes, Artillery and RestrictedArtillery. The GRI's
+// ArtilleryTypeInfos map to this list by index.
+var array<SArtilleryEvaluated> ArtilleryEvaluated;
 
 // These are used as hints for skinning dynamically placed objects.
 var(DH_Atmosphere) ESeason Season;
@@ -130,6 +166,11 @@ simulated function PostBeginPlay()
     super.PostBeginPlay();
 
     EvaluateConstructions();
+
+    if (Role == ROLE_Authority)
+    {
+        EvaluateArtillery();
+    }
 }
 
 // This is a backwards compatibility method.
@@ -386,50 +427,219 @@ simulated function EvaluateConstructions()
     }
 }
 
-function bool IsArtilleryInitiallyAvailable(int ArtilleryTypeIndex)
+// Returns the team nation's artillery loadout, or none if the nation has none.
+function class<DHArtilleryLoadout> GetTeamArtilleryLoadoutClass(int TeamIndex)
 {
-    if (ArtilleryTypeIndex < 0
-        || ArtilleryTypeIndex >= ArtilleryTypes.Length
-        || ArtilleryTypes[ArtilleryTypeIndex].ArtilleryClass == none)
+    local class<DHNation> NationClass;
+
+    NationClass = GetTeamNationClass(TeamIndex);
+
+    if (NationClass == none)
+    {
+        return none;
+    }
+
+    return NationClass.default.DefaultArtilleryLoadoutClass;
+}
+
+// Returns a team's Red Orchestra SideData artillery settings. The strike interval is doubled,
+// as DHArtillery_Legacy did, to make strikes less frequent.
+function DHArtilleryPackage.SBatterySettings GetLegacyBatterySettings(int TeamIndex)
+{
+    local DHArtilleryPackage.SBatterySettings Settings;
+    local SideData Side;
+
+    Side = GetSideDataByTeam(TeamIndex);
+
+    Settings.Limit = Side.ArtilleryStrikeLimit;
+
+    switch (Side.ArtilleryBatterySize)
+    {
+        case BAT_8_to_12:
+            Settings.GunCountMin = 8;
+            Settings.GunCountMax = 12;
+            break;
+        case BAT_15:
+            Settings.GunCountMin = 16;
+            Settings.GunCountMax = 18;
+            break;
+        default:
+            Settings.GunCountMin = 4;
+            Settings.GunCountMax = 6;
+    }
+
+    switch (Side.ArtillerySalvoAmount)
+    {
+        case SALVO_2_to_3:
+            Settings.SalvoCountMin = 2;
+            Settings.SalvoCountMax = 3;
+            break;
+        case SALVO_6_to_8:
+            Settings.SalvoCountMin = 6;
+            Settings.SalvoCountMax = 8;
+            break;
+        default:
+            Settings.SalvoCountMin = 4;
+            Settings.SalvoCountMax = 6;
+    }
+
+    Settings.Spread = GetSpreadAmount(TeamIndex);
+    Settings.DelaySeconds = GetStrikeDelay(TeamIndex);
+    Settings.IntervalSeconds = GetStrikeInterval(TeamIndex) * 2;
+
+    return Settings;
+}
+
+// Fills an evaluated entry for a support package, applying the team doctrine's multipliers.
+// Returns false if the package or team is invalid.
+function bool MakePackageEntry(
+    int TeamIndex,
+    class<DHArtilleryPackage> PackageClass,
+    DHArtilleryPackage.SBatterySettings Settings,
+    bool bIsInitiallyActive,
+    out SArtilleryEvaluated Entry
+    )
+{
+    local class<DHArtilleryLoadout> LoadoutClass;
+    local class<DHArtilleryDoctrine> DoctrineClass;
+
+    if (PackageClass == none || (TeamIndex != AXIS_TEAM_INDEX && TeamIndex != ALLIES_TEAM_INDEX))
     {
         return false;
     }
 
-    return ArtilleryTypes[ArtilleryTypeIndex].bIsInitiallyActive;
+    LoadoutClass = GetTeamArtilleryLoadoutClass(TeamIndex);
+
+    if (LoadoutClass != none)
+    {
+        DoctrineClass = LoadoutClass.default.DoctrineClass;
+    }
+
+    if (DoctrineClass != none)
+    {
+        Settings.DelaySeconds = Round(Settings.DelaySeconds * DoctrineClass.default.DelayMultiplier);
+        Settings.Spread = Round(Settings.Spread * DoctrineClass.default.SpreadMultiplier);
+    }
+
+    Entry.TeamIndex = TeamIndex;
+    Entry.ArtilleryClass = Class'DHArtillery_FireMission';
+    Entry.PackageClass = PackageClass;
+    Entry.bIsInitiallyActive = bIsInitiallyActive;
+    Entry.BatterySettings = Settings;
+
+    return true;
 }
 
-function int GetArtilleryLimit(int ArtilleryTypeIndex)
+// Returns the evaluated entry for an ArtilleryTypes entry. A DHArtillery_Legacy entry becomes
+// the nation's legacy package with the SideData settings; other entries pass through.
+function SArtilleryEvaluated GetArtilleryTypeEntry(int ArtilleryTypeIndex)
 {
-    local int Limit;
+    local SArtilleryEvaluated Entry;
+    local ArtilleryType Type;
+    local class<DHArtilleryLoadout> LoadoutClass;
 
-    if (ArtilleryTypeIndex < 0
-        || ArtilleryTypeIndex >= ArtilleryTypes.Length
-        || ArtilleryTypes[ArtilleryTypeIndex].ArtilleryClass == none)
+    if (ArtilleryTypeIndex < 0 || ArtilleryTypeIndex >= ArtilleryTypes.Length)
     {
-        return 0;
+        return Entry;
     }
 
-    Limit = ArtilleryTypes[ArtilleryTypeIndex].ArtilleryClass.static.GetLimitOverride(
-        ArtilleryTypes[ArtilleryTypeIndex].TeamIndex,
-        Level
-        );
+    Type = ArtilleryTypes[ArtilleryTypeIndex];
 
-    if (Limit == -1)
+    if (Type.ArtilleryClass == none || (Type.TeamIndex != AXIS_TEAM_INDEX && Type.TeamIndex != ALLIES_TEAM_INDEX))
     {
-        Limit = ArtilleryTypes[ArtilleryTypeIndex].Limit;
+        return Entry;
     }
 
-    return Limit;
+    if (ClassIsChildOf(Type.ArtilleryClass, Class'DHArtillery_Legacy'))
+    {
+        LoadoutClass = GetTeamArtilleryLoadoutClass(Type.TeamIndex);
+
+        if (LoadoutClass == none || LoadoutClass.default.LegacyPackageClass == none)
+        {
+            Warn(
+                "No legacy artillery package for team" @ Type.TeamIndex $ ", so ArtilleryTypes[" $ ArtilleryTypeIndex
+                    $ "] is ignored."
+                );
+            return Entry;
+        }
+
+        MakePackageEntry(
+            Type.TeamIndex, LoadoutClass.default.LegacyPackageClass, GetLegacyBatterySettings(Type.TeamIndex),
+            Type.bIsInitiallyActive, Entry
+            );
+
+        return Entry;
+    }
+
+    Entry.TeamIndex = Type.TeamIndex;
+    Entry.ArtilleryClass = Type.ArtilleryClass;
+    Entry.bIsInitiallyActive = Type.bIsInitiallyActive;
+    Entry.BatterySettings.Limit = Type.Limit;
+    Entry.BatterySettings.IntervalSeconds = Type.ConfirmIntervalSeconds;
+
+    return Entry;
 }
 
-simulated function class<DHArtillery> GetArtilleryClass(int ArtilleryTypeIndex)
+// Returns whether RestrictedArtillery removes the package from the team.
+function bool IsArtilleryRestricted(int TeamIndex, class<DHArtilleryPackage> PackageClass)
 {
-    if (ArtilleryTypeIndex >= 0 && ArtilleryTypeIndex < ArtilleryTypes.Length)
+    local int i;
+
+    if (PackageClass == none)
     {
-        return ArtilleryTypes[ArtilleryTypeIndex].ArtilleryClass;
+        return false;
     }
 
-    return none;
+    for (i = 0; i < RestrictedArtillery.Length; ++i)
+    {
+        if (RestrictedArtillery[i].TeamIndex == TeamIndex
+            && ClassIsChildOf(PackageClass, RestrictedArtillery[i].PackageClass))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Builds ArtilleryEvaluated: the ArtilleryTypes entries first, at their own indices because
+// DH_ModifyArtillery addresses them by index, then the Artillery entries. Restricted entries
+// are emptied rather than removed, so later indices don't change.
+function EvaluateArtillery()
+{
+    local int i;
+    local SArtilleryEvaluated Entry, EmptyEntry;
+
+    ArtilleryEvaluated.Length = 0;
+
+    for (i = 0; i < ArtilleryTypes.Length; ++i)
+    {
+        ArtilleryEvaluated[ArtilleryEvaluated.Length] = GetArtilleryTypeEntry(i);
+    }
+
+    for (i = 0; i < Artillery.Length; ++i)
+    {
+        Entry = EmptyEntry;
+
+        if (Artillery[i].PackageClass == none
+            || !MakePackageEntry(
+                Artillery[i].TeamIndex, Artillery[i].PackageClass, Artillery[i].PackageClass.default.BatterySettings,
+                !Artillery[i].bStartsInactive, Entry
+                ))
+        {
+            Warn("Artillery[" $ i $ "] has no package or an invalid team, so it is ignored.");
+        }
+
+        ArtilleryEvaluated[ArtilleryEvaluated.Length] = Entry;
+    }
+
+    for (i = 0; i < ArtilleryEvaluated.Length; ++i)
+    {
+        if (IsArtilleryRestricted(ArtilleryEvaluated[i].TeamIndex, ArtilleryEvaluated[i].PackageClass))
+        {
+            ArtilleryEvaluated[i] = EmptyEntry;
+        }
+    }
 }
 
 simulated static function DH_LevelInfo GetInstance(LevelInfo Level)
@@ -478,7 +688,6 @@ defaultproperties
     Season=SEASON_Summer
     GameTypeClass=Class'DHGameType_Push'
 
-    // TODO: delay, limit and request interval need to be gotten from elsewhere?
     ArtilleryTypes(0)=(TeamIndex=0,ArtilleryClass=Class'DHArtillery_Legacy',bIsInitiallyActive=true,Limit=1,ConfirmIntervalSeconds=0)
     ArtilleryTypes(1)=(TeamIndex=1,ArtilleryClass=Class'DHArtillery_Legacy',bIsInitiallyActive=true,Limit=1,ConfirmIntervalSeconds=0)
 

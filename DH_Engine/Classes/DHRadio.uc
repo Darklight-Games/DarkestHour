@@ -204,6 +204,7 @@ state Requesting extends Busy
     function BeginState()
     {
         local DH_LevelInfo LI;
+        local DHGameReplicationInfo GRI;
         local Sound RequestSound;
 
         super.BeginState();
@@ -215,12 +216,14 @@ state Requesting extends Busy
             return;
         }
 
-        if (Request == none
-            || Request.Sender == none
-            || Request.ArtilleryTypeIndex < 0
-            || Request.ArtilleryTypeIndex >= LI.ArtilleryTypes.Length
-            || LI.ArtilleryTypes[Request.ArtilleryTypeIndex].ArtilleryClass == none
-            || LI.ArtilleryTypes[Request.ArtilleryTypeIndex].TeamIndex != Request.Sender.GetTeamNum())
+        if (Request == none || Request.Sender == none)
+        {
+            return;
+        }
+
+        GRI = DHGameReplicationInfo(Request.Sender.GameReplicationInfo);
+
+        if (GRI == none || !GRI.IsArtilleryTypeValid(Request.ArtilleryTypeIndex, Request.Sender.GetTeamNum()))
         {
             return;
         }

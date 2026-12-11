@@ -6,7 +6,6 @@
 class DHCommandMenu_Radio extends DHCommandMenu
     dependson(DHGameReplicationInfo);
 
-var DH_LevelInfo LevelInfo;
 var DHRadio Radio;
 var Sound OnActiveSound;
 
@@ -22,23 +21,24 @@ function Setup()
     local int i;
     local Option O;
     local DHPlayer PC;
+    local class<DHArtillery> ArtilleryClass;
 
     PC = GetPlayerController();
     Radio = DHRadio(MenuObject);
-    LevelInfo = Class'DH_LevelInfo'.static.GetInstance(Interaction.ViewportOwner.Actor.Level);
 
-    if (PC == none || Radio == none || LevelInfo == none)
+    if (PC == none || Radio == none || Interaction.GRI == none)
     {
         return;
     }
 
-    for (i = 0; i < LevelInfo.ArtilleryTypes.Length; ++i)
+    for (i = 0; i < arraycount(Interaction.GRI.ArtilleryTypeInfos); ++i)
     {
-        if (LevelInfo.ArtilleryTypes[i].TeamIndex == PC.GetTeamNum())
+        if (Interaction.GRI.IsArtilleryTypeValid(i, PC.GetTeamNum()))
         {
-            O.OptionalObject = LevelInfo.ArtilleryTypes[i].ArtilleryClass;
-            O.SubjectText = LevelInfo.ArtilleryTypes[i].ArtilleryClass.static.GetMenuName();
-            O.Material = LevelInfo.ArtilleryTypes[i].ArtilleryClass.default.MenuIcon;
+            ArtilleryClass = Interaction.GRI.ArtilleryTypeInfos[i].ArtilleryClass;
+            O.OptionalObject = ArtilleryClass;
+            O.SubjectText = ArtilleryClass.static.GetMenuName();
+            O.Material = ArtilleryClass.default.MenuIcon;
             O.ActionText = Interaction.GRI.ArtilleryTypeInfos[i].UsedCount $ "/"
                 $ Interaction.GRI.ArtilleryTypeInfos[i].Limit;
             O.OptionalInteger = i;
@@ -92,9 +92,9 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
             case ERROR_NotEnoughSquadMembers:
                 ORI.InfoIcon = Texture'DH_InterfaceArt2_tex.squad';
 
-                if (LevelInfo != none && PC != none && PC.SquadReplicationInfo != none)
+                if (PC != none && PC.SquadReplicationInfo != none)
                 {
-                    ArtilleryClass = LevelInfo.GetArtilleryClass(Index);
+                    ArtilleryClass = Interaction.GRI.GetArtilleryClass(Index);
 
                     if (ArtilleryClass != none)
                     {

@@ -84,19 +84,6 @@ static function bool HasEnoughSquadMembersToRequest(DHPlayer PC)
     return PRI != none && PRI.HasSquadMembers(default.RequiredSquadMemberCount);
 }
 
-// These override function are meant to facilitate gathering the limit and
-// interval times from sources other than those laid out in the ArtilleryTypes
-// array. This is used in the legacy artillery type.
-static function int GetLimitOverride(int TeamIndex, LevelInfo Level)
-{
-    return -1;
-}
-
-static function int GetConfirmIntervalSecondsOverride(int TeamIndex, LevelInfo Level)
-{
-    return -1;
-}
-
 function OnTeamIndexChanged();
 
 simulated function int GetTeamIndex()

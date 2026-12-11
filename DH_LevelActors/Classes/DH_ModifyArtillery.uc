@@ -12,7 +12,7 @@ class DH_ModifyArtillery extends DH_ModifyActors;
 
 struct SArtilleryStatusModifier
 {
-    var() int ArtilleryTypeIndex; // in DH_Levelnfo.ArtilleryTypes
+    var() int ArtilleryTypeIndex; // In DH_LevelInfo.ArtilleryTypes, or in its Artillery entries after them.
     var() StatusModifyType HowToModify;
 };
 
@@ -54,7 +54,7 @@ event Trigger(Actor Other, Pawn EventInstigator)
 
         if (TypeIndex < 0
             || TypeIndex >= arraycount(GRI.ArtilleryTypeInfos)
-            || TypeIndex >= DHG.DHLevelInfo.ArtilleryTypes.Length)
+            || TypeIndex >= DHG.DHLevelInfo.ArtilleryEvaluated.Length)
         {
             Warn("Failed action [" $ i $ "]: ArtilleryTypeIndex is invalid.");
             continue;
