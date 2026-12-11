@@ -11,7 +11,7 @@ defaultproperties
 {
     // --- Map ---
     Size=SIZE_Large
-    GameTypeClass=Class'DHGameType_Domination'
+    GameTypeClass=Class'DHGameType_Clash'
     // Date (high confidence): Level description: December 1944 (fictional engagement).
     Year=1944
     Month=12
@@ -23,12 +23,14 @@ defaultproperties
     AlliesUnitDescription="4th AD and 35th ID approach the area from the South. Quickly take and keep control of the Southwest Village. Defense of the areas you control are just as important as taking the areas. Additional armor is obtained for controlling objectives. Take advantage of the deployment area to quickly get to areas you control. You have an abundance of artillery so make use of it."
 
     // --- Round ---
-    RoundDuration=40
+    RoundDuration=0 // No time limit.
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=20
     bHardTeamRatio=true
     BaseMunitionPercentages(0)=100.0 // Axis.
     BaseMunitionPercentages(1)=100.0 // Allies.
+    // A team loses 10 reinforcements a minute while the enemy holds 2 objectives and the third is neutral.
+    AttritionRateCurve=(Points=((InVal=0.0,OutVal=0.0),(InVal=0.5,OutVal=0.0),(InVal=0.6,OutVal=10.0),(InVal=1.0,OutVal=10.0)))
     DangerZoneNeutral=255
 
     // --- Environment ---
@@ -53,8 +55,7 @@ defaultproperties
 
     // --- Setup phase ---
     SetupPhaseDuration=120
-    bResetRoundTimer=true
-    PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
+    PhaseEndReinforcements=(AxisReinforcements=20,AlliesReinforcements=20)
 
     // --- Vehicles ---
     MaxTeamVehicles(0)=3 // Axis.
