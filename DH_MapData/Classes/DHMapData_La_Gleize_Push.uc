@@ -32,4 +32,19 @@ defaultproperties
     VehiclePools(5)=(Tag=Sherman76,VehicleClass=Class'DH_ShermanTank_M4A376W_Snow',bIsInitiallyActive=true,RespawnTime=25.0,MaxSpawns=3,MaxActive=1)
     VehiclePools(6)=(Tag=Sherman105,VehicleClass=Class'DH_ShermanTank_M4A3105_Snow',bIsInitiallyActive=true,RespawnTime=25.0,MaxSpawns=1,MaxActive=1)
     VehiclePools(7)=(Tag=M36Jackson,VehicleClass=Class'DH_JacksonTank_Snow',bIsInitiallyActive=true,RespawnTime=25.0,MaxSpawns=2,MaxActive=1)
+
+    // DH_USPlatoonMGWinter: Machine-Gunner
+    RoleSettings(0)=(Role=Class'DH_USPlatoonMGWinter',Setting=ROLE_Limit,Value=2)
+
+    // DH_WSSAntiTank_Snow: Tank Hunter
+    RoleItems(10)=(Role=Class'DH_WSSAntiTank_Snow',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
+
+    // DH_WSSAssault_Snow: Assault Trooper
+    RoleSettings(20)=(Role=Class'DH_WSSAssault_Snow',Setting=ROLE_Limit,Value=2)
+
+    // DH_WSSCombatEngineer_Snow: Combat Engineer
+    RoleSettings(30)=(Role=Class'DH_WSSCombatEngineer_Snow',Setting=ROLE_Limit,Value=4)
+
+    // DH_WSSRifleman_Snow: Rifleman
+    RoleItems(40)=(Role=Class'DH_WSSRifleman_Snow',Slot=SLOT_Primary,Index=1,Item=None)
 }

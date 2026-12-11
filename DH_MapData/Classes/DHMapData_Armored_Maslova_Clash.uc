@@ -47,4 +47,42 @@ defaultproperties
     VehiclePools(22)=(VehicleClass=Class'DH_T3476Tank_German',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1)
     VehiclePools(23)=(VehicleClass=Class'DH_KubelwagenCar_WH',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
     VehiclePools(24)=(VehicleClass=Class'DH_PanzerIVF1Tank_CamoTwo',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
+
+    // DH_RKKA_StandardAntiTank: Anti-Tank Soldier
+    RoleSettings(0)=(Role=Class'DH_RKKA_StandardAntiTank',Setting=ROLE_Limit,Value=4)
+
+    // DH_RKKA_StandardAssaultLate: Assault Trooper
+    RoleSettings(10)=(Role=Class'DH_RKKA_StandardAssaultLate',Setting=ROLE_Limit,Value=6)
+
+    // DH_RKKA_StandardEngineerLate: Combat Engineer
+    RoleSettings(20)=(Role=Class'DH_RKKA_StandardEngineerLate',Setting=ROLE_Limit,Value=3)
+
+    // DH_RKKA_StandardSniper: Sniper
+    RoleSettings(30)=(Role=Class'DH_RKKA_StandardSniper',Setting=ROLE_Limit,Value=2)
+
+    // DH_RKKA_StandardSquadLeaderLate: Squad Leader
+    RoleItems(40)=(Role=Class'DH_RKKA_StandardSquadLeaderLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_PPD40Weapon',Attachment=Class'ROPPSh41AmmoPouch')
+
+    // DH_RKKA_TankCrewmanLate: Tank Crewman
+    RoleSettings(50)=(Role=Class'DH_RKKA_TankCrewmanLate',Setting=ROLE_Limit,Value=20)
+
+    // DH_WHAntiTank: Tank Hunter
+    RoleSettings(60)=(Role=Class'DH_WHAntiTank',Setting=ROLE_Limit,Value=2)
+    RoleGivenItems(60)=(Role=Class'DH_WHAntiTank',Item="DH_Weapons.DH_PanzerfaustWeapon")
+
+    // DH_WHAssault: Assault Trooper
+    RoleSettings(70)=(Role=Class'DH_WHAssault',Setting=ROLE_Limit,Value=6)
+
+    // DH_WHCombatEngineer: Combat Engineer
+    RoleSettings(80)=(Role=Class'DH_WHCombatEngineer',Setting=ROLE_Limit,Value=3)
+
+    // DH_WHFireteamLeader: Corporal
+    RoleItems(90)=(Role=Class'DH_WHFireteamLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_G41Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleItems(91)=(Role=Class'DH_WHFireteamLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_SVT40Weapon',Attachment=Class'ROSVT40AmmoPouch')
+
+    // DH_WHSniper: Sniper
+    RoleItems(100)=(Role=Class'DH_WHSniper',Slot=SLOT_Primary,Index=1,Item=Class'DH_SVT40ScopedWeapon')
+
+    // DH_WSSTanker: Tank Crewman
+    RoleSettings(110)=(Role=Class'DH_WSSTanker',Setting=ROLE_Limit,Value=20)
 }

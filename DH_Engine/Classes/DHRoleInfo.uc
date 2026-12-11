@@ -62,6 +62,89 @@ replication
         bIsLocked;
 }
 
+simulated function PreBeginPlay()
+{
+    ApplyMapData();
+
+    super.PreBeginPlay();
+}
+
+// Sets this role's covered settings from this map's data class: the role class's defaults,
+// with the data class's entries for this role on top. The values saved in the map are ignored.
+// This runs on the server and on clients, which show the role's weapons and limits.
+simulated function ApplyMapData()
+{
+    local class<DHMapData> MapDataClass;
+    local int i;
+
+    MapDataClass = Class'DHMapDataRegistry'.static.GetMapDataClassForActor(self);
+
+    if (MapDataClass == none)
+    {
+        return;
+    }
+
+    Limit = default.Limit;
+    Limit33to44 = default.Limit33to44;
+    LimitOver44 = default.LimitOver44;
+    HandType = default.HandType;
+    CustomHandTexture = default.CustomHandTexture;
+    PrimaryWeaponType = default.PrimaryWeaponType;
+    bStartsLocked = default.bStartsLocked;
+    GivenItems = default.GivenItems;
+
+    for (i = 0; i < arraycount(PrimaryWeapons); ++i)
+    {
+        PrimaryWeapons[i] = default.PrimaryWeapons[i];
+        SecondaryWeapons[i] = default.SecondaryWeapons[i];
+        Grenades[i] = default.Grenades[i];
+    }
+
+    MapDataClass.static.ApplyRoleEntries(self, GetInstanceIndex());
+}
+
+// Returns which of the placed actors of this role class this is, counting from 0 for the one
+// with the lowest number in its name (DH_WHGunner0, then DH_WHGunner1).
+simulated function int GetInstanceIndex()
+{
+    local DHRoleInfo Other;
+    local int Instance, Number;
+
+    Number = GetNameNumber(self);
+
+    foreach AllActors(Class'DHRoleInfo', Other)
+    {
+        if (Other.Class == Class && GetNameNumber(Other) < Number)
+        {
+            ++Instance;
+        }
+    }
+
+    return Instance;
+}
+
+// Returns the number at the end of an object's name, or 0 if it has none.
+static function int GetNameNumber(Object O)
+{
+    local string S;
+    local int i;
+
+    if (O == none)
+    {
+        return 0;
+    }
+
+    S = string(O.Name);
+    i = Len(S);
+
+    while (i > 0 && Asc(Mid(S, i - 1, 1)) >= 48 && Asc(Mid(S, i - 1, 1)) <= 57)
+    {
+        --i;
+    }
+
+    return int(Mid(S, i));
+}
+
 function PostBeginPlay()
 {
     super.PostBeginPlay();

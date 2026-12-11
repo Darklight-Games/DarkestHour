@@ -49,4 +49,37 @@ defaultproperties
     VehiclePools(17)=(Tag=Jagdpanther,VehicleClass=Class'DH_JagdpantherTank',RespawnTime=1200.0,MaxSpawns=255,MaxActive=1)
     VehiclePools(18)=(VehicleClass=Class'DH_WillysJeep_Roof',bIsInitiallyActive=true,RespawnTime=600.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(19)=(Tag=pakwagen,VehicleClass=Class'DH_SdKfz2519DTransport',RespawnTime=150.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+
+    // DH_USAntiTankAutumn: Anti-Tank Soldier
+    RoleSettings(0)=(Role=Class'DH_USAntiTankAutumn',Setting=ROLE_Limit,Value=2)
+    RoleItems(0)=(Role=Class'DH_USAntiTankAutumn',Slot=SLOT_Primary,Index=1,Item=None)
+    RoleGivenItems(0)=(Role=Class'DH_USAntiTankAutumn',Item="DH_weapons.DH_BazookaM9Weapon")
+
+    // DH_USCorporalAutumn: Corporal
+    RoleItems(10)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_M1T17CarbineWeapon',Attachment=Class'DH_M1T17CarbineAmmoPouch')
+
+    // DH_USSquadMGAutumn: Light Machine-Gunner
+    RoleSettings(20)=(Role=Class'DH_USSquadMGAutumn',Setting=ROLE_Limit,Value=3)
+
+    // DH_WSSAntiTank: Tank Hunter
+    RoleSettings(30)=(Role=Class'DH_WSSAntiTank',Setting=ROLE_Limit,Value=3)
+    RoleItems(30)=(Role=Class'DH_WSSAntiTank',Slot=SLOT_Primary,Index=1,Item=None)
+    RoleGivenItems(30)=(Role=Class'DH_WSSAntiTank',Item="DH_Weapons.DH_PanzerFaustWeapon")
+
+    // DH_WSSAssault: Assault Trooper
+    RoleSettings(40)=(Role=Class'DH_WSSAssault',Setting=ROLE_Limit,Value=4)
+
+    // DH_WSSFireteamLeader: Corporal
+    RoleItems(50)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Primary,Index=1,Item=None)
+    RoleItems(51)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Primary,Index=2,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(52)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Grenade,Index=1,Item=Class'DH_NebelGranate39Weapon')
+
+    // DH_WSSMarksman: Marksman
+    RoleItems(60)=(Role=Class'DH_WSSMarksman',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WSSSniper: Sniper
+    RoleItems(70)=(Role=Class'DH_WSSSniper',Slot=SLOT_Primary,Index=1,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WSSTanker: Tank Crewman
+    RoleItems(80)=(Role=Class'DH_WSSTanker',Slot=SLOT_Primary,Index=0,Item=None)
 }

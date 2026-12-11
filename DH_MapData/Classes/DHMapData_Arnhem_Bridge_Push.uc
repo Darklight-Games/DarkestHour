@@ -31,4 +31,29 @@ defaultproperties
     VehiclePools(1)=(Tag=recon,VehicleClass=Class'DH_Sdkfz251Transport_CamoOne',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=4,bIgnoreMaxTeamVehicles=true)
     VehiclePools(2)=(Tag=tank,VehicleClass=Class'DH_PanzerIVHTank_CamoOne',bIsInitiallyActive=true,RespawnTime=75.0,MaxSpawns=3,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(3)=(Tag=tank,VehicleClass=Class'DH_Stug3GDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=4,MaxActive=1)
+
+    // DH_BritishAntiTankOx_Bucks: Tank Hunter
+    RoleSettings(0)=(Role=Class'DH_BritishAntiTankOx_Bucks',Setting=ROLE_Limit,Value=3)
+
+    // DH_BritishSergeantOx_Bucks: Corporal
+    RoleItems(10)=(Role=Class'DH_BritishSergeantOx_Bucks',Slot=SLOT_Primary,Index=1,Item=Class'DH_ThompsonWeapon',Attachment=Class'DH_ThompsonAmmoPouch')
+
+    // DH_WSSAssault: Assault Trooper
+    RoleItems(20)=(Role=Class'DH_WSSAssault',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(21)=(Role=Class'DH_WSSAssault',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+
+    // DH_WSSGunner: Machine-Gunner
+    RoleItems(30)=(Role=Class'DH_WSSGunner',Slot=SLOT_Grenade,Index=0,Item=Class'DH_StielGranateWeapon')
+
+    // DH_WSSSniper: Sniper
+    RoleItems(40)=(Role=Class'DH_WSSSniper',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedWeapon')
+    RoleItems(41)=(Role=Class'DH_WSSSniper',Slot=SLOT_Grenade,Index=0,Item=Class'DH_StielGranateWeapon')
+
+    // DH_WSSSquadLeader: Sergeant
+    RoleItems(50)=(Role=Class'DH_WSSSquadLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon')
+    RoleItems(51)=(Role=Class'DH_WSSSquadLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43Weapon')
+
+    // DH_WSSTanker: Tank Crewman
+    RoleItems(60)=(Role=Class'DH_WSSTanker',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(61)=(Role=Class'DH_WSSTanker',Slot=SLOT_Grenade,Index=0,Item=Class'DH_StielGranateAmmo')
 }

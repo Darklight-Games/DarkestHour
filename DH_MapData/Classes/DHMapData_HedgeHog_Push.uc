@@ -27,4 +27,34 @@ defaultproperties
     VehiclePools(1)=(VehicleClass=Class'DH_T60Tank',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1)
     VehiclePools(2)=(VehicleClass=Class'DH_Sdkfz251Transport_CamoThree',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(3)=(VehicleClass=Class'DH_UniversalCarrierTransport',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+
+    // DH_RKKA_StandardAntiTank: Anti-Tank Soldier
+    RoleItems(0)=(Role=Class'DH_RKKA_StandardAntiTank',Slot=SLOT_Secondary,Index=0,Item=Class'DH_TT33Weapon')
+
+    // DH_RKKA_StandardFireteamLeaderLate: Fireteam Leader
+    RoleItems(10)=(Role=Class'DH_RKKA_StandardFireteamLeaderLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_AVT40Weapon',Attachment=Class'ROSVT40AmmoPouch')
+
+    // DH_RKKA_StandardGunnerLate: Machine-Gunner
+    RoleSettings(20)=(Role=Class'DH_RKKA_StandardGunnerLate',Setting=ROLE_Limit,Value=2)
+    RoleItems(20)=(Role=Class'DH_RKKA_StandardGunnerLate',Slot=SLOT_Secondary,Index=0,Item=Class'DH_TT33Weapon')
+
+    // DH_RKKA_StandardRiflemanLate: Rifleman
+    RoleItems(30)=(Role=Class'DH_RKKA_StandardRiflemanLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_M44Weapon',Attachment=Class'ROMN9130AmmoPouch')
+
+    // DH_RKKA_StandardSniperLate: Sniper
+    RoleSettings(40)=(Role=Class'DH_RKKA_StandardSniperLate',Setting=ROLE_Limit,Value=2)
+    RoleItems(40)=(Role=Class'DH_RKKA_StandardSniperLate',Slot=SLOT_Secondary,Index=0,Item=Class'DH_TT33Weapon')
+
+    // DH_RKKA_TankCrewmanLate: Tank Crewman
+    RoleSettings(50)=(Role=Class'DH_RKKA_TankCrewmanLate',Setting=ROLE_Limit,Value=2)
+
+    // DH_WHAssault: Assault Trooper
+    RoleItems(60)=(Role=Class'DH_WHAssault',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon')
+
+    // DH_WHFireteamLeader: Corporal
+    RoleItems(70)=(Role=Class'DH_WHFireteamLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_G41Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WHTanker: Tank Crewman
+    RoleSettings(80)=(Role=Class'DH_WHTanker',Setting=ROLE_Limit,Value=2)
+    RoleItems(80)=(Role=Class'DH_WHTanker',Slot=SLOT_Primary,Index=1,Item=None)
 }

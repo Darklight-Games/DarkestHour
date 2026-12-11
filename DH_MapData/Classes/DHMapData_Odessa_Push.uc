@@ -25,4 +25,30 @@ defaultproperties
     Season=SEASON_Spring
     MaxTeamVehicles(0)=0
     MaxTeamVehicles(1)=0
+
+    // DH_RKKA_StandardAssaultLate: Assault Trooper
+    RoleSettings(0)=(Role=Class'DH_RKKA_StandardAssaultLate',Setting=ROLE_Limit,Value=2)
+
+    // DH_RKKA_StandardGunnerLate: Machine-Gunner
+    RoleSettings(10)=(Role=Class'DH_RKKA_StandardGunnerLate',Setting=ROLE_Limit,Value=2)
+
+    // DH_RKKA_StandardRiflemanLate: Rifleman
+    RoleItems(20)=(Role=Class'DH_RKKA_StandardRiflemanLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_M44Weapon')
+
+    // DH_RKKA_StandardSniperLate: Sniper
+    RoleSettings(30)=(Role=Class'DH_RKKA_StandardSniperLate',Setting=ROLE_Limit,Value=2)
+
+    // DH_RKKF_Assault: Assault Trooper
+    RoleSettings(40)=(Role=Class'DH_RKKF_Assault',Setting=ROLE_Limit,Value=2)
+
+    // DH_WHAssault: Assault Trooper
+    RoleSettings(50)=(Role=Class'DH_WHAssault',Setting=ROLE_Limit,Value=2)
+    RoleItems(50)=(Role=Class'DH_WHAssault',Slot=SLOT_Primary,Index=0,Item=None,Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(51)=(Role=Class'DH_WHAssault',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+
+    // DH_WHAssault (instance 1): Assault Trooper
+    RoleSettings(60)=(Role=Class'DH_WHAssault',Instance=1,Setting=ROLE_Limit,Value=2)
+
+    // DH_WHFireteamLeader: Corporal
+    RoleItems(70)=(Role=Class'DH_WHFireteamLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_G43Weapon',Attachment=Class'ROKar98AmmoPouch')
 }

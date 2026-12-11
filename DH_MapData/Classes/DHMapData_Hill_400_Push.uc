@@ -27,4 +27,54 @@ defaultproperties
     MaxTeamVehicles(0)=0
     MaxTeamVehicles(1)=1
     VehiclePools(0)=(VehicleClass=Class'DH_ShermanTank_M4A375W',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=3,MaxActive=1)
+
+    // DH_USAntiTankAutumn: Anti-Tank Soldier
+    RoleSettings(0)=(Role=Class'DH_USAntiTankAutumn',Setting=ROLE_Limit,Value=2)
+
+    // DH_USCorporalAutumn: Corporal
+    RoleItems(10)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=0,Item=Class'DH_M1GarandWeapon',Attachment=Class'DH_M1GarandAmmoPouch')
+    RoleItems(11)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=1,Item=None)
+    RoleItems(12)=(Role=Class'DH_USCorporalAutumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_M1T17CarbineWeapon',Attachment=Class'DH_M1T17CarbineAmmoPouch')
+
+    // DH_USEngineerAutumn: Combat Engineer
+    RoleItems(20)=(Role=Class'DH_USEngineerAutumn',Slot=SLOT_Primary,Index=2,Item=Class'DH_Winchester1897Weapon',Attachment=Class'DH_ThompsonAmmoPouch')
+    RoleGivenItems(20)=(Role=Class'DH_USEngineerAutumn',Item="DH_Weapons.DH_SatchelCharge10lb10sWeapon")
+
+    // DH_USRadioOperatorAutumn: Radio Operator
+    RoleItems(30)=(Role=Class'DH_USRadioOperatorAutumn',Slot=SLOT_Grenade,Index=1,Item=Class'DH_USSmokeGrenadeWeapon')
+
+    // DH_USSniperAutumn: Sniper
+    RoleItems(40)=(Role=Class'DH_USSniperAutumn',Slot=SLOT_Grenade,Index=0,Item=Class'DH_M1GrenadeWeapon')
+    RoleGivenItems(40)=(Role=Class'DH_USSniperAutumn',Item="DH_Equipment.DHBinocularsItemAllied")
+
+    // DH_USSquadMGAutumn: Light Machine-Gunner
+    RoleItems(50)=(Role=Class'DH_USSquadMGAutumn',Slot=SLOT_Primary,Index=1,Item=Class'DH_BARNoBipodWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
+    RoleItems(51)=(Role=Class'DH_USSquadMGAutumn',Slot=SLOT_Grenade,Index=0,Item=Class'DH_M1GrenadeWeapon')
+
+    // DH_USTanker743rd: Tank Crewman
+    RoleSettings(60)=(Role=Class'DH_USTanker743rd',Setting=ROLE_Limit,Value=2)
+
+    // DH_WHAntiTank_Greatcoat: Tank Hunter
+    RoleSettings(70)=(Role=Class'DH_WHAntiTank_Greatcoat',Setting=ROLE_Limit,Value=2)
+    RoleSettings(71)=(Role=Class'DH_WHAntiTank_Greatcoat',Setting=ROLE_HandType,HandType=HAND_Gloved)
+    RoleGivenItems(70)=(Role=Class'DH_WHAntiTank_Greatcoat',Item="DH_Weapons.DH_PanzerfaustWeapon")
+
+    // DH_WHAssault_Greatcoat: Assault Trooper
+    RoleSettings(80)=(Role=Class'DH_WHAssault_Greatcoat',Setting=ROLE_HandType,HandType=HAND_Gloved)
+    RoleItems(80)=(Role=Class'DH_WHAssault_Greatcoat',Slot=SLOT_Primary,Index=0,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+
+    // DH_WHFireteamLeader_Greatcoat: Corporal
+    RoleSettings(90)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Setting=ROLE_HandType,HandType=HAND_Gloved)
+    RoleItems(90)=(Role=Class'DH_WHFireteamLeader_Greatcoat',Slot=SLOT_Primary,Index=0,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+
+    // DH_WHGunner_Greatcoat: Machine-Gunner
+    RoleSettings(100)=(Role=Class'DH_WHGunner_Greatcoat',Setting=ROLE_Limit,Value=3)
+
+    // DH_WHMortarman_Autumn: Mortar Operator
+    RoleSettings(110)=(Role=Class'DH_WHMortarman_Autumn',Setting=ROLE_HandType,HandType=HAND_Gloved)
+
+    // DH_WHSquadLeader_Greatcoat: Sergeant
+    RoleSettings(120)=(Role=Class'DH_WHSquadLeader_Greatcoat',Setting=ROLE_HandType,HandType=HAND_Gloved)
+    RoleItems(120)=(Role=Class'DH_WHSquadLeader_Greatcoat',Slot=SLOT_Primary,Index=0,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+    RoleItems(121)=(Role=Class'DH_WHSquadLeader_Greatcoat',Slot=SLOT_Primary,Index=1,Item=None)
 }

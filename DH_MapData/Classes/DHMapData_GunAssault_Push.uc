@@ -26,4 +26,32 @@ defaultproperties
     TempFahrenheit=74
     Weather=WEATHER_Rainy
     VehiclePools(0)=(Tag=PZ3,VehicleClass=Class'DH_PanzerIIINTank',MaxSpawns=1,MaxActive=1)
+
+    // DH_LWSquadLeader: Sergeant
+    RoleItems(0)=(Role=Class'DH_LWSquadLeader',Slot=SLOT_Primary,Index=1,Item=None,Attachment=Class'ROMP40AmmoPouch')
+
+    // DH_USCorporal82nd: Corporal
+    RoleItems(10)=(Role=Class'DH_USCorporal82nd',Slot=SLOT_Primary,Index=1,Item=Class'DH_M1CarbineWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
+
+    // DH_USEngineer82nd: Combat Engineer
+    RoleSettings(20)=(Role=Class'DH_USEngineer82nd',Setting=ROLE_Limit,Value=3)
+    RoleItems(20)=(Role=Class'DH_USEngineer82nd',Slot=SLOT_Primary,Index=2,Item=Class'DH_Winchester1897Weapon')
+
+    // DH_USRadioOperator82nd: Radio Operator
+    RoleItems(30)=(Role=Class'DH_USRadioOperator82nd',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_USRifleman82nd: Rifleman
+    RoleItems(40)=(Role=Class'DH_USRifleman82nd',Slot=SLOT_Primary,Index=1,Item=Class'DH_M1CarbineWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
+
+    // DH_WHAssaultC: Assault Trooper
+    RoleSettings(50)=(Role=Class'DH_WHAssaultC',Setting=ROLE_Limit,Value=2)
+    RoleItems(50)=(Role=Class'DH_WHAssaultC',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+
+    // DH_WHFireteamLeaderC: Corporal
+    RoleItems(60)=(Role=Class'DH_WHFireteamLeaderC',Slot=SLOT_Primary,Index=0,Item=Class'DH_G43Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WHTanker: Tank Crewman
+    RoleSettings(70)=(Role=Class'DH_WHTanker',Setting=ROLE_Limit,Value=2)
+    RoleItems(70)=(Role=Class'DH_WHTanker',Slot=SLOT_Primary,Index=0,Item=None,Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(71)=(Role=Class'DH_WHTanker',Slot=SLOT_Primary,Index=1,Item=None)
 }

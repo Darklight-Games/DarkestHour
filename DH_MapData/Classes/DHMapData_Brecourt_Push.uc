@@ -21,4 +21,11 @@ defaultproperties
     AlliesReinforcementInterval=20
     RoundDuration=15
     TempFahrenheit=74
+
+    // DH_USCorporal506101st: Corporal
+    RoleItems(0)=(Role=Class'DH_USCorporal506101st',Slot=SLOT_Primary,Index=1,Item=Class'DH_M1A1CarbineWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
+
+    // DH_USEngineer506101st: Combat Engineer
+    RoleSettings(10)=(Role=Class'DH_USEngineer506101st',Setting=ROLE_Limit,Value=4)
+    RoleItems(10)=(Role=Class'DH_USEngineer506101st',Slot=SLOT_Primary,Index=1,Item=None)
 }

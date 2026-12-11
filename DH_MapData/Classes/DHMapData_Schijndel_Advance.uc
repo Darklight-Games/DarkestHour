@@ -42,4 +42,58 @@ defaultproperties
     VehiclePools(10)=(VehicleClass=Class'DH_ShermanFireflyTank',bIsInitiallyActive=true,RespawnTime=210.0,MaxSpawns=255,MaxActive=1)
     VehiclePools(11)=(VehicleClass=Class'DH_Marder3MDestroyer',bIsInitiallyActive=true,RespawnTime=66.0,MaxSpawns=3,MaxActive=1)
     VehiclePools(12)=(VehicleClass=Class'DH_Sdkfz2341ArmoredCar',bIsInitiallyActive=true,RespawnTime=210.0,MaxSpawns=3,MaxActive=1)
+
+    // DH_12thSSAntiTank: Tank Hunter
+    RoleItems(0)=(Role=Class'DH_12thSSAntiTank',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon')
+    RoleItems(1)=(Role=Class'DH_12thSSAntiTank',Slot=SLOT_Primary,Index=1,Item=Class'DH_Kar98Weapon')
+    RoleItems(2)=(Role=Class'DH_12thSSAntiTank',Slot=SLOT_Secondary,Index=0,Item=None)
+    RoleItems(3)=(Role=Class'DH_12thSSAntiTank',Slot=SLOT_Secondary,Index=1,Item=None)
+
+    // DH_12thSSAssault: Assault Trooper
+    RoleSettings(10)=(Role=Class'DH_12thSSAssault',Setting=ROLE_PrimaryWeaponType,WeaponType=WT_Assault)
+    RoleItems(10)=(Role=Class'DH_12thSSAssault',Slot=SLOT_Primary,Index=0,Item=Class'DH_STG44Weapon')
+    RoleItems(11)=(Role=Class'DH_12thSSAssault',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_12thSSCombatEngineer: Combat Engineer
+    RoleGivenItems(20)=(Role=Class'DH_12thSSCombatEngineer',Item="DH_Equipment.DHWireCuttersItem")
+    RoleGivenItems(21)=(Role=Class'DH_12thSSCombatEngineer',Item="DH_Weapons.DH_SatchelCharge10lb10sWeapon")
+
+    // DH_12thSSSquadLeader: Sergeant
+    RoleItems(30)=(Role=Class'DH_12thSSSquadLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon')
+    RoleItems(31)=(Role=Class'DH_12thSSSquadLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(32)=(Role=Class'DH_12thSSSquadLeader',Slot=SLOT_Secondary,Index=1,Item=None)
+    RoleItems(33)=(Role=Class'DH_12thSSSquadLeader',Slot=SLOT_Grenade,Index=2,Item=Class'DH_StielGranateWeapon')
+    RoleGivenItems(30)=(Role=Class'DH_12thSSSquadLeader',Item="DH_Equipment.DH_GerBinocularsItem")
+
+    // DH_BritishAntiTankOx_Bucks: Tank Hunter
+    RoleItems(40)=(Role=Class'DH_BritishAntiTankOx_Bucks',Slot=SLOT_Primary,Index=1,Item=None)
+    RoleItems(41)=(Role=Class'DH_BritishAntiTankOx_Bucks',Slot=SLOT_Secondary,Index=0,Item=None)
+    RoleItems(42)=(Role=Class'DH_BritishAntiTankOx_Bucks',Slot=SLOT_Grenade,Index=0,Item=Class'DH_USSmokeGrenadeWeapon')
+    RoleItems(43)=(Role=Class'DH_BritishAntiTankOx_Bucks',Slot=SLOT_Grenade,Index=1,Item=None)
+
+    // DH_BritishEngineerOx_Bucks: Combat Engineer
+    RoleSettings(50)=(Role=Class'DH_BritishEngineerOx_Bucks',Setting=ROLE_Limit,Value=3)
+    RoleItems(50)=(Role=Class'DH_BritishEngineerOx_Bucks',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(51)=(Role=Class'DH_BritishEngineerOx_Bucks',Slot=SLOT_Primary,Index=1,Item=Class'DH_EnfieldNo4Weapon')
+    RoleItems(52)=(Role=Class'DH_BritishEngineerOx_Bucks',Slot=SLOT_Secondary,Index=0,Item=None)
+    RoleGivenItems(50)=(Role=Class'DH_BritishEngineerOx_Bucks',Item="DH_Equipment.DHWireCuttersItem")
+    RoleGivenItems(51)=(Role=Class'DH_BritishEngineerOx_Bucks',Item="DH_Weapons.DH_SatchelCharge10lb10sWeapon")
+
+    // DH_BritishLanceCorporalOx_Bucks: Lance Corporal
+    RoleItems(60)=(Role=Class'DH_BritishLanceCorporalOx_Bucks',Slot=SLOT_Primary,Index=0,Item=Class'DH_ThompsonWeapon')
+    RoleItems(61)=(Role=Class'DH_BritishLanceCorporalOx_Bucks',Slot=SLOT_Secondary,Index=0,Item=None)
+
+    // DH_BritishRiflemanOx_Bucks: Rifleman
+    RoleItems(70)=(Role=Class'DH_BritishRiflemanOx_Bucks',Slot=SLOT_Secondary,Index=0,Item=None)
+
+    // DH_BritishSergeantOx_Bucks: Corporal
+    RoleItems(80)=(Role=Class'DH_BritishSergeantOx_Bucks',Slot=SLOT_Primary,Index=0,Item=Class'DH_StenMkIIWeapon')
+    RoleItems(81)=(Role=Class'DH_BritishSergeantOx_Bucks',Slot=SLOT_Primary,Index=1,Item=Class'DH_ThompsonWeapon')
+    RoleGivenItems(80)=(Role=Class'DH_BritishSergeantOx_Bucks',Item="DH_Equipment.DHBinocularsItem")
+
+    // DH_BritishSquadMGOx_Bucks: Light Machine-Gunner
+    RoleSettings(90)=(Role=Class'DH_BritishSquadMGOx_Bucks',Setting=ROLE_Limit,Value=3)
+
+    // DH_BritishTanker7th: Tank Crewman
+    RoleSettings(100)=(Role=Class'DH_BritishTanker7th',Setting=ROLE_Limit,Value=4)
 }

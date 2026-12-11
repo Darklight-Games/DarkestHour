@@ -19,4 +19,11 @@ defaultproperties
     BaseMunitionPercentages(0)=0.0
     BaseMunitionPercentages(1)=0.0
     bIsDangerZoneInitiallyEnabled=false
+
+    // DH_USRifleman29th: Rifleman
+    RoleItems(0)=(Role=Class'DH_USRifleman29th',Slot=SLOT_Primary,Index=0,Item=Class'DH_SpringfieldA1Weapon',Attachment=Class'ROMN9130AmmoPouch')
+    RoleItems(1)=(Role=Class'DH_USRifleman29th',Slot=SLOT_Grenade,Index=0,Item=None)
+
+    // DH_WHRifleman: Rifleman
+    RoleItems(10)=(Role=Class'DH_WHRifleman',Slot=SLOT_Grenade,Index=0,Item=None)
 }

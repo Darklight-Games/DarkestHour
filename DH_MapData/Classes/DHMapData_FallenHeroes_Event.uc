@@ -48,4 +48,50 @@ defaultproperties
     PhaseEndReinforcements=(AxisReinforcements=25,AlliesReinforcements=25)
     MaxTeamVehicles(0)=0
     MaxTeamVehicles(1)=0
+
+    // DH_RKKA_GreatcoatFireteamLeaderEarly_Winter: Fireteam Leader
+    RoleSettings(0)=(Role=Class'DH_RKKA_GreatcoatFireteamLeaderEarly_Winter',Setting=ROLE_Limit,Value=3)
+    RoleItems(0)=(Role=Class'DH_RKKA_GreatcoatFireteamLeaderEarly_Winter',Slot=SLOT_Primary,Index=0,Item=None,Attachment=Class'SVT40AmmoPouch')
+    RoleItems(1)=(Role=Class'DH_RKKA_GreatcoatFireteamLeaderEarly_Winter',Slot=SLOT_Primary,Index=1,Item=Class'DH_PPD40Weapon',Attachment=Class'ROPPSh41AmmoPouch')
+    RoleItems(2)=(Role=Class'DH_RKKA_GreatcoatFireteamLeaderEarly_Winter',Slot=SLOT_Primary,Index=2,Item=Class'DH_PPSh41Weapon',Attachment=Class'ROPPSh41AmmoPouch')
+    RoleGivenItems(0)=(Role=Class'DH_RKKA_GreatcoatFireteamLeaderEarly_Winter',Item="DH_Equipment.DHBinocularsItemSoviet")
+    RoleGivenItems(1)=(Role=Class'DH_RKKA_GreatcoatFireteamLeaderEarly_Winter',Item="DH_Equipment.DH_USRadioItem")
+
+    // DH_RKKA_SnowSniperEarly: Sniper
+    RoleSettings(10)=(Role=Class'DH_RKKA_SnowSniperEarly',Setting=ROLE_Limit,Value=3)
+    RoleItems(10)=(Role=Class'DH_RKKA_SnowSniperEarly',Slot=SLOT_Primary,Index=1,Item=None)
+    RoleItems(11)=(Role=Class'DH_RKKA_SnowSniperEarly',Slot=SLOT_Secondary,Index=1,Item=Class'DH_Nagant1895BramitWeapon')
+    RoleGivenItems(10)=(Role=Class'DH_RKKA_SnowSniperEarly',Item="DH_Equipment.DHBinocularsItemSoviet")
+
+    // DH_RKKA_TanTelogreikaSquadLeaderEarly_Winter: Squad Leader
+    RoleSettings(20)=(Role=Class'DH_RKKA_TanTelogreikaSquadLeaderEarly_Winter',Setting=ROLE_Limit,Value=1)
+    RoleItems(20)=(Role=Class'DH_RKKA_TanTelogreikaSquadLeaderEarly_Winter',Slot=SLOT_Primary,Index=0,Item=None,Attachment=Class'ROPPSh41AmmoPouch')
+    RoleItems(21)=(Role=Class'DH_RKKA_TanTelogreikaSquadLeaderEarly_Winter',Slot=SLOT_Primary,Index=1,Item=None,Attachment=Class'ROMN9130AmmoPouch')
+    RoleItems(22)=(Role=Class'DH_RKKA_TanTelogreikaSquadLeaderEarly_Winter',Slot=SLOT_Primary,Index=2,Item=None,Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(23)=(Role=Class'DH_RKKA_TanTelogreikaSquadLeaderEarly_Winter',Slot=SLOT_Grenade,Index=0,Item=None)
+
+    // DH_WHFireteamLeader_SnowTwo: Corporal
+    RoleSettings(30)=(Role=Class'DH_WHFireteamLeader_SnowTwo',Setting=ROLE_Limit,Value=3)
+    RoleItems(30)=(Role=Class'DH_WHFireteamLeader_SnowTwo',Slot=SLOT_Primary,Index=0,Item=None,Attachment=Class'ROKar98AmmoPouch')
+    RoleItems(31)=(Role=Class'DH_WHFireteamLeader_SnowTwo',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(32)=(Role=Class'DH_WHFireteamLeader_SnowTwo',Slot=SLOT_Grenade,Index=1,Item=Class'DH_NebelGranate39Ammo')
+    RoleGivenItems(30)=(Role=Class'DH_WHFireteamLeader_SnowTwo',Item="DH_Equipment.DHBinocularsItemGerman")
+    RoleGivenItems(31)=(Role=Class'DH_WHFireteamLeader_SnowTwo',Item="DH_Equipment.DH_GerRadioItem")
+
+    // DH_WHGunner_SnowTwo: Machine-Gunner
+    RoleSettings(40)=(Role=Class'DH_WHGunner_SnowTwo',Setting=ROLE_Limit,Value=1)
+    RoleItems(40)=(Role=Class'DH_WHGunner_SnowTwo',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(41)=(Role=Class'DH_WHGunner_SnowTwo',Slot=SLOT_Secondary,Index=0,Item=None)
+
+    // DH_WHSniper_SnowTwo: Sniper
+    RoleSettings(50)=(Role=Class'DH_WHSniper_SnowTwo',Setting=ROLE_Limit,Value=3)
+    RoleItems(50)=(Role=Class'DH_WHSniper_SnowTwo',Slot=SLOT_Primary,Index=1,Item=Class'DH_MN9130ScopedPEWeapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleItems(51)=(Role=Class'DH_WHSniper_SnowTwo',Slot=SLOT_Primary,Index=2,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleGivenItems(50)=(Role=Class'DH_WHSniper_SnowTwo',Item="DH_Equipment.DHBinocularsItemGerman")
+
+    // DH_WHSquadLeader_SnowTwo: Sergeant
+    RoleSettings(60)=(Role=Class'DH_WHSquadLeader_SnowTwo',Setting=ROLE_Limit,Value=1)
+    RoleItems(60)=(Role=Class'DH_WHSquadLeader_SnowTwo',Slot=SLOT_Primary,Index=0,Item=None,Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(61)=(Role=Class'DH_WHSquadLeader_SnowTwo',Slot=SLOT_Grenade,Index=0,Item=None)
+    RoleGivenItems(60)=(Role=Class'DH_WHSquadLeader_SnowTwo',Item="DH_Equipment.DHBinocularsItemGerman")
 }

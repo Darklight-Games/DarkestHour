@@ -49,4 +49,38 @@ defaultproperties
     VehiclePools(18)=(VehicleClass=Class'DH_Sdkfz2341ArmoredCar_Snow',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(19)=(VehicleClass=Class'DH_M7Priest_Snow',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(20)=(VehicleClass=Class'DH_ShermanTank_M4A3E2_Snow',bIsInitiallyActive=true,InitialSpawnTimer=300,RespawnTime=300.0,MaxSpawns=255,MaxActive=1)
+
+    // DH_12thSSRadioman: Radio Operator
+    RoleSettings(0)=(Role=Class'DH_12thSSRadioman',Setting=ROLE_HandType,HandType=HAND_Gloved)
+
+    // DH_USAntiTankWinter: Anti-Tank Soldier
+    RoleSettings(10)=(Role=Class'DH_USAntiTankWinter',Setting=ROLE_Limit,Value=2)
+
+    // DH_USCorporalWinter: Corporal
+    RoleSettings(20)=(Role=Class'DH_USCorporalWinter',Setting=ROLE_Limit,Value=3)
+    RoleItems(20)=(Role=Class'DH_USCorporalWinter',Slot=SLOT_Primary,Index=1,Item=Class'DH_M1T17CarbineWeapon',Attachment=Class'DH_M1T17CarbineAmmoPouch')
+
+    // DH_USSergeantWinter: Sergeant
+    RoleSettings(30)=(Role=Class'DH_USSergeantWinter',Setting=ROLE_Limit,Value=3)
+
+    // DH_USSquadMGWinter: Light Machine-Gunner
+    RoleSettings(40)=(Role=Class'DH_USSquadMGWinter',Setting=ROLE_Limit,Value=3)
+    RoleItems(40)=(Role=Class'DH_USSquadMGWinter',Slot=SLOT_Primary,Index=1,Item=Class'DH_BARNoBipodWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
+
+    // DH_USTanker743rd: Tank Crewman
+    RoleSettings(50)=(Role=Class'DH_USTanker743rd',Setting=ROLE_Limit,Value=5)
+
+    // DH_WSSAntiTank_Snow: Tank Hunter
+    RoleSettings(60)=(Role=Class'DH_WSSAntiTank_Snow',Setting=ROLE_Limit,Value=2)
+    RoleItems(60)=(Role=Class'DH_WSSAntiTank_Snow',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
+
+    // DH_WSSFireteamLeader_Winter: Corporal
+    RoleSettings(70)=(Role=Class'DH_WSSFireteamLeader_Winter',Setting=ROLE_Limit,Value=3)
+
+    // DH_WSSGunner_Snow: Machine-Gunner
+    RoleSettings(80)=(Role=Class'DH_WSSGunner_Snow',Setting=ROLE_Limit,Value=3)
+
+    // DH_WSSSquadLeader_Snow: Sergeant
+    RoleSettings(90)=(Role=Class'DH_WSSSquadLeader_Snow',Setting=ROLE_Limit,Value=3)
+    RoleItems(90)=(Role=Class'DH_WSSSquadLeader_Snow',Slot=SLOT_Primary,Index=2,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
 }

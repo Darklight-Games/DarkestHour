@@ -51,4 +51,59 @@ defaultproperties
     VehiclePools(7)=(Tag=UnlockAfterSecondCap,VehicleClass=Class'DH_Sdkfz105Transport_Camo',RespawnTime=120.0,MaxSpawns=7,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(8)=(Tag=UnlockAfterThirdCapStug,VehicleClass=Class'DH_Stug3GDestroyer_Late',RespawnTime=120.0,MaxSpawns=255,MaxActive=1)
     VehiclePools(9)=(VehicleClass=Class'DH_SdKfz2519DTransport',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=2,MaxActive=1)
+
+    // DH_BritishTanker7th: Tank Crewman
+    RoleItems(0)=(Role=Class'DH_BritishTanker7th',Slot=SLOT_Primary,Index=2,Item=None)
+
+    // DH_USAntiTank506101st: Anti-Tank Soldier
+    RoleSettings(10)=(Role=Class'DH_USAntiTank506101st',Setting=ROLE_Limit,Value=2)
+    RoleItems(10)=(Role=Class'DH_USAntiTank506101st',Slot=SLOT_Primary,Index=2,Item=Class'DH_GreaseGunWeapon',Attachment=Class'DH_ThompsonAmmoPouch')
+    RoleGivenItems(10)=(Role=Class'DH_USAntiTank506101st',Item="DH_Weapons.DH_BazookaM9Weapon")
+
+    // DH_USCorporal506101st: Corporal
+    RoleSettings(20)=(Role=Class'DH_USCorporal506101st',Setting=ROLE_Limit,Value=3)
+    RoleItems(20)=(Role=Class'DH_USCorporal506101st',Slot=SLOT_Primary,Index=0,Item=Class'DH_M1GarandWeapon',Attachment=Class'DH_M1GarandAmmoPouch')
+    RoleItems(21)=(Role=Class'DH_USCorporal506101st',Slot=SLOT_Primary,Index=1,Item=Class'DH_GreaseGunWeapon',Attachment=Class'DH_ThompsonAmmoPouch')
+    RoleItems(22)=(Role=Class'DH_USCorporal506101st',Slot=SLOT_Primary,Index=2,Item=Class'DH_M1A1CarbineWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
+
+    // DH_USEngineer506101st: Combat Engineer
+    RoleItems(30)=(Role=Class'DH_USEngineer506101st',Slot=SLOT_Primary,Index=1,Item=Class'DH_M1GarandWeapon',Attachment=Class'DH_M1GarandAmmoPouch')
+    RoleItems(31)=(Role=Class'DH_USEngineer506101st',Slot=SLOT_Primary,Index=2,Item=None)
+
+    // DH_USPlatoonMG506101st: Machine-Gunner
+    RoleSettings(40)=(Role=Class'DH_USPlatoonMG506101st',Setting=ROLE_Limit,Value=3)
+
+    // DH_USRadioOperator506101st: Radio Operator
+    RoleItems(50)=(Role=Class'DH_USRadioOperator506101st',Slot=SLOT_Primary,Index=2,Item=Class'DH_GreaseGunWeapon',Attachment=Class'DH_ThompsonAmmoPouch')
+    RoleItems(51)=(Role=Class'DH_USRadioOperator506101st',Slot=SLOT_Grenade,Index=1,Item=Class'DH_USSmokeGrenadeWeapon')
+
+    // DH_USSergeant506101st: Sergeant
+    RoleSettings(60)=(Role=Class'DH_USSergeant506101st',Setting=ROLE_Limit,Value=3)
+    RoleItems(60)=(Role=Class'DH_USSergeant506101st',Slot=SLOT_Primary,Index=0,Item=Class'DH_M1GarandWeapon',Attachment=Class'DH_M1GarandAmmoPouch')
+    RoleItems(61)=(Role=Class'DH_USSergeant506101st',Slot=SLOT_Primary,Index=2,Item=None)
+
+    // DH_USSniper506101st: Sniper
+    RoleGivenItems(70)=(Role=Class'DH_USSniper506101st',Item="DH_Equipment.DHBinocularsItemAllied")
+
+    // DH_WHAssaultC: Assault Trooper
+    RoleSettings(80)=(Role=Class'DH_WHAssaultC',Setting=ROLE_Limit,Value=6)
+    RoleItems(80)=(Role=Class'DH_WHAssaultC',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(81)=(Role=Class'DH_WHAssaultC',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+
+    // DH_WHFireteamLeaderC: Corporal
+    RoleSettings(90)=(Role=Class'DH_WHFireteamLeaderC',Setting=ROLE_Limit,Value=3)
+    RoleItems(90)=(Role=Class'DH_WHFireteamLeaderC',Slot=SLOT_Primary,Index=0,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(91)=(Role=Class'DH_WHFireteamLeaderC',Slot=SLOT_Primary,Index=1,Item=Class'DH_G41Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WHMarksmanC: Marksman
+    RoleGivenItems(100)=(Role=Class'DH_WHMarksmanC',Item="DH_Equipment.DHBinocularsItemGerman")
+
+    // DH_WHSquadLeaderC: Sergeant
+    RoleSettings(110)=(Role=Class'DH_WHSquadLeaderC',Setting=ROLE_Limit,Value=3)
+    RoleItems(110)=(Role=Class'DH_WHSquadLeaderC',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+    RoleItems(111)=(Role=Class'DH_WHSquadLeaderC',Slot=SLOT_Primary,Index=2,Item=None)
+
+    // DH_WHTanker: Tank Crewman
+    RoleSettings(120)=(Role=Class'DH_WHTanker',Setting=ROLE_Limit,Value=2)
+    RoleItems(120)=(Role=Class'DH_WHTanker',Slot=SLOT_Primary,Index=1,Item=None)
 }

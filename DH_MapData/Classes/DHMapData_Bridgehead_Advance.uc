@@ -72,4 +72,64 @@ defaultproperties
     VehiclePools(23)=(VehicleClass=Class'DH_Marder3MDestroyer_CamoTwo',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=5,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(24)=(VehicleClass=Class'DH_SdKfz2519DTransport',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=5,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(25)=(VehicleClass=Class'DH_WespeTankCamoOne',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=4,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+
+    // DH_BritishTanker7th: Tank Crewman
+    RoleSettings(0)=(Role=Class'DH_BritishTanker7th',Setting=ROLE_Limit,Value=5)
+
+    // DH_CanadianAntiTankRoyalNewBrunswicks: Tank Hunter
+    RoleSettings(10)=(Role=Class'DH_CanadianAntiTankRoyalNewBrunswicks',Setting=ROLE_Limit,Value=2)
+    RoleItems(10)=(Role=Class'DH_CanadianAntiTankRoyalNewBrunswicks',Slot=SLOT_Primary,Index=2,Item=Class'DH_StenMkIIIWeapon')
+
+    // DH_CanadianEngineerRoyalNewBrunswicks: Combat Engineer
+    RoleSettings(20)=(Role=Class'DH_CanadianEngineerRoyalNewBrunswicks',Setting=ROLE_Limit,Value=3)
+
+    // DH_CanadianLanceCorporalRoyalNewBrunswicks: Lance Corporal
+    RoleSettings(30)=(Role=Class'DH_CanadianLanceCorporalRoyalNewBrunswicks',Setting=ROLE_Limit,Value=3)
+
+    // DH_CanadianRadioOperatorRoyalNewBrunswicks: Radio Operator
+    RoleSettings(40)=(Role=Class'DH_CanadianRadioOperatorRoyalNewBrunswicks',Setting=ROLE_Limit,Value=2)
+    RoleItems(40)=(Role=Class'DH_CanadianRadioOperatorRoyalNewBrunswicks',Slot=SLOT_Grenade,Index=1,Item=Class'DH_USSmokeGrenadeWeapon')
+
+    // DH_CanadianSergeantRoyalNewBrunswicks: Corporal
+    RoleSettings(50)=(Role=Class'DH_CanadianSergeantRoyalNewBrunswicks',Setting=ROLE_Limit,Value=3)
+    RoleItems(50)=(Role=Class'DH_CanadianSergeantRoyalNewBrunswicks',Slot=SLOT_Primary,Index=1,Item=Class'DH_StenMkIIWeapon')
+
+    // DH_CanadianSniperRoyalNewBrunswicks: Sniper
+    RoleSettings(60)=(Role=Class'DH_CanadianSniperRoyalNewBrunswicks',Setting=ROLE_Limit,Value=2)
+
+    // DH_CanadianSquadMGRoyalNewBrunswicks: Light Machine-Gunner
+    RoleSettings(70)=(Role=Class'DH_CanadianSquadMGRoyalNewBrunswicks',Setting=ROLE_Limit,Value=3)
+
+    // DH_FJ45AntiTank: Tank Hunter
+    RoleSettings(80)=(Role=Class'DH_FJ45AntiTank',Setting=ROLE_Limit,Value=2)
+    RoleItems(80)=(Role=Class'DH_FJ45AntiTank',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(81)=(Role=Class'DH_FJ45AntiTank',Slot=SLOT_Secondary,Index=0,Item=None)
+    RoleItems(82)=(Role=Class'DH_FJ45AntiTank',Slot=SLOT_Secondary,Index=1,Item=None)
+    RoleGivenItems(80)=(Role=Class'DH_FJ45AntiTank',Item="DH_Weapons.DH_PanzerschreckWeapon")
+
+    // DH_FJ45Assault: Assault Trooper
+    RoleSettings(90)=(Role=Class'DH_FJ45Assault',Setting=ROLE_Limit,Value=2)
+    RoleItems(90)=(Role=Class'DH_FJ45Assault',Slot=SLOT_Primary,Index=1,Item=Class'DH_FG42Weapon',Attachment=Class'ROMP40AmmoPouch')
+
+    // DH_FJ45FireteamLeader: Corporal
+    RoleSettings(100)=(Role=Class'DH_FJ45FireteamLeader',Setting=ROLE_Limit,Value=3)
+    RoleItems(100)=(Role=Class'DH_FJ45FireteamLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(101)=(Role=Class'DH_FJ45FireteamLeader',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_FJ45Gunner: Machine-Gunner
+    RoleSettings(110)=(Role=Class'DH_FJ45Gunner',Setting=ROLE_Limit,Value=3)
+
+    // DH_FJ45Marksman: Marksman
+    RoleItems(120)=(Role=Class'DH_FJ45Marksman',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_FJ45Radioman: Radio Operator
+    RoleItems(130)=(Role=Class'DH_FJ45Radioman',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_FJ45Rifleman: Rifleman
+    RoleSettings(140)=(Role=Class'DH_FJ45Rifleman',Setting=ROLE_Limit,Value=6)
+
+    // DH_FJ45SquadLeader: Sergeant
+    RoleSettings(150)=(Role=Class'DH_FJ45SquadLeader',Setting=ROLE_Limit,Value=3)
+    RoleItems(150)=(Role=Class'DH_FJ45SquadLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_FG42Weapon',Attachment=Class'ROMP40AmmoPouch')
+    RoleGivenItems(150)=(Role=Class'DH_FJ45SquadLeader',Item="DH_Equipment.DHBinocularsItemGerman")
 }

@@ -49,4 +49,40 @@ defaultproperties
     VehiclePools(10)=(VehicleClass=Class'DH_Fiat626TruckSupport_DesertCamo',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
     VehiclePools(11)=(VehicleClass=Class'DH_FiatL640Tank',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=4,MaxActive=1)
     VehiclePools(12)=(VehicleClass=Class'DH_CV33Tank_Desert',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+
+    // DH_ItalianTankCrewman: Tank Crewman
+    RoleSettings(0)=(Role=Class'DH_ItalianTankCrewman',Setting=ROLE_Limit,Value=2)
+
+    // DH_LivornoAntiTank: Tank Hunter
+    RoleSettings(10)=(Role=Class'DH_LivornoAntiTank',Setting=ROLE_Limit,Value=2)
+    RoleItems(10)=(Role=Class'DH_LivornoAntiTank',Slot=SLOT_Primary,Index=1,Item=Class'DH_CarcanoM91Weapon',Attachment=Class'DH_CarcanoM91AmmoPouch')
+
+    // DH_LivornoCorporal: Corporal
+    RoleSettings(20)=(Role=Class'DH_LivornoCorporal',Setting=ROLE_Limit,Value=3)
+
+    // DH_LivornoGunner: Machine-Gunner
+    RoleSettings(30)=(Role=Class'DH_LivornoGunner',Setting=ROLE_Limit,Value=4)
+
+    // DH_LivornoSergeant: Sergeant
+    RoleSettings(40)=(Role=Class'DH_LivornoSergeant',Setting=ROLE_Limit,Value=3)
+
+    // DH_USCorporal1stIDSicily: Corporal
+    RoleSettings(50)=(Role=Class'DH_USCorporal1stIDSicily',Setting=ROLE_Limit,Value=3)
+    RoleItems(50)=(Role=Class'DH_USCorporal1stIDSicily',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(51)=(Role=Class'DH_USCorporal1stIDSicily',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_USEngineer1stIDSicily: Combat Engineer
+    RoleItems(60)=(Role=Class'DH_USEngineer1stIDSicily',Slot=SLOT_Primary,Index=1,Item=Class'DH_Winchester1897Weapon',Attachment=Class'DH_M1GarandAmmoPouch')
+
+    // DH_USSergeant1stIDSicily: Sergeant
+    RoleSettings(70)=(Role=Class'DH_USSergeant1stIDSicily',Setting=ROLE_Limit,Value=3)
+    RoleItems(70)=(Role=Class'DH_USSergeant1stIDSicily',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_USSquadMG1stIDSicily: Light Machine-Gunner
+    RoleSettings(80)=(Role=Class'DH_USSquadMG1stIDSicily',Setting=ROLE_Limit,Value=3)
+    RoleItems(80)=(Role=Class'DH_USSquadMG1stIDSicily',Slot=SLOT_Primary,Index=1,Item=Class'DH_BARNoBipodWeapon',Attachment=Class'DH_M1CarbineAmmoPouch')
+
+    // DH_USTanker743rd: Tank Crewman
+    RoleSettings(90)=(Role=Class'DH_USTanker743rd',Setting=ROLE_Limit,Value=2)
+    RoleItems(90)=(Role=Class'DH_USTanker743rd',Slot=SLOT_Primary,Index=0,Item=None)
 }

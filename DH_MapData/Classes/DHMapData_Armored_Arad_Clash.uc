@@ -44,4 +44,92 @@ defaultproperties
     VehiclePools(17)=(VehicleClass=Class'DH_TigerTank_Late',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=1)
     VehiclePools(18)=(VehicleClass=Class'DH_SdKfz2519DTransport',bIsInitiallyActive=true,RespawnTime=20.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(19)=(VehicleClass=Class'DH_PantherGTank_CamoOne',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=2)
+
+    // DH_RKKA_GreenTelogreikaAntiTankLate: Anti-Tank Soldier
+    RoleSettings(0)=(Role=Class'DH_RKKA_GreenTelogreikaAntiTankLate',Setting=ROLE_Limit,Value=2)
+    RoleSettings(1)=(Role=Class'DH_RKKA_GreenTelogreikaAntiTankLate',Setting=ROLE_Limit33to44,Value=3)
+    RoleSettings(2)=(Role=Class'DH_RKKA_GreenTelogreikaAntiTankLate',Setting=ROLE_LimitOver44,Value=2)
+    RoleItems(0)=(Role=Class'DH_RKKA_GreenTelogreikaAntiTankLate',Slot=SLOT_Primary,Index=0,Item=Class'DH_MN9130Weapon',Attachment=Class'ROMN9130AmmoPouch')
+    RoleItems(1)=(Role=Class'DH_RKKA_GreenTelogreikaAntiTankLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_PTRDWeapon')
+    RoleItems(2)=(Role=Class'DH_RKKA_GreenTelogreikaAntiTankLate',Slot=SLOT_Secondary,Index=0,Item=Class'DH_TT33Weapon')
+    RoleItems(3)=(Role=Class'DH_RKKA_GreenTelogreikaAntiTankLate',Slot=SLOT_Grenade,Index=1,Item=Class'DH_SatchelCharge10lb10sWeapon')
+    RoleItems(4)=(Role=Class'DH_RKKA_GreenTelogreikaAntiTankLate',Slot=SLOT_Grenade,Index=2,Item=Class'DH_F1GrenadeWeapon')
+    RoleGivenItems(0)=(Role=Class'DH_RKKA_GreenTelogreikaAntiTankLate',Item="")
+
+    // DH_RKKA_GreenTelogreikaAssault: Assault Trooper
+    RoleSettings(10)=(Role=Class'DH_RKKA_GreenTelogreikaAssault',Setting=ROLE_Limit33to44,Value=2)
+    RoleSettings(11)=(Role=Class'DH_RKKA_GreenTelogreikaAssault',Setting=ROLE_LimitOver44,Value=3)
+    RoleSettings(12)=(Role=Class'DH_RKKA_GreenTelogreikaAssault',Setting=ROLE_PrimaryWeaponType,WeaponType=WT_SMG)
+    RoleItems(10)=(Role=Class'DH_RKKA_GreenTelogreikaAssault',Slot=SLOT_Primary,Index=1,Item=Class'DH_PPS43Weapon')
+
+    // DH_RKKA_GreenTelogreikaFireteamLeaderLate: Fireteam Leader
+    RoleItems(20)=(Role=Class'DH_RKKA_GreenTelogreikaFireteamLeaderLate',Slot=SLOT_Primary,Index=0,Item=Class'DH_MN9130Weapon')
+    RoleItems(21)=(Role=Class'DH_RKKA_GreenTelogreikaFireteamLeaderLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_SVT40Weapon')
+    RoleItems(22)=(Role=Class'DH_RKKA_GreenTelogreikaFireteamLeaderLate',Slot=SLOT_Primary,Index=2,Item=None)
+
+    // DH_RKKA_GreenTelogreikaGunnerLate: Machine-Gunner
+    RoleSettings(30)=(Role=Class'DH_RKKA_GreenTelogreikaGunnerLate',Setting=ROLE_Limit,Value=2)
+    RoleSettings(31)=(Role=Class'DH_RKKA_GreenTelogreikaGunnerLate',Setting=ROLE_PrimaryWeaponType,WeaponType=WT_LMG)
+    RoleItems(30)=(Role=Class'DH_RKKA_GreenTelogreikaGunnerLate',Slot=SLOT_Secondary,Index=0,Item=Class'DH_TT33Weapon')
+    RoleItems(31)=(Role=Class'DH_RKKA_GreenTelogreikaGunnerLate',Slot=SLOT_Grenade,Index=0,Item=Class'DH_F1GrenadeWeapon')
+
+    // DH_RKKA_GreenTelogreikaSniperLate: Sniper
+    RoleItems(40)=(Role=Class'DH_RKKA_GreenTelogreikaSniperLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_SVT40ScopedWeapon')
+    RoleItems(41)=(Role=Class'DH_RKKA_GreenTelogreikaSniperLate',Slot=SLOT_Secondary,Index=0,Item=Class'DH_TT33Weapon')
+
+    // DH_RKKA_GreenTelogreikaSquadLeader: Squad Leader
+    RoleItems(50)=(Role=Class'DH_RKKA_GreenTelogreikaSquadLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_PPS43Weapon')
+
+    // DH_RKKA_TankCrewmanLate: Tank Crewman
+    RoleSettings(60)=(Role=Class'DH_RKKA_TankCrewmanLate',Setting=ROLE_Limit,Value=12)
+    RoleSettings(61)=(Role=Class'DH_RKKA_TankCrewmanLate',Setting=ROLE_PrimaryWeaponType,WeaponType=WT_SMG)
+    RoleItems(60)=(Role=Class'DH_RKKA_TankCrewmanLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_PPSh41Weapon')
+    RoleItems(61)=(Role=Class'DH_RKKA_TankCrewmanLate',Slot=SLOT_Secondary,Index=0,Item=Class'DH_TT33Weapon')
+
+    // DH_WSSAntiTank: Tank Hunter
+    RoleSettings(70)=(Role=Class'DH_WSSAntiTank',Setting=ROLE_Limit,Value=2)
+    RoleSettings(71)=(Role=Class'DH_WSSAntiTank',Setting=ROLE_Limit33to44,Value=3)
+    RoleSettings(72)=(Role=Class'DH_WSSAntiTank',Setting=ROLE_LimitOver44,Value=3)
+    RoleItems(70)=(Role=Class'DH_WSSAntiTank',Slot=SLOT_Primary,Index=2,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+    RoleGivenItems(70)=(Role=Class'DH_WSSAntiTank',Item="DH_Weapons.DH_PanzerschreckWeapon")
+    RoleGivenItems(71)=(Role=Class'DH_WSSAntiTank',Item="DH_Equipment.DH_GerBinocularsItem")
+
+    // DH_WSSAssault: Assault Trooper
+    RoleSettings(80)=(Role=Class'DH_WSSAssault',Setting=ROLE_Limit,Value=1)
+    RoleSettings(81)=(Role=Class'DH_WSSAssault',Setting=ROLE_Limit33to44,Value=1)
+    RoleSettings(82)=(Role=Class'DH_WSSAssault',Setting=ROLE_LimitOver44,Value=1)
+
+    // DH_WSSCombatEngineer: Combat Engineer
+    RoleSettings(90)=(Role=Class'DH_WSSCombatEngineer',Setting=ROLE_Limit33to44,Value=2)
+    RoleSettings(91)=(Role=Class'DH_WSSCombatEngineer',Setting=ROLE_LimitOver44,Value=2)
+
+    // DH_WSSFireteamLeader: Corporal
+    RoleItems(100)=(Role=Class'DH_WSSFireteamLeader',Slot=SLOT_Grenade,Index=1,Item=Class'NebelGranate39Weapon')
+    RoleGivenItems(100)=(Role=Class'DH_WSSFireteamLeader',Item="DH_Equipment.DHBinocularsItem")
+
+    // DH_WSSGunner: Machine-Gunner
+    RoleItems(110)=(Role=Class'DH_WSSGunner',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_WSSMortarman: Mortar Operator
+    RoleItems(120)=(Role=Class'DH_WSSMortarman',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(121)=(Role=Class'DH_WSSMortarman',Slot=SLOT_Grenade,Index=0,Item=Class'DH_NebelGranate39Weapon')
+
+    // DH_WSSRadioman: Radio Operator
+    RoleGivenItems(130)=(Role=Class'DH_WSSRadioman',Item="DH_Equipment.DHRadioItem")
+    RoleGivenItems(131)=(Role=Class'DH_WSSRadioman',Item="DH_Equipment.DHBinocularsItem")
+
+    // DH_WSSRifleman: Rifleman
+    RoleItems(140)=(Role=Class'DH_WSSRifleman',Slot=SLOT_Primary,Index=2,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+
+    // DH_WSSSniper: Sniper
+    RoleSettings(150)=(Role=Class'DH_WSSSniper',Setting=ROLE_Limit33to44,Value=2)
+    RoleSettings(151)=(Role=Class'DH_WSSSniper',Setting=ROLE_LimitOver44,Value=1)
+    RoleGivenItems(150)=(Role=Class'DH_WSSSniper',Item="DH_Equipment.DHBinocularsItem")
+
+    // DH_WSSSquadLeader: Sergeant
+    RoleItems(160)=(Role=Class'DH_WSSSquadLeader',Slot=SLOT_Primary,Index=2,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+    RoleGivenItems(160)=(Role=Class'DH_WSSSquadLeader',Item="DH_Equipment.DHBinocularsItem")
+
+    // DH_WSSTanker: Tank Crewman
+    RoleSettings(170)=(Role=Class'DH_WSSTanker',Setting=ROLE_Limit,Value=13)
 }

@@ -60,4 +60,73 @@ defaultproperties
     VehiclePools(25)=(VehicleClass=Class'DH_WillysJeep_SnowRoof',bIsInitiallyActive=true,RespawnTime=330.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(26)=(VehicleClass=Class'DH_M3A1HalftrackTransport_Soviet_Snow',bIsInitiallyActive=true,InitialSpawnTimer=300,RespawnTime=330.0,MaxSpawns=5,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(27)=(VehicleClass=Class'DH_WespeTankWinter',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=3,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+
+    // DH_RKKA_SnowAntiTankLate: Anti-Tank Soldier
+    RoleSettings(0)=(Role=Class'DH_RKKA_SnowAntiTankLate',Setting=ROLE_Limit,Value=4)
+    RoleItems(0)=(Role=Class'DH_RKKA_SnowAntiTankLate',Slot=SLOT_Primary,Index=0,Item=Class'DH_M38Weapon',Attachment=Class'ROMN9130AmmoPouch')
+    RoleItems(1)=(Role=Class'DH_RKKA_SnowAntiTankLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_PTRDWeapon',Attachment=Class'ROMN9130AmmoPouch')
+    RoleItems(2)=(Role=Class'DH_RKKA_SnowAntiTankLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_M44Weapon',Attachment=Class'ROSVT40AmmoPouch')
+    RoleItems(3)=(Role=Class'DH_RKKA_SnowAntiTankLate',Slot=SLOT_Secondary,Index=0,Item=Class'DH_TT33Weapon')
+    RoleItems(4)=(Role=Class'DH_RKKA_SnowAntiTankLate',Slot=SLOT_Secondary,Index=1,Item=Class'DH_P38Weapon')
+    RoleItems(5)=(Role=Class'DH_RKKA_SnowAntiTankLate',Slot=SLOT_Secondary,Index=2,Item=Class'DH_SatchelCharge10lb10sWeapon')
+    RoleItems(6)=(Role=Class'DH_RKKA_SnowAntiTankLate',Slot=SLOT_Grenade,Index=2,Item=Class'DH_RDG1SmokeGrenadeWeapon')
+    RoleGivenItems(0)=(Role=Class'DH_RKKA_SnowAntiTankLate',Item="")
+
+    // DH_RKKA_SnowAssaultLate: Assault Trooper
+    RoleSettings(10)=(Role=Class'DH_RKKA_SnowAssaultLate',Setting=ROLE_Limit,Value=6)
+
+    // DH_RKKA_SnowFireteamLeaderLate: Fireteam Leader
+    RoleItems(20)=(Role=Class'DH_RKKA_SnowFireteamLeaderLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_SVT40Weapon',Attachment=Class'ROSVT40AmmoPouch')
+
+    // DH_RKKA_SnowGunnerLate: Machine-Gunner
+    RoleSettings(30)=(Role=Class'DH_RKKA_SnowGunnerLate',Setting=ROLE_Limit,Value=3)
+    RoleItems(30)=(Role=Class'DH_RKKA_SnowGunnerLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_DT29Weapon')
+
+    // DH_RKKA_SnowRiflemanLate: Rifleman
+    RoleItems(40)=(Role=Class'DH_RKKA_SnowRiflemanLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_M44Weapon')
+
+    // DH_RKKA_SnowSniperLate: Sniper
+    RoleSettings(50)=(Role=Class'DH_RKKA_SnowSniperLate',Setting=ROLE_Limit,Value=2)
+    RoleItems(50)=(Role=Class'DH_RKKA_SnowSniperLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+
+    // DH_RKKA_SnowSquadLeaderLate: Squad Leader
+    RoleItems(60)=(Role=Class'DH_RKKA_SnowSquadLeaderLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_SVT40Weapon',Attachment=Class'ROSVT40AmmoPouch')
+
+    // DH_RKKA_TankCrewmanLate: Tank Crewman
+    RoleSettings(70)=(Role=Class'DH_RKKA_TankCrewmanLate',Setting=ROLE_Limit,Value=6)
+    RoleItems(70)=(Role=Class'DH_RKKA_TankCrewmanLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_M1928_20rndWeapon')
+    RoleItems(71)=(Role=Class'DH_RKKA_TankCrewmanLate',Slot=SLOT_Secondary,Index=1,Item=Class'DH_TT33Weapon')
+
+    // DH_WHAntiTank_Snow: Tank Hunter
+    RoleSettings(80)=(Role=Class'DH_WHAntiTank_Snow',Setting=ROLE_Limit,Value=2)
+    RoleItems(80)=(Role=Class'DH_WHAntiTank_Snow',Slot=SLOT_Primary,Index=1,Item=Class'DH_Vz24Weapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(81)=(Role=Class'DH_WHAntiTank_Snow',Slot=SLOT_Primary,Index=2,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
+
+    // DH_WHAssault_Snow: Assault Trooper
+    RoleItems(90)=(Role=Class'DH_WHAssault_Snow',Slot=SLOT_Primary,Index=0,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+    RoleItems(91)=(Role=Class'DH_WHAssault_Snow',Slot=SLOT_Primary,Index=1,Item=Class'DH_MAB38Weapon',Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(92)=(Role=Class'DH_WHAssault_Snow',Slot=SLOT_Primary,Index=2,Item=Class'DH_MKB42HWeapon',Attachment=Class'ROSTG44AmmoPouch')
+
+    // DH_WHCombatEngineer_Snow: Combat Engineer
+    RoleItems(100)=(Role=Class'DH_WHCombatEngineer_Snow',Slot=SLOT_Primary,Index=2,Item=Class'DH_Vz24Weapon',Attachment=Class'ROMN9130AmmoPouch')
+
+    // DH_WHFireteamLeader_SnowTwo: Corporal
+    RoleItems(110)=(Role=Class'DH_WHFireteamLeader_SnowTwo',Slot=SLOT_Primary,Index=0,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+
+    // DH_WHGunner_Snow: Machine-Gunner
+    RoleSettings(120)=(Role=Class'DH_WHGunner_Snow',Setting=ROLE_Limit,Value=3)
+
+    // DH_WHSniper_Snow: Sniper
+    RoleItems(130)=(Role=Class'DH_WHSniper_Snow',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43ScopedWeapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(131)=(Role=Class'DH_WHSniper_Snow',Slot=SLOT_Primary,Index=2,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleGivenItems(130)=(Role=Class'DH_WHSniper_Snow',Item="DH_Equipment.DHBinocularsItemGerman")
+
+    // DH_WHSquadLeader_Snow: Sergeant
+    RoleItems(140)=(Role=Class'DH_WHSquadLeader_Snow',Slot=SLOT_Primary,Index=1,Item=Class'DH_MAB42Weapon',Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(141)=(Role=Class'DH_WHSquadLeader_Snow',Slot=SLOT_Primary,Index=2,Item=Class'DH_MP41Weapon',Attachment=Class'ROMP40AmmoPouch')
+    RoleGivenItems(140)=(Role=Class'DH_WHSquadLeader_Snow',Item="DH_Weapons.DH_PanzerFaustWeapon")
+
+    // DH_WHTanker: Tank Crewman
+    RoleItems(150)=(Role=Class'DH_WHTanker',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(151)=(Role=Class'DH_WHTanker',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP40Weapon')
 }

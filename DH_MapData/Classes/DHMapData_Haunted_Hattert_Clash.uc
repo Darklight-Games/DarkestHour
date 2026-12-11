@@ -39,4 +39,27 @@ defaultproperties
     VehiclePools(13)=(VehicleClass=Class'DH_Marder3MDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=1)
     VehiclePools(14)=(VehicleClass=Class'DH_M16Halftrack',bIsInitiallyActive=true,bIsSpawnVehicle=true,RespawnTime=60.0,MaxSpawns=10,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(15)=(VehicleClass=Class'DH_WirbelwindTank',bIsInitiallyActive=true,bIsSpawnVehicle=true,RespawnTime=60.0,MaxSpawns=10,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+
+    // DH_SovietMadManHalloween: Mad Man
+    RoleSettings(0)=(Role=Class'DH_SovietMadManHalloween',Setting=ROLE_Limit,Value=1)
+
+    // DH_USAntiTank3rd: Anti-Tank Soldier
+    RoleSettings(10)=(Role=Class'DH_USAntiTank3rd',Setting=ROLE_Limit,Value=2)
+
+    // DH_USSergeant3rd: Sergeant
+    RoleSettings(20)=(Role=Class'DH_USSergeant3rd',Setting=ROLE_Limit,Value=1)
+
+    // DH_ZAntiTank: Tank Hunter
+    RoleItems(30)=(Role=Class'DH_ZAntiTank',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_ZAssault: Assault Trooper
+    RoleItems(40)=(Role=Class'DH_ZAssault',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+
+    // DH_ZBerserker: Berserker
+    RoleSettings(50)=(Role=Class'DH_ZBerserker',Setting=ROLE_Limit,Value=3)
+    RoleItems(50)=(Role=Class'DH_ZBerserker',Slot=SLOT_Primary,Index=1,Item=Class'DHTrenchMaceItem_Grenade')
+    RoleItems(51)=(Role=Class'DH_ZBerserker',Slot=SLOT_Primary,Index=2,Item=Class'DHTrenchMaceItem_Bone')
+
+    // DH_ZTanker: Tank Crewman
+    RoleSettings(60)=(Role=Class'DH_ZTanker',Setting=ROLE_Limit,Value=2)
 }

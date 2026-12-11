@@ -21,4 +21,33 @@ defaultproperties
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=10
     RoundDuration=20
+
+    // DH_BritishAntiTankOx_Bucks: Tank Hunter
+    RoleItems(0)=(Role=Class'DH_BritishAntiTankOx_Bucks',Slot=SLOT_Primary,Index=1,Item=None)
+    RoleItems(1)=(Role=Class'DH_BritishAntiTankOx_Bucks',Slot=SLOT_Secondary,Index=0,Item=Class'DH_ColtM1911Weapon')
+    RoleItems(2)=(Role=Class'DH_BritishAntiTankOx_Bucks',Slot=SLOT_Grenade,Index=0,Item=None)
+
+    // DH_BritishEngineerOx_Bucks: Combat Engineer
+    RoleItems(10)=(Role=Class'DH_BritishEngineerOx_Bucks',Slot=SLOT_Secondary,Index=0,Item=Class'DH_ColtM1911Weapon')
+
+    // DH_BritishLanceCorporalOx_Bucks: Lance Corporal
+    RoleItems(20)=(Role=Class'DH_BritishLanceCorporalOx_Bucks',Slot=SLOT_Secondary,Index=0,Item=Class'DH_ColtM1911Weapon')
+
+    // DH_BritishSergeantOx_Bucks: Corporal
+    RoleItems(30)=(Role=Class'DH_BritishSergeantOx_Bucks',Slot=SLOT_Primary,Index=0,Item=Class'DH_StenMkIIWeapon')
+    RoleItems(31)=(Role=Class'DH_BritishSergeantOx_Bucks',Slot=SLOT_Primary,Index=1,Item=None)
+
+    // DH_BritishSniperOx_Bucks: Sniper
+    RoleSettings(40)=(Role=Class'DH_BritishSniperOx_Bucks',Setting=ROLE_Limit,Value=2)
+
+    // DH_BritishSquadMGOx_Bucks: Light Machine-Gunner
+    RoleSettings(50)=(Role=Class'DH_BritishSquadMGOx_Bucks',Setting=ROLE_Limit,Value=3)
+    RoleItems(50)=(Role=Class'DH_BritishSquadMGOx_Bucks',Slot=SLOT_Secondary,Index=0,Item=Class'DH_ColtM1911Weapon')
+
+    // DH_WSSFireteamLeader_Autumn: Corporal
+    RoleItems(60)=(Role=Class'DH_WSSFireteamLeader_Autumn',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(61)=(Role=Class'DH_WSSFireteamLeader_Autumn',Slot=SLOT_Primary,Index=2,Item=None)
+
+    // DH_WSSSquadLeader: Sergeant
+    RoleItems(70)=(Role=Class'DH_WSSSquadLeader',Slot=SLOT_Primary,Index=0,Item=None)
 }

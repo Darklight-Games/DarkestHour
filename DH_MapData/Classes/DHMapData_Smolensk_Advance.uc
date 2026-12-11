@@ -36,4 +36,34 @@ defaultproperties
     SpawningEnabledTime=20
     PhaseEndReinforcements=(AxisReinforcements=17,AlliesReinforcements=18)
     VehiclePools(0)=(VehicleClass=Class'DH_Sdkfz251Transport',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=7,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+
+    // DH_RKKA_StandardFireteamLeaderLate: Fireteam Leader
+    RoleSettings(0)=(Role=Class'DH_RKKA_StandardFireteamLeaderLate',Setting=ROLE_Limit,Value=1)
+    RoleItems(0)=(Role=Class'DH_RKKA_StandardFireteamLeaderLate',Slot=SLOT_Primary,Index=0,Item=None,Attachment=Class'ROPPS43AmmoPouch')
+    RoleItems(1)=(Role=Class'DH_RKKA_StandardFireteamLeaderLate',Slot=SLOT_Primary,Index=1,Item=None,Attachment=Class'ROPPS43AmmoPouch')
+    RoleItems(2)=(Role=Class'DH_RKKA_StandardFireteamLeaderLate',Slot=SLOT_Primary,Index=2,Item=Class'DH_SVT40Weapon',Attachment=Class'ROSVT40AmmoPouch')
+    RoleItems(3)=(Role=Class'DH_RKKA_StandardFireteamLeaderLate',Slot=SLOT_Secondary,Index=0,Item=Class'DH_Nagant1895Weapon')
+
+    // DH_RKKA_StandardGunnerLate: Machine-Gunner
+    RoleItems(10)=(Role=Class'DH_RKKA_StandardGunnerLate',Slot=SLOT_Primary,Index=0,Item=Class'DH_DP27Weapon')
+
+    // DH_RKKA_StandardSquadLeaderLate: Squad Leader
+    RoleSettings(20)=(Role=Class'DH_RKKA_StandardSquadLeaderLate',Setting=ROLE_Limit,Value=1)
+    RoleItems(20)=(Role=Class'DH_RKKA_StandardSquadLeaderLate',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
+
+    // DH_WHAssault: Assault Trooper
+    RoleSettings(30)=(Role=Class'DH_WHAssault',Setting=ROLE_Limit,Value=2)
+
+    // DH_WHCombatEngineer: Combat Engineer
+    RoleItems(40)=(Role=Class'DH_WHCombatEngineer',Slot=SLOT_Primary,Index=2,Item=Class'DH_Vz24Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WHFireteamLeader: Corporal
+    RoleSettings(50)=(Role=Class'DH_WHFireteamLeader',Setting=ROLE_Limit,Value=1)
+    RoleItems(50)=(Role=Class'DH_WHFireteamLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_G41Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WHGunner: Machine-Gunner
+    RoleItems(60)=(Role=Class'DH_WHGunner',Slot=SLOT_Secondary,Index=0,Item=None)
+
+    // DH_WHMarksmanC: Marksman
+    RoleSettings(70)=(Role=Class'DH_WHMarksmanC',Setting=ROLE_Limit,Value=1)
 }

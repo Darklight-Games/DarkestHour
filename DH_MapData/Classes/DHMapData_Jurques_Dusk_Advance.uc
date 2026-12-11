@@ -55,4 +55,75 @@ defaultproperties
     VehiclePools(14)=(VehicleClass=Class'DH_PanzerIVHTank_CamoTwo',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2)
     VehiclePools(15)=(Tag=achilles,VehicleClass=Class'DH_AchillesTank',RespawnTime=90.0,MaxSpawns=3,MaxActive=1)
     VehiclePools(16)=(VehicleClass=Class'DH_WolverineTank_British',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=1)
+
+    // DH_BritishAntiTankHampshires: Tank Hunter
+    RoleSettings(0)=(Role=Class'DH_BritishAntiTankHampshires',Setting=ROLE_Limit,Value=2)
+
+    // DH_BritishEngineerHampshires: Combat Engineer
+    RoleSettings(10)=(Role=Class'DH_BritishEngineerHampshires',Setting=ROLE_Limit33to44,Value=2)
+    RoleSettings(11)=(Role=Class'DH_BritishEngineerHampshires',Setting=ROLE_LimitOver44,Value=2)
+
+    // DH_BritishLanceCorporalHampshires: Lance Corporal
+    RoleSettings(20)=(Role=Class'DH_BritishLanceCorporalHampshires',Setting=ROLE_Limit,Value=3)
+    RoleSettings(21)=(Role=Class'DH_BritishLanceCorporalHampshires',Setting=ROLE_Limit33to44,Value=2)
+    RoleSettings(22)=(Role=Class'DH_BritishLanceCorporalHampshires',Setting=ROLE_LimitOver44,Value=3)
+
+    // DH_BritishSergeantHampshires: Corporal
+    RoleSettings(30)=(Role=Class'DH_BritishSergeantHampshires',Setting=ROLE_Limit,Value=3)
+    RoleSettings(31)=(Role=Class'DH_BritishSergeantHampshires',Setting=ROLE_Limit33to44,Value=2)
+    RoleSettings(32)=(Role=Class'DH_BritishSergeantHampshires',Setting=ROLE_LimitOver44,Value=3)
+    RoleItems(30)=(Role=Class'DH_BritishSergeantHampshires',Slot=SLOT_Primary,Index=0,Item=Class'DH_M1928_30rndWeapon')
+    RoleItems(31)=(Role=Class'DH_BritishSergeantHampshires',Slot=SLOT_Primary,Index=2,Item=Class'DH_StenMkIIWeapon')
+
+    // DH_BritishSniperHampshires: Sniper
+    RoleSettings(40)=(Role=Class'DH_BritishSniperHampshires',Setting=ROLE_Limit,Value=2)
+
+    // DH_BritishSquadMGHampshires: Light Machine-Gunner
+    RoleSettings(50)=(Role=Class'DH_BritishSquadMGHampshires',Setting=ROLE_Limit,Value=3)
+    RoleSettings(51)=(Role=Class'DH_BritishSquadMGHampshires',Setting=ROLE_Limit33to44,Value=2)
+    RoleSettings(52)=(Role=Class'DH_BritishSquadMGHampshires',Setting=ROLE_LimitOver44,Value=3)
+
+    // DH_BritishTanker7th: Tank Crewman
+    RoleSettings(60)=(Role=Class'DH_BritishTanker7th',Setting=ROLE_Limit,Value=4)
+    RoleItems(60)=(Role=Class'DH_BritishTanker7th',Slot=SLOT_Primary,Index=0,Item=None)
+    RoleItems(61)=(Role=Class'DH_BritishTanker7th',Slot=SLOT_Primary,Index=2,Item=None)
+
+    // DH_WHAntiTank: Tank Hunter
+    RoleSettings(70)=(Role=Class'DH_WHAntiTank',Setting=ROLE_LimitOver44,Value=1)
+    RoleItems(70)=(Role=Class'DH_WHAntiTank',Slot=SLOT_Primary,Index=1,Item=None)
+    RoleGivenItems(70)=(Role=Class'DH_WHAntiTank',Item="DH_Weapons.DH_PanzerfaustWeapon")
+    RoleGivenItems(71)=(Role=Class'DH_WHAntiTank',Item="DH_Weapons.DH_GLWeapon")
+
+    // DH_WHAntiTankC: Tank Hunter
+    RoleSettings(80)=(Role=Class'DH_WHAntiTankC',Setting=ROLE_LimitOver44,Value=1)
+
+    // DH_WHAssaultC: Assault Trooper
+    RoleSettings(90)=(Role=Class'DH_WHAssaultC',Setting=ROLE_Limit,Value=2)
+
+    // DH_WHCombatEngineer: Combat Engineer
+    RoleSettings(100)=(Role=Class'DH_WHCombatEngineer',Setting=ROLE_Limit,Value=3)
+    RoleSettings(101)=(Role=Class'DH_WHCombatEngineer',Setting=ROLE_LimitOver44,Value=3)
+
+    // DH_WHFireteamLeaderC: Corporal
+    RoleSettings(110)=(Role=Class'DH_WHFireteamLeaderC',Setting=ROLE_Limit,Value=3)
+    RoleItems(110)=(Role=Class'DH_WHFireteamLeaderC',Slot=SLOT_Primary,Index=0,Item=Class'DH_G41Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WHGunnerC: Machine-Gunner
+    RoleSettings(120)=(Role=Class'DH_WHGunnerC',Setting=ROLE_Limit,Value=3)
+    RoleItems(120)=(Role=Class'DH_WHGunnerC',Slot=SLOT_Secondary,Index=2,Item=Class'DH_BHPWeapon')
+
+    // DH_WHRifleman: Rifleman
+    RoleItems(130)=(Role=Class'DH_WHRifleman',Slot=SLOT_Primary,Index=2,Item=Class'DH_G98Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WHSniperC: Sniper
+    RoleItems(140)=(Role=Class'DH_WHSniperC',Slot=SLOT_Primary,Index=1,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
+    RoleGivenItems(140)=(Role=Class'DH_WHSniperC',Item="DH_Equipment.DHBinocularsItemGerman")
+
+    // DH_WHSquadLeaderC: Sergeant
+    RoleSettings(150)=(Role=Class'DH_WHSquadLeaderC',Setting=ROLE_Limit,Value=3)
+    RoleItems(150)=(Role=Class'DH_WHSquadLeaderC',Slot=SLOT_Primary,Index=2,Item=None)
+    RoleItems(151)=(Role=Class'DH_WHSquadLeaderC',Slot=SLOT_Secondary,Index=2,Item=Class'DH_BHPWeapon')
+
+    // DH_WHTanker: Tank Crewman
+    RoleItems(160)=(Role=Class'DH_WHTanker',Slot=SLOT_Primary,Index=1,Item=None)
 }

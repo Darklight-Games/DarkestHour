@@ -54,4 +54,56 @@ defaultproperties
     VehiclePools(21)=(VehicleClass=Class'DH_SdKfz2519DTransport',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
     VehiclePools(22)=(VehicleClass=Class'DH_TigerTank_CamoTwo',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=255,MaxActive=1)
     VehiclePools(23)=(VehicleClass=Class'DH_WirbelwindTank',bIsInitiallyActive=true,InitialSpawnTimer=600,MaxSpawns=3,MaxActive=1)
+
+    // DH_CanadianAntiTankRoyalNewBrunswicks: Tank Hunter
+    RoleSettings(0)=(Role=Class'DH_CanadianAntiTankRoyalNewBrunswicks',Setting=ROLE_Limit,Value=2)
+    RoleItems(0)=(Role=Class'DH_CanadianAntiTankRoyalNewBrunswicks',Slot=SLOT_Primary,Index=2,Item=Class'DH_StenMkIIIWeapon')
+
+    // DH_CanadianEngineerRoyalNewBrunswicks: Combat Engineer
+    RoleSettings(10)=(Role=Class'DH_CanadianEngineerRoyalNewBrunswicks',Setting=ROLE_Limit,Value=3)
+
+    // DH_CanadianRadioOperatorRoyalNewBrunswicks: Radio Operator
+    RoleSettings(20)=(Role=Class'DH_CanadianRadioOperatorRoyalNewBrunswicks',Setting=ROLE_Limit,Value=2)
+
+    // DH_CanadianSergeantRoyalNewBrunswicks: Corporal
+    RoleItems(30)=(Role=Class'DH_CanadianSergeantRoyalNewBrunswicks',Slot=SLOT_Primary,Index=2,Item=Class'DH_M1928_50rndWeapon')
+
+    // DH_CanadianSniperRoyalNewBrunswicks: Sniper
+    RoleSettings(40)=(Role=Class'DH_CanadianSniperRoyalNewBrunswicks',Setting=ROLE_Limit,Value=2)
+
+    // DH_CanadianSquadMGRoyalNewBrunswicks: Light Machine-Gunner
+    RoleSettings(50)=(Role=Class'DH_CanadianSquadMGRoyalNewBrunswicks',Setting=ROLE_Limit,Value=3)
+
+    // DH_CanadianTanker1stHussars: Tank Crewman
+    RoleSettings(60)=(Role=Class'DH_CanadianTanker1stHussars',Setting=ROLE_Limit,Value=25)
+    RoleItems(60)=(Role=Class'DH_CanadianTanker1stHussars',Slot=SLOT_Secondary,Index=1,Item=Class'DH_BHPWeapon')
+
+    // DH_WHAntiTank: Tank Hunter
+    RoleSettings(70)=(Role=Class'DH_WHAntiTank',Setting=ROLE_Limit,Value=2)
+    RoleItems(70)=(Role=Class'DH_WHAntiTank',Slot=SLOT_Primary,Index=0,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+
+    // DH_WHAntiTank (instance 1): Tank Hunter
+    RoleSettings(80)=(Role=Class'DH_WHAntiTank',Instance=1,Setting=ROLE_Limit,Value=2)
+    RoleGivenItems(80)=(Role=Class'DH_WHAntiTank',Instance=1,Item="DH_Weapons.DH_PanzerfaustWeapon")
+
+    // DH_WHAssault: Assault Trooper
+    RoleSettings(90)=(Role=Class'DH_WHAssault',Setting=ROLE_Limit,Value=2)
+    RoleItems(90)=(Role=Class'DH_WHAssault',Slot=SLOT_Primary,Index=0,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
+    RoleItems(91)=(Role=Class'DH_WHAssault',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
+
+    // DH_WHFireteamLeader: Corporal
+    RoleItems(100)=(Role=Class'DH_WHFireteamLeader',Slot=SLOT_Primary,Index=0,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(101)=(Role=Class'DH_WHFireteamLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_G41Weapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(102)=(Role=Class'DH_WHFireteamLeader',Slot=SLOT_Secondary,Index=0,Item=Class'DH_BHPWeapon')
+
+    // DH_WHSniper: Sniper
+    RoleItems(110)=(Role=Class'DH_WHSniper',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43ScopedWeapon',Attachment=Class'ROG43AmmoPouch')
+
+    // DH_WHSquadLeader: Sergeant
+    RoleItems(120)=(Role=Class'DH_WHSquadLeader',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+    RoleItems(121)=(Role=Class'DH_WHSquadLeader',Slot=SLOT_Primary,Index=2,Item=Class'DH_Kar98Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WHTanker: Tank Crewman
+    RoleSettings(130)=(Role=Class'DH_WHTanker',Setting=ROLE_Limit,Value=22)
+    RoleItems(130)=(Role=Class'DH_WHTanker',Slot=SLOT_Primary,Index=1,Item=None)
 }

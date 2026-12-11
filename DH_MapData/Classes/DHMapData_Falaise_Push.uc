@@ -21,4 +21,16 @@ defaultproperties
     AlliesReinforcementInterval=15
     RoundDuration=30
     TempFahrenheit=85
+
+    // DH_USSergeant29th: Sergeant
+    RoleItems(0)=(Role=Class'DH_USSergeant29th',Slot=SLOT_Primary,Index=0,Item=Class'DH_ThompsonWeapon')
+
+    // DH_USSquadMG29th: Light Machine-Gunner
+    RoleSettings(10)=(Role=Class'DH_USSquadMG29th',Setting=ROLE_Limit,Value=1)
+
+    // DH_WHAssault: Assault Trooper
+    RoleSettings(20)=(Role=Class'DH_WHAssault',Setting=ROLE_Limit,Value=1)
+
+    // DH_WHSquadLeader: Sergeant
+    RoleSettings(30)=(Role=Class'DH_WHSquadLeader',Setting=ROLE_Limit,Value=1)
 }

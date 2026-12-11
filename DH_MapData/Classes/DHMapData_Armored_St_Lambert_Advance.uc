@@ -70,4 +70,45 @@ defaultproperties
     VehiclePools(26)=(VehicleClass=Class'DH_StuH42Destroyer',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1)
     VehiclePools(27)=(VehicleClass=Class'DH_Sdkfz105TransportArmored_Camo',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1)
     VehiclePools(28)=(VehicleClass=Class'DH_WirbelwindTank',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1)
+
+    // DH_12thSSAssault: Assault Trooper
+    RoleSettings(0)=(Role=Class'DH_12thSSAssault',Setting=ROLE_Limit,Value=1)
+
+    // DH_12thSSCombatEngineer: Combat Engineer
+    RoleSettings(10)=(Role=Class'DH_12thSSCombatEngineer',Setting=ROLE_Limit,Value=1)
+
+    // DH_12thSSGunner: Machine-Gunner
+    RoleSettings(20)=(Role=Class'DH_12thSSGunner',Setting=ROLE_Limit,Value=1)
+
+    // DH_CanadianAntiTankRoyalNewBrunswicks: Tank Hunter
+    RoleSettings(30)=(Role=Class'DH_CanadianAntiTankRoyalNewBrunswicks',Setting=ROLE_Limit,Value=2)
+
+    // DH_CanadianAssaultRoyalNewBrunswicks: Assault Trooper
+    RoleItems(40)=(Role=Class'DH_CanadianAssaultRoyalNewBrunswicks',Slot=SLOT_Primary,Index=1,Item=Class'DH_M1928_30rndWeapon',Attachment=Class'DH_ThompsonAmmoPouch')
+    RoleItems(41)=(Role=Class'DH_CanadianAssaultRoyalNewBrunswicks',Slot=SLOT_Primary,Index=2,Item=None)
+
+    // DH_CanadianRadioOperatorRoyalNewBrunswicks: Radio Operator
+    RoleSettings(50)=(Role=Class'DH_CanadianRadioOperatorRoyalNewBrunswicks',Setting=ROLE_Limit,Value=2)
+
+    // DH_CanadianSergeantRoyalNewBrunswicks: Corporal
+    RoleSettings(60)=(Role=Class'DH_CanadianSergeantRoyalNewBrunswicks',Setting=ROLE_Limit,Value=4)
+
+    // DH_CanadianTanker1stHussars: Tank Crewman
+    RoleSettings(70)=(Role=Class'DH_CanadianTanker1stHussars',Setting=ROLE_Limit,Value=12)
+
+    // DH_FJAssault: Assault Trooper
+    RoleSettings(80)=(Role=Class'DH_FJAssault',Setting=ROLE_Limit,Value=1)
+    RoleItems(80)=(Role=Class'DH_FJAssault',Slot=SLOT_Primary,Index=1,Item=Class'DH_FG42Weapon',Attachment=Class'ROG43AmmoPouch')
+
+    // DH_FJCombatEngineer: Combat Engineer
+    RoleSettings(90)=(Role=Class'DH_FJCombatEngineer',Setting=ROLE_Limit,Value=1)
+
+    // DH_FJGunner: Machine-Gunner
+    RoleSettings(100)=(Role=Class'DH_FJGunner',Setting=ROLE_Limit,Value=1)
+
+    // DH_FJRadioman: Radio Operator
+    RoleSettings(110)=(Role=Class'DH_FJRadioman',Setting=ROLE_Limit,Value=2)
+
+    // DH_PzLehrTanker: Tank Crewman
+    RoleSettings(120)=(Role=Class'DH_PzLehrTanker',Setting=ROLE_Limit,Value=12)
 }

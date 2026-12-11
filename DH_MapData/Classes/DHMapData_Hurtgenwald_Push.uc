@@ -25,4 +25,17 @@ defaultproperties
     MaxTeamVehicles(1)=1
     VehiclePools(0)=(VehicleClass=Class'DH_ShermanTank_M4A3105_Howitzer',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=3,MaxActive=1)
     VehiclePools(1)=(Tag=ShermanJumbo,VehicleClass=Class'DH_ShermanTank_M4A3E2_Jumbo',RespawnTime=120.0,MaxSpawns=6,MaxActive=1)
+
+    // DH_USTanker743rd: Tank Crewman
+    RoleSettings(0)=(Role=Class'DH_USTanker743rd',Setting=ROLE_Limit,Value=2)
+
+    // DH_WHAntiTankC: Tank Hunter
+    RoleItems(10)=(Role=Class'DH_WHAntiTankC',Slot=SLOT_Primary,Index=1,Item=Class'DH_Kar98Weapon',Attachment=Class'ROKar98AmmoPouch')
+
+    // DH_WHFireteamLeaderC: Corporal
+    RoleItems(20)=(Role=Class'DH_WHFireteamLeaderC',Slot=SLOT_Primary,Index=1,Item=Class'DH_STG44Weapon')
+    RoleItems(21)=(Role=Class'DH_WHFireteamLeaderC',Slot=SLOT_Primary,Index=2,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+
+    // DH_WHSquadLeaderC: Sergeant
+    RoleItems(30)=(Role=Class'DH_WHSquadLeaderC',Slot=SLOT_Primary,Index=0,Item=Class'DH_STG44Weapon',Attachment=Class'ROSTG44AmmoPouch')
 }
