@@ -8,6 +8,7 @@ class DHArtilleryLoadout_USSR extends DHArtilleryLoadout
 
 defaultproperties
 {
+    DoctrineClass=Class'DHArtilleryDoctrine_USSR'
     Packages(0)=Class'DHArtilleryPackage_HeavyMortar_USSR'
     Packages(1)=Class'DHArtilleryPackage_Field_USSR'
     LegacyPackageClass=Class'DHArtilleryPackage_Field_USSR'

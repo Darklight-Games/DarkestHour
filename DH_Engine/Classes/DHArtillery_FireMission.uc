@@ -13,9 +13,11 @@ var class<DHArtilleryShell> ShellClass;
 var class<DHArtilleryMission> MissionClass;
 var DHArtilleryMission.ESheaf Sheaf;
 var Vector LineDirection; // A unit vector along the guns' line.
+var Vector FireDirection; // A unit vector along the line of fire, towards the mark.
 var int GunCount;
 var int RoundCount; // The shells the mission fires.
-var int Spread;
+var float RangeError; // The probable errors, in Unreal units.
+var float DeflectionError;
 
 var int ShellCounter; // The number of shells fired so far in the current salvo.
 var int RoundsFired; // The number of shells fired so far in the mission.
@@ -45,13 +47,13 @@ function StartFireMission(
     DHArtilleryRequest Request,
     class<DHArtilleryPackage> PackageClass,
     int NewRoundCount,
-    int NewSpread,
+    float DispersionMultiplier,
     int DelaySeconds
     )
 {
     local float Delay, MaxSalvoDuration, MinInterval, MaxInterval;
     local int SalvoCount;
-    local Vector FireFromLocation;
+    local Vector FireFromLocation, SightDirection;
 
     if (Request == none
         || Request.MissionClass == none
@@ -68,20 +70,29 @@ function StartFireMission(
     GunCount = Max(1, PackageClass.default.GunCount);
     RoundCount = Max(1, NewRoundCount);
     SalvoCount = (RoundCount + GunCount - 1) / GunCount;
-    Spread = NewSpread;
+    RangeError = Class'DHUnits'.static.MetersToUnreal(PackageClass.default.RangeErrorMeters) * DispersionMultiplier;
+    DeflectionError = Class'DHUnits'.static.MetersToUnreal(PackageClass.default.DeflectionErrorMeters)
+        * DispersionMultiplier;
     Delay = DelaySeconds * (0.85 + (FRand() * 0.3));
 
-    // The guns' line runs across the line of fire, taken as coming from the team's side of the
-    // map, or across the observer's line of sight if the mission asks for it or the team's side
-    // is unknown. Failing both, it runs in a random direction.
-    if ((MissionClass.default.bIsAcrossLineOfSight
-            || !GRI.GetTeamSideLocation(TeamIndex, FireFromLocation)
-            || !GetLineAcross(FireFromLocation, LineDirection))
-        && !GetLineAcross(Request.ObserverLocation, LineDirection))
+    // The line of fire is taken as coming from the team's side of the map, or failing that from the
+    // observer, or failing both from a random direction.
+    if ((!GRI.GetTeamSideLocation(TeamIndex, FireFromLocation)
+            || !GetDirectionToMark(FireFromLocation, FireDirection))
+        && !GetDirectionToMark(Request.ObserverLocation, FireDirection))
     {
-        LineDirection = Vector(RotRand());
-        LineDirection.Z = 0.0;
-        LineDirection = Normal(LineDirection);
+        FireDirection = Vector(RotRand());
+        FireDirection.Z = 0.0;
+        FireDirection = Normal(FireDirection);
+    }
+
+    // The guns' line runs across the line of fire, or across the observer's line of sight if the
+    // mission asks for it.
+    LineDirection = FireDirection cross vect(0.0, 0.0, 1.0);
+
+    if (MissionClass.default.bIsAcrossLineOfSight && GetDirectionToMark(Request.ObserverLocation, SightDirection))
+    {
+        LineDirection = SightDirection cross vect(0.0, 0.0, 1.0);
     }
 
     // A minimum avoids setting a null timer.
@@ -94,28 +105,39 @@ function StartFireMission(
     LifeSpan = Delay + (MaxInterval * (SalvoCount - 1)) + (SalvoCount * MaxSalvoDuration) + 1.0;
 }
 
-// Gets a unit vector across the line from a location to the mark. Returns false if the location
-// is unknown (zero) or on the mark.
-function bool GetLineAcross(Vector FromLocation, out Vector Direction)
+// Gets a level unit vector from a location to the mark. Returns false if the location is unknown
+// (zero) or on the mark.
+function bool GetDirectionToMark(Vector FromLocation, out Vector Direction)
 {
-    local Vector LineOfFire;
-
     if (FromLocation == vect(0.0, 0.0, 0.0))
     {
         return false;
     }
 
-    LineOfFire = Location - FromLocation;
-    LineOfFire.Z = 0.0;
+    Direction = Location - FromLocation;
+    Direction.Z = 0.0;
 
-    if (VSize(LineOfFire) < 1.0)
+    if (VSize(Direction) < 1.0)
     {
         return false;
     }
 
-    Direction = Normal(LineOfFire) cross vect(0.0, 0.0, 1.0);
+    Direction = Normal(Direction);
 
     return true;
+}
+
+// Returns a random error with a probable error of ProbableError: normally distributed, and cut
+// off at 4 probable errors, the 100% zone of a firing table.
+static function float GetRandomError(float ProbableError)
+{
+    local float StandardNormal;
+
+    // Box-Muller transform. The minimum avoids the logarithm of zero.
+    StandardNormal = Sqrt(-2.0 * Loge(FMax(FRand(), 0.0001))) * Cos(2.0 * Pi * FRand());
+
+    // A probable error is 0.6745 standard deviations.
+    return FClamp(StandardNormal / 0.6745, -4.0, 4.0) * ProbableError;
 }
 
 // The mission counts as started once the first shell has been fired.
@@ -179,7 +201,7 @@ function bool IsInvalid()
 // instigator rather than its owner, so the shell isn't always relevant to them.
 function Timer()
 {
-    local Vector RandomSpread;
+    local Vector Dispersion;
     local float MinInterval, MaxInterval;
 
     if (IsInvalid())
@@ -195,14 +217,15 @@ function Timer()
 
     if (ShellCounter < GunCount && RoundsFired < RoundCount)
     {
-        RandomSpread.X = Rand((2 * Spread) + 1) - Spread;
-        RandomSpread.Y = Rand((2 * Spread) + 1) - Spread;
+        // Range errors fall along the line of fire, and deflection errors across it.
+        Dispersion = (FireDirection * GetRandomError(RangeError))
+            + ((FireDirection cross vect(0.0, 0.0, 1.0)) * GetRandomError(DeflectionError));
 
         LastSpawnedShell = Spawn(
             ShellClass,,,
             Location
                 + vect(0.0, 0.0, 3000.0)
-                + RandomSpread
+                + Dispersion
                 + MissionClass.static.GetAimOffset(ShellCounter, GunCount, Sheaf, LineDirection, ShellClass),
             Rotator(PhysicsVolume.Gravity)
             );

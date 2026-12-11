@@ -33,7 +33,10 @@ var array<SMunition> Munitions;
 
 var int GunCount; // The guns in the battery. Each salvo fires one shell per gun.
 var int RoundCount; // The shells the battery can fire in a round, at the Normal amount.
-var int Spread; // The largest distance of a shell from the target along each axis, in Unreal units.
+// The guns' probable errors, in metres: half of all shells land within this distance of the aim
+// point along the line of fire (range) and across it (deflection), as in a firing table.
+var float RangeErrorMeters;
+var float DeflectionErrorMeters;
 var int DelaySeconds; // The time from the request to the first salvo, randomised by 15% either way.
 var int CooldownSeconds; // The time from a request until another one can be confirmed...
 var int CooldownSecondsPerRound; // ...plus this much for each shell the mission fires.
@@ -64,7 +67,8 @@ defaultproperties
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_105mm')
     GunCount=4
     RoundCount=72
-    Spread=1000
+    RangeErrorMeters=18.0
+    DeflectionErrorMeters=5.0
     DelaySeconds=30
     CooldownSeconds=60
     CooldownSecondsPerRound=4
