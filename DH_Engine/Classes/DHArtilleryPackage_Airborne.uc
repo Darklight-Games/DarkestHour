@@ -11,6 +11,7 @@ class DHArtilleryPackage_Airborne extends DHArtilleryPackage
 
 defaultproperties
 {
+    Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_75mm')
     MenuName="Airborne Artillery"
     RoundCount=32
 }

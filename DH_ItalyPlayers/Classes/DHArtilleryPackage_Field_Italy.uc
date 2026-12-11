@@ -2,8 +2,14 @@
 // Darkest Hour: Europe '44-'45
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
-// Italian field artillery: 75/27 guns and 100/17 howitzers.
+// Italian field artillery: 75/27 guns and 100/17 howitzers. It fires 75 mm
+// shells for now.
 //==============================================================================
 
 class DHArtilleryPackage_Field_Italy extends DHArtilleryPackage_Field
     abstract;
+
+defaultproperties
+{
+    Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_75mm')
+}

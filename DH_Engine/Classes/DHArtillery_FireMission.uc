@@ -44,15 +44,14 @@ function StartFireMission(class<DHArtilleryPackage> PackageClass, int NewRoundCo
 
     if (PackageClass == none
         || PackageClass.default.Munitions.Length == 0
-        || PackageClass.default.Munitions[0] == none
-        || PackageClass.default.Munitions[0].default.ShellClass == none)
+        || PackageClass.default.Munitions[0].ShellClass == none)
     {
         Warn("Package" @ PackageClass @ "has no munition to fire.");
         Destroy();
         return;
     }
 
-    ShellClass = PackageClass.default.Munitions[0].default.ShellClass;
+    ShellClass = PackageClass.default.Munitions[0].ShellClass;
     GunCount = Max(1, PackageClass.default.GunCount);
     RoundCount = Max(1, NewRoundCount);
     SalvoCount = (RoundCount + GunCount - 1) / GunCount;
