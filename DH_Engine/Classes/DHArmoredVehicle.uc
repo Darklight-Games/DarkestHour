@@ -14,25 +14,6 @@ struct ArmorSection
     var string LocationName; // e.g. "lower front", "driver's upstand plate"
 };
 
-enum ENewHitPointType
-{
-    NHP_Normal,
-    NHP_GunOptics,
-    NHP_PeriscopeOptics,
-    NHP_Traverse,
-    NHP_Elevation,
-};
-
-struct NewHitpoint
-{
-    var float PointRadius;
-    var name PointBone;
-    var Vector PointOffset;
-    var float DamageMultiplier;
-    var ENewHitPointType NewHitPointType;
-    var bool bIsGun;
-};
-
 // General
 var int UnbuttonedPositionIndex; // lowest DriverPositions index where driver is unbuttoned & exposed
 var bool bMustBeUnbuttonedToChangePositions; // if true, player must be unbuttoned to change positions (e.g. from driver to gunner), for use when the driver's compartment is not connected to the rest of the vehicle
@@ -58,7 +39,6 @@ var bool bRearHullPenetration; // shell has penetrated the rear hull (so TakeDam
 var float EngineDeckArmorThickness; // armor thickness above the engine (determines how vulnerable the engine is to satchels)
 
 // Damage
-var array<NewHitpoint> NewVehHitpoints; // an array of extra hit points (new DH types) that may be hit & damaged
 var int GunOpticsHitPointIndex; // index of any special hit point for exposed gunsight optics, which may be damaged by a bullet
 var float AmmoIgnitionProbability; // chance that direct hit on ammo store will ignite it
 var float SpikeTime; // saved future time when a disabled vehicle will be automatically blown up, if empty at that time
@@ -1163,79 +1143,6 @@ simulated function bool IsEngineBurning()
 //  ************************  HIT DETECTION & PENETRATION  ************************  //
 ///////////////////////////////////////////////////////////////////////////////////////
 
-simulated function Vector GetNewHitPointLocation(int Index)
-{
-    local Coords HitPointCoords;
-    local Vector HitPointLocation;
-
-    // Get location of the hit point we're going to check (with option to handle turret's yaw bone being specified, so hit point rotates with turret)
-    if (Cannon != none && (NewVehHitpoints[Index].bIsGun || NewVehHitpoints[Index].PointBone == Cannon.YawBone))
-    {
-        HitPointCoords = Cannon.GetBoneCoords(NewVehHitpoints[Index].PointBone);
-    }
-    else
-    {
-        HitPointCoords = GetBoneCoords(NewVehHitpoints[Index].PointBone);
-    }
-
-    HitPointLocation = HitPointCoords.Origin;
-
-    if (NewVehHitpoints[Index].PointOffset != vect(0.0, 0.0, 0.0))
-    {
-        HitPointLocation += NewVehHitpoints[Index].PointOffset >> Rotator(HitPointCoords.XAxis);
-    }
-
-    return HitPointLocation;
-}
-
-// New function to check if something hit a certain DH NewVehHitpoints (the same as IsPointShot checks for hits on VehHitpoints)
-function bool IsNewPointShot(Vector HitLocation, Vector LineCheck, int Index, optional float CheckDistance)
-{
-    local Vector HitPointLocation, Difference;
-    local float t, DotMM, ClosestDistance;
-
-    if (NewVehHitpoints[Index].PointBone == '')
-    {
-        return false;
-    }
-
-    HitPointLocation = GetNewHitPointLocation(Index);
-
-    // Set the hit line to check
-    if (CheckDistance > 0.0)
-    {
-        LineCheck = Normal(LineCheck) * CheckDistance;
-    }
-    else
-    {
-        LineCheck *= 150.0;
-    }
-
-    // Find closest distance of line check to hit point (all squared for now, for efficiency)
-    Difference = HitPointLocation - HitLocation;
-    t = LineCheck dot Difference;
-
-    if (t > 0.0) // if not positive it means line check is heading away from hit point, so distance is simply based on HitLocation as that's the closest point
-    {
-        DotMM = LineCheck dot LineCheck;
-
-        if (t < DotMM)
-        {
-            t /= DotMM;
-            Difference -= t * LineCheck;
-        }
-        else
-        {
-            Difference -= LineCheck;
-        }
-    }
-
-    // Convert distance back from squared & return true if within the hit point's radius (including any scaling)
-    ClosestDistance = Sqrt(Difference dot Difference);
-
-    return ClosestDistance < NewVehHitpoints[Index].PointRadius;
-}
-
 // Re-written from deprecated ROTreadCraft class for DH's armour penetration system
 // Handles penetration calcs for any shell type, & adds including an option for multiple armor sections for each side
 simulated function bool ShouldPenetrate(
@@ -1429,7 +1336,7 @@ simulated function bool ShouldPenetrate(
             return false;
         }
 
-        // Added side armor (schurzen) defeat HEAT projectiles if angle of shot is above 45°
+        // Added side armor (schurzen) defeat HEAT projectiles if angle of shot is above 45 degrees
         if (bSideHit && bHasAddedSideArmor && (P.RoundType == RT_HEAT && AngleOfIncidence > 45))
         {
             ResetTakeDamageVariables();
@@ -1884,8 +1791,8 @@ function TakeDamage(
     local DHVehicleCannonPawn CannonPawn;
     local Controller InstigatorController;
     local float DamageModifier, TreadDamageMod, HullChanceModifier, TurretChanceModifier;
-    local int InstigatorTeam, i;
     local bool bEngineStoppedProjectile, bAmmoDetonation;
+    local int InstigatorTeam, i;
 
     // Suicide/self-destruction
     if (DamageType == Class'Suicided' || DamageType == Class'ROSuicided')
@@ -1969,6 +1876,8 @@ function TakeDamage(
 
     Damage *= DamageModifier;
 
+    NewPointTakeDamage(Damage, HitLocation, Momentum, bEngineStoppedProjectile, bAmmoDetonation);
+
     // Exit if no damage
     if (Damage < 1)
     {
@@ -2043,68 +1952,6 @@ function TakeDamage(
 
     if (!bEngineStoppedProjectile && !bAmmoDetonation) // we can skip lots of checks if either has been flagged true
     {
-        if ((bProjectilePenetrated || NewVehHitpoints.Length > 0) && Cannon != none)
-        {
-            CannonPawn = DHVehicleCannonPawn(Cannon.WeaponPawn);
-        }
-
-        // Check additional DH NewVehHitPoints
-        for (i = 0; i < NewVehHitpoints.Length; ++i)
-        {
-            if (IsNewPointShot(HitLocation, Momentum, i))
-            {
-                if (bLogDebugPenetration)
-                {
-                    Log(
-                        "We hit NewVehHitpoints[" $ i $ "]:"
-                            @ GetEnum(Enum'EHitPointType', NewVehHitpoints[i].NewHitPointType)
-                        );
-                }
-
-                // Hit periscope optics
-                if (NewVehHitpoints[i].NewHitPointType == NHP_PeriscopeOptics)
-                {
-                    CannonPawn.DamagePeriscopeOptics();
-                }
-                else if (CannonPawn != none)
-                {
-                    // Hit exposed gunsight optics
-                    if (NewVehHitpoints[i].NewHitPointType == NHP_GunOptics)
-                    {
-                        if (bDebuggingText)
-                        {
-                            Log("Hit gunsight optics");
-                        }
-
-                        CannonPawn.DamageGunsightOptics();
-                    }
-                    else if (bProjectilePenetrated)
-                    {
-                        // Hit turret ring or gun traverse mechanism
-                        if (NewVehHitpoints[i].NewHitPointType == NHP_Traverse)
-                        {
-                            if (bDebuggingText)
-                            {
-                                Log("Hit gun/turret traverse");
-                            }
-
-                            CannonPawn.bTraverseDamaged = true;
-                        }
-                        // Hit gun pivot mechanism
-                        else if (NewVehHitpoints[i].NewHitPointType == NHP_Elevation)
-                        {
-                            if (bDebuggingText)
-                            {
-                                Log("Hit gun pivot");
-                            }
-
-                            CannonPawn.bElevationDamaged = true;
-                        }
-                    }
-                }
-            }
-        }
-
         // Random damage to crew or vehicle components due to spalling or fragmentation inside vehicle
         if (bProjectilePenetrated)
         {
@@ -2275,6 +2122,74 @@ function TakeDamage(
     }
 
     ResetTakeDamageVariables();
+}
+
+function NewPointTakeDamage(
+    int Damage,
+    Vector HitLocation,
+    Vector Momentum,
+    optional bool bEngineStoppedProjectile,
+    optional bool bAmmoDetonation
+    )
+{
+    local DHVehicleWeaponPawn VWP;
+    local int i;
+
+    if (bEngineStoppedProjectile && bAmmoDetonation)
+    {
+        return;
+    }
+
+    // Check additional DH NewVehHitPoints
+    for (i = 0; i < NewVehHitpoints.Length; ++i)
+    {
+        if (!IsNewPointShot(HitLocation, Momentum, i) || (!NewVehHitpoints[i].bAllCalibersDamage && Damage < 1))
+        {
+            continue;
+        }
+
+        if (bProjectilePenetrated || NewVehHitpoints.Length > 0)
+        {
+            VWP = DHVehicleWeaponPawn(WeaponPawns[NewVehHitpoints[i].WeaponIndex]);
+        }
+
+        if (VWP == none)
+        {
+            continue;
+        }
+
+        if (bLogDebugPenetration)
+        {
+            Log(
+                "We hit NewVehHitpoints[" $ i $ "]:" @ GetEnum(Enum'EHitPointType', NewVehHitpoints[i].NewHitPointType)
+                );
+        }
+
+        switch (NewVehHitpoints[i].NewHitPointType)
+        {
+            case NHP_PeriscopeOptics:
+                VWP.DamagePeriscopeOptics();
+                break;
+
+            case NHP_GunOptics:
+                VWP.DamageGunsightOptics();
+                break;
+
+            case NHP_Traverse:
+                if (bProjectilePenetrated)
+                {
+                    VWP.bTraverseDamaged = true;
+                }
+                break;
+
+            case NHP_Elevation:
+                if (bProjectilePenetrated)
+                {
+                    VWP.bElevationDamaged = true;
+                }
+                break;
+        }
+    }
 }
 
 // New function to reset all variables used in TakeDamage, ready for next penetration

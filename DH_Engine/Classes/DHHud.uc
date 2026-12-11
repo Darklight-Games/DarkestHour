@@ -3343,7 +3343,6 @@ function DrawNetworkActorsOnMap(Canvas C, AbsoluteCoordsInfo SubCoords, float My
 function DrawVehiclePointSphere()
 {
     local DHVehicle V;
-    local DHArmoredVehicle AV;
     local Coords HitPointCoords;
     local Vector HitPointLocation;
     local Color C;
@@ -3389,36 +3388,31 @@ function DrawVehiclePointSphere()
             V.DrawDebugSphere(HitPointLocation, V.VehHitpoints[i].PointRadius, 10, C.R, C.G, C.B);
         }
 
-        AV = DHArmoredVehicle(V);
-
-        if (AV != none)
+        for (i = 0; i < V.NewVehHitpoints.Length; ++i)
         {
-            for (i = 0; i < AV.NewVehHitpoints.Length; ++i)
+            if (V.NewVehHitpoints[i].PointBone == '')
             {
-                if (AV.NewVehHitpoints[i].PointBone == '')
-                {
-                    continue;
-                }
-
-                HitPointLocation = AV.GetNewHitPointLocation(i);
-
-                if (AV.NewVehHitpoints[i].NewHitPointType == NHP_Traverse
-                    || AV.NewVehHitpoints[i].NewHitPointType == NHP_Elevation)
-                {
-                    C = GoldColor;
-                }
-                else if (AV.NewVehHitpoints[i].NewHitPointType == NHP_GunOptics
-                    || AV.NewVehHitpoints[i].NewHitPointType == NHP_PeriscopeOptics)
-                {
-                    C = PurpleColor;
-                }
-                else
-                {
-                    C = WhiteColor;
-                }
-
-                AV.DrawDebugSphere(HitPointLocation, AV.NewVehHitpoints[i].PointRadius, 10, C.R, C.G, C.B);
+                continue;
             }
+
+            HitPointLocation = V.GetNewHitPointLocation(i);
+
+            if (V.NewVehHitpoints[i].NewHitPointType == NHP_Traverse
+                || V.NewVehHitpoints[i].NewHitPointType == NHP_Elevation)
+            {
+                C = GoldColor;
+            }
+            else if (V.NewVehHitpoints[i].NewHitPointType == NHP_GunOptics
+                || V.NewVehHitpoints[i].NewHitPointType == NHP_PeriscopeOptics)
+            {
+                C = PurpleColor;
+            }
+            else
+            {
+                C = WhiteColor;
+            }
+
+            V.DrawDebugSphere(HitPointLocation, V.NewVehHitpoints[i].PointRadius, 10, C.R, C.G, C.B);
         }
     }
 }
@@ -6177,12 +6171,33 @@ function PlayerCollisionDebug()
 }
 
 // New debug exec showing all vehicles' special hit points for engine (blue), ammo stores (red), & DHArmoredVehicle's extra hit points (gold for gun traverse/pivot, pink for periscopes)
-exec function VehicleHitPointDebug()
+// Also can start hitpoint position & radius debug if user wants to.
+exec function VehicleHitPointDebug(
+    optional bool bStartPosRadiusDebug,
+    optional byte Index,
+    optional bool bIsNewDHPoint
+    )
 {
+    local DHPlayer PC;
+
     if (IsDebugModeAllowed())
     {
-        bDebugVehicleHitPoints = !bDebugVehicleHitPoints;
+        // Do not turn showing off if use position/radius debug.
+        bDebugVehicleHitPoints = !bDebugVehicleHitPoints || bStartPosRadiusDebug;
+
         SetSkyOff(bDebugVehicleHitPoints);
+
+        if (!bStartPosRadiusDebug)
+        {
+            return;
+        }
+
+        PC = DHPlayer(PlayerOwner);
+
+        if (PC != none)
+        {
+            PC.VehicleHitPointPosRadiusDebug(Index, bIsNewDHPoint);
+        }
     }
 }
 
