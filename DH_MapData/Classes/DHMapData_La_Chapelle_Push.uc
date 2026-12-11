@@ -20,4 +20,16 @@ defaultproperties
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=20
     RoundDuration=30
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=2
+    VehiclePools(0)=(VehicleClass=Class'DH_WolverineTank_Early',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(1)=(VehicleClass=Class'DH_ShermanTank_Camo',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=10,MaxActive=2)
+    VehiclePools(2)=(VehicleClass=Class'DH_StuartTank',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(3)=(VehicleClass=Class'DH_PanzerIVGLateTank_CamoTwo',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=4,MaxActive=1)
+    VehiclePools(4)=(VehicleClass=Class'DH_PanzerIIINTank_CamoOne',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=4,MaxActive=1)
+    VehiclePools(5)=(VehicleClass=Class'DH_Marder3MDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(6)=(VehicleClass=Class'DH_Stug3GDestroyer_CamoOne',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(7)=(Tag=Sdkfz105,VehicleClass=Class'DH_Sdkfz105Transport_Camo',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=3,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(8)=(VehicleClass=Class'DH_M3A1HalftrackTransport',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(9)=(VehicleClass=Class'DH_Sdkfz251Transport',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 }

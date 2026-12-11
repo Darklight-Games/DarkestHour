@@ -23,4 +23,10 @@ defaultproperties
     AlliesToAxisRatio=0.45
     TempFahrenheit=18
     Season=SEASON_Winter
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(VehicleClass=Class'DH_StuH42Destroyer_Snow',bIsInitiallyActive=true,RespawnTime=45.0,MaxSpawns=3,MaxActive=255)
+    VehiclePools(1)=(VehicleClass=Class'DH_M7Priest_Snow',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=255)
+    VehiclePools(2)=(VehicleClass=Class'DH_Stug3GDestroyer_Snow',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=3,MaxActive=255)
+    VehiclePools(3)=(VehicleClass=Class'DH_ShermanTank_M4A375W_Snow',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=2,MaxActive=255)
 }

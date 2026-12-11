@@ -24,4 +24,10 @@ defaultproperties
     RoundDuration=0
     AlliesToAxisRatio=0.49
     TempFahrenheit=20
+    SetupPhaseDuration=50
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=22,AlliesReinforcements=24)
+    MaxTeamVehicles(0)=2
+    MaxTeamVehicles(1)=0
+    VehiclePools(0)=(VehicleClass=Class'DH_Stug3GDestroyer',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=3,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 }

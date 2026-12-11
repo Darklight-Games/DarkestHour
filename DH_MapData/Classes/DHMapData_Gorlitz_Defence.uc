@@ -39,4 +39,22 @@ defaultproperties
     Constructions(10)=(TeamIndex=0,ConstructionClass=Class'DH_Granatwerfer34MortarConstruction',Limit=2,MaxActive=1)
     RestrictedConstructions(0)=Class'DH_LeIG18GunConstruction'
     RestrictedConstructions(1)=Class'DHConstruction_Watchtower'
+    SetupPhaseDuration=180
+    PhaseEndReinforcements=(AxisReinforcements=32,AlliesReinforcements=44)
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=2
+    VehiclePools(0)=(VehicleClass=Class'DH_T3485Tank',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(1)=(VehicleClass=Class'DH_T3476_43Tank',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(2)=(VehicleClass=Class'DH_IS2Tank_Late',bIsInitiallyActive=true,RespawnTime=300.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(3)=(VehicleClass=Class'DH_ShermanTank_M4A276W_Soviet',bIsInitiallyActive=true,RespawnTime=400.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(4)=(VehicleClass=Class'DH_T_4GEarlyTank',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
+    VehiclePools(5)=(VehicleClass=Class'DH_SU76Destroyer',bIsInitiallyActive=true,RespawnTime=300.0,MaxSpawns=5,MaxActive=1)
+    VehiclePools(6)=(VehicleClass=Class'DH_Stug3GDestroyer_Late',bIsInitiallyActive=true,RespawnTime=444.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(7)=(VehicleClass=Class'DH_PanzerIVJTank',bIsInitiallyActive=true,RespawnTime=400.0,MaxSpawns=1,MaxActive=1)
+    VehiclePools(8)=(VehicleClass=Class'DH_JagdpanzerIVL70Destroyer',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
+    VehiclePools(9)=(Tag=pantera,VehicleClass=Class'DH_PantherGTank_CamoThree',MaxSpawns=1,MaxActive=1)
+    VehiclePools(10)=(VehicleClass=Class'DH_ZiS5vTruckSupport',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(11)=(VehicleClass=Class'DH_OpelBlitzSupport_NoTarp',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(12)=(VehicleClass=Class'DH_HetzerDestroyer_CamoThree',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
+    VehiclePools(13)=(VehicleClass=Class'DH_SdKfz251_22Transport',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=1,MaxActive=1)
 }

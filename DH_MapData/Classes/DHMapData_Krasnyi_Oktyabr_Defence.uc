@@ -25,4 +25,7 @@ defaultproperties
     AlliesToAxisRatio=0.48
     bHardTeamRatio=true
     Weather=WEATHER_Rainy
+    SetupPhaseDuration=80
+    SpawningEnabledTime=20
+    PhaseEndReinforcements=(AxisReinforcements=12,AlliesReinforcements=12)
 }

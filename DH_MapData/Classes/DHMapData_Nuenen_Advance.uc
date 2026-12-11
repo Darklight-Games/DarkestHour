@@ -37,4 +37,18 @@ defaultproperties
     RestrictedConstructions(1)=Class'DH_Flak38GunConstruction'
     RestrictedConstructions(2)=Class'DH_Pak36ATGunConstruction'
     RestrictedConstructions(3)=Class'DH_M5GunConstruction'
+    SetupPhaseDuration=180
+    PhaseEndReinforcements=(AxisReinforcements=37,AlliesReinforcements=33)
+    MaxTeamVehicles(0)=2
+    MaxTeamVehicles(1)=3
+    VehiclePools(0)=(Tag=ModifyTheseDownto1ActiveAfterFirstCap,VehicleClass=Class'DH_Sdkfz251Transport_CamoThree',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(1)=(VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(2)=(Tag=UnlockAfterFirstCap,VehicleClass=Class'DH_PantherGTank_CamoOne',RespawnTime=180.0,MaxSpawns=6,MaxActive=2,OnDepletedEvent=PantherDepletedEvent)
+    VehiclePools(3)=(Tag=UnlockAfterThirdCap,VehicleClass=Class'DH_JagdpanzerIVL70Destroyer_CamoOne',RespawnTime=140.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(4)=(VehicleClass=Class'DH_ShermanTank_British',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=3)
+    VehiclePools(5)=(Tag=ShermanFirefly,VehicleClass=Class'DH_ShermanFireflyTank',RespawnTime=120.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(6)=(VehicleClass=Class'DH_GMCTruckSupport',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(7)=(Tag=UnlockAfterSecondCap,VehicleClass=Class'DH_Sdkfz105Transport_Camo',RespawnTime=120.0,MaxSpawns=7,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(8)=(Tag=UnlockAfterThirdCapStug,VehicleClass=Class'DH_Stug3GDestroyer_Late',RespawnTime=120.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(9)=(VehicleClass=Class'DH_SdKfz2519DTransport',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=2,MaxActive=1)
 }

@@ -22,4 +22,11 @@ defaultproperties
     RoundDuration=5
     TempFahrenheit=38
     Season=SEASON_Winter
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(Tag=Jackson,VehicleClass=Class'DH_JacksonTank',RespawnTime=60.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(1)=(Tag=panther2,VehicleClass=Class'DH_PantherGTank_ArdennesTwo',RespawnTime=60.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(2)=(Tag=Sherman76,VehicleClass=Class'DH_ShermanTank_M4A376W',RespawnTime=60.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(3)=(Tag=PanzerIV,VehicleClass=Class'DH_PanzerIVHTank_CamoTwo',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(4)=(Tag=Sherman75,VehicleClass=Class'DH_ShermanTank_M4A375W',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1)
 }

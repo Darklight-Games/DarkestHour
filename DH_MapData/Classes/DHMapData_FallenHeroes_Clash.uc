@@ -29,4 +29,12 @@ defaultproperties
     DangerZoneBalance=1
     TempFahrenheit=-13
     Season=SEASON_Winter
+    SetupPhaseDuration=80
+    PhaseEndReinforcements=(AxisReinforcements=25,AlliesReinforcements=25)
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(VehicleClass=Class'DH_PanzerIVGEarlyTank_Snow',bIsInitiallyActive=true,RespawnTime=175.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(1)=(VehicleClass=Class'DH_PanzerIVF1Tank_Snow',bIsInitiallyActive=true,RespawnTime=140.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(2)=(VehicleClass=Class'DH_T3476TankSnow',bIsInitiallyActive=true,RespawnTime=190.0,MaxSpawns=4,MaxActive=1)
+    VehiclePools(3)=(VehicleClass=Class'DH_KV1ETank_Snow',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
 }

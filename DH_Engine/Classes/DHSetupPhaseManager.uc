@@ -38,7 +38,20 @@ function ModifySetupPhaseDuration(int Seconds, optional bool bSetToValue);
 event PreBeginPlay()
 {
     local DarkestHourGame G;
+    local DHSetupPhaseManager Other;
     local int i;
+
+    // Every manager in a map runs, so a second one duplicates the phase.
+    foreach AllActors(Class'DHSetupPhaseManager', Other)
+    {
+        if (Other != self)
+        {
+            Warn("Map has more than one DHSetupPhaseManager (" $ self @ "and" @ Other $ "); remove all but one");
+            break;
+        }
+    }
+
+    ApplyMapData();
 
     G = DarkestHourGame(Level.Game);
 
@@ -62,6 +75,31 @@ event PreBeginPlay()
     }
 
     super.PreBeginPlay();
+}
+
+// Copies the setup phase settings from this map's data class over the values saved in the map.
+function ApplyMapData()
+{
+    local class<DHMapData> MapDataClass;
+    local int i;
+
+    MapDataClass = Class'DHMapDataRegistry'.static.GetMapDataClassForActor(self);
+
+    if (MapDataClass == none)
+    {
+        return;
+    }
+
+    SetupPhaseDuration = MapDataClass.default.SetupPhaseDuration;
+    SpawningEnabledTime = MapDataClass.default.SpawningEnabledTime;
+    bScaleUpPhaseEndReinforcements = MapDataClass.default.bScaleUpPhaseEndReinforcements;
+    bResetRoundTimer = MapDataClass.default.bResetRoundTimer;
+    PhaseEndReinforcements = MapDataClass.default.PhaseEndReinforcements;
+
+    for (i = 0; i < arraycount(TeamAddSpawningEnabledTime); ++i)
+    {
+        TeamAddSpawningEnabledTime[i] = MapDataClass.default.TeamAddSpawningEnabledTime[i];
+    }
 }
 
 function Reset()

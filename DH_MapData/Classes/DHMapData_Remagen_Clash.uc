@@ -23,4 +23,9 @@ defaultproperties
     RoundDuration=20
     DangerZoneBalance=1
     TempFahrenheit=0
+    SetupPhaseDuration=70
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=10,AlliesReinforcements=10)
+    MaxTeamVehicles(0)=0
+    MaxTeamVehicles(1)=0
 }

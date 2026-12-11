@@ -22,4 +22,6 @@ defaultproperties
     BaseMunitionPercentages(1)=0.0
     Season=SEASON_Winter
     Weather=WEATHER_Snowy
+    MaxTeamVehicles(0)=0
+    MaxTeamVehicles(1)=0
 }

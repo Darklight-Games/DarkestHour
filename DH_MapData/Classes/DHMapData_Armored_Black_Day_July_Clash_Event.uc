@@ -26,4 +26,16 @@ defaultproperties
     bHardTeamRatio=true
     bIsDangerZoneInitiallyEnabled=false
     TempFahrenheit=85
+    SetupPhaseDuration=240
+    SpawningEnabledTime=60
+    PhaseEndReinforcements=(AxisReinforcements=35,AlliesReinforcements=70)
+    VehiclePools(0)=(VehicleClass=Class'DH_T3476Tank_CamoA',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=10)
+    VehiclePools(1)=(VehicleClass=Class'DH_T3476_43Tank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=20)
+    VehiclePools(2)=(VehicleClass=Class'DH_TigerTank_CamoTwo',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=10,MaxActive=2)
+    VehiclePools(3)=(VehicleClass=Class'DH_PanzerIVGEarlyTank_CamoTwo',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=15)
+    VehiclePools(4)=(VehicleClass=Class'DH_PanzerIVF1Tank_CamoTwo',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=15)
+    VehiclePools(5)=(VehicleClass=Class'DH_ChurchillMkVIITank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
+    VehiclePools(6)=(VehicleClass=Class'DH_PanzerIIILTank_CamoTwo',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=5)
+    VehiclePools(7)=(VehicleClass=Class'DH_SU76Destroyer_CamoA',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1)
+    VehiclePools(8)=(VehicleClass=Class'DH_BT7Tank',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
 }

@@ -23,4 +23,15 @@ defaultproperties
     TempFahrenheit=20
     Season=SEASON_Winter
     Weather=WEATHER_Snowy
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=2
+    VehiclePools(0)=(VehicleClass=Class'DH_Tiger2BTank_ArdennesSnow332',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=2,MaxActive=255)
+    VehiclePools(1)=(VehicleClass=Class'DH_PantherGTank_SnowOne',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=4,MaxActive=255)
+    VehiclePools(2)=(VehicleClass=Class'DH_PanzerIVHTank_SnowTwo',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=6,MaxActive=255)
+    VehiclePools(3)=(VehicleClass=Class'DH_WolverineTank_Snow',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=6,MaxActive=255)
+    VehiclePools(4)=(VehicleClass=Class'DH_ShermanTankA_M4A176W_Snow',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=4,MaxActive=255)
+    VehiclePools(5)=(VehicleClass=Class'DH_ShermanTank_M4A375W_Snow',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=5,MaxActive=255)
+    VehiclePools(6)=(VehicleClass=Class'DH_StuartTank_Snow',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=5,MaxActive=255)
+    VehiclePools(7)=(VehicleClass=Class'DH_M16Halftrack_Snow',bIsInitiallyActive=true,RespawnTime=300.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(8)=(VehicleClass=Class'DH_SdKfz2519DTransport_Snow',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 }

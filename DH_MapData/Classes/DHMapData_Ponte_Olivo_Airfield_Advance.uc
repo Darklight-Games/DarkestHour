@@ -29,4 +29,23 @@ defaultproperties
     Constructions(1)=(TeamIndex=1,ConstructionClass=Class'DHConstruction_PlatoonHQ_USA',Limit=-1,MaxActive=7)
     Constructions(2)=(TeamIndex=0,ConstructionClass=Class'DH_Cannone4732GunConstruction',Limit=10,MaxActive=5)
     RestrictedConstructions(0)=Class'DH_M5GunConstruction'
+    SetupPhaseDuration=120
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=38,AlliesReinforcements=30)
+    MaxTeamVehicles(0)=6
+    MaxTeamVehicles(1)=4
+    VehiclePools(0)=(Tag=ShermanModify,VehicleClass=Class'DH_ShermanTank_Sicily',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2)
+    VehiclePools(1)=(VehicleClass=Class'DH_StuartTank_Sicily',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=3)
+    VehiclePools(2)=(VehicleClass=Class'DH_DUKWSupport',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(3)=(VehicleClass=Class'DH_WillysJeep_Italy',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(4)=(VehicleClass=Class'DH_Fiat626TruckSupport_DesertCamo',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(5)=(VehicleClass=Class'DH_Semovente4732Destroyer',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=4)
+    VehiclePools(6)=(VehicleClass=Class'DH_Autoblinda41ArmoredCar',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(7)=(VehicleClass=Class'DH_Fiat508CMTransport_Camo',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(8)=(VehicleClass=Class'DH_Semovente9053Destroyer_Camo',bIsInitiallyActive=true,RespawnTime=240.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(9)=(VehicleClass=Class'DH_CV33Tank_CamoOne',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=2)
+    VehiclePools(10)=(VehicleClass=Class'DH_AutocarrettaOMTransportCamo',bIsInitiallyActive=true,RespawnTime=45.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(11)=(VehicleClass=Class'DH_AutocarrettaOMSupport',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(12)=(VehicleClass=Class'DH_GMCTruckTransport',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(13)=(VehicleClass=Class'DH_DUKWTransport',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 }

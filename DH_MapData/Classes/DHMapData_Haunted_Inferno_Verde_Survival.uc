@@ -21,4 +21,10 @@ defaultproperties
     BaseMunitionPercentages(1)=50.0
     bIsDangerZoneInitiallyEnabled=false
     TempFahrenheit=85
+    SetupPhaseDuration=120
+    SpawningEnabledTime=5
+    TeamAddSpawningEnabledTime(0)=115
+    bScaleUpPhaseEndReinforcements=false
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=0)
 }

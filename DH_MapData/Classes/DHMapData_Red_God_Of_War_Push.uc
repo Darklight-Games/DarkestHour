@@ -26,4 +26,7 @@ defaultproperties
     bIsDangerZoneInitiallyEnabled=false
     Season=SEASON_Winter
     Weather=WEATHER_Snowy
+    VehiclePools(0)=(VehicleClass=Class'DH_T3476TankSnow',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
+    VehiclePools(1)=(VehicleClass=Class'DH_T60Tank_Snow',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
+    VehiclePools(2)=(VehicleClass=Class'DH_BT7Tank_Snow',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
 }

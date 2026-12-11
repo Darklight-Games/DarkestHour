@@ -14,7 +14,9 @@
 class DHMapData extends Object
     abstract
     dependson(DHMapDatabase)
-    dependson(DH_LevelInfo);
+    dependson(DH_LevelInfo)
+    dependson(DHSetupPhaseManager)
+    dependson(DHSpawnManager);
 
 // Map vote information.
 var DHMapDatabase.EMapSize Size;
@@ -58,8 +60,20 @@ var class<DHConstructionLoadout> TeamConstructionLoadoutClasses[2];
 var array<DH_LevelInfo.SConstruction> Constructions;
 var array<class<DHConstruction> > RestrictedConstructions;
 
-// Classes whose Constructions and RestrictedConstructions are added before
-// this class's own. Included classes may include further classes.
+// Setup phase (DHSetupPhaseManager). The manager's tags stay in the map.
+var int SetupPhaseDuration; // In seconds.
+var int SpawningEnabledTime; // Round time in seconds at which players can spawn.
+var int TeamAddSpawningEnabledTime[2]; // Extra seconds before each team can spawn (can be negative).
+var bool bScaleUpPhaseEndReinforcements;
+var bool bResetRoundTimer;
+var DHSetupPhaseManager.TeamReinf PhaseEndReinforcements; // -1 means infinite reinforcements.
+
+// Vehicles (DHSpawnManager). Spawn points refer to pools by their position in this list.
+var byte MaxTeamVehicles[2];
+var array<DHSpawnManager.VehiclePool> VehiclePools;
+
+// Classes whose Constructions, RestrictedConstructions and VehiclePools are added
+// before this class's own. Included classes may include further classes.
 var array<class<DHMapData> > Includes;
 
 // Returns this class and every class it includes, directly or indirectly.
@@ -129,6 +143,24 @@ static function GetRestrictedConstructions(out array<class<DHConstruction> > Out
     }
 }
 
+// Returns the vehicle pools of this class and the classes it includes.
+static function GetVehiclePools(out array<DHSpawnManager.VehiclePool> OutVehiclePools)
+{
+    local array<class<DHMapData> > Classes;
+    local int i, j;
+
+    GetIncludedClasses(Classes);
+    OutVehiclePools.Length = 0;
+
+    for (i = 0; i < Classes.Length; ++i)
+    {
+        for (j = 0; j < Classes[i].default.VehiclePools.Length; ++j)
+        {
+            OutVehiclePools[OutVehiclePools.Length] = Classes[i].default.VehiclePools[j];
+        }
+    }
+}
+
 defaultproperties
 {
     // These match the DH_LevelInfo defaults.
@@ -151,4 +183,12 @@ defaultproperties
     TempFahrenheit=65
     Season=SEASON_Summer
     Weather=WEATHER_Clear
+
+    // These match the DHSetupPhaseManager and DHSpawnManager defaults.
+    SetupPhaseDuration=60
+    SpawningEnabledTime=30
+    bScaleUpPhaseEndReinforcements=true
+    PhaseEndReinforcements=(AxisReinforcements=18,AlliesReinforcements=18)
+    MaxTeamVehicles(0)=32
+    MaxTeamVehicles(1)=32
 }

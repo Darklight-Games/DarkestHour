@@ -37,4 +37,24 @@ defaultproperties
     Constructions(8)=(TeamIndex=1,ConstructionClass=Class'DH_45mmM1937GunConstruction',Limit=-1,MaxActive=3)
     RestrictedConstructions(0)=Class'DH_Zis2GunConstruction'
     RestrictedConstructions(1)=Class'DH_PanzerfaustCrateConstruction'
+    SetupPhaseDuration=180
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
+    VehiclePools(0)=(VehicleClass=Class'DH_T3476_42TankSnow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=255)
+    VehiclePools(1)=(VehicleClass=Class'DH_PanzerIVGEarlyTank_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=6)
+    VehiclePools(2)=(VehicleClass=Class'DH_Stug3GDestroyer_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=3)
+    VehiclePools(3)=(VehicleClass=Class'DH_Sdkfz251Transport_SnowTwo',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
+    VehiclePools(4)=(VehicleClass=Class'DH_M3A1HalftrackTransport_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
+    VehiclePools(5)=(VehicleClass=Class'DH_ZiS5vTruckTransport',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
+    VehiclePools(6)=(VehicleClass=Class'DH_BA64ArmoredCar_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1)
+    VehiclePools(7)=(VehicleClass=Class'DH_OpelBlitzTransport_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
+    VehiclePools(8)=(VehicleClass=Class'DH_BT7Tank_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
+    VehiclePools(9)=(VehicleClass=Class'DH_KV1ETank_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
+    VehiclePools(10)=(VehicleClass=Class'DH_KV1sTank_Late_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1)
+    VehiclePools(11)=(VehicleClass=Class'DH_ZiS5vTruckSupport',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=2)
+    VehiclePools(12)=(VehicleClass=Class'DH_OpelBlitzSupport_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1)
+    VehiclePools(13)=(VehicleClass=Class'DH_PanzerIIILTank_SnowTwo',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=255)
+    VehiclePools(14)=(VehicleClass=Class'DH_PanzerIVF1Tank_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=6)
+    VehiclePools(15)=(VehicleClass=Class'DH_T3476TankSnow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=4)
+    VehiclePools(16)=(VehicleClass=Class'DH_T60Tank_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=1)
 }

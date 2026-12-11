@@ -20,4 +20,8 @@ defaultproperties
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=20
     RoundDuration=25
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=0
+    VehiclePools(0)=(VehicleClass=Class'DH_JagdpanzerIVL70Destroyer_CamoTwo',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(1)=(VehicleClass=Class'DH_StuH42Destroyer',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
 }

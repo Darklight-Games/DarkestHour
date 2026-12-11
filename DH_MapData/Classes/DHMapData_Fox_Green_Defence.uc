@@ -24,4 +24,10 @@ defaultproperties
     BaseMunitionPercentages(0)=100.0
     BaseMunitionPercentages(1)=100.0
     TempFahrenheit=120
+    SetupPhaseDuration=90
+    TeamAddSpawningEnabledTime(1)=50
+    PhaseEndReinforcements=(AxisReinforcements=10,AlliesReinforcements=17)
+    MaxTeamVehicles(0)=0
+    MaxTeamVehicles(1)=4
+    VehiclePools(0)=(Tag=HigginsBoat,VehicleClass=Class'DH_HigginsBoat',bIsInitiallyActive=true,bIsSpawnVehicle=true,MaxSpawns=255,MaxActive=4)
 }

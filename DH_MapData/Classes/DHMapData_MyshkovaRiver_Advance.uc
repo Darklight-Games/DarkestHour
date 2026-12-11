@@ -36,4 +36,20 @@ defaultproperties
     RestrictedConstructions(2)=Class'DH_Zis3GunLateConstruction'
     RestrictedConstructions(3)=Class'DH_Zis2GunConstruction'
     RestrictedConstructions(4)=Class'DHConstruction_VehiclePool'
+    SetupPhaseDuration=180
+    SpawningEnabledTime=60
+    PhaseEndReinforcements=(AxisReinforcements=30,AlliesReinforcements=32)
+    MaxTeamVehicles(0)=3
+    MaxTeamVehicles(1)=3
+    VehiclePools(0)=(VehicleClass=Class'DH_ZiS5vTruckSupport',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(1)=(VehicleClass=Class'DH_T3476TankSnow',bIsInitiallyActive=true,RespawnTime=150.0,MaxSpawns=255,MaxActive=2)
+    VehiclePools(2)=(Tag=pz4,VehicleClass=Class'DH_PanzerIVGEarlyTank_Snow',bIsInitiallyActive=true,InitialSpawnTimer=300,RespawnTime=140.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(3)=(VehicleClass=Class'DH_OpelBlitzSupport_Snow',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(4)=(VehicleClass=Class'DH_Sdkfz251Transport_SnowOne',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(5)=(Tag=Pz3L,VehicleClass=Class'DH_PanzerIIILTank_SnowTwo',bIsInitiallyActive=true,RespawnTime=140.0,MaxSpawns=255,MaxActive=2)
+    VehiclePools(6)=(Tag=pz3n,VehicleClass=Class'DH_PanzerIIINTank_SnowTwo',RespawnTime=180.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(7)=(VehicleClass=Class'DH_OpelBlitzTransport_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(8)=(VehicleClass=Class'DH_ZiS5vTruckTransport',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(9)=(Tag=T34,VehicleClass=Class'DH_T3476_42TankSnow',RespawnTime=180.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(10)=(VehicleClass=Class'DH_T60Tank_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1)
 }

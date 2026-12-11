@@ -40,4 +40,19 @@ defaultproperties
     Constructions(9)=(TeamIndex=1,ConstructionClass=Class'DH_M1927GunConstruction',Limit=2,MaxActive=2)
     Constructions(10)=(TeamIndex=1,ConstructionClass=Class'DH_45mmM1942GunConstruction',Limit=5,MaxActive=5)
     RestrictedConstructions(0)=Class'DH_Pak36ATGunConstruction'
+    SetupPhaseDuration=180
+    SpawningEnabledTime=45
+    PhaseEndReinforcements=(AxisReinforcements=36,AlliesReinforcements=33)
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(Tag=germlogi,VehicleClass=Class'DH_OpelBlitzSupport_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=3,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(1)=(Tag=germtruck,VehicleClass=Class'DH_OpelBlitzTransport_Snow',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(2)=(Tag=pollogi1,VehicleClass=Class'DH_ZiS5vTruckSupport',RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(3)=(Tag=pollogi2,VehicleClass=Class'DH_GMCTruckSupport_LL_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(4)=(Tag=poltruck,VehicleClass=Class'DH_ZiS5vTruckTransport',RespawnTime=170.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(5)=(Tag=polht,VehicleClass=Class'DH_UniversalCarrierTransport_PolishSnow',RespawnTime=240.0,MaxSpawns=5,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(6)=(Tag=germht,VehicleClass=Class'DH_Sdkfz251Transport_SnowWhiteWash',bIsInitiallyActive=true,InitialSpawnTimer=180,RespawnTime=200.0,MaxSpawns=3,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(7)=(Tag=BA64,VehicleClass=Class'DH_BA64ArmoredCar_PolishSnow',RespawnTime=220.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(8)=(VehicleClass=Class'DH_Sdkfz251Transport_PolishSnow',bIsInitiallyActive=true,InitialSpawnTimer=360,MaxSpawns=1,MaxActive=1)
+    VehiclePools(9)=(Tag=UnlockStug,VehicleClass=Class'DH_Stug3GDestroyer_Late_Snow',RespawnTime=180.0,MaxSpawns=3,MaxActive=1)
 }

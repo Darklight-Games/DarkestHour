@@ -30,4 +30,23 @@ defaultproperties
     Constructions(2)=(TeamIndex=1,ConstructionClass=Class'DH_M1MortarConstruction',Limit=3,MaxActive=2)
     RestrictedConstructions(0)=Class'DH_LeIG18GunConstruction'
     RestrictedConstructions(1)=Class'DH_M116GunConstruction'
+    SetupPhaseDuration=120
+    PhaseEndReinforcements=(AxisReinforcements=24,AlliesReinforcements=27)
+    MaxTeamVehicles(0)=2
+    MaxTeamVehicles(1)=2
+    VehiclePools(0)=(Tag=PIV,VehicleClass=Class'DH_PanzerIVJTank_SnowOne',bIsInitiallyActive=true,RespawnTime=70.0,MaxSpawns=255,MaxActive=2)
+    VehiclePools(1)=(Tag=Panther,VehicleClass=Class'DH_PantherGTank_SnowTwo',RespawnTime=160.0,MaxSpawns=5,MaxActive=1)
+    VehiclePools(2)=(Tag=KT,VehicleClass=Class'DH_Tiger2BTank_ArdennesSnow332',RespawnTime=180.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(3)=(Tag=Sherman75,VehicleClass=Class'DH_ShermanTank_M4A375W_Snow',bIsInitiallyActive=true,RespawnTime=70.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(4)=(Tag=Wolverine,VehicleClass=Class'DH_WolverineTank_Snow',RespawnTime=85.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(5)=(Tag=Sherman76,VehicleClass=Class'DH_ShermanTank_M4A376W_Snow',RespawnTime=100.0,MaxSpawns=4,MaxActive=1)
+    VehiclePools(6)=(Tag=Sherman105,VehicleClass=Class'DH_ShermanTank_M4A3105_Snow',RespawnTime=110.0,MaxSpawns=1,MaxActive=1)
+    VehiclePools(7)=(Tag=M36Jackson,VehicleClass=Class'DH_JacksonTank_Snow',RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(8)=(VehicleClass=Class'DH_OpelBlitzSupport_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(9)=(VehicleClass=Class'DH_GMCTruckSupport_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(10)=(VehicleClass=Class'DH_M3A1HalftrackTransport_Snow',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=5,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(11)=(VehicleClass=Class'DH_WirbelwindTank_Snow',bIsInitiallyActive=true,RespawnTime=300.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(12)=(VehicleClass=Class'DH_Sdkfz251Transport_SnowOne',bIsInitiallyActive=true,RespawnTime=210.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(13)=(VehicleClass=Class'DH_WillysJeep_Snow',bIsInitiallyActive=true,RespawnTime=600.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(14)=(VehicleClass=Class'DH_SdKfz2519DTransport_Snow',bIsInitiallyActive=true,RespawnTime=150.0,MaxSpawns=2,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 }

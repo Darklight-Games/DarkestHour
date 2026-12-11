@@ -39,4 +39,17 @@ defaultproperties
     RestrictedConstructions(2)=Class'DH_Bofors40mmGunConstruction'
     RestrictedConstructions(3)=Class'DH_Zis3GunLateConstruction'
     RestrictedConstructions(4)=Class'DH_Zis2GunConstruction'
+    SetupPhaseDuration=200
+    PhaseEndReinforcements=(AxisReinforcements=24,AlliesReinforcements=24)
+    MaxTeamVehicles(0)=2
+    MaxTeamVehicles(1)=2
+    VehiclePools(0)=(VehicleClass=Class'DH_T3476TankSnow',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=5,MaxActive=1)
+    VehiclePools(1)=(VehicleClass=Class'DH_PanzerIIIJTank_Snow',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=10,MaxActive=1)
+    VehiclePools(2)=(Tag=pziv,VehicleClass=Class'DH_PanzerIVF1Tank_Snow',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=5,MaxActive=1)
+    VehiclePools(3)=(Tag=sdkfz,VehicleClass=Class'DH_Sdkfz105TransportArmored_Snow',bIsInitiallyActive=true,RespawnTime=300.0,MaxSpawns=5,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(4)=(VehicleClass=Class'DH_ZiS5vTruckSupport',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(5)=(VehicleClass=Class'DH_OpelBlitzSupport_Snow',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(6)=(Tag=sdf251,VehicleClass=Class'DH_Sdkfz251Transport_SnowTwo',RespawnTime=500.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(7)=(VehicleClass=Class'DH_BT7Tank_Snow',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=10,MaxActive=1)
+    VehiclePools(8)=(VehicleClass=Class'DH_T60Tank_Snow',bIsInitiallyActive=true,RespawnTime=300.0,MaxSpawns=5,MaxActive=1)
 }

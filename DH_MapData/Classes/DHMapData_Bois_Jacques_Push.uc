@@ -22,4 +22,8 @@ defaultproperties
     RoundDuration=25
     TempFahrenheit=16
     Season=SEASON_Winter
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=0
+    VehiclePools(0)=(VehicleClass=Class'DH_PantherGTank_ArdennesTwo',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(1)=(VehicleClass=Class'DH_StuH42Destroyer_Snow',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
 }

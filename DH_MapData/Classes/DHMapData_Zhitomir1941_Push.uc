@@ -25,4 +25,6 @@ defaultproperties
     BaseMunitionPercentages(1)=38.0
     bIsDangerZoneInitiallyEnabled=false
     TempFahrenheit=120
+    MaxTeamVehicles(0)=0
+    MaxTeamVehicles(1)=0
 }

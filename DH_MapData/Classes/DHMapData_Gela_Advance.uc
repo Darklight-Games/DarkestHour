@@ -28,4 +28,21 @@ defaultproperties
     TempFahrenheit=82
     Constructions(0)=(TeamIndex=0,ConstructionClass=Class'DH_Cannone4732GunConstruction',Limit=9,MaxActive=3)
     RestrictedConstructions(0)=Class'DH_M5GunConstruction'
+    SetupPhaseDuration=200
+    SpawningEnabledTime=110
+    TeamAddSpawningEnabledTime(1)=75
+    PhaseEndReinforcements=(AxisReinforcements=37,AlliesReinforcements=30)
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(Tag=R35_Unlock,VehicleClass=Class'DH_Semovente4732Destroyer',RespawnTime=120.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(1)=(Tag=UnlockSherman,VehicleClass=Class'DH_ShermanTank_Sicily',RespawnTime=120.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(2)=(Tag=LandingCraft,VehicleClass=Class'DH_HigginsBoat',bIsSpawnVehicle=true,MaxSpawns=255,MaxActive=3,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(3)=(Tag=LandingCraft,VehicleClass=Class'DH_DUKWTransport',MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(4)=(Tag=DUKWSupportUnlock,VehicleClass=Class'DH_DUKWSupport',RespawnTime=90.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(5)=(VehicleClass=Class'DH_AutocarrettaOMSupportCamo',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(6)=(Tag=UnlockStuart,VehicleClass=Class'DH_StuartTank_Sicily',RespawnTime=90.0,MaxSpawns=6,MaxActive=1)
+    VehiclePools(7)=(Tag=R35_Unlock,VehicleClass=Class'DH_WillysJeep_Italy',RespawnTime=200.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(8)=(VehicleClass=Class'DH_Fiat626TruckSupport_Desert',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(9)=(Tag=R35_Unlock,VehicleClass=Class'DH_Fiat626TruckTransport_DesertCamo',RespawnTime=120.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(10)=(Tag=R35_Unlock,VehicleClass=Class'DH_Autoblinda41ArmoredCar',RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
 }

@@ -33,4 +33,19 @@ defaultproperties
     Constructions(4)=(TeamIndex=0,ConstructionClass=Class'DH_LeIG18GunConstruction',Limit=1,MaxActive=1)
     RestrictedConstructions(0)=Class'DH_M116GunConstruction'
     RestrictedConstructions(1)=Class'DH_Pak38ATGunConstruction'
+    SetupPhaseDuration=180
+    SpawningEnabledTime=40
+    TeamAddSpawningEnabledTime(0)=50
+    PhaseEndReinforcements=(AxisReinforcements=30,AlliesReinforcements=26)
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(Tag=Puma,VehicleClass=Class'DH_Sdkfz2342ArmoredCar_Snow',RespawnTime=180.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(1)=(VehicleClass=Class'DH_GMCTruckSupport_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(2)=(VehicleClass=Class'DH_OpelBlitzSupport_Snow',bIsInitiallyActive=true,RespawnTime=90.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(3)=(Tag=Jackson,VehicleClass=Class'DH_JacksonTank_Snow',bIsInitiallyActive=true,RespawnTime=240.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(4)=(Tag=KT,VehicleClass=Class'DH_Tiger2BTank_ArdennesSnow332',RespawnTime=600.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(5)=(VehicleClass=Class'DH_Sdkfz105Transport_Snow',bIsInitiallyActive=true,InitialSpawnTimer=240,RespawnTime=240.0,MaxSpawns=12,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(6)=(VehicleClass=Class'DH_Sdkfz251Transport_SnowOne',bIsInitiallyActive=true,InitialSpawnTimer=180,RespawnTime=60.0,MaxSpawns=5,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(7)=(Tag=Wirble,VehicleClass=Class'DH_WirbelwindTank_Snow',MaxSpawns=1,MaxActive=1)
+    VehiclePools(8)=(Tag=KT,VehicleClass=Class'DH_Sdkfz2341ArmoredCar_Snow',RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
 }

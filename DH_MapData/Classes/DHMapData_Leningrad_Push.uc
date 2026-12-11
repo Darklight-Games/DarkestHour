@@ -25,4 +25,11 @@ defaultproperties
     TempFahrenheit=-13
     Season=SEASON_Winter
     Weather=WEATHER_Snowy
+    MaxTeamVehicles(0)=2
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(VehicleClass=Class'DH_PanzerIIILTank_SnowTwo',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=14,MaxActive=2)
+    VehiclePools(1)=(Tag=Kv1s,VehicleClass=Class'DH_KV1sTank_Snow',RespawnTime=30.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(2)=(VehicleClass=Class'DH_PanzerIVF1Tank_Snow',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=5,MaxActive=1)
+    VehiclePools(3)=(Tag=KV1,VehicleClass=Class'DH_KV1ETank_Snow',RespawnTime=120.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(4)=(VehicleClass=Class'DH_T3476TankSnow',bIsInitiallyActive=true,RespawnTime=50.0,MaxSpawns=2,MaxActive=1)
 }

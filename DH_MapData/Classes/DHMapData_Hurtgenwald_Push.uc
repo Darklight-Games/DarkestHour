@@ -22,4 +22,7 @@ defaultproperties
     RoundDuration=40
     TempFahrenheit=0
     Season=SEASON_Autumn
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(VehicleClass=Class'DH_ShermanTank_M4A3105_Howitzer',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(1)=(Tag=ShermanJumbo,VehicleClass=Class'DH_ShermanTank_M4A3E2_Jumbo',RespawnTime=120.0,MaxSpawns=6,MaxActive=1)
 }

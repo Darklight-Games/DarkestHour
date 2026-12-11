@@ -26,4 +26,7 @@ defaultproperties
     bIsDangerZoneInitiallyEnabled=false
     TempFahrenheit=70
     Season=SEASON_Autumn
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(VehicleClass=Class'DH_T3485Tank',bIsInitiallyActive=true,MaxSpawns=3,MaxActive=1)
 }

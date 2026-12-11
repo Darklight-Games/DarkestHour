@@ -22,4 +22,14 @@ defaultproperties
     AlliesReinforcementInterval=10
     RoundDuration=20
     BaseMunitionPercentages(0)=50.0
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=2
+    VehiclePools(0)=(VehicleClass=Class'DH_Stug3GDestroyer_Late',bIsInitiallyActive=true,RespawnTime=170.0,MaxSpawns=2,MaxActive=1)
+    VehiclePools(1)=(Tag=PIV,VehicleClass=Class'DH_PanzerIVJTank',RespawnTime=180.0,MaxSpawns=1,MaxActive=1)
+    VehiclePools(2)=(Tag=KT,VehicleClass=Class'DH_Tiger2BTank_Ardennes',RespawnTime=60.0,MaxSpawns=1,MaxActive=1)
+    VehiclePools(3)=(VehicleClass=Class'DH_IS2Tank_Berlin',bIsInitiallyActive=true,RespawnTime=152.0,MaxSpawns=4,MaxActive=1)
+    VehiclePools(4)=(VehicleClass=Class'DH_T3485Tank_Berlin',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=12,MaxActive=2)
+    VehiclePools(5)=(VehicleClass=Class'DH_SU76Destroyer_Berlin',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=4,MaxActive=1)
+    VehiclePools(6)=(Tag=Tiger,VehicleClass=Class'DH_TigerTank_Ardennes',bIsInitiallyActive=true,RespawnTime=55.0,MaxSpawns=1,MaxActive=1)
+    VehiclePools(7)=(VehicleClass=Class'DH_HetzerDestroyer_Berlin',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
 }

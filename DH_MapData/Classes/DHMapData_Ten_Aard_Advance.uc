@@ -39,4 +39,18 @@ defaultproperties
     Constructions(10)=(TeamIndex=1,ConstructionClass=Class'DH_17PounderGunConstruction',Limit=-1,MaxActive=2)
     Constructions(11)=(TeamIndex=1,ConstructionClass=Class'DH_Bofors40mmGunConstruction',Limit=-1,MaxActive=1)
     RestrictedConstructions(0)=Class'DH_LeIG18GunConstruction'
+    SetupPhaseDuration=120
+    PhaseEndReinforcements=(AxisReinforcements=36,AlliesReinforcements=32)
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=3
+    VehiclePools(0)=(VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(1)=(VehicleClass=Class'DH_GMCTruckSupport_LL',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(2)=(VehicleClass=Class'DH_OpelBlitzTransport_CamoTwo',bIsInitiallyActive=true,RespawnTime=240.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(3)=(VehicleClass=Class'DH_JagdpantherTank',bIsInitiallyActive=true,InitialSpawnTimer=300,RespawnTime=240.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(4)=(VehicleClass=Class'DH_ShermanTank_British',bIsInitiallyActive=true,RespawnTime=50.0,MaxSpawns=255,MaxActive=2)
+    VehiclePools(5)=(Tag=sturt,VehicleClass=Class'DH_StuartTank_British',bIsInitiallyActive=true,RespawnTime=70.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(6)=(VehicleClass=Class'DH_BrenCarrierTransport',bIsInitiallyActive=true,RespawnTime=30.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(7)=(Tag=JagdpantherTwo,VehicleClass=Class'DH_JagdpantherTank_CamoTwo',RespawnTime=240.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(8)=(Tag=priest,VehicleClass=Class'DH_ChurchillMkVIITank',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=4,MaxActive=1)
+    VehiclePools(9)=(VehicleClass=Class'DH_ShermanFireflyTank',bIsInitiallyActive=true,RespawnTime=240.0,MaxSpawns=255,MaxActive=1)
 }

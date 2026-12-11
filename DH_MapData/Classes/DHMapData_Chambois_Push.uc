@@ -18,4 +18,7 @@ defaultproperties
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=10
     RoundDuration=40
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(VehicleClass=Class'DH_ShermanTank_M4A375W',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=5,MaxActive=1,bIgnoreMaxTeamVehicles=true)
 }

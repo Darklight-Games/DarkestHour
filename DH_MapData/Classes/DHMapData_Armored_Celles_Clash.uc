@@ -25,4 +25,8 @@ defaultproperties
     TempFahrenheit=20
     Season=SEASON_Winter
     Weather=WEATHER_Snowy
+    SpawningEnabledTime=10
+    PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
+    VehiclePools(0)=(VehicleClass=Class'DH_ShermanTank_M4A375W_Snow',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=255)
+    VehiclePools(1)=(VehicleClass=Class'DH_PanzerIVGLateTank_SnowOne',bIsInitiallyActive=true,MaxSpawns=255,MaxActive=255,bIgnoreMaxTeamVehicles=true)
 }

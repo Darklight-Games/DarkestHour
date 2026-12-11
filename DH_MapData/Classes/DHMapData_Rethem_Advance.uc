@@ -35,4 +35,12 @@ defaultproperties
     RestrictedConstructions(1)=Class'DH_Pak38ATGunConstruction'
     RestrictedConstructions(2)=Class'DH_Pak40ATGunConstruction'
     RestrictedConstructions(3)=Class'DH_Pak43ATGunConstruction'
+    SetupPhaseDuration=90
+    PhaseEndReinforcements=(AxisReinforcements=17,AlliesReinforcements=17)
+    MaxTeamVehicles(0)=1
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(VehicleClass=Class'DH_CromwellTank',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=6,MaxActive=1)
+    VehiclePools(1)=(VehicleClass=Class'DH_PanzerIVJTank',bIsInitiallyActive=true,RespawnTime=180.0,MaxSpawns=1,MaxActive=1)
+    VehiclePools(2)=(VehicleClass=Class'DH_SdKfz2519DTransport',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
+    VehiclePools(3)=(VehicleClass=Class'DH_Stug3GDestroyer',bIsInitiallyActive=true,MaxSpawns=1,MaxActive=1)
 }

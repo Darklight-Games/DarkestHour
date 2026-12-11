@@ -15,7 +15,7 @@ import re
 import subprocess
 import sys
 
-from generate import (DEFAULTS, MOD_DIR, class_name, data_class_name, effective_settings, export_level_info,
+from generate import (DEFAULTS, MOD_DIR, POOL_FIELDS, class_name, data_class_name, effective_settings, export_map,
                       official_map_paths, parse_struct, split_top_level, unwrap)
 
 PACKAGE_PATH = MOD_DIR / 'System' / 'DH_MapData.u'
@@ -100,7 +100,44 @@ def compiled_settings(classes: dict[str, dict[str, str]], name: str) -> dict:
             restricted = class_value(source_props.get(f'restrictedconstructions({i})'))
             if restricted is not None and restricted not in s['RestrictedConstructions']:
                 s['RestrictedConstructions'].append(restricted)
+
+    s['TeamAddSpawningEnabledTime'] = [int(get(f'TeamAddSpawningEnabledTime({i})') or 0) for i in range(2)]
+    s['MaxTeamVehicles'] = [int(get(f'MaxTeamVehicles({i})') or 0) for i in range(2)]
+    reinforcements = parse_struct(get('PhaseEndReinforcements') or '()')
+    s['PhaseEndReinforcements'] = [int(reinforcements.get('axisreinforcements', 0)),
+                                   int(reinforcements.get('alliesreinforcements', 0))]
+
+    # Included classes' pools come first, as DHMapData.GetVehiclePools adds them.
+    s['VehiclePools'] = []
+    for source in included_classes(classes, name):
+        source_props = classes[source]
+        for i in range(len(source_props)):
+            entry = source_props.get(f'vehiclepools({i})')
+            if entry is not None:
+                s['VehiclePools'].append(compiled_pool(entry))
     return s
+
+
+def compiled_pool(text: str) -> dict:
+    """Returns a compiled vehicle pool's fields, in the form effective_settings uses."""
+    fields = parse_struct(text)
+    pool = {}
+    for name, kind in POOL_FIELDS:
+        value = fields.get(name.lower())
+        if kind == 'name':
+            # usagi quotes names in compiled defaults but not in map exports. Names ignore case, and a
+            # package keeps the first spelling it saw of each, so they are compared in lowercase.
+            value = value.strip('"').lower() if value is not None else None
+            pool[name] = None if value in (None, 'none', '') else value
+        elif kind == 'class':
+            pool[name] = class_value(value)
+        elif kind == 'bool':
+            pool[name] = value == 'True'
+        elif kind == 'int':
+            pool[name] = int(value or 0)
+        else:
+            pool[name] = float(value or 0)
+    return pool
 
 
 def included_classes(classes: dict[str, dict[str, str]], name: str, visited: set | None = None) -> list[str]:
@@ -124,6 +161,8 @@ def is_same(a, b) -> bool:
         return abs(a - b) < 1e-5
     if isinstance(a, list) and isinstance(b, list):
         return len(a) == len(b) and all(is_same(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(is_same(a[k], b[k]) for k in a)
     return a == b
 
 
@@ -177,7 +216,11 @@ def main():
         name = data_class_name(path.stem)
         if name not in classes:
             continue
-        expected = effective_settings(path.stem, export_level_info(path), 'SIZE_Any')
+        expected = effective_settings(path.stem, export_map(path), 'SIZE_Any')
+        for pool in expected['VehiclePools']:
+            for field, kind in POOL_FIELDS:
+                if kind == 'name' and pool[field] is not None:
+                    pool[field] = pool[field].lower()
         problems += [f'{path.stem}: {d}' for d in differences(expected, compiled_settings(classes, name))]
 
     print('\n'.join(problems) if problems else f'All {len(map_paths)} maps match their data classes.')

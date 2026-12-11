@@ -37,4 +37,22 @@ defaultproperties
     RestrictedConstructions(2)=Class'DH_Pak43ATGunConstruction'
     RestrictedConstructions(3)=Class'DH_PanzerfaustCrateConstruction'
     RestrictedConstructions(4)=Class'DH_Pak36ATGunConstruction'
+    SetupPhaseDuration=180
+    SpawningEnabledTime=80
+    PhaseEndReinforcements=(AxisReinforcements=25,AlliesReinforcements=27)
+    MaxTeamVehicles(0)=2
+    MaxTeamVehicles(1)=4
+    VehiclePools(0)=(VehicleClass=Class'DH_GMCTruckSupport_LL',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(1)=(VehicleClass=Class'DH_M3A1HalftrackTransport_British',bIsInitiallyActive=true,RespawnTime=60.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(2)=(VehicleClass=Class'DH_BrenCarrierTransport',bIsInitiallyActive=true,RespawnTime=100.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(3)=(VehicleClass=Class'DH_GreyhoundArmoredCar_British',bIsInitiallyActive=true,RespawnTime=300.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(4)=(VehicleClass=Class'DH_ShermanTank_British',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=3)
+    VehiclePools(5)=(Tag=Panther,VehicleClass=Class'DH_ShermanFireflyTank',RespawnTime=200.0,MaxSpawns=3,MaxActive=1)
+    VehiclePools(6)=(VehicleClass=Class'DH_StuartTank_British',bIsInitiallyActive=true,RespawnTime=200.0,MaxSpawns=255,MaxActive=1)
+    VehiclePools(7)=(VehicleClass=Class'DH_OpelBlitzSupport_CamoOne',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(8)=(VehicleClass=Class'DH_OpelBlitzTransport_CamoOne',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=255,MaxActive=1,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(9)=(VehicleClass=Class'DH_Sdkfz105Transport_Camo',bIsInitiallyActive=true,RespawnTime=80.0,MaxSpawns=255,MaxActive=2,bIgnoreMaxTeamVehicles=true)
+    VehiclePools(10)=(VehicleClass=Class'DH_PanzerIVHTank_CamoTwo',bIsInitiallyActive=true,InitialSpawnTimer=120,RespawnTime=120.0,MaxSpawns=255,MaxActive=2)
+    VehiclePools(11)=(Tag=Panther,VehicleClass=Class'DH_PantherGTank_CamoThree',RespawnTime=240.0,MaxSpawns=5,MaxActive=1)
+    VehiclePools(12)=(VehicleClass=Class'DH_ChurchillMkVIITank',bIsInitiallyActive=true,RespawnTime=600.0,MaxSpawns=2,MaxActive=1)
 }

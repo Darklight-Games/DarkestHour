@@ -22,4 +22,9 @@ defaultproperties
     RoundDuration=45
     TempFahrenheit=40
     Season=SEASON_Autumn
+    bResetRoundTimer=true
+    PhaseEndReinforcements=(AxisReinforcements=-1,AlliesReinforcements=-1)
+    MaxTeamVehicles(0)=0
+    MaxTeamVehicles(1)=1
+    VehiclePools(0)=(VehicleClass=Class'DH_ShermanTank_M4A375W',bIsInitiallyActive=true,RespawnTime=120.0,MaxSpawns=3,MaxActive=1)
 }

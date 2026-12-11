@@ -25,4 +25,5 @@ defaultproperties
     bIsDangerZoneInitiallyEnabled=false
     TempFahrenheit=74
     Weather=WEATHER_Rainy
+    VehiclePools(0)=(Tag=PZ3,VehicleClass=Class'DH_PanzerIIINTank',MaxSpawns=1,MaxActive=1)
 }
