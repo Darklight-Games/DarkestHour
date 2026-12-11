@@ -17,8 +17,9 @@ var Vector Location;
 var Vector ObserverLocation; // Where the caller marked the target from, to orient lines across their line of sight.
 var DHPlayer Sender; // TODO: objects holding refs to actors = bad news, use ROID?
 
-// Returns the requested artillery class, or none if it can't be found.
-simulated function class<DHArtillery> GetArtilleryClass()
+// Returns what messages about the request name: its support package, or its artillery class for
+// other call-ins.
+simulated function Object GetMessageObject()
 {
     local DHGameReplicationInfo GRI;
 
@@ -32,6 +33,11 @@ simulated function class<DHArtillery> GetArtilleryClass()
     if (GRI == none)
     {
         return none;
+    }
+
+    if (GRI.GetArtilleryPackageClass(ArtilleryTypeIndex) != none)
+    {
+        return GRI.GetArtilleryPackageClass(ArtilleryTypeIndex);
     }
 
     return GRI.GetArtilleryClass(ArtilleryTypeIndex);

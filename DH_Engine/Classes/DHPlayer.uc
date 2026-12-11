@@ -7597,6 +7597,7 @@ function ServerCancelArtillery(DHRadio Radio, int ArtilleryTypeIndex)
 {
     local DHGameReplicationInfo GRI;
     local DHArtillery ArtilleryActor;
+    local Object MessageObject;
 
     GRI = DHGameReplicationInfo(Level.Game.GameReplicationInfo);
 
@@ -7609,7 +7610,15 @@ function ServerCancelArtillery(DHRadio Radio, int ArtilleryTypeIndex)
 
     if (ArtilleryActor != none && ArtilleryActor.bCanBeCancelled && ArtilleryActor.Requester == self)
     {
-        ReceiveLocalizedMessage(Class'DHArtilleryMessage', 8,,, ArtilleryActor.Class);
+        // Names the support package, or the call-in if it isn't one.
+        MessageObject = GRI.GetArtilleryPackageClass(ArtilleryTypeIndex);
+
+        if (MessageObject == none)
+        {
+            MessageObject = ArtilleryActor.Class;
+        }
+
+        ReceiveLocalizedMessage(Class'DHArtilleryMessage', 8,,, MessageObject);
 
         GRI.ArtilleryTypeInfos[ArtilleryTypeIndex].UsedCount = Max(
             0,
