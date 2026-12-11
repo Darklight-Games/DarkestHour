@@ -68,22 +68,15 @@ function bool HasStarted()
     return ShellCounter > 0 || SalvoCounter > 0;
 }
 
-// From deprecated ROArtillerySpawner
+// Removes the team's ongoing barrage marker when the strike ends.
 function Destroyed()
 {
-    // TODO: this is retarded
-    if (ROGameReplicationInfo(Level.Game.GameReplicationInfo) != none)
-    {
-        ROGameReplicationInfo(Level.Game.GameReplicationInfo).ArtyStrikeLocation[TeamIndex] = vect(0.0, 0.0, 0.0);
-    }
-    else
-    {
-        Log(
-            "DHArtillerySpawner ERROR: actor destroyed but no GRI so can't clear the ArtyStrikeLocation to end the strike!"
-            );
-    }
     LastSpawnedShell = none;
-    GRI.InvalidateOngoingBarrageMarker(TeamIndex);
+
+    if (GRI != none)
+    {
+        GRI.InvalidateOngoingBarrageMarker(TeamIndex);
+    }
 }
 
 // Modified from deprecated ROArtillerySpawner to fix log errors causing 1 extra salvo & 1 extra shell per salvo (& re-factored a little to optimise)
