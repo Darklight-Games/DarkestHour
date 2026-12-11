@@ -177,13 +177,16 @@ struct ArtilleryTypeInfo
     var class<DHArtillery> ArtilleryClass; // None for an empty entry.
     var byte TeamIndex;
     var bool bIsAvailable; // Whether or not this type of artillery is available (can be made available and unavailable during a round).
-    var int UsedCount; // The amount of times this artillery type has been confirmed.
-    var int Limit; // The amount of these types of artillery strikes that are available.
+    var int UsedCount; // The shells fired for a support package, or the call-ins confirmed otherwise.
+    var int Limit; // The shells for the round for a support package, or the call-ins otherwise.
     var int NextConfirmElapsedTime; // The next time, relative to ElapsedTime, that a request can confirmed for this artillery type.
     var DHArtillery ArtilleryActor; // Artillery actor.
 };
 
 var ArtilleryTypeInfo ArtilleryTypeInfos[ARTILLERY_TYPES_MAX];
+// The support package of each ArtilleryTypeInfos entry, or none for call-ins that aren't support
+// packages. Kept apart because UnrealScript can't address a larger ArtilleryTypeInfos.
+var class<DHArtilleryPackage> ArtilleryPackageClasses[ARTILLERY_TYPES_MAX];
 
 // to do: add airstrikes
 enum EArtilleryType
@@ -229,8 +232,8 @@ replication
         VehiclePoolIgnoreMaxTeamVehiclesFlags, MaxTeamVehicles, DHObjectives, AttritionRate, GameType,
         CurrentAlliedToAxisRatio, SpawnPoints, SpawningEnableTimes, bIsInSetupPhase, bRoundIsOver,
         bAreConstructionsEnabled, SupplyPoints, AxisMapMarkers, AlliesMapMarkers, bAllChatEnabled, RoundOverTime,
-        DHRoundLimit, DHRoundDuration, ServerTickHealth, ServerNetHealth, ArtilleryTypeInfos, DHArtillery,
-        TeamMunitionPercentages, AlliesVictoryMusicIndex, AxisVictoryMusicIndex, bIsDangerZoneEnabled,
+        DHRoundLimit, DHRoundDuration, ServerTickHealth, ServerNetHealth, ArtilleryTypeInfos, ArtilleryPackageClasses,
+        DHArtillery, TeamMunitionPercentages, AlliesVictoryMusicIndex, AxisVictoryMusicIndex, bIsDangerZoneEnabled,
         DangerZoneNeutral, DangerZoneBalance, DelayedRoundWinnerTeamIndex, bIsSurrenderVoteEnabled,
         SurrenderVotesInProgress, Constructions, bOffMapArtilleryEnabled, bOnMapArtilleryEnabled, DHMineVolumeIsActives,
         DHNoArtyVolumeIsActives, TeamScores;
@@ -2061,6 +2064,17 @@ simulated function class<DHArtillery> GetArtilleryClass(int ArtilleryTypeIndex)
     return ArtilleryTypeInfos[ArtilleryTypeIndex].ArtilleryClass;
 }
 
+// Returns the support package of an entry, or none if it isn't one or is out of range.
+simulated function class<DHArtilleryPackage> GetArtilleryPackageClass(int ArtilleryTypeIndex)
+{
+    if (ArtilleryTypeIndex < 0 || ArtilleryTypeIndex >= arraycount(ArtilleryPackageClasses))
+    {
+        return none;
+    }
+
+    return ArtilleryPackageClasses[ArtilleryTypeIndex];
+}
+
 // Returns whether an entry exists and belongs to the team.
 simulated function bool IsArtilleryTypeValid(int ArtilleryTypeIndex, int TeamIndex)
 {
@@ -2359,6 +2373,7 @@ simulated function bool IsNoArtyVolumeActive(RONoArtyVolume NoArtyVolume)
     return false;
 }
 
+// Returns what a team has left of each type of off-map call-in. Support packages count shells.
 simulated function array<SAvailableArtilleryInfoEntry> GetTeamOffMapFireSupportCountRemaining(int TeamIndex)
 {
     local int i, ArtilleryCount, ParadropCount, AirstrikesCount;

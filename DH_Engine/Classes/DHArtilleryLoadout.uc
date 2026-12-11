@@ -9,8 +9,9 @@ class DHArtilleryLoadout extends Object
     abstract;
 
 var class<DHArtilleryDoctrine> DoctrineClass;
-// Replaces DHArtillery_Legacy entries in a map's ArtilleryTypes, using the
-// map's SideData artillery settings.
+// The batteries a map gets for a team's first DHArtillery_Legacy entry in ArtilleryTypes.
+var array<class<DHArtilleryPackage> > Packages;
+// The battery a map gets for each of a team's later DHArtillery_Legacy entries.
 var class<DHArtilleryPackage> LegacyPackageClass;
 
 defaultproperties

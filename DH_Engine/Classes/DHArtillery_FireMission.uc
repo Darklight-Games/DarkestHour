@@ -2,20 +2,19 @@
 // Darkest Hour: Europe '44-'45
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
-// Fires one mission of a support package at its location: a number of
-// salvoes, each with one shell per gun.
+// Fires one mission of a support package at its location: salvoes of one
+// shell per gun, until the mission's shells are spent.
 //==============================================================================
 
-class DHArtillery_FireMission extends DHArtillery
-    dependson(DHArtilleryPackage);
+class DHArtillery_FireMission extends DHArtillery;
 
 var class<DHArtilleryShell> ShellClass;
 var int GunCount;
-var int SalvoCount;
+var int RoundCount; // The shells the mission fires.
 var int Spread;
 
 var int ShellCounter; // The number of shells fired so far in the current salvo.
-var int SalvoCounter; // The number of salvoes fired so far.
+var int RoundsFired; // The number of shells fired so far in the mission.
 
 var DHArtilleryShell LastSpawnedShell;
 
@@ -36,10 +35,12 @@ function PostBeginPlay()
     }
 }
 
-// Starts the fire mission. Destroys this actor if the package has no munition to fire.
-function StartFireMission(class<DHArtilleryPackage> PackageClass, DHArtilleryPackage.SBatterySettings Settings)
+// Starts a fire mission of a number of shells. Destroys this actor if the package has no
+// munition to fire.
+function StartFireMission(class<DHArtilleryPackage> PackageClass, int NewRoundCount, int NewSpread, int DelaySeconds)
 {
     local float Delay, MaxSalvoDuration;
+    local int SalvoCount;
 
     if (PackageClass == none
         || PackageClass.default.Munitions.Length == 0
@@ -52,10 +53,11 @@ function StartFireMission(class<DHArtilleryPackage> PackageClass, DHArtilleryPac
     }
 
     ShellClass = PackageClass.default.Munitions[0].default.ShellClass;
-    GunCount = Settings.GunCountMin + Rand(Max(0, Settings.GunCountMax - Settings.GunCountMin) + 1);
-    SalvoCount = Settings.SalvoCountMin + Rand(Max(0, Settings.SalvoCountMax - Settings.SalvoCountMin) + 1);
-    Spread = Settings.Spread;
-    Delay = Settings.DelaySeconds * (0.85 + (FRand() * 0.3));
+    GunCount = Max(1, PackageClass.default.GunCount);
+    RoundCount = Max(1, NewRoundCount);
+    SalvoCount = (RoundCount + GunCount - 1) / GunCount;
+    Spread = NewSpread;
+    Delay = DelaySeconds * (0.85 + (FRand() * 0.3));
 
     // A minimum avoids setting a null timer.
     SetTimer(FMax(Delay, 1.0), false);
@@ -66,11 +68,16 @@ function StartFireMission(class<DHArtilleryPackage> PackageClass, DHArtilleryPac
     LifeSpan = Delay + (20.0 * (SalvoCount - 1)) + (SalvoCount * MaxSalvoDuration) + 1.0;
 }
 
-// The mission counts as started once the first shell has been fired, so it can be cancelled
-// and refunded until then.
+// The mission counts as started once the first shell has been fired.
 function bool HasStarted()
 {
-    return ShellCounter > 0 || SalvoCounter > 0;
+    return RoundsFired > 0;
+}
+
+// A cancelled mission refunds the shells it hasn't fired.
+function int GetRefundCount()
+{
+    return Clamp(UsedCount - RoundsFired, 0, UsedCount);
 }
 
 // Removes the team's ongoing barrage marker when the mission ends.
@@ -135,7 +142,7 @@ function Timer()
         return;
     }
 
-    if (ShellCounter < GunCount)
+    if (ShellCounter < GunCount && RoundsFired < RoundCount)
     {
         RandomSpread.X = Rand((2 * Spread) + 1) - Spread;
         RandomSpread.Y = Rand((2 * Spread) + 1) - Spread;
@@ -149,20 +156,21 @@ function Timer()
         if (LastSpawnedShell != none)
         {
             LastSpawnedShell.SetInstigatorController(Controller(Owner));
-            ShellCounter++;
         }
 
-        if (ShellCounter < GunCount)
+        // A shell that fails to spawn still counts, so the mission always ends.
+        ShellCounter++;
+        RoundsFired++;
+
+        if (ShellCounter < GunCount && RoundsFired < RoundCount)
         {
             // 0.05 to 1.5 seconds between shells.
             SetTimer(0.05 + (FRand() * 1.45), false);
             return;
         }
-
-        SalvoCounter++;
     }
 
-    if (SalvoCounter < SalvoCount)
+    if (RoundsFired < RoundCount)
     {
         // 10 to 20 seconds between salvoes.
         ShellCounter = 0;

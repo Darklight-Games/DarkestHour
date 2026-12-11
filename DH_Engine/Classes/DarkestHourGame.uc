@@ -5825,6 +5825,7 @@ function ResetArtilleryTypeInfos()
     for (i = 0; i < arraycount(GRI.ArtilleryTypeInfos); ++i)
     {
         GRI.ArtilleryTypeInfos[i] = EmptyInfo;
+        GRI.ArtilleryPackageClasses[i] = none;
 
         if (i >= DHLevelInfo.ArtilleryEvaluated.Length)
         {
@@ -5832,9 +5833,10 @@ function ResetArtilleryTypeInfos()
         }
 
         GRI.ArtilleryTypeInfos[i].ArtilleryClass = DHLevelInfo.ArtilleryEvaluated[i].ArtilleryClass;
+        GRI.ArtilleryPackageClasses[i] = DHLevelInfo.ArtilleryEvaluated[i].PackageClass;
         GRI.ArtilleryTypeInfos[i].TeamIndex = DHLevelInfo.ArtilleryEvaluated[i].TeamIndex;
         GRI.ArtilleryTypeInfos[i].bIsAvailable = DHLevelInfo.ArtilleryEvaluated[i].bIsInitiallyActive;
-        GRI.ArtilleryTypeInfos[i].Limit = DHLevelInfo.ArtilleryEvaluated[i].BatterySettings.Limit;
+        GRI.ArtilleryTypeInfos[i].Limit = DHLevelInfo.ArtilleryEvaluated[i].Limit;
     }
 }
 
@@ -5848,7 +5850,9 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
     local DHPlayerReplicationInfo PRI;
     local Vector MapLocation;
     local class<DHArtillery> ArtilleryClass;
+    local class<DHArtilleryPackage> PackageClass;
     local DHArtillery_FireMission FireMission;
+    local int UsedCount, IntervalSeconds;
 
     if (Request == none
         || GRI == none
@@ -5912,14 +5916,31 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
     {
         // No errors encountered evaluating response, so spawn the artillery actor.
         ArtilleryClass = GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].ArtilleryClass;
+        PackageClass = DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].PackageClass;
         Response.ArtilleryActor = Spawn(ArtilleryClass, Request.Sender,, Request.Location);
         FireMission = DHArtillery_FireMission(Response.ArtilleryActor);
+
+        // A support package spends shells from its pool, and its cooldown grows with the shells
+        // fired. Other call-ins spend one from their limit.
+        UsedCount = 1;
+        IntervalSeconds = DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].IntervalSeconds;
+
+        if (PackageClass != none)
+        {
+            UsedCount = PackageClass.static.GetMissionRoundCount(
+                GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].Limit
+                    - GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].UsedCount
+                );
+            IntervalSeconds = PackageClass.static.GetCooldownSeconds(UsedCount);
+        }
 
         if (FireMission != none)
         {
             FireMission.StartFireMission(
-                DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].PackageClass,
-                DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].BatterySettings
+                PackageClass,
+                UsedCount,
+                DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].Spread,
+                DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].DelaySeconds
                 );
         }
 
@@ -5933,9 +5954,10 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
         else
         {
             // Update tracking statistics.
-            GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].UsedCount += 1;
+            Response.ArtilleryActor.UsedCount = UsedCount;
+            GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].UsedCount += UsedCount;
             GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].NextConfirmElapsedTime = GRI.ElapsedTime
-                + DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].BatterySettings.IntervalSeconds;
+                + IntervalSeconds;
             GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].ArtilleryActor = Response.ArtilleryActor;
 
             if (Response.ArtilleryActor.default.ActiveArtilleryMarkerClass != none)

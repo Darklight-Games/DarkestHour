@@ -7578,17 +7578,21 @@ function ServerCancelArtillery(DHRadio Radio, int ArtilleryTypeIndex)
 
     GRI = DHGameReplicationInfo(Level.Game.GameReplicationInfo);
 
+    if (GRI == none || ArtilleryTypeIndex < 0 || ArtilleryTypeIndex >= arraycount(GRI.ArtilleryTypeInfos))
+    {
+        return;
+    }
+
     ArtilleryActor = GRI.ArtilleryTypeInfos[ArtilleryTypeIndex].ArtilleryActor;
 
     if (ArtilleryActor != none && ArtilleryActor.bCanBeCancelled && ArtilleryActor.Requester == self)
     {
         ReceiveLocalizedMessage(Class'DHArtilleryMessage', 8,,, ArtilleryActor.Class);
 
-        if (!ArtilleryActor.HasStarted())
-        {
-            // Refund the strike back to the pool since the artillery hasn't started yet.
-            GRI.ArtilleryTypeInfos[ArtilleryTypeIndex].UsedCount--;
-        }
+        GRI.ArtilleryTypeInfos[ArtilleryTypeIndex].UsedCount = Max(
+            0,
+            GRI.ArtilleryTypeInfos[ArtilleryTypeIndex].UsedCount - ArtilleryActor.GetRefundCount()
+            );
 
         ArtilleryActor.Destroy();
     }

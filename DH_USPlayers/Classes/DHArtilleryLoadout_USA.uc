@@ -8,5 +8,8 @@ class DHArtilleryLoadout_USA extends DHArtilleryLoadout
 
 defaultproperties
 {
+    Packages(0)=Class'DHArtilleryPackage_HeavyMortar_USA'
+    Packages(1)=Class'DHArtilleryPackage_Field_USA'
+    Packages(2)=Class'DHArtilleryPackage_Medium_USA'
     LegacyPackageClass=Class'DHArtilleryPackage_Field_USA'
 }
