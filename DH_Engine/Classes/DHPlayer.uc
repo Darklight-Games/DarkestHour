@@ -223,10 +223,15 @@ var float LastListClientGUIDTime;
 var bool bHideMapActivateMousePrompt;
 
 // Vehicle Hit Point stuff.
-var bool bDebugVHP;
-var int HPIndex;
-var DHVehicle DebugVehicle;
-var bool bIsNewVHP;
+struct VehicleHPDebug
+{
+    var bool bDebugVHP;
+    var int HPIndex;
+    var DHVehicle DebugVehicle;
+    var bool bIsNewVHP;
+};
+
+var VehicleHPDebug VHPDebug;
 
 // Restrictions
 var bool bRestrictOutboundMessages; // Disable ability to send text messages
@@ -4052,15 +4057,16 @@ simulated function bool AreWeaponsLocked(optional bool bNoScreenMessage)
 // New debug function that allows us change vhp's position and radius with keyboard.
 function VehicleHitPointPosRadiusDebug(byte Index, optional bool bIsNewDHPoint)
 {
-    bIsNewVHP = bIsNewDHPoint;
+    VHPDebug.bIsNewVHP = bIsNewDHPoint;
 
-    if (IsVehicleDebugModeAllowed(DebugVehicle)
-        && DebugVehicle != none
-        && ((bIsNewVHP && Index < DebugVehicle.NewVehHitpoints.Length) || Index < DebugVehicle.VehHitpoints.Length))
+    if (IsVehicleDebugModeAllowed(VHPDebug.DebugVehicle)
+        && VHPDebug.DebugVehicle != none
+        && ((VHPDebug.bIsNewVHP && Index < VHPDebug.DebugVehicle.NewVehHitpoints.Length)
+            || Index < VHPDebug.DebugVehicle.VehHitpoints.Length))
     {
-        bDebugVHP = true;
+        VHPDebug.bDebugVHP = true;
 
-        HPIndex = Index;
+        VHPDebug.HPIndex = Index;
         Player.InteractionMaster.AddInteraction("DH_Engine.DHVHPDebugInteraction", Player);
     }
     else
@@ -4075,70 +4081,69 @@ function VehicleHitPointPosRadiusDebug(byte Index, optional bool bIsNewDHPoint)
 // Go to the next hitpoint.
 function NextVHPIndex()
 {
-    if ((bIsNewVHP && HPIndex < DebugVehicle.NewVehHitpoints.Length - 1)
-        || HPIndex < DebugVehicle.VehHitpoints.Length - 1)
+    if (VHPDebug.bIsNewVHP)
     {
-        HPIndex += 1;
+        VHPDebug.HPIndex = ++VHPDebug.HPIndex % VHPDebug.DebugVehicle.NewVehHitpoints.Length;
     }
     else
     {
-        HPIndex = 0;
+        VHPDebug.HPIndex = ++VHPDebug.HPIndex % VHPDebug.DebugVehicle.VehHitpoints.Length;
     }
 }
 
 function SetHitPointRadius(float Change)
 {
-    if (bIsNewVHP)
+    if (VHPDebug.bIsNewVHP)
     {
-        DebugVehicle.NewVehHitpoints[HPIndex].PointRadius += Change;
+        VHPDebug.DebugVehicle.NewVehHitpoints[VHPDebug.HPIndex].PointRadius += Change;
 
-        DebugVehicle.NewVehHitpoints[HPIndex].PointRadius = FClamp(
-            DebugVehicle.NewVehHitpoints[HPIndex].PointRadius,
+        VHPDebug.DebugVehicle.NewVehHitpoints[VHPDebug.HPIndex].PointRadius = FClamp(
+            VHPDebug.DebugVehicle.NewVehHitpoints[VHPDebug.HPIndex].PointRadius,
             0.1,
             100.0
             );
     }
     else
     {
-        DebugVehicle.VehHitpoints[HPIndex].PointRadius += Change;
+        VHPDebug.DebugVehicle.VehHitpoints[VHPDebug.HPIndex].PointRadius += Change;
     }
 }
 
 // Hit Point Position debug text.
-function string GetVHPPos()
+function vector GetVHPPos()
 {
-    if (bIsNewVHP)
+    if (VHPDebug.bIsNewVHP)
     {
-        return string(DebugVehicle.NewVehHitpoints[HPIndex].PointOffset);
+        return VHPDebug.DebugVehicle.NewVehHitpoints[VHPDebug.HPIndex].PointOffset;
     }
 
-    return string(DebugVehicle.VehHitpoints[HPIndex].PointOffset);
+    return VHPDebug.DebugVehicle.VehHitpoints[VHPDebug.HPIndex].PointOffset;
 }
 
 // Hit Point Radius debug text.
-function string GetVHPRadius()
+function float GetVHPRadius()
 {
-    if (bIsNewVHP)
+    if (VHPDebug.bIsNewVHP)
     {
-        return string(DebugVehicle.NewVehHitpoints[HPIndex].PointRadius);
+        return VHPDebug.DebugVehicle.NewVehHitpoints[VHPDebug.HPIndex].PointRadius;
     }
 
-    return string(DebugVehicle.VehHitpoints[HPIndex].PointRadius);
+    return VHPDebug.DebugVehicle.VehHitpoints[VHPDebug.HPIndex].PointRadius;
 }
 
 function MoveHitPoint(float X, float Y, float Z)
 {
-    if (bIsNewVHP)
+    if (VHPDebug.bIsNewVHP)
     {
-        DebugVehicle.NewVehHitpoints[HPIndex].PointOffset.X += X;
-        DebugVehicle.NewVehHitpoints[HPIndex].PointOffset.Y += Y;
-        DebugVehicle.NewVehHitpoints[HPIndex].PointOffset.Z += Z;
+        VHPDebug.DebugVehicle.NewVehHitpoints[VHPDebug.HPIndex].PointOffset.X += X;
+        VHPDebug.DebugVehicle.NewVehHitpoints[VHPDebug.HPIndex].PointOffset.Y += Y;
+        VHPDebug.DebugVehicle.NewVehHitpoints[VHPDebug.HPIndex].PointOffset.Z += Z;
     }
     else
     {
-        DebugVehicle.VehHitpoints[HPIndex].PointOffset.X += X;
-        DebugVehicle.VehHitpoints[HPIndex].PointOffset.Y += Y;
-        DebugVehicle.VehHitpoints[HPIndex].PointOffset.Z += Z;
+        VHPDebug.DebugVehicle.VehHitpoints[VHPDebug.HPIndex].PointOffset.X += X;
+        VHPDebug.DebugVehicle.VehHitpoints[VHPDebug.HPIndex].PointOffset.Y += Y;
+        VHPDebug.DebugVehicle.VehHitpoints[VHPDebug.HPIndex].PointOffset.Z += Z;
     }
 }
 

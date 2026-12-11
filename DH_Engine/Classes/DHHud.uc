@@ -6186,7 +6186,9 @@ exec function VehicleHitPointDebug(
 
     if (IsDebugModeAllowed())
     {
-        bDebugVehicleHitPoints = !bDebugVehicleHitPoints;
+        // Do not turn showing off if use position/radius debug.
+        bDebugVehicleHitPoints = !bDebugVehicleHitPoints || bStartPosRadiusDebug;
+
         SetSkyOff(bDebugVehicleHitPoints);
 
         if (!bStartPosRadiusDebug)

@@ -43,8 +43,6 @@ var float AmmoIgnitionProbability; // chance that direct hit on ammo store will 
 var float SpikeTime; // saved future time when a disabled vehicle will be automatically blown up, if empty at that time
 var bool bPeriscopeOpticsDestroyed;
 var Material DestroyedOpticsOverlay; // texture overlay for shattered glass to display "under" the gunsight
-var bool bEngineStoppedProjectile;
-var bool bAmmoDetonation;
 
 // The naming on these are extremely deceptive.
 // These are not "chances", but are damage thresholds that, when reached, will have a base 100% chance of doing damage to the thing in question.
@@ -1792,6 +1790,7 @@ function TakeDamage(
     local DHVehicleCannonPawn CannonPawn;
     local Controller InstigatorController;
     local float DamageModifier, TreadDamageMod, HullChanceModifier, TurretChanceModifier;
+    local bool bEngineStoppedProjectile, bAmmoDetonation;
     local int InstigatorTeam, i;
 
     // Suicide/self-destruction
@@ -1876,7 +1875,7 @@ function TakeDamage(
 
     Damage *= DamageModifier;
 
-    NewPointTakeDamage(Damage, HitLocation, Momentum);
+    NewPointTakeDamage(Damage, HitLocation, Momentum, bEngineStoppedProjectile, bAmmoDetonation);
 
     // Exit if no damage
     if (Damage < 1)
@@ -2124,7 +2123,13 @@ function TakeDamage(
     ResetTakeDamageVariables();
 }
 
-function NewPointTakeDamage(int Damage, Vector HitLocation, Vector Momentum)
+function NewPointTakeDamage(
+    int Damage,
+    Vector HitLocation,
+    Vector Momentum,
+    optional bool bEngineStoppedProjectile,
+    optional bool bAmmoDetonation
+    )
 {
     local DHVehicleWeaponPawn VWP;
     local int i;
@@ -2173,15 +2178,15 @@ function NewPointTakeDamage(int Damage, Vector HitLocation, Vector Momentum)
                 if (bProjectilePenetrated)
                 {
                     VWP.bTraverseDamaged = true;
-                    break;
                 }
+                break;
 
             case NHP_Elevation:
                 if (bProjectilePenetrated)
                 {
                     VWP.bElevationDamaged = true;
-                    break;
                 }
+                break;
         }
     }
 }
@@ -2195,8 +2200,6 @@ function ResetTakeDamageVariables()
     bHEATPenetration = false;
     HullFirePercent = 0.0;
     bVehicleHit = false;
-    bEngineStoppedProjectile = false;
-    bAmmoDetonation = false;
 }
 
 // Modified to add random chance of engine fire breaking out

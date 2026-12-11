@@ -2548,7 +2548,13 @@ function TakeDamage(
 
 // New function to remove new veh hitpoints functionality from TakeDamage().
 // Because sometimes we need to check them without damaging the vehicle.
-function NewPointTakeDamage(int Damage, Vector HitPointLocation, Vector Momentum);
+function NewPointTakeDamage(
+    int Damage,
+    Vector HitPointLocation,
+    Vector Momentum,
+    optional bool bEngineStoppedProjectile,
+    optional bool bAmmoDetonation
+    );
 
 // New function to remove lengthy functionality from the already very long TakeDamage() function
 // Uses new method for track hit detection that works properly - TreadHitMaxHeight is the height (in Unreal units) of the top of tracks above hull mesh origin

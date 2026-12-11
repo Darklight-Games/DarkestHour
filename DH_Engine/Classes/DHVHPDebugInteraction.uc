@@ -7,26 +7,28 @@
 
 class DHVHPDebugInteraction extends DHInteraction;
 
-var DHPlayer PC;
 var float MoveSpeed;
 
 var config Color TextColour;
 
-var localized string OffsetStr, RadiusStr, SpeedStr, DebugModeName;
+var localized string OffsetStr, RadiusStr, SpeedStr, DebugModeName, IndexStr;
 var localized array<string> ControlsStrings;
 
-function Initialized()
+private function DHPlayer GetPlayerController()
 {
-    PC = DHPlayer(ViewportOwner.Actor);
+    return DHPlayer(ViewportOwner.Actor);
 }
 
 simulated function PostRender(Canvas C)
 {
+    local DHPlayer PC;
     local int i;
 
     super.PostRender(C);
 
-    if (PC == none || !PC.bDebugVHP)
+    PC = GetPlayerController();
+
+    if (PC == none || !PC.VHPDebug.bDebugVHP)
     {
         return;
     }
@@ -38,9 +40,10 @@ simulated function PostRender(Canvas C)
     C.SetDrawColor(TextColour.B, TextColour.G, TextColour.R);
 
     C.DrawText(DebugModeName);
-    C.DrawText(OffsetStr @ PC.GetVHPPos());
-    C.DrawText(RadiusStr @ PC.GetVHPRadius());
+    C.DrawText(OffsetStr @ string(PC.GetVHPPos()));
+    C.DrawText(RadiusStr @ string(PC.GetVHPRadius()));
     C.DrawText(SpeedStr @ MoveSpeed);
+    C.DrawText(IndexStr @ PC.VHPDebug.HPIndex);
 
     for (i = 0; i < ControlsStrings.Length; i++)
     {
@@ -50,9 +53,11 @@ simulated function PostRender(Canvas C)
 
 function bool KeyEvent(EInputKey Key, EInputAction Action, float Delta)
 {
-    PC = DHPlayer(ViewportOwner.Actor);
+    local DHPlayer PC;
 
-    if (PC == none || !PC.bDebugVHP)
+    PC = GetPlayerController();
+
+    if (PC == none || !PC.VHPDebug.bDebugVHP || Action != IST_Press)
     {
         return false;
     }
@@ -101,7 +106,8 @@ function bool KeyEvent(EInputKey Key, EInputAction Action, float Delta)
             return true;
 
         case IK_Escape:
-            PC.bDebugVHP = false;
+            PC.VHPDebug.bDebugVHP = false;
+            MoveSpeed = default.MoveSpeed;
             return true;
 
         case IK_Space:
@@ -124,6 +130,9 @@ defaultproperties
     RadiusStr="Radius"
     SpeedStr="Move speed"
     DebugModeName="Darkest Hour Vehicle Hit point debug mode"
+    IndexStr="Current Index:"
+
+    MoveSpeed=1.0
 
     bVisible=true
     TextColour=(B=255,G=255,R=255)

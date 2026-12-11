@@ -402,7 +402,13 @@ function TakeDamage(
     super(Vehicle).TakeDamage(Damage, InstigatedBy, HitLocation, Momentum, DamageType);
 }
 
-function NewPointTakeDamage(int Damage, Vector HitLocation, Vector Momentum)
+function NewPointTakeDamage(
+    int Damage,
+    Vector HitLocation,
+    Vector Momentum,
+    optional bool bEngineStoppedProjectile,
+    optional bool bAmmoDetonation
+    )
 {
     local int i;
     local DHVehicleWeaponPawn VWP;
