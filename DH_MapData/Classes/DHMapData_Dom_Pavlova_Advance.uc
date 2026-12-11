@@ -42,9 +42,11 @@ defaultproperties
     RoleSettings(20)=(Role=Class'DH_RKKA_GreenTelogreikaAssaultEarly',Setting=ROLE_Limit,Value=5)
     RoleItems(20)=(Role=Class'DH_RKKA_GreenTelogreikaAssaultEarly',Slot=SLOT_Primary,Index=0,Item=Class'DH_PPSh41Weapon',Attachment=Class'ROPPSh41AmmoPouch')
     RoleItems(21)=(Role=Class'DH_RKKA_GreenTelogreikaAssaultEarly',Slot=SLOT_Primary,Index=2,Item=Class'DH_PPD40Weapon',Attachment=Class'ROPPSh41AmmoPouch')
+    RolePawns(20)=(Role=Class'DH_RKKA_GreenTelogreikaAssaultEarly',PawnClass=Class'DH_SovietTanTeloEarlyPawn',Weight=1.0)
 
     // DH_RKKA_GreenTelogreikaSniperEarly: Sniper
     RoleSettings(30)=(Role=Class'DH_RKKA_GreenTelogreikaSniperEarly',Setting=ROLE_Limit,Value=2)
+    RolePawns(30)=(Role=Class'DH_RKKA_GreenTelogreikaSniperEarly',PawnClass=Class'DH_SovietTanTeloEarlyPawn',Weight=1.0)
 
     // DH_RKKA_GreenTelogreikaSquadLeaderEarly: Squad Leader
     RoleItems(40)=(Role=Class'DH_RKKA_GreenTelogreikaSquadLeaderEarly',Slot=SLOT_Primary,Index=1,Item=Class'DH_MP40Weapon',Attachment=Class'ROPPSh41AmmoPouch')

@@ -4168,18 +4168,30 @@ function ServerBotsFillSquads()
     }
 }
 
-// Logs the level settings that map data classes cover, as this client applied them.
+// Logs the level settings that map data classes cover, and each placed role's pawn classes and weights, as
+// this client applied them.
 exec function DebugMapData()
 {
     local DH_LevelInfo LI;
+    local DHRoleInfo RI;
+    local int i;
 
     LI = Class'DH_LevelInfo'.static.GetInstance(Level);
 
     if (LI != none)
     {
         LI.LogMapDataSettings();
-        ClientMessage("Map data settings were written to the log.");
     }
+
+    foreach AllActors(Class'DHRoleInfo', RI)
+    {
+        for (i = 0; i < RI.RolePawns.Length; ++i)
+        {
+            Log(RI.Name @ "RolePawns[" $ i $ "]=" $ RI.RolePawns[i].PawnClass @ RI.RolePawns[i].Weight);
+        }
+    }
+
+    ClientMessage("Map data settings were written to the log.");
 }
 
 // Debug exec for queued hints

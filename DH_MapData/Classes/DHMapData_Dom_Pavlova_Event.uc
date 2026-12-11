@@ -61,6 +61,7 @@ defaultproperties
     RoleItems(10)=(Role=Class'DH_RKKA_GreenTelogreikaSniperEarly',Slot=SLOT_Secondary,Index=0,Item=Class'DH_Nagant1895BramitWeapon')
     RoleItems(11)=(Role=Class'DH_RKKA_GreenTelogreikaSniperEarly',Slot=SLOT_Secondary,Index=1,Item=Class'DH_Nagant1895Weapon')
     RoleGivenItems(10)=(Role=Class'DH_RKKA_GreenTelogreikaSniperEarly',Item="DH_Equipment.DHBinocularsItemSoviet")
+    RolePawns(10)=(Role=Class'DH_RKKA_GreenTelogreikaSniperEarly',PawnClass=Class'DH_SovietTanTeloEarlyPawn',Weight=1.0)
 
     // DH_RKKA_GreenTelogreikaSquadLeaderEarly: Squad Leader
     RoleSettings(20)=(Role=Class'DH_RKKA_GreenTelogreikaSquadLeaderEarly',Setting=ROLE_Limit,Value=1)

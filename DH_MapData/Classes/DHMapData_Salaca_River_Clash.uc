@@ -61,9 +61,11 @@ defaultproperties
 
     // DH_RKKA_GreatcoatGunnerLate: Machine-Gunner
     RoleSettings(20)=(Role=Class'DH_RKKA_GreatcoatGunnerLate',Setting=ROLE_Limit,Value=2)
+    RolePawns(20)=(Role=Class'DH_RKKA_GreatcoatGunnerLate',PawnClass=Class'DH_SovietGreatcoatGreyLatePawn',Weight=1.0)
 
     // DH_RKKA_GreenTelogreikaAssaultLate: Assault Trooper
     RoleSettings(30)=(Role=Class'DH_RKKA_GreenTelogreikaAssaultLate',Setting=ROLE_Limit,Value=5)
+    RolePawns(30)=(Role=Class'DH_RKKA_GreenTelogreikaAssaultLate',PawnClass=Class'DH_SovietTanTeloLatePawn',Weight=1.0)
 
     // DH_RKKA_TankCrewmanLate: Tank Crewman
     RoleItems(40)=(Role=Class'DH_RKKA_TankCrewmanLate',Slot=SLOT_Secondary,Index=1,Item=Class'DH_TT33Weapon')

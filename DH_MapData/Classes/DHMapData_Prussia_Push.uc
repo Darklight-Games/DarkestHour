@@ -41,6 +41,7 @@ defaultproperties
     RoleItems(30)=(Role=Class'DH_RKKA_GreenTelogreikaAssaultLate',Slot=SLOT_Secondary,Index=0,Item=Class'DH_F1GrenadeWeapon')
     RoleItems(31)=(Role=Class'DH_RKKA_GreenTelogreikaAssaultLate',Slot=SLOT_Secondary,Index=1,Item=Class'DH_RDG1SmokeGrenadeWeapon')
     RoleItems(32)=(Role=Class'DH_RKKA_GreenTelogreikaAssaultLate',Slot=SLOT_Grenade,Index=0,Item=None)
+    RolePawns(30)=(Role=Class'DH_RKKA_GreenTelogreikaAssaultLate',PawnClass=Class'DH_SovietTanTeloLatePawn',Weight=1.0)
 
     // DH_RKKA_GreenTelogreikaSquadLeaderLate: Squad Leader
     RoleSettings(40)=(Role=Class'DH_RKKA_GreenTelogreikaSquadLeaderLate',Setting=ROLE_Limit,Value=1)

@@ -1629,6 +1629,41 @@ function AddRole(RORoleInfo NewRole)
     }
 }
 
+// Modified to take the pawn class from the player's placed role, so that maps can change a role's pawns.
+// ROTeamGame took it from the role class's defaults.
+function SetCharacter(Controller aPlayer)
+{
+    local ROPlayerReplicationInfo PRI;
+    local DHRoleInfo RI;
+
+    if (aPlayer == none)
+    {
+        return;
+    }
+
+    PRI = ROPlayerReplicationInfo(aPlayer.PlayerReplicationInfo);
+
+    if (PRI != none)
+    {
+        RI = DHRoleInfo(PRI.RoleInfo);
+    }
+
+    if (RI == none)
+    {
+        super.SetCharacter(aPlayer);
+        return;
+    }
+
+    if (ROPlayer(aPlayer) != none)
+    {
+        ROPlayer(aPlayer).ChangeCharacter(RI.static.GetModel(), RI.GetRolePawnClass());
+    }
+    else if (ROBot(aPlayer) != none)
+    {
+        ROBot(aPlayer).ChangeCharacter(RI.static.GetModel(), RI.GetRolePawnClass());
+    }
+}
+
 function RORoleInfo GetRoleInfo(int Team, int Num)
 {
     if (Team > 1 || Num < 0 || Num >= arraycount(GRI.DHAxisRoles))

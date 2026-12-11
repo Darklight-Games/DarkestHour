@@ -26,6 +26,7 @@ def effective_roles(map_name: str, classes: dict) -> list[tuple[str, int, dict]]
         for instance, _ in enumerate(sorted(placed[cls], key=roles.name_number)):
             values = json.loads(json.dumps(roles.class_defaults()[cls.lower()]))
             given_items = None
+            pawns = None
             for entry in entries['RoleSettings']:
                 if (entry['Role'], entry['Instance']) == (cls, instance):
                     prop = next(p for s, p, _ in roles.ROLE_SETTINGS if s == entry['Setting'])
@@ -37,8 +38,13 @@ def effective_roles(map_name: str, classes: dict) -> list[tuple[str, int, dict]]
             for entry in entries['RoleGivenItems']:
                 if (entry['Role'], entry['Instance']) == (cls, instance):
                     given_items = (given_items or []) + ([entry['Item']] if entry['Item'] else [])
+            for entry in entries['RolePawns']:
+                if (entry['Role'], entry['Instance']) == (cls, instance):
+                    pawns = (pawns or []) + [[entry['PawnClass'], entry['Weight']]]
             if given_items is not None:
                 values['GivenItems'] = given_items
+            if pawns is not None:
+                values['RolePawns'] = pawns
             result.append((cls, instance, values))
     return result
 
@@ -65,6 +71,17 @@ def slots(items: list) -> str:
     return ', '.join(names)
 
 
+def pawn_chances(pawns: list) -> str:
+    """Returns each pawn class with its chance of being picked, as DHRoleInfo.GetRolePawnClass picks it."""
+    if not pawns:
+        return '-'
+    weights = [max(0.0, weight) for _, weight in pawns]
+    total = sum(weights)
+    # With no weight at all, the random pick always falls through to the last pawn.
+    chances = [w / total for w in weights] if total else [0.0] * (len(pawns) - 1) + [1.0]
+    return ', '.join(f'{short(pawn)} {chance:.0%}' for (pawn, _), chance in zip(pawns, chances))
+
+
 def limit(value: int) -> str:
     return 'unlimited' if value == roles.UNLIMITED else str(value)
 
@@ -83,6 +100,7 @@ def report(map_name: str, classes: dict):
               f" | Grenades: {slots(values['Grenades'])}")
         if values['GivenItems']:
             print(f"    Given: {', '.join(short(item) for item in values['GivenItems'])}")
+        print(f"    Pawns: {pawn_chances(values['RolePawns'])}")
     print()
 
 

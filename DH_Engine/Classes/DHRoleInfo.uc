@@ -92,6 +92,7 @@ simulated function ApplyMapData()
     PrimaryWeaponType = default.PrimaryWeaponType;
     bStartsLocked = default.bStartsLocked;
     GivenItems = default.GivenItems;
+    RolePawns = default.RolePawns;
 
     for (i = 0; i < arraycount(PrimaryWeapons); ++i)
     {
@@ -254,34 +255,36 @@ simulated function HandlePrecache()
     }
 }
 
-static function string GetPawnClass()
+// Returns the pawn class for a player taking this role, picked at random by weight from this
+// placed role's RolePawns, so that a map can change them.
+function string GetRolePawnClass()
 {
     local int i;
     local float w, WeightTotal;
 
-    if (default.RolePawnClass == "" && default.RolePawns.Length > 0)
+    if (RolePawnClass != "" || RolePawns.Length == 0)
     {
-        for (i = 0; i < default.RolePawns.Length; ++i)
-        {
-            WeightTotal += FMax(0, default.RolePawns[i].Weight);
-        }
-
-        w = FRand() * WeightTotal;
-
-        for (i = 0; i < default.RolePawns.Length - 1; ++i)
-        {
-            w -= FMax(0, default.RolePawns[i].Weight);
-
-            if (w < 0)
-            {
-                return string(default.RolePawns[i].PawnClass);
-            }
-        }
-
-        return string(default.RolePawns[default.RolePawns.Length - 1].PawnClass);
+        return RolePawnClass;
     }
 
-    return default.RolePawnClass;
+    for (i = 0; i < RolePawns.Length; ++i)
+    {
+        WeightTotal += FMax(0, RolePawns[i].Weight);
+    }
+
+    w = FRand() * WeightTotal;
+
+    for (i = 0; i < RolePawns.Length - 1; ++i)
+    {
+        w -= FMax(0, RolePawns[i].Weight);
+
+        if (w < 0)
+        {
+            return string(RolePawns[i].PawnClass);
+        }
+    }
+
+    return string(RolePawns[RolePawns.Length - 1].PawnClass);
 }
 
 // TODO: Refactor offset stuff!

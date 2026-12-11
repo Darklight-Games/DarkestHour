@@ -98,13 +98,20 @@ defaultproperties
 
     // DH_WSSGunner_Snow: Machine-Gunner
     RoleSettings(100)=(Role=Class'DH_WSSGunner_Snow',Setting=ROLE_Limit,Value=3)
+    RolePawns(100)=(Role=Class'DH_WSSGunner_Snow',PawnClass=Class'DH_GermanParkaSnowSSPawnB',Weight=2.0)
+    RolePawns(101)=(Role=Class'DH_WSSGunner_Snow',PawnClass=Class'DH_GermanSmockToqueSSPawn',Weight=1.0)
+    RolePawns(102)=(Role=Class'DH_WSSGunner_Snow',PawnClass=Class'DH_GermanArdennesFJPawn',Weight=1.0)
 
     // DH_WSSMarksman_Snow: Marksman
     RoleSettings(110)=(Role=Class'DH_WSSMarksman_Snow',Setting=ROLE_Limit,Value=1)
     RoleItems(110)=(Role=Class'DH_WSSMarksman_Snow',Slot=SLOT_Primary,Index=0,Item=Class'DH_Kar98ScopedZF41Weapon',Attachment=Class'ROKar98AmmoPouch')
 
+    // DH_WSSRifleman_Snow: Rifleman
+    RolePawns(120)=(Role=Class'DH_WSSRifleman_Snow',PawnClass=Class'DH_GermanParkaSnowSSPawn',Weight=2.0)
+    RolePawns(121)=(Role=Class'DH_WSSRifleman_Snow',PawnClass=Class'DH_GermanArdennesFJPawn',Weight=1.0)
+
     // DH_WSSSquadLeader_Snow: Sergeant
-    RoleItems(120)=(Role=Class'DH_WSSSquadLeader_Snow',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
-    RoleItems(121)=(Role=Class'DH_WSSSquadLeader_Snow',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
-    RoleGivenItems(120)=(Role=Class'DH_WSSSquadLeader_Snow',Item="DH_Weapons.DH_PanzerFaustWeapon")
+    RoleItems(130)=(Role=Class'DH_WSSSquadLeader_Snow',Slot=SLOT_Primary,Index=0,Item=Class'DH_MP40Weapon',Attachment=Class'ROMP40AmmoPouch')
+    RoleItems(131)=(Role=Class'DH_WSSSquadLeader_Snow',Slot=SLOT_Primary,Index=1,Item=Class'DH_G43Weapon',Attachment=Class'ROG43AmmoPouch')
+    RoleGivenItems(130)=(Role=Class'DH_WSSSquadLeader_Snow',Item="DH_Weapons.DH_PanzerFaustWeapon")
 }
