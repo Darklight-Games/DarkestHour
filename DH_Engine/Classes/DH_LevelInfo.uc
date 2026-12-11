@@ -437,7 +437,7 @@ simulated function EvaluateConstructions()
 }
 
 // Returns the team nation's artillery loadout, or none if the nation has none.
-function class<DHArtilleryLoadout> GetTeamArtilleryLoadoutClass(int TeamIndex)
+simulated function class<DHArtilleryLoadout> GetTeamArtilleryLoadoutClass(int TeamIndex)
 {
     local class<DHNation> NationClass;
 

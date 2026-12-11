@@ -83,6 +83,7 @@ var globalconfig bool bIsIncognito; // when true, patron & developer tags are no
 var globalconfig bool bMuteEnemyVoiceChat; // client option to not receive voice chat from the enemy team
 
 var byte ArtillerySupportSquadIndex;
+var DHArtilleryOrder LastArtilleryOrder; // Client only. The last fire mission the player ordered, for Repeat last mission.
 var Vector SavedArtilleryObserverLocation; // Server only. Where the player was when they marked SavedArtilleryCoords.
 
 // View FOV
@@ -7603,11 +7604,23 @@ function ServerSquadLeaderVolunteer(int TeamIndex, int SquadIndex)
     }
 }
 
-function ServerRequestArtillery(DHRadio Radio, int ArtilleryTypeIndex)
+// Requests off-map support on a radio. A support package's fire mission takes the mission's
+// choices; other call-ins ignore them.
+function ServerRequestArtillery(
+    DHRadio Radio,
+    int ArtilleryTypeIndex,
+    optional class<DHArtilleryMission> MissionClass,
+    optional int MunitionIndex,
+    optional byte Sheaf,
+    optional int RoundsPerGun,
+    optional int DurationSeconds
+    )
 {
     if (Radio != none && Pawn != none)
     {
-        Radio.RequestArtillery(Pawn, ArtilleryTypeIndex);
+        Radio.RequestArtillery(
+            Pawn, ArtilleryTypeIndex, MissionClass, MunitionIndex, Sheaf, RoundsPerGun, DurationSeconds
+            );
     }
 }
 

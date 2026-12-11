@@ -1,0 +1,196 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// One step of ordering a fire mission on the radio: the mission, munition,
+// sheaf, rounds per gun or duration, then Fire For Effect, which sends the
+// order. MenuObject is the DHArtilleryOrder and MenuInteger is the step.
+//==============================================================================
+
+class DHCommandMenu_ArtilleryOrder extends DHCommandMenu
+    dependson(DHArtilleryMission)
+    dependson(DHArtilleryOrder);
+
+var DHArtilleryOrder Order;
+var DHArtilleryOrder.EStep Step;
+
+var localized string FireForEffectText;
+
+// Builds the options for the step.
+function Setup()
+{
+    local array<class<DHArtilleryMission> > Missions;
+    local array<int> Choices;
+    local Option O;
+    local int i;
+
+    Order = DHArtilleryOrder(MenuObject);
+    Step = EStep(MenuInteger);
+
+    if (Order == none || Order.PackageClass == none || GetPlayerController() == none)
+    {
+        super.Setup();
+        return;
+    }
+
+    switch (Step)
+    {
+        case STEP_Mission:
+            Order.GetMissionChoices(GetPlayerController().Level, Missions);
+
+            for (i = 0; i < Missions.Length; ++i)
+            {
+                O.ActionText = Missions[i].default.MenuName;
+                O.OptionalObject = Missions[i];
+                Options[Options.Length] = O;
+            }
+            break;
+        case STEP_Munition:
+            Order.GetMunitionChoices(Choices);
+
+            for (i = 0; i < Choices.Length; ++i)
+            {
+                O.ActionText = "";
+
+                if (Order.PackageClass.default.Munitions[Choices[i]].MunitionClass != none)
+                {
+                    O.ActionText = Order.PackageClass.default.Munitions[Choices[i]].MunitionClass.default.MenuName;
+                }
+
+                O.OptionalInteger = Choices[i];
+                Options[Options.Length] = O;
+            }
+            break;
+        case STEP_Sheaf:
+            for (i = 0; i < arraycount(Order.SheafNames); ++i)
+            {
+                O.ActionText = Order.default.SheafNames[i];
+                O.OptionalInteger = i;
+                Options[Options.Length] = O;
+            }
+            break;
+        case STEP_Amount:
+            Order.GetAmountChoices(Choices);
+
+            for (i = 0; i < Choices.Length; ++i)
+            {
+                O.ActionText = Order.GetAmountText(Choices[i]);
+                O.OptionalInteger = Choices[i];
+                Options[Options.Length] = O;
+            }
+            break;
+        default:
+            O.ActionText = default.FireForEffectText;
+            Options[Options.Length] = O;
+            break;
+    }
+
+    super.Setup();
+}
+
+// Returns the shells the package has left.
+function int GetRoundsRemaining()
+{
+    if (Order == none
+        || Interaction == none
+        || Interaction.GRI == none
+        || Order.ArtilleryTypeIndex < 0
+        || Order.ArtilleryTypeIndex >= arraycount(Interaction.GRI.ArtilleryTypeInfos))
+    {
+        return 0;
+    }
+
+    return Interaction.GRI.ArtilleryTypeInfos[Order.ArtilleryTypeIndex].Limit
+        - Interaction.GRI.ArtilleryTypeInfos[Order.ArtilleryTypeIndex].UsedCount;
+}
+
+// Shows the shell cost of each amount, and the summary of the order at Fire For Effect.
+function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
+{
+    super.GetOptionRenderInfo(OptionIndex, ORI);
+
+    if (Order == none || OptionIndex < 0 || OptionIndex >= Options.Length)
+    {
+        return;
+    }
+
+    switch (Step)
+    {
+        case STEP_Amount:
+            ORI.InfoText[0] = Order.GetShellCountText(
+                Order.GetShellCount(Options[OptionIndex].OptionalInteger, GetRoundsRemaining())
+                );
+            break;
+        case STEP_FireForEffect:
+            ORI.InfoText[0] = Order.GetSummary();
+            ORI.InfoText[1] = Order.GetShellCountText(Order.GetShellCount(Order.GetAmount(), GetRoundsRemaining()));
+            break;
+        default:
+            break;
+    }
+}
+
+// Records the choice and moves to the next step, or sends the order at Fire For Effect.
+function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
+{
+    local DHPlayer PC;
+
+    PC = GetPlayerController();
+
+    if (PC == none || Order == none || OptionIndex < 0 || OptionIndex >= Options.Length)
+    {
+        return;
+    }
+
+    switch (Step)
+    {
+        case STEP_Mission:
+            Order.MissionClass = class<DHArtilleryMission>(Options[OptionIndex].OptionalObject);
+            break;
+        case STEP_Munition:
+            Order.MunitionIndex = Options[OptionIndex].OptionalInteger;
+            break;
+        case STEP_Sheaf:
+            Order.Sheaf = ESheaf(Options[OptionIndex].OptionalInteger);
+            break;
+        case STEP_Amount:
+            Order.SetAmount(Options[OptionIndex].OptionalInteger);
+            break;
+        default:
+            PC.ServerRequestArtillery(
+                Order.Radio, Order.ArtilleryTypeIndex, Order.MissionClass, Order.MunitionIndex, Order.Sheaf,
+                Order.RoundsPerGun, Order.DurationSeconds
+                );
+            // The radio is set again when the order is repeated, so the copy doesn't keep it.
+            PC.LastArtilleryOrder = Order.Copy();
+            PC.LastArtilleryOrder.Radio = none;
+            Interaction.Hide();
+            return;
+    }
+
+    Order.PushNextStep(Interaction, MenuInteger + 1);
+}
+
+// Fire For Effect is disabled while the package can't be called.
+function bool IsOptionDisabled(int OptionIndex)
+{
+    return Step == STEP_FireForEffect
+        && Order != none
+        && Interaction.GRI != none
+        && Interaction.GRI.GetArtilleryTypeError(GetPlayerController(), Order.ArtilleryTypeIndex) != ERROR_None;
+}
+
+function bool ShouldHideMenu()
+{
+    local DHPlayer PC;
+
+    PC = GetPlayerController();
+
+    return Order == none || Order.Radio == none || PC == none || Order.Radio.GetRadioUsageError(PC.Pawn) != ERROR_None;
+}
+
+defaultproperties
+{
+    SlotCountOverride=3
+    FireForEffectText="Fire For Effect"
+}

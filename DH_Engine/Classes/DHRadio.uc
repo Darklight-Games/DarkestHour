@@ -158,7 +158,17 @@ simulated function bool IsPlayerQualified(DHPlayer PC)
     return PC != none && PC.IsSquadLeader();
 }
 
-function RequestArtillery(Pawn Sender, int ArtilleryTypeIndex)
+// Starts a request for off-map support. Without a mission class, the request keeps its default
+// mission. The game checks the mission's choices.
+function RequestArtillery(
+    Pawn Sender,
+    int ArtilleryTypeIndex,
+    optional class<DHArtilleryMission> MissionClass,
+    optional int MunitionIndex,
+    optional byte Sheaf,
+    optional int RoundsPerGun,
+    optional int DurationSeconds
+    )
 {
     local DHPlayer PC;
 
@@ -175,6 +185,17 @@ function RequestArtillery(Pawn Sender, int ArtilleryTypeIndex)
     Request.ArtilleryTypeIndex = ArtilleryTypeIndex;
     Request.Location = PC.SavedArtilleryCoords;
     Request.ObserverLocation = PC.SavedArtilleryObserverLocation;
+
+    if (MissionClass != none)
+    {
+        Request.MissionClass = MissionClass;
+        Request.MunitionIndex = MunitionIndex;
+
+        Request.Sheaf = Class'DHArtilleryMission'.static.GetSheaf(Sheaf);
+
+        Request.RoundsPerGun = RoundsPerGun;
+        Request.DurationSeconds = DurationSeconds;
+    }
 
     GotoState('Requesting');
 }

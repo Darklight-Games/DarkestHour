@@ -30,6 +30,21 @@ var int MinDurationSeconds;
 var int MaxDurationSeconds;
 var array<class<DHArtilleryMunition> > Munitions; // The munitions it can fire. Empty means any.
 
+// Returns the sheaf a byte sent by a client stands for, or a parallel sheaf if it's out of range.
+static function ESheaf GetSheaf(byte Value)
+{
+    local ESheaf LastSheaf;
+
+    LastSheaf = SHEAF_Open;
+
+    if (Value > LastSheaf)
+    {
+        return SHEAF_Parallel;
+    }
+
+    return ESheaf(Value);
+}
+
 // Returns whether the mission can fire one of a package's munitions.
 static function bool CanFire(class<DHArtilleryPackage> PackageClass, int MunitionIndex)
 {
