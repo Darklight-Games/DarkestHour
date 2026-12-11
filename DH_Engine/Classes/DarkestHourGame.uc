@@ -52,7 +52,7 @@ var() config bool bUseIdleKickingThreshold; // If enabled, will change idle kick
 var array<float> ReinforcementMessagePercentages;
 var int TeamReinforcementMessageIndices[2];
 var int OriginalReinforcementIntervals[2];
-var int SpawnsAtRoundStart[2]; // Number of spawns for each team at start of round (used for reinforcement warning calc)
+var int SpawnsAtRoundStart[2]; // Number of spawns for each team at start of round (used for reinforcement warnings and choosing the winner)
 var byte bDidSendEnemyTeamWeakMessage[2]; // Flag as to whether or not the "enemy team is weak" has been sent for each team.
 
 const SERVERTICKRATE_UPDATETIME = 15.0; // The duration we use to calculate the average tick the server is running
@@ -2732,6 +2732,10 @@ state RoundInPlay
             GRI.SpawnsRemaining[AXIS_TEAM_INDEX] = LevelInfo.Axis.SpawnLimit;
         }
 
+        // The setup phase manager replaces these when it sets the reinforcements at the end of the phase.
+        SpawnsAtRoundStart[ALLIES_TEAM_INDEX] = GRI.SpawnsRemaining[ALLIES_TEAM_INDEX];
+        SpawnsAtRoundStart[AXIS_TEAM_INDEX] = GRI.SpawnsRemaining[AXIS_TEAM_INDEX];
+
         // Set ReinforcementsComing
         if (!SpawnLimitReached(AXIS_TEAM_INDEX))
         {
@@ -4587,6 +4591,7 @@ function ChooseWinner()
     local Controller C;
     local int i, Num[2], NumReq[2], AxisScore, AlliedScore;
     local float AxisReinforcementsPercent, AlliedReinforcementsPercent;
+    local bool bCanCompareReinforcements;
 
     // Setup some GRI stuff
 
@@ -4606,13 +4611,28 @@ function ChooseWinner()
         return;
     }
 
-    AxisReinforcementsPercent = (float(GRI.SpawnsRemaining[AXIS_TEAM_INDEX]) / LevelInfo.Axis.SpawnLimit) * 100;
-    AlliedReinforcementsPercent = (float(GRI.SpawnsRemaining[ALLIES_TEAM_INDEX]) / LevelInfo.Allies.SpawnLimit) * 100;
+    // Reinforcements can only be compared when both teams have a limited number of them. Otherwise both percentages stay
+    // at 0, so the reinforcements check at the end is skipped as well.
+    bCanCompareReinforcements = GRI.SpawnsRemaining[AXIS_TEAM_INDEX] >= 0
+        && GRI.SpawnsRemaining[ALLIES_TEAM_INDEX] >= 0
+        && SpawnsAtRoundStart[AXIS_TEAM_INDEX] > 0
+        && SpawnsAtRoundStart[ALLIES_TEAM_INDEX] > 0;
+
+    if (bCanCompareReinforcements)
+    {
+        AxisReinforcementsPercent = (float(GRI.SpawnsRemaining[AXIS_TEAM_INDEX])
+                / SpawnsAtRoundStart[AXIS_TEAM_INDEX])
+            * 100;
+        AlliedReinforcementsPercent = (float(GRI.SpawnsRemaining[ALLIES_TEAM_INDEX])
+                / SpawnsAtRoundStart[ALLIES_TEAM_INDEX])
+            * 100;
+    }
 
     // If gametype has time changes at zero reinf OR round ends at zero reinf
     // Highest reinforcements percent wins, if equal then draw
-    if (DHLevelInfo.GameTypeClass.default.bTimeCanChangeAtZeroReinf
-        || DHLevelInfo.GameTypeClass.default.bRoundEndsAtZeroReinf)
+    if (bCanCompareReinforcements
+        && (DHLevelInfo.GameTypeClass.default.bTimeCanChangeAtZeroReinf
+            || DHLevelInfo.GameTypeClass.default.bRoundEndsAtZeroReinf))
     {
         // The winner is the one with higher reinforcements (no concern over objective counts)
         if (AxisReinforcementsPercent > AlliedReinforcementsPercent)
