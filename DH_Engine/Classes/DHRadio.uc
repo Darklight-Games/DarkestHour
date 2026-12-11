@@ -251,7 +251,7 @@ state Requesting extends Busy
         }
 
         // "Requesting {name}."
-        Request.Sender.ReceiveLocalizedMessage(Class'DHArtilleryMessage', 0,,, Request.GetArtilleryClass());
+        Request.Sender.ReceiveLocalizedMessage(Class'DHArtilleryMessage', 0,,, Request.GetMessageObject());
 
         // Play request sound.
         RequestSound = GetRequestSound(Request.TeamIndex, LI);
@@ -300,7 +300,7 @@ state Responding extends Busy
             GRI.GetMapCoords(Request.Location, MapLocation.X, MapLocation.Y);
 
             // "Artillery strike confirmed."
-            Request.Sender.ReceiveLocalizedMessage(Class'DHArtilleryMessage', 1,,, Request.GetArtilleryClass());
+            Request.Sender.ReceiveLocalizedMessage(Class'DHArtilleryMessage', 1,,, Request.GetMessageObject());
             ResponseSound = GetConfirmSound(Request.TeamIndex, LI);
 
             // Reward the radio operator carrying this radio.
@@ -316,30 +316,30 @@ state Responding extends Busy
             {
                 case RESPONSE_Unavailable:
                     // "{name} unavailable at this time."
-                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 5,,, Request.GetArtilleryClass());
+                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 5,,, Request.GetMessageObject());
                     break;
                 case RESPONSE_Exhausted:
                     // "{name}s have been exhausted."
-                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 4,,, Request.GetArtilleryClass());
+                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 4,,, Request.GetMessageObject());
                     break;
                 case RESPONSE_BadLocation:
                     // "Invalid target location for {name}."
-                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 6,,, Request.GetArtilleryClass());
+                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 6,,, Request.GetMessageObject());
                     break;
                 case RESPONSE_NoTarget:
                     // "No target location."
-                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 9,,, Request.GetArtilleryClass());
+                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 9,,, Request.GetMessageObject());
                     break;
                 case RESPONSE_TooSoon:
                     // "{name}s are currently in use, try again soon."
-                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 3,,, Request.GetArtilleryClass());
+                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 3,,, Request.GetMessageObject());
                     break;
                 case RESPONSE_NotQualified:
-                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 7,,, Request.GetArtilleryClass());
+                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 7,,, Request.GetMessageObject());
                     break;
                 default:
                     // "{name} denied."
-                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 2,,, Request.GetArtilleryClass());
+                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 2,,, Request.GetMessageObject());
                     break;
             }
 
