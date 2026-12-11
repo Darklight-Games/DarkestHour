@@ -17,6 +17,7 @@ var protected int TeamIndex;
 var PlayerController Requester;
 
 var bool bCanBeCancelled;
+var int UsedCount; // How much of its entry's limit the request used. Set by the game when it's spawned.
 var int RequiredSquadMemberCount;
 
 var class<DHMapMarker> ActiveArtilleryMarkerClass;
@@ -56,6 +57,17 @@ function PostBeginPlay()
 function bool HasStarted()
 {
     return true;
+}
+
+// Returns how much of its entry's limit to give back if it's cancelled.
+function int GetRefundCount()
+{
+    if (HasStarted())
+    {
+        return 0;
+    }
+
+    return UsedCount;
 }
 
 function Reset()

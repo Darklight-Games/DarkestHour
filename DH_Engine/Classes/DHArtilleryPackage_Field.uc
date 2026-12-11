@@ -8,3 +8,8 @@
 
 class DHArtilleryPackage_Field extends DHArtilleryPackage
     abstract;
+
+defaultproperties
+{
+    MenuName="Field Artillery"
+}

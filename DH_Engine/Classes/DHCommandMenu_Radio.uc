@@ -22,6 +22,7 @@ function Setup()
     local Option O;
     local DHPlayer PC;
     local class<DHArtillery> ArtilleryClass;
+    local class<DHArtilleryPackage> PackageClass;
 
     PC = GetPlayerController();
     Radio = DHRadio(MenuObject);
@@ -36,8 +37,15 @@ function Setup()
         if (Interaction.GRI.IsArtilleryTypeValid(i, PC.GetTeamNum()))
         {
             ArtilleryClass = Interaction.GRI.ArtilleryTypeInfos[i].ArtilleryClass;
+            PackageClass = Interaction.GRI.GetArtilleryPackageClass(i);
             O.OptionalObject = ArtilleryClass;
             O.SubjectText = ArtilleryClass.static.GetMenuName();
+
+            if (PackageClass != none)
+            {
+                O.SubjectText = PackageClass.default.MenuName;
+            }
+
             O.Material = ArtilleryClass.default.MenuIcon;
             O.ActionText = Interaction.GRI.ArtilleryTypeInfos[i].UsedCount $ "/"
                 $ Interaction.GRI.ArtilleryTypeInfos[i].Limit;

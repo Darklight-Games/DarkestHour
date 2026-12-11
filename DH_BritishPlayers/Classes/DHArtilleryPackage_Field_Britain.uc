@@ -7,3 +7,9 @@
 
 class DHArtilleryPackage_Field_Britain extends DHArtilleryPackage_Field
     abstract;
+
+defaultproperties
+{
+    GunCount=8
+    RoundCount=144
+}
