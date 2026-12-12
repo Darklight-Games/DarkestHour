@@ -173,6 +173,14 @@ static function bool CanSeeMarker(DHPlayerReplicationInfo PRI, DHGameReplication
     return CheckPermissions(default.Permissions_CanSee, PRI, Marker);
 }
 
+// Gets a line to draw through the marker on the situation map. Returns false if it has none.
+static function bool GetMapLine(
+    DHPlayer PC,
+    DHGameReplicationInfo.MapMarker Marker,
+    out Vector LineStart,
+    out Vector LineEnd
+    );
+
 static function Color GetBeeLineColor()
 {
     return default.IconColor;
