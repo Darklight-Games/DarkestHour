@@ -1033,6 +1033,9 @@ function DrawHudPassC(Canvas C)
     // Signals
     DrawSignals(C);
 
+    // The line of the player's off-map target, while they look through binoculars
+    DrawMarkedArtilleryLine(C);
+
     // Portrait
     if (bShowPortrait || (bShowPortraitVC && Level.TimeSeconds - LastPlayerIDTalkingTime < 2.0))
     {
@@ -1975,6 +1978,62 @@ function Color GetPlayerColor(PlayerReplicationInfo PRI)
     }
 
     return Class'UColor'.default.White;
+}
+
+// Draws the line the player marked through their off-map target, along the ground, while they
+// look through binoculars, so they can check it before calling a mission.
+function DrawMarkedArtilleryLine(Canvas C)
+{
+    local DHPlayer PC;
+    local Vector LineStart, LineEnd, PointA, PointB, ScreenA, ScreenB, ViewLocation;
+    local Rotator ViewRotation;
+    local int i;
+
+    const SEGMENT_COUNT = 12;
+
+    PC = DHPlayer(PlayerOwner);
+
+    if (C == none
+        || PC == none
+        || PC.Pawn == none
+        || PC.Pawn.Weapon == none
+        || !PC.Pawn.Weapon.bUsingSights
+        || !PC.Pawn.Weapon.IsA('DHBinocularsItem')
+        || !Class'DHMapMarker_FireSupport_OffMap'.static.GetMarkedLine(PC, PC.SavedArtilleryCoords, LineStart, LineEnd))
+    {
+        return;
+    }
+
+    C.GetCameraLocation(ViewLocation, ViewRotation);
+
+    for (i = 0; i <= SEGMENT_COUNT; ++i)
+    {
+        PointB = GetGroundLocation(LineStart + ((LineEnd - LineStart) * (float(i) / SEGMENT_COUNT)));
+
+        if (i > 0
+            && ((PointA - ViewLocation) dot Vector(ViewRotation)) > 0.0
+            && ((PointB - ViewLocation) dot Vector(ViewRotation)) > 0.0)
+        {
+            ScreenA = C.WorldToScreen(PointA);
+            ScreenB = C.WorldToScreen(PointB);
+            DrawCanvasLine(ScreenA.X, ScreenA.Y, ScreenB.X, ScreenB.Y, Class'UColor'.default.White);
+        }
+
+        PointA = PointB;
+    }
+}
+
+// Returns the ground below or above a location, or the location itself if there's none nearby.
+function Vector GetGroundLocation(Vector L)
+{
+    local Vector HitLocation, HitNormal;
+
+    if (Trace(HitLocation, HitNormal, L - vect(0.0, 0.0, 2000.0), L + vect(0.0, 0.0, 2000.0), false) != none)
+    {
+        return HitLocation + vect(0.0, 0.0, 8.0);
+    }
+
+    return L;
 }
 
 function DrawSignals(Canvas C)
@@ -3996,6 +4055,7 @@ function DrawMapMarkerOnMap(
 {
     local class<DHMapMarker> MapMarkerClass;
     local string Caption;
+    local Vector LineStart, LineEnd;
 
     if (PC == none)
     {
@@ -4016,6 +4076,13 @@ function DrawMapMarkerOnMap(
         DrawMapLine(
             C, SubCoords, MyMapScale, MapCenter, Viewport, PC.Pawn.Location, Target,
             MapMarkerClass.static.GetBeeLineColor()
+            );
+    }
+
+    if (MapMarkerClass.static.GetMapLine(PC, MapMarker, LineStart, LineEnd))
+    {
+        DrawMapLine(
+            C, SubCoords, MyMapScale, MapCenter, Viewport, LineStart, LineEnd, MapMarkerClass.static.GetBeeLineColor()
             );
     }
 }
