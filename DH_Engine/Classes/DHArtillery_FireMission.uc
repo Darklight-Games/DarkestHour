@@ -86,11 +86,15 @@ function StartFireMission(
         FireDirection = Normal(FireDirection);
     }
 
-    // The guns' line runs across the line of fire, or across the observer's line of sight if the
-    // mission asks for it.
+    // The guns' line follows the caller's marked line if the mission uses one. Otherwise it runs
+    // across the line of fire, or across the observer's line of sight if the mission asks for it.
     LineDirection = FireDirection cross vect(0.0, 0.0, 1.0);
 
-    if (MissionClass.default.bIsAcrossLineOfSight && GetDirectionToMark(Request.ObserverLocation, SightDirection))
+    if (MissionClass.default.bUsesMarkedLine && Request.LineDirection != vect(0.0, 0.0, 0.0))
+    {
+        LineDirection = Normal(Request.LineDirection);
+    }
+    else if (MissionClass.default.bIsAcrossLineOfSight && GetDirectionToMark(Request.ObserverLocation, SightDirection))
     {
         LineDirection = SightDirection cross vect(0.0, 0.0, 1.0);
     }

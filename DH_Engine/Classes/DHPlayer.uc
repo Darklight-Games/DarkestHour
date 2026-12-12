@@ -82,6 +82,10 @@ var globalconfig bool bIsIncognito; // when true, patron & developer tags are no
 
 var byte ArtillerySupportSquadIndex;
 var DHArtilleryOrder LastArtilleryOrder; // Client only. The last fire mission the player ordered, for Repeat last mission.
+// A level unit vector along the line the player marked through a second point, for linear targets
+// such as smoke screens. It only applies while SavedArtilleryLineTarget is still the saved target.
+var Vector SavedArtilleryLineDirection;
+var Vector SavedArtilleryLineTarget;
 var Vector SavedArtilleryObserverLocation; // Server only. Where the player was when they marked SavedArtilleryCoords.
 
 // View FOV
@@ -255,9 +259,9 @@ replication
         ServerRequestArtillery, ServerCancelArtillery, /*ServerVote,*/ ServerDoLog, ServerLeaveBody, ServerPossessBody,
         ServerDebugObstacles, ServerLockWeapons, ServerBotsFillSquads, // these ones in debug mode only
         ServerTeamSurrenderRequest, ServerParadropPlayer, ServerParadropSquad, ServerParadropTeam, ServerNotifyRoles,
-        ServerSaveArtilleryTarget, ServerSaveArtillerySupportSquadIndex, ServerSetAutomaticVehicleAlerts,
-        ServerSetClientGUID, ServerListClientGUIDs, ServerPlaceAdminSpawn, ServerDestroyAdminSpawn,
-        ServerDestroyAllAdminSpawns, ServerTeleportToMapLocation;
+        ServerSaveArtilleryTarget, ServerSaveArtilleryLine, ServerSaveArtillerySupportSquadIndex,
+        ServerSetAutomaticVehicleAlerts, ServerSetClientGUID, ServerListClientGUIDs, ServerPlaceAdminSpawn,
+        ServerDestroyAdminSpawn, ServerDestroyAllAdminSpawns, ServerTeleportToMapLocation;
 
     // Functions the server can call on the client that owns this actor
     reliable if (Role == ROLE_Authority)
@@ -1216,6 +1220,51 @@ function ServerSaveArtilleryTarget(Vector Location)
     {
         SavedArtilleryObserverLocation = Pawn.Location;
     }
+}
+
+// Marks the line of the saved target through a second point. Returns false if there's no target or
+// the point is too close to it to give a direction.
+simulated function bool SaveArtilleryLine(Vector Point)
+{
+    local Vector Direction;
+
+    if (SavedArtilleryCoords == vect(0.0, 0.0, 0.0))
+    {
+        return false;
+    }
+
+    Direction = Point - SavedArtilleryCoords;
+    Direction.Z = 0.0;
+
+    if (VSize(Direction) < Class'DHUnits'.static.MetersToUnreal(5.0))
+    {
+        return false;
+    }
+
+    SavedArtilleryLineDirection = Normal(Direction);
+    SavedArtilleryLineTarget = SavedArtilleryCoords;
+
+    return true;
+}
+
+// Saves the marked line on the server as well.
+function ServerSaveArtilleryLine(Vector Point)
+{
+    SaveArtilleryLine(Point);
+}
+
+// Gets the line the player marked for the saved target. Returns false if they haven't marked one
+// since marking the target.
+simulated function bool GetArtilleryLineDirection(out Vector Direction)
+{
+    if (SavedArtilleryCoords == vect(0.0, 0.0, 0.0) || SavedArtilleryLineTarget != SavedArtilleryCoords)
+    {
+        return false;
+    }
+
+    Direction = SavedArtilleryLineDirection;
+
+    return true;
 }
 
 function ServerSaveArtillerySupportSquadIndex(int Index)

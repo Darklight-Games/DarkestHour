@@ -15,6 +15,7 @@ var DHArtilleryOrder Order;
 var DHArtilleryOrder.EStep Step;
 
 var localized string FireForEffectText;
+var localized string MarkedLineText;
 
 // Builds the options for the step.
 function Setup()
@@ -123,11 +124,28 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
             break;
         case STEP_FireForEffect:
             ORI.InfoText[0] = Order.GetSummary();
+
+            if (IsUsingMarkedLine())
+            {
+                ORI.InfoText[0] = ORI.InfoText[0] $ "," @ default.MarkedLineText;
+            }
             ORI.InfoText[1] = Order.GetShellCountText(Order.GetShellCount(Order.GetAmount(), GetRoundsRemaining()));
             break;
         default:
             break;
     }
+}
+
+// Returns whether the order's mission will follow the line the player marked.
+function bool IsUsingMarkedLine()
+{
+    local Vector Direction;
+
+    return Order != none
+        && Order.MissionClass != none
+        && Order.MissionClass.default.bUsesMarkedLine
+        && GetPlayerController() != none
+        && GetPlayerController().GetArtilleryLineDirection(Direction);
 }
 
 // Records the choice and moves to the next step, or sends the order at Fire For Effect.
@@ -193,4 +211,5 @@ defaultproperties
 {
     SlotCountOverride=3
     FireForEffectText="Fire For Effect"
+    MarkedLineText="along marked line"
 }

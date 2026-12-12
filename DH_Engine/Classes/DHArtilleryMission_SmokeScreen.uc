@@ -57,6 +57,7 @@ defaultproperties
     MenuName="Smoke Screen"
     bHasDuration=true
     bIsAcrossLineOfSight=true
+    bUsesMarkedLine=true
     MinDurationSeconds=60
     MaxDurationSeconds=180
     Munitions(0)=Class'DHArtilleryMunition_Smoke'

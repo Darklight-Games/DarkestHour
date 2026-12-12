@@ -14,6 +14,7 @@ var DHArtilleryMission.ESheaf Sheaf;
 var int RoundsPerGun;
 var int DurationSeconds;
 var Vector Location;
+var Vector LineDirection; // The line the caller marked for linear targets, or zero if they marked none.
 var Vector ObserverLocation; // Where the caller marked the target from, to orient lines across their line of sight.
 var DHPlayer Sender; // TODO: objects holding refs to actors = bad news, use ROID?
 
