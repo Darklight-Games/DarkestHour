@@ -218,7 +218,7 @@ function GetMunitionChoices(out array<int> Choices)
 // Gets the amounts the caller can choose: rounds per gun, or durations in seconds.
 function GetAmountChoices(out array<int> Choices)
 {
-    local int i;
+    local int i, Amount;
 
     Choices.Length = 0;
 
@@ -227,15 +227,19 @@ function GetAmountChoices(out array<int> Choices)
         return;
     }
 
-    // Larger scales limit the rounds per gun.
+    // Larger scales limit the rounds per gun, so choices outside the limits become the nearest limit.
     for (i = 0; i < MissionClass.default.AmountChoices.Length; ++i)
     {
-        if (MissionClass.default.bHasDuration
-            || ScaleClass == none
-            || ScaleClass.static.ClampRoundsPerGun(MissionClass.default.AmountChoices[i])
-                == MissionClass.default.AmountChoices[i])
+        Amount = MissionClass.default.AmountChoices[i];
+
+        if (!MissionClass.default.bHasDuration && ScaleClass != none)
         {
-            Choices[Choices.Length] = MissionClass.default.AmountChoices[i];
+            Amount = ScaleClass.static.ClampRoundsPerGun(Amount);
+        }
+
+        if (Choices.Length == 0 || Choices[Choices.Length - 1] != Amount)
+        {
+            Choices[Choices.Length] = Amount;
         }
     }
 }

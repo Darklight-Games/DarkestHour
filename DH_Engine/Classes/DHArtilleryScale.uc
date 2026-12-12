@@ -14,6 +14,7 @@ class DHArtilleryScale extends Object
 
 var localized string MenuName;
 var int BatteryCount; // The batteries fired. 1 means the package's own.
+var int MinRoundsPerGun; // The fewest rounds per gun the caller can order at this scale. Zero means no limit.
 var int MaxRoundsPerGun; // The most rounds per gun the caller can order at this scale. Zero means no limit.
 var float DelayMultiplier; // Scales the time from the request to the first salvo.
 var float CooldownMultiplier; // Scales the package's cooldown after the mission.
@@ -70,12 +71,17 @@ static function bool CanBeFiredBy(int PackageBatteryCount)
     return default.BatteryCount <= 1 || default.BatteryCount > PackageBatteryCount;
 }
 
-// Returns rounds per gun limited to the scale's maximum.
+// Returns rounds per gun limited to the scale's minimum and maximum.
 static function int ClampRoundsPerGun(int RoundsPerGun)
 {
+    if (default.MinRoundsPerGun > 0)
+    {
+        RoundsPerGun = Max(RoundsPerGun, default.MinRoundsPerGun);
+    }
+
     if (default.MaxRoundsPerGun > 0)
     {
-        return Min(RoundsPerGun, default.MaxRoundsPerGun);
+        RoundsPerGun = Min(RoundsPerGun, default.MaxRoundsPerGun);
     }
 
     return RoundsPerGun;
