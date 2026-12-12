@@ -44,8 +44,10 @@ static function GetSalvoInterval(class<DHArtilleryShell> ShellClass, out float M
 static function Vector GetAimOffset(
     int GunIndex,
     int GunCount,
+    int SalvoIndex,
     ESheaf Sheaf,
     Vector LineDirection,
+    Vector AdvanceDirection,
     class<DHArtilleryShell> ShellClass
     )
 {

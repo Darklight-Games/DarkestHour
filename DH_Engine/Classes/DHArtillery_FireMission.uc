@@ -14,6 +14,7 @@ var class<DHArtilleryMission> MissionClass;
 var DHArtilleryMission.ESheaf Sheaf;
 var Vector LineDirection; // A unit vector along the guns' line.
 var Vector FireDirection; // A unit vector along the line of fire, towards the mark.
+var Vector AdvanceDirection; // A unit vector across the guns' line, away from the observer.
 var int GunCount;
 var int SalvoGunCount; // How many of the guns fire in each salvo.
 var int RoundCount; // The shells the mission fires.
@@ -101,6 +102,17 @@ function StartFireMission(
         LineDirection = SightDirection cross vect(0.0, 0.0, 1.0);
     }
 
+    // Forward is away from the observer. If their position is unknown, or they look along the line,
+    // it's along the line of fire instead. Failing both, either side will do.
+    if (!GetDirectionToMark(Request.ObserverLocation, SightDirection)
+        || !GetDirectionAcrossLine(SightDirection, AdvanceDirection))
+    {
+        if (!GetDirectionAcrossLine(FireDirection, AdvanceDirection))
+        {
+            AdvanceDirection = LineDirection cross vect(0.0, 0.0, 1.0);
+        }
+    }
+
     // A minimum avoids setting a null timer.
     SetTimer(FMax(Delay, 1.0), false);
 
@@ -129,6 +141,23 @@ function bool GetDirectionToMark(Vector FromLocation, out Vector Direction)
     }
 
     Direction = Normal(Direction);
+
+    return true;
+}
+
+// Gets the part of a direction that runs across the guns' line, as a unit vector. Returns false if
+// the direction runs along the line.
+function bool GetDirectionAcrossLine(Vector Direction, out Vector AcrossDirection)
+{
+    AcrossDirection = Direction - (LineDirection * (Direction dot LineDirection));
+    AcrossDirection.Z = 0.0;
+
+    if (VSize(AcrossDirection) < 0.1)
+    {
+        return false;
+    }
+
+    AcrossDirection = Normal(AcrossDirection);
 
     return true;
 }
@@ -232,7 +261,10 @@ function Timer()
             Location
                 + vect(0.0, 0.0, 3000.0)
                 + Dispersion
-                + MissionClass.static.GetAimOffset(ShellCounter, GunCount, Sheaf, LineDirection, ShellClass),
+                + MissionClass.static.GetAimOffset(
+                    ShellCounter, GunCount, RoundsFired / SalvoGunCount, Sheaf, LineDirection, AdvanceDirection,
+                    ShellClass
+                    ),
             Rotator(PhysicsVolume.Gravity)
             );
 
