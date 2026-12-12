@@ -59,10 +59,17 @@ struct ArtilleryType
 
 var(Artillery) array<ArtilleryType> ArtilleryTypes;
 
+// A team for the editor's artillery lists, shown as a choice instead of a number.
+enum ETeam
+{
+    TEAM_Axis,
+    TEAM_Allies,
+};
+
 // A battery of a support package added for one team. Listing a package twice adds two batteries.
 struct SArtillery
 {
-    var() byte TeamIndex;
+    var() ETeam TeamIndex;
     var() class<DHArtilleryPackage> PackageClass;
     var() DHArtilleryPackage.EArtilleryAmount Amount; // How much ammunition the battery has for the round.
     var() bool bStartsInactive; // Whether DH_ModifyArtillery must activate it before it can be called.
@@ -72,7 +79,7 @@ struct SArtillery
 // removes every nation's version.
 struct SRestrictedArtillery
 {
-    var() byte TeamIndex;
+    var() ETeam TeamIndex;
     var() class<DHArtilleryPackage> PackageClass;
 };
 
