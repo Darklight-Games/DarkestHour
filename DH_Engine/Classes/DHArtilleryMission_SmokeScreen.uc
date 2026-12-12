@@ -34,7 +34,7 @@ static function GetSalvoInterval(class<DHArtilleryShell> ShellClass, out float M
 
     if (SmokeShellClass != none)
     {
-        MaxSeconds = FMax(5.0, SmokeShellClass.default.SmokeSoundDuration * default.RefireFraction);
+        MaxSeconds = FMax(5.0, SmokeShellClass.default.ScreenSeconds * default.RefireFraction);
     }
 
     MinSeconds = MaxSeconds;

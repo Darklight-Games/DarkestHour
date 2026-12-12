@@ -3,13 +3,21 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 // A 4.2-inch or 120 mm heavy mortar HE bomb. It carries more explosive than a
-// 105 mm shell. Borrows the artillery sounds until it has a mortar's.
+// 105 mm shell. Borrows the 81 mm mortar's incoming and firing sounds until it
+// has its own.
 //==============================================================================
 
 class DHArtilleryShell_HeavyMortar extends DHArtilleryShell;
 
 defaultproperties
 {
+    EffectScale=1.18
+    ExplosionDecal=Class'DHArtilleryMarkDirt_Large'
+    ExplosionDecalSnow=Class'DHArtilleryMarkSnow_Large'
+    DistantSound=Sound'DH_MortarSounds.Fire.81mm_mortar_fire_distant_01'
+    CloseSound(0)=Sound'DH_MortarSounds.Incoming.81mm_mortar_whistle_01'
+    CloseSound(1)=Sound'DH_MortarSounds.Incoming.81mm_mortar_whistle_02'
+    CloseSound(2)=Sound'DH_MortarSounds.Incoming.81mm_mortar_whistle_03'
     Damage=1450.0
     DamageRadius=2150.0
     BlurEffectScalar=2.4
