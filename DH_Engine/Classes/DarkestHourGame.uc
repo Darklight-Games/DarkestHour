@@ -5826,19 +5826,64 @@ function ResetArtilleryTypeInfos()
     {
         GRI.ArtilleryTypeInfos[i] = EmptyInfo;
         GRI.ArtilleryPackageClasses[i] = none;
-
-        if (i >= DHLevelInfo.ArtilleryEvaluated.Length)
-        {
-            continue;
-        }
-
-        GRI.ArtilleryTypeInfos[i].ArtilleryClass = DHLevelInfo.ArtilleryEvaluated[i].ArtilleryClass;
-        GRI.ArtilleryPackageClasses[i] = DHLevelInfo.ArtilleryEvaluated[i].PackageClass;
-        GRI.ArtilleryTypeInfos[i].TeamIndex = DHLevelInfo.ArtilleryEvaluated[i].TeamIndex;
-        GRI.ArtilleryTypeInfos[i].BatteryCount = DHLevelInfo.ArtilleryEvaluated[i].BatteryCount;
-        GRI.ArtilleryTypeInfos[i].bIsAvailable = DHLevelInfo.ArtilleryEvaluated[i].bIsInitiallyActive;
-        GRI.ArtilleryTypeInfos[i].Limit = DHLevelInfo.ArtilleryEvaluated[i].Limit;
+        SetArtilleryTypeInfo(i);
     }
+}
+
+// Fills an ArtilleryTypeInfos entry from the level's evaluated artillery entry of the same index.
+function SetArtilleryTypeInfo(int Index)
+{
+    if (GRI == none
+        || DHLevelInfo == none
+        || Index < 0
+        || Index >= arraycount(GRI.ArtilleryTypeInfos)
+        || Index >= DHLevelInfo.ArtilleryEvaluated.Length)
+    {
+        return;
+    }
+
+    GRI.ArtilleryTypeInfos[Index].ArtilleryClass = DHLevelInfo.ArtilleryEvaluated[Index].ArtilleryClass;
+    GRI.ArtilleryPackageClasses[Index] = DHLevelInfo.ArtilleryEvaluated[Index].PackageClass;
+    GRI.ArtilleryTypeInfos[Index].TeamIndex = DHLevelInfo.ArtilleryEvaluated[Index].TeamIndex;
+    GRI.ArtilleryTypeInfos[Index].BatteryCount = DHLevelInfo.ArtilleryEvaluated[Index].BatteryCount;
+    GRI.ArtilleryTypeInfos[Index].bIsAvailable = DHLevelInfo.ArtilleryEvaluated[Index].bIsInitiallyActive;
+    GRI.ArtilleryTypeInfos[Index].Limit = DHLevelInfo.ArtilleryEvaluated[Index].Limit;
+}
+
+// Debug: adds a support package to a team in the next free radio entry, without resetting the
+// others. It lasts until the level changes, with a full pool each round. Returns why it couldn't,
+// or "" if it did.
+function string DebugAddArtillery(int TeamIndex, class<DHArtilleryPackage> PackageClass, int BatteryCount)
+{
+    local int Index;
+
+    if (GRI == none || DHLevelInfo == none || PackageClass == none)
+    {
+        return "No such support package.";
+    }
+
+    Index = DHLevelInfo.ArtilleryEvaluated.Length;
+
+    if (Index >= arraycount(GRI.ArtilleryTypeInfos))
+    {
+        return "The radio already has" @ arraycount(GRI.ArtilleryTypeInfos) @ "entries, the most it can hold.";
+    }
+
+    // The modifier index is past any the level's DH_ModifyArtillery actors use.
+    DHLevelInfo.AddPackageEntry(
+        TeamIndex, PackageClass, AMOUNT_Normal, BatteryCount, true,
+        DHLevelInfo.ArtilleryTypes.Length + DHLevelInfo.Artillery.Length + Index
+        );
+
+    if (DHLevelInfo.ArtilleryEvaluated.Length == Index)
+    {
+        return "The package is restricted on this level, or the team is invalid.";
+    }
+
+    SetArtilleryTypeInfo(Index);
+    GRI.bOffMapArtilleryEnabled[TeamIndex] = 1;
+
+    return "";
 }
 
 // Returns whether a request's mission, munition and scale are allowed: the team's doctrine must list

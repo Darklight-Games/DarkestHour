@@ -258,7 +258,7 @@ replication
         ServerSendSquadPromotionRequest, ServerAdminSquadPromote, ServerAcceptSquadPromotionRequest,
         ServerDenySquadPromotionRequest, ServerSquadVolunteerToAssist, ServerSetIncognitoMode, ServerPunishLastFFKiller,
         ServerRequestArtillery, ServerCancelArtillery, /*ServerVote,*/ ServerDoLog, ServerLeaveBody, ServerPossessBody,
-        ServerDebugObstacles, ServerLockWeapons, ServerBotsFillSquads, // these ones in debug mode only
+        ServerDebugObstacles, ServerLockWeapons, ServerBotsFillSquads, ServerDebugAddArtillery, // these ones in debug mode only
         ServerTeamSurrenderRequest, ServerParadropPlayer, ServerParadropSquad, ServerParadropTeam, ServerNotifyRoles,
         ServerSaveArtilleryTarget, ServerSaveArtilleryLine, ServerSaveArtillerySupportSquadIndex,
         ServerSetAutomaticVehicleAlerts, ServerSetClientGUID, ServerListClientGUIDs, ServerPlaceAdminSpawn,
@@ -4227,6 +4227,81 @@ function ServerDebugObstacles(optional int Option)
     {
         DarkestHourGame(Level.Game).ObstacleManager.DebugObstacles(Option);
     }
+}
+
+// Debug exec to add an off-map support package to the player's team until the level changes. The
+// package is a class name, with or without its package and "DHArtilleryPackage_" prefix, such as
+// "DebugAddArtillery Rocket_USSR 2" for a 2-battery BM-13 entry.
+exec function DebugAddArtillery(string PackageName, optional int BatteryCount)
+{
+    if (IsDebugModeAllowed())
+    {
+        ServerDebugAddArtillery(PackageName, BatteryCount);
+    }
+}
+
+function ServerDebugAddArtillery(string PackageName, int BatteryCount)
+{
+    local class<DHArtilleryPackage> PackageClass;
+    local string Error;
+
+    if (!IsDebugModeAllowed() || DarkestHourGame(Level.Game) == none)
+    {
+        return;
+    }
+
+    PackageClass = GetDebugArtilleryPackageClass(PackageName);
+    Error = DarkestHourGame(Level.Game).DebugAddArtillery(GetTeamNum(), PackageClass, Max(1, BatteryCount));
+
+    if (Error != "")
+    {
+        ClientMessage("DebugAddArtillery:" @ Error);
+        return;
+    }
+
+    ClientMessage("DebugAddArtillery: added" @ PackageClass @ "with" @ Max(1, BatteryCount) @ "batteries.");
+}
+
+// Debug: loads a support package class from a name that may leave out its package and
+// "DHArtilleryPackage_" prefix.
+function class<DHArtilleryPackage> GetDebugArtilleryPackageClass(string PackageName)
+{
+    local class<DHArtilleryPackage> PackageClass;
+    local array<string> PackageNames;
+    local int i;
+
+    if (InStr(PackageName, ".") != -1)
+    {
+        return class<DHArtilleryPackage>(DynamicLoadObject(PackageName, Class'Class', true));
+    }
+
+    if (Left(PackageName, 19) != "DHArtilleryPackage_")
+    {
+        PackageName = "DHArtilleryPackage_" $ PackageName;
+    }
+
+    PackageNames[0] = "DH_Engine";
+    PackageNames[1] = "DH_GerPlayers";
+    PackageNames[2] = "DH_SovietPlayers";
+    PackageNames[3] = "DH_USPlayers";
+    PackageNames[4] = "DH_BritishPlayers";
+    PackageNames[5] = "DH_ItalyPlayers";
+
+    for (i = 0; i < PackageNames.Length; ++i)
+    {
+        PackageClass = class<DHArtilleryPackage>(DynamicLoadObject(
+            PackageNames[i] $ "." $ PackageName,
+            Class'Class',
+            true
+            ));
+
+        if (PackageClass != none)
+        {
+            return PackageClass;
+        }
+    }
+
+    return none;
 }
 
 // Debug exec to put every bot into a squad, creating squads as needed.
