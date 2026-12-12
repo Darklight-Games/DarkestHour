@@ -131,6 +131,7 @@ function int GetBatteryCount()
 function GetMissionChoices(LevelInfo Level, out array<class<DHArtilleryMission> > Choices)
 {
     local class<DHArtilleryDoctrine> DoctrineClass;
+    local class<DHArtilleryMission> Candidate;
     local int i, j;
 
     Choices.Length = 0;
@@ -141,18 +142,28 @@ function GetMissionChoices(LevelInfo Level, out array<class<DHArtilleryMission> 
         return;
     }
 
-    for (i = 0; i < DoctrineClass.default.Missions.Length; ++i)
+    for (i = 0; i < DoctrineClass.default.Missions.Length + PackageClass.default.Missions.Length; ++i)
     {
-        if (DoctrineClass.default.Missions[i] == none)
+        // The doctrine's missions, then the package's own.
+        if (i < DoctrineClass.default.Missions.Length)
+        {
+            Candidate = DoctrineClass.default.Missions[i];
+        }
+        else
+        {
+            Candidate = PackageClass.default.Missions[i - DoctrineClass.default.Missions.Length];
+        }
+
+        if (Candidate == none)
         {
             continue;
         }
 
         for (j = 0; j < PackageClass.default.Munitions.Length; ++j)
         {
-            if (DoctrineClass.default.Missions[i].static.CanFire(PackageClass, j))
+            if (Candidate.static.CanFire(PackageClass, j))
             {
-                Choices[Choices.Length] = DoctrineClass.default.Missions[i];
+                Choices[Choices.Length] = Candidate;
                 break;
             }
         }
@@ -219,17 +230,19 @@ function string GetAmountText(int Amount)
 // Returns the shells the order would fire with an amount, given the shells the package has left.
 function int GetShellCount(int Amount, int RoundsRemaining)
 {
+    local int PoolCost, ShellCount;
+
     if (MissionClass == none)
     {
         return 0;
     }
 
     // The mission reads whichever of rounds per gun and duration it takes.
-    return Clamp(
-        MissionClass.static.GetRoundCount(PackageClass, MunitionIndex, Amount, Amount, GetBatteryCount()),
-        0,
-        RoundsRemaining
+    MissionClass.static.GetMissionCost(
+        PackageClass, MunitionIndex, Amount, Amount, GetBatteryCount(), RoundsRemaining, PoolCost, ShellCount
         );
+
+    return ShellCount;
 }
 
 // Returns the text for a shell count.

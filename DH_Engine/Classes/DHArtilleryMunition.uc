@@ -11,3 +11,4 @@ class DHArtilleryMunition extends Object
     abstract;
 
 var localized string MenuName;
+var bool bIsRocket; // Whether it's fired by rocket launchers, which only rocket salvos use.

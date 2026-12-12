@@ -171,7 +171,7 @@ function bool GetDirectionToMark(Vector FromLocation, out Vector Direction)
 // more, so a large salvo still lands together.
 function float GetMaxShellInterval()
 {
-    return FMax(0.1, 1.5 * BatteryGunCount / GunCount);
+    return FMax(0.05, 1.5 * MissionClass.default.ShellIntervalMultiplier * BatteryGunCount / GunCount);
 }
 
 // Returns where the current shell's gun aims, relative to the mark. Missions that spread every gun
