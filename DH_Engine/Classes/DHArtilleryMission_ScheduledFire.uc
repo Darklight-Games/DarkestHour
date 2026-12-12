@@ -16,6 +16,7 @@ defaultproperties
     bHasSheaf=true
     bHasScale=true
     bIsScheduled=true
+    bHasRaggedSalvoes=true
     AmountChoices(0)=1
     AmountChoices(1)=3
     AmountChoices(2)=5

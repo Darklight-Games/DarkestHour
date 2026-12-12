@@ -13,7 +13,6 @@ class DHArtilleryScale extends Object
     abstract;
 
 var localized string MenuName;
-var localized string BatteriesText; // The name of the package's own batteries when there are several.
 var int BatteryCount; // The batteries fired. 1 means the package's own.
 var int MaxRoundsPerGun; // The most rounds per gun the caller can order at this scale. Zero means no limit.
 var float DelayMultiplier; // Scales the time from the request to the first salvo.
@@ -28,15 +27,21 @@ static function bool IsLarge()
     return default.TeamCooldownSeconds > 0;
 }
 
-// Returns the scale's name when it fires a number of batteries.
-static function string GetMenuName(int FiredBatteryCount)
+// Returns the scale's name when it fires a number of a package's batteries. The package's own
+// batteries go by its name for them, such as troops.
+static function string GetMenuName(class<DHArtilleryPackage> PackageClass, int FiredBatteryCount)
 {
-    if (default.BatteryCount <= 1 && FiredBatteryCount > 1)
+    if (default.BatteryCount > 1 || PackageClass == none)
     {
-        return Repl(default.BatteriesText, "{0}", FiredBatteryCount);
+        return default.MenuName;
     }
 
-    return default.MenuName;
+    if (FiredBatteryCount > 1)
+    {
+        return Repl(PackageClass.default.BatteriesText, "{0}", FiredBatteryCount);
+    }
+
+    return PackageClass.default.BatteryText;
 }
 
 // Returns the batteries a mission at this scale fires, for a package with a number of its own. At
@@ -79,7 +84,6 @@ static function int ClampRoundsPerGun(int RoundsPerGun)
 defaultproperties
 {
     MenuName="Battery"
-    BatteriesText="{0} Batteries"
     BatteryCount=1
     DelayMultiplier=1.0
     CooldownMultiplier=1.0

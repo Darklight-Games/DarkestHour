@@ -11,7 +11,7 @@ class DHArtilleryScale_Uncle extends DHArtilleryScale
 defaultproperties
 {
     MenuName="Uncle (Division)"
-    BatteryCount=9
+    BatteryCount=18 // 9 batteries, counted in troops like the Commonwealth field package.
     MaxRoundsPerGun=1
     DelayMultiplier=2.5
     CooldownMultiplier=2.0

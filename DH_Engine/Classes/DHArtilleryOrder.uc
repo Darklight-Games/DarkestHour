@@ -322,7 +322,7 @@ function string GetSummary()
 
     if (ScaleClass != none && GetBatteryCount() > 1)
     {
-        Summary = Summary $ "," @ ScaleClass.static.GetMenuName(GetBatteryCount());
+        Summary = Summary $ "," @ ScaleClass.static.GetMenuName(PackageClass, GetBatteryCount());
     }
 
     if (PackageClass.default.Munitions[MunitionIndex].MunitionClass != none)

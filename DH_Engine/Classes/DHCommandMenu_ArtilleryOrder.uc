@@ -53,6 +53,7 @@ function Setup()
             for (i = 0; i < Scales.Length; ++i)
             {
                 O.ActionText = Scales[i].static.GetMenuName(
+                    Order.PackageClass,
                     Scales[i].static.GetBatteryCount(Order.PackageBatteryCount, Choices[i])
                     );
                 O.OptionalObject = Scales[i];

@@ -29,6 +29,9 @@ var bool bUsesMarkedLine; // Whether the guns' line follows a line the caller ma
 var bool bHasScale; // Whether the caller chooses how many batteries fire.
 var bool bFiresRockets; // Whether it fires rocket munitions. Missions fire either rockets or shells.
 var float ShellIntervalMultiplier; // Scales the time between the shells of a salvo.
+// Whether a salvo from several batteries lands over a few seconds, as each battery fires on its
+// own time, rather than together.
+var bool bHasRaggedSalvoes;
 // Whether the mission lands at a time the caller chooses, from ScheduleChoices (in seconds, lowest
 // first), instead of after the package's delay. A scheduled mission can't be cancelled.
 var bool bIsScheduled;
