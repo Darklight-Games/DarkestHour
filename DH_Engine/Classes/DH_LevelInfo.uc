@@ -576,14 +576,12 @@ function AddPackageEntry(
     ArtilleryEvaluated[ArtilleryEvaluated.Length] = Entry;
 }
 
-// Appends the batteries for a DHArtillery_Legacy entry: the whole nation loadout for the team's
-// first one, or a battery of the loadout's legacy package for later ones. A SideData strike limit
-// of 0 means the team has no artillery.
-function AddLegacyEntries(int TeamIndex, bool bIsInitiallyActive, int ModifierIndex, bool bIsFirstLegacyEntry)
+// Appends the support package for a DHArtillery_Legacy entry: the team loadout's legacy package,
+// with as many batteries as the SideData battery size. A SideData strike limit of 0 means the team
+// has no artillery.
+function AddLegacyEntry(int TeamIndex, bool bIsInitiallyActive, int ModifierIndex)
 {
     local class<DHArtilleryLoadout> LoadoutClass;
-    local DHArtilleryPackage.EArtilleryAmount Amount;
-    local int i;
 
     if (GetSideDataByTeam(TeamIndex).ArtilleryStrikeLimit <= 0)
     {
@@ -598,24 +596,10 @@ function AddLegacyEntries(int TeamIndex, bool bIsInitiallyActive, int ModifierIn
         return;
     }
 
-    Amount = GetLegacyArtilleryAmount(TeamIndex);
-
-    if (!bIsFirstLegacyEntry)
-    {
-        AddPackageEntry(
-            TeamIndex, LoadoutClass.default.LegacyPackageClass, Amount,
-            GetLegacyBatteryCount(TeamIndex, LoadoutClass.default.LegacyPackageClass), bIsInitiallyActive, ModifierIndex
-            );
-        return;
-    }
-
-    for (i = 0; i < LoadoutClass.default.Packages.Length; ++i)
-    {
-        AddPackageEntry(
-            TeamIndex, LoadoutClass.default.Packages[i], Amount,
-            GetLegacyBatteryCount(TeamIndex, LoadoutClass.default.Packages[i]), bIsInitiallyActive, ModifierIndex
-            );
-    }
+    AddPackageEntry(
+        TeamIndex, LoadoutClass.default.LegacyPackageClass, GetLegacyArtilleryAmount(TeamIndex),
+        GetLegacyBatteryCount(TeamIndex, LoadoutClass.default.LegacyPackageClass), bIsInitiallyActive, ModifierIndex
+        );
 }
 
 // Returns whether RestrictedArtillery removes the package from the team.
@@ -646,7 +630,6 @@ function EvaluateArtillery()
     local int i;
     local ArtilleryType Type;
     local SArtilleryEvaluated Entry, EmptyEntry;
-    local byte LegacyEntryCounts[2];
 
     ArtilleryEvaluated.Length = 0;
 
@@ -662,8 +645,7 @@ function EvaluateArtillery()
 
         if (ClassIsChildOf(Type.ArtilleryClass, Class'DHArtillery_Legacy'))
         {
-            AddLegacyEntries(Type.TeamIndex, Type.bIsInitiallyActive, i, LegacyEntryCounts[Type.TeamIndex] == 0);
-            LegacyEntryCounts[Type.TeamIndex] += 1;
+            AddLegacyEntry(Type.TeamIndex, Type.bIsInitiallyActive, i);
             continue;
         }
 

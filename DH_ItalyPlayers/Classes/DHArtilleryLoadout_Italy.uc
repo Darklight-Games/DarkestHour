@@ -8,6 +8,5 @@ class DHArtilleryLoadout_Italy extends DHArtilleryLoadout
 
 defaultproperties
 {
-    Packages(0)=Class'DHArtilleryPackage_Field_Italy'
     LegacyPackageClass=Class'DHArtilleryPackage_Field_Italy'
 }

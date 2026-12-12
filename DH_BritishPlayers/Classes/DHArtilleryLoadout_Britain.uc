@@ -9,7 +9,5 @@ class DHArtilleryLoadout_Britain extends DHArtilleryLoadout
 defaultproperties
 {
     DoctrineClass=Class'DHArtilleryDoctrine_Britain'
-    Packages(0)=Class'DHArtilleryPackage_HeavyMortar_Britain'
-    Packages(1)=Class'DHArtilleryPackage_Field_Britain'
     LegacyPackageClass=Class'DHArtilleryPackage_Field_Britain'
 }
