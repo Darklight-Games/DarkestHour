@@ -37,7 +37,8 @@ var array<int> ScheduleChoices;
 // pattern, around its own centre of impact.
 var bool bSpreadsAllGunsOnLine;
 // The amounts the caller can choose, lowest first: rounds per gun, or durations in seconds for
-// missions with a duration.
+// missions with a duration. Each mission sets its own, as a subclass would inherit any entries
+// past the ones it sets.
 var array<int> AmountChoices;
 var float DelayMultiplier; // Scales the time from the request to the first salvo.
 var float CooldownMultiplier; // Scales the package's cooldown after the mission.
@@ -240,9 +241,6 @@ static function Vector GetAimOffset(
 defaultproperties
 {
     MenuName="Fire Mission"
-    AmountChoices(0)=1
-    AmountChoices(1)=3
-    AmountChoices(2)=5
     DelayMultiplier=1.0
     CooldownMultiplier=1.0
     ShellIntervalMultiplier=1.0

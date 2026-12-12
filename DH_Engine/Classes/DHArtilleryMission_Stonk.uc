@@ -39,5 +39,8 @@ defaultproperties
     bHasScale=true
     bSpreadsAllGunsOnLine=true
     Munitions(0)=Class'DHArtilleryMunition_HE'
+    AmountChoices(0)=1
+    AmountChoices(1)=3
+    AmountChoices(2)=5
     GunSpacingMeters=20.0
 }
