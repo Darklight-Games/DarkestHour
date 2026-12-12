@@ -14,6 +14,7 @@ class DHArtilleryOrder extends Object
 enum EStep
 {
     STEP_Mission,
+    STEP_Scale,
     STEP_Munition,
     STEP_Sheaf,
     STEP_Amount,
@@ -25,6 +26,7 @@ var int TeamIndex;
 var int ArtilleryTypeIndex;
 var class<DHArtilleryPackage> PackageClass;
 var class<DHArtilleryMission> MissionClass;
+var class<DHArtilleryScale> ScaleClass;
 var int MunitionIndex;
 var DHArtilleryMission.ESheaf Sheaf;
 var int RoundsPerGun;
@@ -44,6 +46,7 @@ function DHArtilleryOrder Copy()
     Order.ArtilleryTypeIndex = ArtilleryTypeIndex;
     Order.PackageClass = PackageClass;
     Order.MissionClass = MissionClass;
+    Order.ScaleClass = ScaleClass;
     Order.MunitionIndex = MunitionIndex;
     Order.Sheaf = Sheaf;
     Order.RoundsPerGun = RoundsPerGun;
@@ -52,30 +55,88 @@ function DHArtilleryOrder Copy()
     return Order;
 }
 
-// Gets the missions the team's doctrine allows that can fire one of the package's munitions.
-function GetMissionChoices(LevelInfo Level, out array<class<DHArtilleryMission> > Choices)
+// Returns the team's artillery doctrine, or none if it can't be found.
+function class<DHArtilleryDoctrine> GetDoctrineClass(LevelInfo Level)
 {
     local DH_LevelInfo LI;
     local class<DHArtilleryLoadout> LoadoutClass;
-    local class<DHArtilleryDoctrine> DoctrineClass;
-    local int i, j;
 
-    Choices.Length = 0;
     LI = Class'DH_LevelInfo'.static.GetInstance(Level);
 
-    if (LI == none || PackageClass == none)
+    if (LI == none)
     {
-        return;
+        return none;
     }
 
     LoadoutClass = LI.GetTeamArtilleryLoadoutClass(TeamIndex);
 
-    if (LoadoutClass != none)
+    if (LoadoutClass == none)
     {
-        DoctrineClass = LoadoutClass.default.DoctrineClass;
+        return none;
     }
 
+    return LoadoutClass.default.DoctrineClass;
+}
+
+// Gets the scales the player can order the mission at, smallest first.
+function GetScaleChoices(DHPlayer PC, out array<class<DHArtilleryScale> > Choices)
+{
+    local class<DHArtilleryDoctrine> DoctrineClass;
+    local int i;
+
+    Choices.Length = 0;
+
+    if (PC == none || MissionClass == none)
+    {
+        return;
+    }
+
+    DoctrineClass = GetDoctrineClass(PC.Level);
+
     if (DoctrineClass == none)
+    {
+        return;
+    }
+
+    for (i = 0; i < DoctrineClass.default.Scales.Length; ++i)
+    {
+        if (DoctrineClass.default.Scales[i] == none
+            || !DoctrineClass.static.CanOrderScale(PC, DoctrineClass.default.Scales[i]))
+        {
+            continue;
+        }
+
+        // Missions without a scale choice are fired by one battery.
+        if (!MissionClass.default.bHasScale && DoctrineClass.default.Scales[i].default.BatteryCount > 1)
+        {
+            continue;
+        }
+
+        Choices[Choices.Length] = DoctrineClass.default.Scales[i];
+    }
+}
+
+// Returns the number of batteries the order fires.
+function int GetBatteryCount()
+{
+    if (ScaleClass == none)
+    {
+        return 1;
+    }
+
+    return Max(1, ScaleClass.default.BatteryCount);
+}
+
+// Gets the missions the team's doctrine allows that can fire one of the package's munitions.
+function GetMissionChoices(LevelInfo Level, out array<class<DHArtilleryMission> > Choices)
+{
+    local class<DHArtilleryDoctrine> DoctrineClass;
+    local int i, j;
+
+    Choices.Length = 0;
+    DoctrineClass = GetDoctrineClass(Level);
+
+    if (DoctrineClass == none || PackageClass == none)
     {
         return;
     }
@@ -122,11 +183,25 @@ function GetMunitionChoices(out array<int> Choices)
 // Gets the amounts the caller can choose: rounds per gun, or durations in seconds.
 function GetAmountChoices(out array<int> Choices)
 {
+    local int i;
+
     Choices.Length = 0;
 
-    if (MissionClass != none)
+    if (MissionClass == none)
     {
-        Choices = MissionClass.default.AmountChoices;
+        return;
+    }
+
+    // Larger scales limit the rounds per gun.
+    for (i = 0; i < MissionClass.default.AmountChoices.Length; ++i)
+    {
+        if (MissionClass.default.bHasDuration
+            || ScaleClass == none
+            || ScaleClass.static.ClampRoundsPerGun(MissionClass.default.AmountChoices[i])
+                == MissionClass.default.AmountChoices[i])
+        {
+            Choices[Choices.Length] = MissionClass.default.AmountChoices[i];
+        }
     }
 }
 
@@ -150,7 +225,11 @@ function int GetShellCount(int Amount, int RoundsRemaining)
     }
 
     // The mission reads whichever of rounds per gun and duration it takes.
-    return Clamp(MissionClass.static.GetRoundCount(PackageClass, MunitionIndex, Amount, Amount), 0, RoundsRemaining);
+    return Clamp(
+        MissionClass.static.GetRoundCount(PackageClass, MunitionIndex, Amount, Amount, GetBatteryCount()),
+        0,
+        RoundsRemaining
+        );
 }
 
 // Returns the text for a shell count.
@@ -198,6 +277,11 @@ function string GetSummary()
 
     Summary = PackageClass.default.MenuName $ "," @ MissionClass.default.MenuName;
 
+    if (ScaleClass != none && ScaleClass.default.BatteryCount > 1)
+    {
+        Summary = Summary $ "," @ ScaleClass.default.MenuName;
+    }
+
     if (PackageClass.default.Munitions[MunitionIndex].MunitionClass != none)
     {
         Summary = Summary $ "," @ PackageClass.default.Munitions[MunitionIndex].MunitionClass.default.MenuName;
@@ -214,9 +298,10 @@ function string GetSummary()
 // Returns whether the caller has a choice to make at a step. A step with only one option is
 // filled in, and bIsBlocked is set to 1 if a step has no options, so the order can't go on. It is
 // a byte because UnrealScript doesn't allow bool out parameters.
-function bool IsChoiceNeeded(EStep Step, LevelInfo Level, out byte bIsBlocked)
+function bool IsChoiceNeeded(EStep Step, DHPlayer PC, out byte bIsBlocked)
 {
     local array<class<DHArtilleryMission> > Missions;
+    local array<class<DHArtilleryScale> > Scales;
     local array<int> Choices;
 
     bIsBlocked = 0;
@@ -224,7 +309,7 @@ function bool IsChoiceNeeded(EStep Step, LevelInfo Level, out byte bIsBlocked)
     switch (Step)
     {
         case STEP_Mission:
-            GetMissionChoices(Level, Missions);
+            GetMissionChoices(PC.Level, Missions);
 
             if (Missions.Length == 1)
             {
@@ -233,6 +318,16 @@ function bool IsChoiceNeeded(EStep Step, LevelInfo Level, out byte bIsBlocked)
 
             bIsBlocked = byte(Missions.Length == 0);
             return Missions.Length > 1;
+        case STEP_Scale:
+            GetScaleChoices(PC, Scales);
+
+            if (Scales.Length == 1)
+            {
+                ScaleClass = Scales[0];
+            }
+
+            bIsBlocked = byte(Scales.Length == 0);
+            return Scales.Length > 1;
         case STEP_Munition:
             GetMunitionChoices(Choices);
 
@@ -245,6 +340,16 @@ function bool IsChoiceNeeded(EStep Step, LevelInfo Level, out byte bIsBlocked)
             return Choices.Length > 1;
         case STEP_Sheaf:
             return MissionClass != none && MissionClass.default.bHasSheaf;
+        case STEP_Amount:
+            GetAmountChoices(Choices);
+
+            if (Choices.Length == 1)
+            {
+                SetAmount(Choices[0]);
+            }
+
+            bIsBlocked = byte(Choices.Length == 0);
+            return Choices.Length > 1;
         default:
             return true;
     }
@@ -256,13 +361,21 @@ function PushNextStep(DHCommandInteraction Interaction, int FirstStep)
 {
     local int Step;
     local byte bIsBlocked;
+    local DHPlayer PC;
 
-    if (Interaction == none || Interaction.ViewportOwner == none || Interaction.ViewportOwner.Actor == none)
+    if (Interaction == none || Interaction.ViewportOwner == none)
     {
         return;
     }
 
-    for (Step = FirstStep; !IsChoiceNeeded(EStep(Step), Interaction.ViewportOwner.Actor.Level, bIsBlocked); ++Step)
+    PC = DHPlayer(Interaction.ViewportOwner.Actor);
+
+    if (PC == none)
+    {
+        return;
+    }
+
+    for (Step = FirstStep; !IsChoiceNeeded(EStep(Step), PC, bIsBlocked); ++Step)
     {
         if (bIsBlocked != 0)
         {

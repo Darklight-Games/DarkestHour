@@ -21,6 +21,7 @@ var localized string MarkedLineText;
 function Setup()
 {
     local array<class<DHArtilleryMission> > Missions;
+    local array<class<DHArtilleryScale> > Scales;
     local array<int> Choices;
     local Option O;
     local int i;
@@ -43,6 +44,16 @@ function Setup()
             {
                 O.ActionText = Missions[i].default.MenuName;
                 O.OptionalObject = Missions[i];
+                Options[Options.Length] = O;
+            }
+            break;
+        case STEP_Scale:
+            Order.GetScaleChoices(GetPlayerController(), Scales);
+
+            for (i = 0; i < Scales.Length; ++i)
+            {
+                O.ActionText = Scales[i].default.MenuName;
+                O.OptionalObject = Scales[i];
                 Options[Options.Length] = O;
             }
             break;
@@ -117,6 +128,16 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
 
     switch (Step)
     {
+        case STEP_Scale:
+            if (GetScaleCooldownSeconds(class<DHArtilleryScale>(Options[OptionIndex].OptionalObject)) > 0)
+            {
+                ORI.InfoColor = Class'UColor'.default.Red;
+                ORI.InfoIcon = Texture'DH_GUI_tex.StopWatch';
+                ORI.InfoText[0] = Class'TimeSpan'.static.ToString(
+                    GetScaleCooldownSeconds(class<DHArtilleryScale>(Options[OptionIndex].OptionalObject))
+                    );
+            }
+            break;
         case STEP_Amount:
             ORI.InfoText[0] = Order.GetShellCountText(
                 Order.GetShellCount(Options[OptionIndex].OptionalInteger, GetRoundsRemaining())
@@ -134,6 +155,17 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
         default:
             break;
     }
+}
+
+// Returns how long the team must wait to fire at a large scale, or zero if it can now.
+function int GetScaleCooldownSeconds(class<DHArtilleryScale> ScaleClass)
+{
+    if (ScaleClass == none || !ScaleClass.static.IsLarge() || Order == none || Interaction.GRI == none)
+    {
+        return 0;
+    }
+
+    return Max(0, Interaction.GRI.GetNextLargeMissionElapsedTime(Order.TeamIndex) - Interaction.GRI.ElapsedTime);
 }
 
 // Returns whether the order's mission will follow the line the player marked.
@@ -165,6 +197,9 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
         case STEP_Mission:
             Order.MissionClass = class<DHArtilleryMission>(Options[OptionIndex].OptionalObject);
             break;
+        case STEP_Scale:
+            Order.ScaleClass = class<DHArtilleryScale>(Options[OptionIndex].OptionalObject);
+            break;
         case STEP_Munition:
             Order.MunitionIndex = Options[OptionIndex].OptionalInteger;
             break;
@@ -177,7 +212,7 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
         default:
             PC.ServerRequestArtillery(
                 Order.Radio, Order.ArtilleryTypeIndex, Order.MissionClass, Order.MunitionIndex, Order.Sheaf,
-                Order.RoundsPerGun, Order.DurationSeconds
+                Order.RoundsPerGun, Order.DurationSeconds, Order.ScaleClass
                 );
             // The radio is set again when the order is repeated, so the copy doesn't keep it.
             PC.LastArtilleryOrder = Order.Copy();
@@ -189,13 +224,26 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
     Order.PushNextStep(Interaction, MenuInteger + 1);
 }
 
-// Fire For Effect is disabled while the package can't be called.
+// A large scale is disabled while the team waits for its next large mission, and Fire For Effect
+// while the package can't be called or the scale isn't ready.
 function bool IsOptionDisabled(int OptionIndex)
 {
-    return Step == STEP_FireForEffect
-        && Order != none
-        && Interaction.GRI != none
-        && Interaction.GRI.GetArtilleryTypeError(GetPlayerController(), Order.ArtilleryTypeIndex) != ERROR_None;
+    if (Order == none || Interaction.GRI == none || OptionIndex < 0 || OptionIndex >= Options.Length)
+    {
+        return true;
+    }
+
+    switch (Step)
+    {
+        case STEP_Scale:
+            return GetScaleCooldownSeconds(class<DHArtilleryScale>(Options[OptionIndex].OptionalObject)) > 0;
+        case STEP_FireForEffect:
+            return Interaction.GRI.GetArtilleryTypeError(GetPlayerController(), Order.ArtilleryTypeIndex)
+                != ERROR_None
+                || GetScaleCooldownSeconds(Order.ScaleClass) > 0;
+        default:
+            return false;
+    }
 }
 
 function bool ShouldHideMenu()
