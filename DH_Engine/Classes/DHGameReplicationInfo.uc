@@ -15,7 +15,8 @@ const VOICEID_MAX = 255;
 const SUPPLY_POINTS_MAX = 15;
 const MAP_MARKERS_MAX = 20;
 const MAP_MARKERS_CLASSES_MAX = 16;
-const ARTILLERY_TYPES_MAX = 8;
+// No more than 9: UnrealScript can't address ArtilleryTypeInfos if the array is larger than 255 bytes.
+const ARTILLERY_TYPES_MAX = 9;
 const ARTILLERY_MAX = 8;
 const MINE_VOLUMES_MAX = 64;
 const NO_ARTY_VOLUMES_MAX = 32;
