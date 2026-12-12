@@ -66,11 +66,16 @@ enum ETeam
     TEAM_Allies,
 };
 
-// A battery of a support package added for one team. Listing a package twice adds two batteries.
+// The most batteries of a support package that fire together as one radio entry.
+const BATTERY_COUNT_MAX = 3;
+
+// A support package added for one team: one radio entry whose batteries fire together. Listing a
+// package twice adds a second entry that can fire on a different target.
 struct SArtillery
 {
     var() ETeam TeamIndex;
     var() class<DHArtilleryPackage> PackageClass;
+    var() int BatteryCount; // The batteries that fire together, from 1 to 3. 0 means 1.
     var() DHArtilleryPackage.EArtilleryAmount Amount; // How much ammunition the battery has for the round.
     var() bool bStartsInactive; // Whether DH_ModifyArtillery must activate it before it can be called.
 };
@@ -92,12 +97,13 @@ struct SArtilleryEvaluated
     var byte TeamIndex;
     var class<DHArtillery> ArtilleryClass;
     var class<DHArtilleryPackage> PackageClass; // None for call-ins that aren't support packages.
+    var int BatteryCount; // For support packages, the batteries that fire together.
     var bool bIsInitiallyActive;
     // The index DH_ModifyArtillery addresses the entry by: its ArtilleryTypes index, or for an
     // Artillery entry, its index after the ArtilleryTypes entries. A legacy loadout's entries
     // share one index.
     var int ModifierIndex;
-    var int Limit; // The shells for the round for a support package, or the call-ins otherwise.
+    var int Limit; // The shells for the round for a support package, for all its batteries, or the call-ins otherwise.
     var int IntervalSeconds; // For call-ins that aren't support packages, the time until another can be confirmed.
     var float DispersionMultiplier; // For support packages, the doctrine's.
     var int DelaySeconds; // For support packages, after the doctrine's multiplier.
@@ -458,26 +464,42 @@ simulated function class<DHArtilleryLoadout> GetTeamArtilleryLoadoutClass(int Te
     return NationClass.default.DefaultArtilleryLoadoutClass;
 }
 
+// Returns the guns in each salvo of a team's Red Orchestra SideData artillery, at the middle of
+// the battery size's range.
+function float GetLegacyGunCount(int TeamIndex)
+{
+    switch (GetSideDataByTeam(TeamIndex).ArtilleryBatterySize)
+    {
+        case BAT_8_to_12:
+            return 10.0;
+        case BAT_15:
+            return 17.0;
+        default:
+            return 5.0;
+    }
+}
+
+// Returns the batteries of a package whose guns come closest to a team's Red Orchestra SideData
+// battery size, from 1 to 3. Half a battery rounds down.
+function int GetLegacyBatteryCount(int TeamIndex, class<DHArtilleryPackage> PackageClass)
+{
+    if (PackageClass == none || PackageClass.default.GunCount <= 0)
+    {
+        return 1;
+    }
+
+    return Clamp(int((GetLegacyGunCount(TeamIndex) / PackageClass.default.GunCount) + 0.49), 1, BATTERY_COUNT_MAX);
+}
+
 // Returns the amount that best matches a team's Red Orchestra SideData artillery settings, from
-// the shells they would fire in a round: strikes, guns and salvoes, at the middle of each range.
+// the salvoes they would fire in a round: strikes and salvoes, at the middle of each range. The
+// battery size isn't counted, as the battery count carries it.
 function DHArtilleryPackage.EArtilleryAmount GetLegacyArtilleryAmount(int TeamIndex)
 {
     local SideData Side;
-    local float GunCount, SalvoCount, RoundCount;
+    local float SalvoCount, RoundCount;
 
     Side = GetSideDataByTeam(TeamIndex);
-
-    switch (Side.ArtilleryBatterySize)
-    {
-        case BAT_8_to_12:
-            GunCount = 10.0;
-            break;
-        case BAT_15:
-            GunCount = 17.0;
-            break;
-        default:
-            GunCount = 5.0;
-    }
 
     switch (Side.ArtillerySalvoAmount)
     {
@@ -491,14 +513,14 @@ function DHArtilleryPackage.EArtilleryAmount GetLegacyArtilleryAmount(int TeamIn
             SalvoCount = 5.0;
     }
 
-    RoundCount = Side.ArtilleryStrikeLimit * GunCount * SalvoCount;
+    RoundCount = Side.ArtilleryStrikeLimit * SalvoCount;
 
-    if (RoundCount < 60.0)
+    if (RoundCount < 12.0)
     {
         return AMOUNT_Low;
     }
 
-    if (RoundCount > 180.0)
+    if (RoundCount > 36.0)
     {
         return AMOUNT_High;
     }
@@ -506,12 +528,13 @@ function DHArtilleryPackage.EArtilleryAmount GetLegacyArtilleryAmount(int TeamIn
     return AMOUNT_Normal;
 }
 
-// Appends a battery of a support package to ArtilleryEvaluated, applying the team doctrine's
-// multipliers, unless the package or team is invalid or RestrictedArtillery removes it.
+// Appends a support package to ArtilleryEvaluated, applying the team doctrine's multipliers, unless
+// the package or team is invalid or RestrictedArtillery removes it. Its pool grows with its batteries.
 function AddPackageEntry(
     int TeamIndex,
     class<DHArtilleryPackage> PackageClass,
     DHArtilleryPackage.EArtilleryAmount Amount,
+    int BatteryCount,
     bool bIsInitiallyActive,
     int ModifierIndex
     )
@@ -532,7 +555,8 @@ function AddPackageEntry(
     Entry.PackageClass = PackageClass;
     Entry.bIsInitiallyActive = bIsInitiallyActive;
     Entry.ModifierIndex = ModifierIndex;
-    Entry.Limit = PackageClass.static.GetRoundCount(Amount);
+    Entry.BatteryCount = Clamp(BatteryCount, 1, BATTERY_COUNT_MAX);
+    Entry.Limit = PackageClass.static.GetRoundCount(Amount) * Entry.BatteryCount;
     Entry.DispersionMultiplier = 1.0;
     Entry.DelaySeconds = PackageClass.default.DelaySeconds;
 
@@ -578,13 +602,19 @@ function AddLegacyEntries(int TeamIndex, bool bIsInitiallyActive, int ModifierIn
 
     if (!bIsFirstLegacyEntry)
     {
-        AddPackageEntry(TeamIndex, LoadoutClass.default.LegacyPackageClass, Amount, bIsInitiallyActive, ModifierIndex);
+        AddPackageEntry(
+            TeamIndex, LoadoutClass.default.LegacyPackageClass, Amount,
+            GetLegacyBatteryCount(TeamIndex, LoadoutClass.default.LegacyPackageClass), bIsInitiallyActive, ModifierIndex
+            );
         return;
     }
 
     for (i = 0; i < LoadoutClass.default.Packages.Length; ++i)
     {
-        AddPackageEntry(TeamIndex, LoadoutClass.default.Packages[i], Amount, bIsInitiallyActive, ModifierIndex);
+        AddPackageEntry(
+            TeamIndex, LoadoutClass.default.Packages[i], Amount,
+            GetLegacyBatteryCount(TeamIndex, LoadoutClass.default.Packages[i]), bIsInitiallyActive, ModifierIndex
+            );
     }
 }
 
@@ -656,8 +686,8 @@ function EvaluateArtillery()
         }
 
         AddPackageEntry(
-            Artillery[i].TeamIndex, Artillery[i].PackageClass, Artillery[i].Amount, !Artillery[i].bStartsInactive,
-            ArtilleryTypes.Length + i
+            Artillery[i].TeamIndex, Artillery[i].PackageClass, Artillery[i].Amount, Artillery[i].BatteryCount,
+            !Artillery[i].bStartsInactive, ArtilleryTypes.Length + i
             );
     }
 }

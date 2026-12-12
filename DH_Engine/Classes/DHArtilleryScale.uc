@@ -2,17 +2,18 @@
 // Darkest Hour: Europe '44-'45
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
-// How many batteries fire a mission. Larger scales fire more guns from the same
-// support package, cost that many more shells, take longer to arrive (a squad
-// leader is an unauthorised observer, who waits while batteries are allotted),
-// and lock out the team's next large mission for a while.
+// How many batteries fire a mission. The Battery scale fires the package's own
+// batteries, as many as the map gives it. Larger scales fire more guns from the
+// same support package, cost that many more shells, take longer to arrive (a
+// squad leader is an unauthorised observer, who waits while batteries are
+// allotted), and lock out the team's next large mission for a while.
 //==============================================================================
 
 class DHArtilleryScale extends Object
     abstract;
 
 var localized string MenuName;
-var int BatteryCount;
+var int BatteryCount; // The batteries fired. 1 means the package's own.
 var int MaxRoundsPerGun; // The most rounds per gun the caller can order at this scale. Zero means no limit.
 var float DelayMultiplier; // Scales the time from the request to the first salvo.
 var float CooldownMultiplier; // Scales the package's cooldown after the mission.
@@ -24,6 +25,19 @@ var bool bRequiresSchedule; // Whether only scheduled missions can be fired at t
 static function bool IsLarge()
 {
     return default.TeamCooldownSeconds > 0;
+}
+
+// Returns the batteries a mission at this scale fires, for a package with a number of its own.
+static function int GetBatteryCount(int PackageBatteryCount)
+{
+    return Max(Max(1, PackageBatteryCount), default.BatteryCount);
+}
+
+// Returns whether a package with a number of its own batteries can fire at this scale. A larger
+// scale must add batteries.
+static function bool CanBeFiredBy(int PackageBatteryCount)
+{
+    return default.BatteryCount <= 1 || default.BatteryCount > PackageBatteryCount;
 }
 
 // Returns rounds per gun limited to the scale's maximum.

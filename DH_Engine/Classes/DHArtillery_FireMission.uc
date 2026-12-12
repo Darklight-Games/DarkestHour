@@ -74,7 +74,8 @@ function StartFireMission(
     MissionClass = Request.MissionClass;
     Sheaf = Request.Sheaf;
     BatteryGunCount = Max(1, PackageClass.default.GunCount);
-    GunCount = BatteryGunCount * Max(1, Request.ScaleClass.default.BatteryCount);
+    GunCount = BatteryGunCount
+        * Request.ScaleClass.static.GetBatteryCount(GRI.GetArtilleryBatteryCount(Request.ArtilleryTypeIndex));
     SalvoGunCount = Clamp(MissionClass.static.GetSalvoGunCount(GunCount), 1, GunCount);
     RoundCount = Max(1, NewRoundCount);
     SalvoCount = (RoundCount + SalvoGunCount - 1) / SalvoGunCount;

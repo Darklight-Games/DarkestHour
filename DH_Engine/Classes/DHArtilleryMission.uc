@@ -95,7 +95,7 @@ static function bool CanFire(class<DHArtilleryPackage> PackageClass, int Munitio
 }
 
 // Returns what firing a number of shells costs the package's pool: one each, for most missions.
-static function int GetPoolCost(int ShellCount)
+static function int GetPoolCost(int ShellCount, int BatteryCount)
 {
     return ShellCount;
 }
@@ -114,12 +114,12 @@ static function GetMissionCost(
     )
 {
     ShellCount = GetRoundCount(PackageClass, MunitionIndex, RoundsPerGun, DurationSeconds, BatteryCount);
-    PoolCost = GetPoolCost(ShellCount);
+    PoolCost = GetPoolCost(ShellCount, BatteryCount);
 
     if (PoolCost > PoolRemaining)
     {
+        ShellCount = (ShellCount * Max(0, PoolRemaining)) / PoolCost;
         PoolCost = Max(0, PoolRemaining);
-        ShellCount = PoolCost;
     }
 }
 

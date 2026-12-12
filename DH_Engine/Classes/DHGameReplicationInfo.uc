@@ -177,6 +177,7 @@ struct ArtilleryTypeInfo
 {
     var class<DHArtillery> ArtilleryClass; // None for an empty entry.
     var byte TeamIndex;
+    var byte BatteryCount; // For a support package, the batteries that fire together.
     var bool bIsAvailable; // Whether or not this type of artillery is available (can be made available and unavailable during a round).
     var int UsedCount; // The shells fired for a support package, or the call-ins confirmed otherwise.
     var int Limit; // The shells for the round for a support package, or the call-ins otherwise.
@@ -2087,6 +2088,17 @@ simulated function class<DHArtilleryPackage> GetArtilleryPackageClass(int Artill
     }
 
     return ArtilleryPackageClasses[ArtilleryTypeIndex];
+}
+
+// Returns the batteries that fire together for an ArtilleryTypeInfos entry: at least 1.
+simulated function int GetArtilleryBatteryCount(int ArtilleryTypeIndex)
+{
+    if (ArtilleryTypeIndex < 0 || ArtilleryTypeIndex >= arraycount(ArtilleryTypeInfos))
+    {
+        return 1;
+    }
+
+    return Max(1, ArtilleryTypeInfos[ArtilleryTypeIndex].BatteryCount);
 }
 
 // Gets the middle of a team's side of the map: the average location of its active spawn points,

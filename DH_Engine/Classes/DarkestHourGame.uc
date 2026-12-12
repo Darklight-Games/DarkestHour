@@ -5835,6 +5835,7 @@ function ResetArtilleryTypeInfos()
         GRI.ArtilleryTypeInfos[i].ArtilleryClass = DHLevelInfo.ArtilleryEvaluated[i].ArtilleryClass;
         GRI.ArtilleryPackageClasses[i] = DHLevelInfo.ArtilleryEvaluated[i].PackageClass;
         GRI.ArtilleryTypeInfos[i].TeamIndex = DHLevelInfo.ArtilleryEvaluated[i].TeamIndex;
+        GRI.ArtilleryTypeInfos[i].BatteryCount = DHLevelInfo.ArtilleryEvaluated[i].BatteryCount;
         GRI.ArtilleryTypeInfos[i].bIsAvailable = DHLevelInfo.ArtilleryEvaluated[i].bIsInitiallyActive;
         GRI.ArtilleryTypeInfos[i].Limit = DHLevelInfo.ArtilleryEvaluated[i].Limit;
     }
@@ -5869,6 +5870,7 @@ function bool IsArtilleryMissionValid(DHArtilleryRequest Request)
         && Request.MissionClass.static.CanFire(PackageClass, Request.MunitionIndex)
         && LoadoutClass.default.DoctrineClass.static.CanOrderScale(Request.Sender, Request.ScaleClass)
         && (Request.MissionClass.default.bHasScale || Request.ScaleClass.default.BatteryCount == 1)
+        && Request.ScaleClass.static.CanBeFiredBy(GRI.GetArtilleryBatteryCount(Request.ArtilleryTypeIndex))
         && (Request.MissionClass.default.bIsScheduled || !Request.ScaleClass.default.bRequiresSchedule);
 }
 
@@ -5965,7 +5967,7 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
         FireMission = DHArtillery_FireMission(Response.ArtilleryActor);
 
         // A support package spends shells from its pool, and its cooldown grows with the shells
-        // fired. Other call-ins spend one from their limit.
+        // each of its batteries fired. Other call-ins spend one from their limit.
         UsedCount = 1;
         IntervalSeconds = DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].IntervalSeconds;
 
@@ -5973,14 +5975,17 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
         {
             Request.MissionClass.static.GetMissionCost(
                 PackageClass, Request.MunitionIndex, Request.ScaleClass.static.ClampRoundsPerGun(Request.RoundsPerGun),
-                Request.DurationSeconds, Request.ScaleClass.default.BatteryCount,
+                Request.DurationSeconds,
+                Request.ScaleClass.static.GetBatteryCount(GRI.GetArtilleryBatteryCount(Request.ArtilleryTypeIndex)),
                 GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].Limit
                     - GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].UsedCount, UsedCount, ShellCount
                 );
             UsedCount = Max(1, UsedCount);
             ShellCount = Max(1, ShellCount);
             IntervalSeconds = Round(
-                PackageClass.static.GetCooldownSeconds(ShellCount)
+                PackageClass.static.GetCooldownSeconds(
+                    ShellCount / GRI.GetArtilleryBatteryCount(Request.ArtilleryTypeIndex)
+                    )
                     * Request.MissionClass.default.CooldownMultiplier
                     * Request.ScaleClass.default.CooldownMultiplier
                 );

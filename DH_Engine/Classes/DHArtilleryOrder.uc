@@ -26,6 +26,7 @@ var DHRadio Radio;
 var int TeamIndex;
 var int ArtilleryTypeIndex;
 var class<DHArtilleryPackage> PackageClass;
+var int PackageBatteryCount; // The batteries the package fires together.
 var class<DHArtilleryMission> MissionClass;
 var class<DHArtilleryScale> ScaleClass;
 var int MunitionIndex;
@@ -48,6 +49,7 @@ function DHArtilleryOrder Copy()
     Order.TeamIndex = TeamIndex;
     Order.ArtilleryTypeIndex = ArtilleryTypeIndex;
     Order.PackageClass = PackageClass;
+    Order.PackageBatteryCount = PackageBatteryCount;
     Order.MissionClass = MissionClass;
     Order.ScaleClass = ScaleClass;
     Order.MunitionIndex = MunitionIndex;
@@ -110,9 +112,10 @@ function GetScaleChoices(DHPlayer PC, out array<class<DHArtilleryScale> > Choice
             continue;
         }
 
-        // Missions without a scale choice are fired by one battery, and some scales are for
-        // scheduled missions only.
+        // Missions without a scale choice are fired by the package's own batteries, a larger scale
+        // must add batteries, and some scales are for scheduled missions only.
         if ((!MissionClass.default.bHasScale && DoctrineClass.default.Scales[i].default.BatteryCount > 1)
+            || !DoctrineClass.default.Scales[i].static.CanBeFiredBy(PackageBatteryCount)
             || (DoctrineClass.default.Scales[i].default.bRequiresSchedule && !MissionClass.default.bIsScheduled))
         {
             continue;
@@ -127,10 +130,10 @@ function int GetBatteryCount()
 {
     if (ScaleClass == none)
     {
-        return 1;
+        return Max(1, PackageBatteryCount);
     }
 
-    return Max(1, ScaleClass.default.BatteryCount);
+    return ScaleClass.static.GetBatteryCount(PackageBatteryCount);
 }
 
 // Gets the missions the team's doctrine allows that can fire one of the package's munitions.
