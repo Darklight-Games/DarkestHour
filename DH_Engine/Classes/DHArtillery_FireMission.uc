@@ -15,6 +15,7 @@ var DHArtilleryMission.ESheaf Sheaf;
 var Vector LineDirection; // A unit vector along the guns' line.
 var Vector FireDirection; // A unit vector along the line of fire, towards the mark.
 var int GunCount;
+var int SalvoGunCount; // How many of the guns fire in each salvo.
 var int RoundCount; // The shells the mission fires.
 var float RangeError; // The probable errors, in Unreal units.
 var float DeflectionError;
@@ -68,12 +69,13 @@ function StartFireMission(
     MissionClass = Request.MissionClass;
     Sheaf = Request.Sheaf;
     GunCount = Max(1, PackageClass.default.GunCount);
+    SalvoGunCount = Clamp(MissionClass.static.GetSalvoGunCount(GunCount), 1, GunCount);
     RoundCount = Max(1, NewRoundCount);
-    SalvoCount = (RoundCount + GunCount - 1) / GunCount;
+    SalvoCount = (RoundCount + SalvoGunCount - 1) / SalvoGunCount;
     RangeError = Class'DHUnits'.static.MetersToUnreal(PackageClass.default.RangeErrorMeters) * DispersionMultiplier;
     DeflectionError = Class'DHUnits'.static.MetersToUnreal(PackageClass.default.DeflectionErrorMeters)
         * DispersionMultiplier;
-    Delay = DelaySeconds * (0.85 + (FRand() * 0.3));
+    Delay = DelaySeconds * MissionClass.default.DelayMultiplier * (0.85 + (FRand() * 0.3));
 
     // The line of fire is taken as coming from the team's side of the map, or failing that from the
     // observer, or failing both from a random direction.
@@ -105,7 +107,7 @@ function StartFireMission(
     // A fail-safe in case the sequence of timers is interrupted, which would leave the mission
     // live and stop the team from calling more. It lasts as long as the longest possible mission.
     MissionClass.static.GetSalvoInterval(ShellClass, MinInterval, MaxInterval);
-    MaxSalvoDuration = 1.5 * (GunCount - 1);
+    MaxSalvoDuration = 1.5 * (SalvoGunCount - 1);
     LifeSpan = Delay + (MaxInterval * (SalvoCount - 1)) + (SalvoCount * MaxSalvoDuration) + 1.0;
 }
 
@@ -219,7 +221,7 @@ function Timer()
         return;
     }
 
-    if (ShellCounter < GunCount && RoundsFired < RoundCount)
+    if (ShellCounter < SalvoGunCount && RoundsFired < RoundCount)
     {
         // Range errors fall along the line of fire, and deflection errors across it.
         Dispersion = (FireDirection * GetRandomError(RangeError))
@@ -243,7 +245,7 @@ function Timer()
         ShellCounter++;
         RoundsFired++;
 
-        if (ShellCounter < GunCount && RoundsFired < RoundCount)
+        if (ShellCounter < SalvoGunCount && RoundsFired < RoundCount)
         {
             // 0.05 to 1.5 seconds between shells.
             SetTimer(0.05 + (FRand() * 1.45), false);

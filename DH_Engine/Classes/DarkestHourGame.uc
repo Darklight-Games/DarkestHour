@@ -5887,7 +5887,7 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
     local class<DHArtillery> ArtilleryClass;
     local class<DHArtilleryPackage> PackageClass;
     local DHArtillery_FireMission FireMission;
-    local int UsedCount, IntervalSeconds, SalvoCount;
+    local int UsedCount, IntervalSeconds;
 
     if (Request == none
         || GRI == none
@@ -5967,18 +5967,20 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
 
         if (PackageClass != none)
         {
-            SalvoCount = Request.MissionClass.static.GetSalvoCount(
-                PackageClass.default.Munitions[Request.MunitionIndex].ShellClass,
-                Request.RoundsPerGun,
-                Request.DurationSeconds
-                );
             UsedCount = Clamp(
-                PackageClass.default.GunCount * SalvoCount,
+                Request.MissionClass.static.GetRoundCount(
+                    PackageClass,
+                    Request.MunitionIndex,
+                    Request.RoundsPerGun,
+                    Request.DurationSeconds
+                    ),
                 1,
                 GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].Limit
                     - GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].UsedCount
                 );
-            IntervalSeconds = PackageClass.static.GetCooldownSeconds(UsedCount);
+            IntervalSeconds = Round(
+                PackageClass.static.GetCooldownSeconds(UsedCount) * Request.MissionClass.default.CooldownMultiplier
+                );
         }
 
         if (FireMission != none)

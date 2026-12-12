@@ -21,7 +21,7 @@ static function int GetSalvoCount(class<DHArtilleryShell> ShellClass, int Rounds
 
     GetSalvoInterval(ShellClass, MinSeconds, MaxSeconds);
 
-    return 1 + int(Clamp(DurationSeconds, default.MinDurationSeconds, default.MaxDurationSeconds) / MaxSeconds);
+    return 1 + int(ClampAmount(DurationSeconds) / MaxSeconds);
 }
 
 // Renews each point shortly before its smoke clears.
@@ -58,8 +58,9 @@ defaultproperties
     bHasDuration=true
     bIsAcrossLineOfSight=true
     bUsesMarkedLine=true
-    MinDurationSeconds=60
-    MaxDurationSeconds=180
+    AmountChoices(0)=60
+    AmountChoices(1)=120
+    AmountChoices(2)=180
     Munitions(0)=Class'DHArtilleryMunition_Smoke'
     Munitions(1)=Class'DHArtilleryMunition_WP'
     PointSpacing=1000.0
