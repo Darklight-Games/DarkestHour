@@ -82,10 +82,11 @@ var globalconfig bool bIsIncognito; // when true, patron & developer tags are no
 
 var byte ArtillerySupportSquadIndex;
 var DHArtilleryOrder LastArtilleryOrder; // Client only. The last fire mission the player ordered, for Repeat last mission.
-// A level unit vector along the line the player marked through a second point, for linear targets
-// such as smoke screens. It only applies while SavedArtilleryLineTarget is still the saved target.
-var Vector SavedArtilleryLineDirection;
-var Vector SavedArtilleryLineTarget;
+// The ends of the line the player marked, for linear targets such as smoke screens. It only
+// applies while the saved target is still the line's middle.
+var Vector SavedArtilleryLineStart;
+var Vector SavedArtilleryLineEnd;
+var Vector PendingArtilleryLineStart; // Client only. The first end of a line being marked, or zero.
 var Vector SavedArtilleryObserverLocation; // Server only. Where the player was when they marked SavedArtilleryCoords.
 
 // View FOV
@@ -1222,47 +1223,65 @@ function ServerSaveArtilleryTarget(Vector Location)
     }
 }
 
-// Marks the line of the saved target through a second point. Returns false if there's no target or
-// the point is too close to it to give a direction.
-simulated function bool SaveArtilleryLine(Vector Point)
+// Saves the ends of a marked line. It applies to the saved target once the target is its middle.
+simulated function SaveArtilleryLine(Vector LineStart, Vector LineEnd)
 {
-    local Vector Direction;
+    SavedArtilleryLineStart = LineStart;
+    SavedArtilleryLineEnd = LineEnd;
+}
 
-    if (SavedArtilleryCoords == vect(0.0, 0.0, 0.0))
+// Saves the marked line on the server as well.
+function ServerSaveArtilleryLine(Vector LineStart, Vector LineEnd)
+{
+    SaveArtilleryLine(LineStart, LineEnd);
+}
+
+// Gets the ends of the line the player marked for the saved target. Returns false if they haven't
+// marked one for it.
+simulated function bool GetArtilleryLine(out Vector LineStart, out Vector LineEnd)
+{
+    local Vector Offset;
+
+    if (SavedArtilleryCoords == vect(0.0, 0.0, 0.0) || SavedArtilleryLineStart == SavedArtilleryLineEnd)
     {
         return false;
     }
 
-    Direction = Point - SavedArtilleryCoords;
-    Direction.Z = 0.0;
+    // Replicated locations are rounded, so the middle only needs to be close to the target.
+    Offset = ((SavedArtilleryLineStart + SavedArtilleryLineEnd) * 0.5) - SavedArtilleryCoords;
+    Offset.Z = 0.0;
 
-    if (VSize(Direction) < Class'DHUnits'.static.MetersToUnreal(5.0))
+    if (VSize(Offset) > Class'DHUnits'.static.MetersToUnreal(1.0))
     {
         return false;
     }
 
-    SavedArtilleryLineDirection = Normal(Direction);
-    SavedArtilleryLineTarget = SavedArtilleryCoords;
+    LineStart = SavedArtilleryLineStart;
+    LineEnd = SavedArtilleryLineEnd;
 
     return true;
 }
 
-// Saves the marked line on the server as well.
-function ServerSaveArtilleryLine(Vector Point)
-{
-    SaveArtilleryLine(Point);
-}
-
-// Gets the line the player marked for the saved target. Returns false if they haven't marked one
-// since marking the target.
+// Gets a level unit vector along the line the player marked for the saved target. Returns false if
+// they haven't marked one for it.
 simulated function bool GetArtilleryLineDirection(out Vector Direction)
 {
-    if (SavedArtilleryCoords == vect(0.0, 0.0, 0.0) || SavedArtilleryLineTarget != SavedArtilleryCoords)
+    local Vector LineStart, LineEnd;
+
+    if (!GetArtilleryLine(LineStart, LineEnd))
     {
         return false;
     }
 
-    Direction = SavedArtilleryLineDirection;
+    Direction = LineEnd - LineStart;
+    Direction.Z = 0.0;
+
+    if (VSize(Direction) < 1.0)
+    {
+        return false;
+    }
+
+    Direction = Normal(Direction);
 
     return true;
 }

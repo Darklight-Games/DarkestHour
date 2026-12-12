@@ -1982,14 +1982,12 @@ function Color GetPlayerColor(PlayerReplicationInfo PRI)
 
 // Draws the line the player marked through their off-map target, along the ground, while they
 // look through binoculars, so they can check it before calling a mission.
+// Draws the line the player marked for their off-map target, and the line they're marking, while
+// they look through binoculars.
 function DrawMarkedArtilleryLine(Canvas C)
 {
     local DHPlayer PC;
-    local Vector LineStart, LineEnd, PointA, PointB, ScreenA, ScreenB, ViewLocation;
-    local Rotator ViewRotation;
-    local int i;
-
-    const SEGMENT_COUNT = 12;
+    local Vector LineStart, LineEnd, HitNormal;
 
     PC = DHPlayer(PlayerOwner);
 
@@ -1998,8 +1996,34 @@ function DrawMarkedArtilleryLine(Canvas C)
         || PC.Pawn == none
         || PC.Pawn.Weapon == none
         || !PC.Pawn.Weapon.bUsingSights
-        || !PC.Pawn.Weapon.IsA('DHBinocularsItem')
-        || !Class'DHMapMarker_FireSupport_OffMap'.static.GetMarkedLine(PC, PC.SavedArtilleryCoords, LineStart, LineEnd))
+        || !PC.Pawn.Weapon.IsA('DHBinocularsItem'))
+    {
+        return;
+    }
+
+    if (Class'DHMapMarker_FireSupport_OffMap'.static.GetMarkedLine(PC, LineStart, LineEnd))
+    {
+        DrawGroundLine(C, LineStart, LineEnd, Class'UColor'.default.White);
+    }
+
+    // The line being marked runs from its first end to where the player is looking.
+    if (PC.PendingArtilleryLineStart != vect(0.0, 0.0, 0.0))
+    {
+        PC.GetEyeTraceLocation(LineEnd, HitNormal);
+        DrawGroundLine(C, PC.PendingArtilleryLineStart, LineEnd, Class'UColor'.default.Yellow);
+    }
+}
+
+// Draws a line that follows the ground between two points, in segments.
+function DrawGroundLine(Canvas C, Vector LineStart, Vector LineEnd, Color LineColor)
+{
+    local Vector PointA, PointB, ScreenA, ScreenB, ViewLocation;
+    local Rotator ViewRotation;
+    local int i;
+
+    const SEGMENT_COUNT = 12;
+
+    if (C == none)
     {
         return;
     }
@@ -2016,14 +2040,13 @@ function DrawMarkedArtilleryLine(Canvas C)
         {
             ScreenA = C.WorldToScreen(PointA);
             ScreenB = C.WorldToScreen(PointB);
-            DrawCanvasLine(ScreenA.X, ScreenA.Y, ScreenB.X, ScreenB.Y, Class'UColor'.default.White);
+            DrawCanvasLine(ScreenA.X, ScreenA.Y, ScreenB.X, ScreenB.Y, LineColor);
         }
 
         PointA = PointB;
     }
 }
 
-// Returns the ground below or above a location, or the location itself if there's none nearby.
 function Vector GetGroundLocation(Vector L)
 {
     local Vector HitLocation, HitNormal;

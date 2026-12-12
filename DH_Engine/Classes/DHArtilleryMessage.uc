@@ -17,6 +17,7 @@ var localized string NotQualifiedText;
 var localized string CancelledText;
 var localized string ActiveTargetChosen;
 var localized string LineMarkedText;
+var localized string LineStartedText;
 
 static function string GetString(
     optional int Switch,
@@ -65,6 +66,9 @@ static function string GetString(
         case 11:
             S = default.LineMarkedText;
             break;
+        case 12:
+            S = default.LineStartedText;
+            break;
     }
 
     return Repl(S, "{name}", GetName(OptionalObject));
@@ -107,4 +111,5 @@ defaultproperties
     CancelledText="{name} has been cancelled."
     ActiveTargetChosen="Fire support target selected."
     LineMarkedText="Target line marked."
+    LineStartedText="Line started. Mark its other end."
 }
