@@ -169,7 +169,8 @@ function RequestArtillery(
     optional int RoundsPerGun,
     optional int DurationSeconds,
     optional class<DHArtilleryScale> ScaleClass,
-    optional int ScheduleSeconds
+    optional int ScheduleSeconds,
+    optional byte BatteryCount
     )
 {
     local DHPlayer PC;
@@ -205,6 +206,7 @@ function RequestArtillery(
         }
 
         Request.ScheduleSeconds = ScheduleSeconds;
+        Request.BatteryCount = BatteryCount;
     }
 
     GotoState('Requesting');

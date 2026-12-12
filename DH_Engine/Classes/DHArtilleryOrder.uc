@@ -29,6 +29,7 @@ var class<DHArtilleryPackage> PackageClass;
 var int PackageBatteryCount; // The batteries the package fires together.
 var class<DHArtilleryMission> MissionClass;
 var class<DHArtilleryScale> ScaleClass;
+var int BatteryCount; // At the Battery scale, how many of the package's batteries fire. 0 means all.
 var int MunitionIndex;
 var DHArtilleryMission.ESheaf Sheaf;
 var int RoundsPerGun;
@@ -52,6 +53,7 @@ function DHArtilleryOrder Copy()
     Order.PackageBatteryCount = PackageBatteryCount;
     Order.MissionClass = MissionClass;
     Order.ScaleClass = ScaleClass;
+    Order.BatteryCount = BatteryCount;
     Order.MunitionIndex = MunitionIndex;
     Order.Sheaf = Sheaf;
     Order.RoundsPerGun = RoundsPerGun;
@@ -84,13 +86,15 @@ function class<DHArtilleryDoctrine> GetDoctrineClass(LevelInfo Level)
     return LoadoutClass.default.DoctrineClass;
 }
 
-// Gets the scales the player can order the mission at, smallest first.
-function GetScaleChoices(DHPlayer PC, out array<class<DHArtilleryScale> > Choices)
+// Gets the scales the player can order the mission at, with the batteries each choice fires. The
+// package's own batteries come first, all of them before fewer, then the larger scales.
+function GetScaleChoices(DHPlayer PC, out array<class<DHArtilleryScale> > Choices, out array<int> BatteryCounts)
 {
     local class<DHArtilleryDoctrine> DoctrineClass;
-    local int i;
+    local int i, j;
 
     Choices.Length = 0;
+    BatteryCounts.Length = 0;
 
     if (PC == none || MissionClass == none)
     {
@@ -121,7 +125,18 @@ function GetScaleChoices(DHPlayer PC, out array<class<DHArtilleryScale> > Choice
             continue;
         }
 
-        Choices[Choices.Length] = DoctrineClass.default.Scales[i];
+        if (DoctrineClass.default.Scales[i].default.BatteryCount > 1)
+        {
+            BatteryCounts[Choices.Length] = 0;
+            Choices[Choices.Length] = DoctrineClass.default.Scales[i];
+            continue;
+        }
+
+        for (j = Max(1, PackageBatteryCount); j >= 1; --j)
+        {
+            BatteryCounts[Choices.Length] = j;
+            Choices[Choices.Length] = DoctrineClass.default.Scales[i];
+        }
     }
 }
 
@@ -133,7 +148,7 @@ function int GetBatteryCount()
         return Max(1, PackageBatteryCount);
     }
 
-    return ScaleClass.static.GetBatteryCount(PackageBatteryCount);
+    return ScaleClass.static.GetBatteryCount(PackageBatteryCount, BatteryCount);
 }
 
 // Gets the missions the team's doctrine allows that can fire one of the package's munitions.
@@ -307,7 +322,7 @@ function string GetSummary()
 
     if (ScaleClass != none && GetBatteryCount() > 1)
     {
-        Summary = Summary $ "," @ ScaleClass.static.GetMenuName(PackageBatteryCount);
+        Summary = Summary $ "," @ ScaleClass.static.GetMenuName(GetBatteryCount());
     }
 
     if (PackageClass.default.Munitions[MunitionIndex].MunitionClass != none)
@@ -354,11 +369,12 @@ function bool IsChoiceNeeded(EStep Step, DHPlayer PC, out byte bIsBlocked)
             bIsBlocked = byte(Missions.Length == 0);
             return Missions.Length > 1;
         case STEP_Scale:
-            GetScaleChoices(PC, Scales);
+            GetScaleChoices(PC, Scales, Choices);
 
             if (Scales.Length == 1)
             {
                 ScaleClass = Scales[0];
+                BatteryCount = Choices[0];
             }
 
             bIsBlocked = byte(Scales.Length == 0);

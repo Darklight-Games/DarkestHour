@@ -11,6 +11,7 @@ var int ArtilleryTypeIndex;
 var int MunitionIndex; // In the support package's Munitions.
 var class<DHArtilleryMission> MissionClass;
 var class<DHArtilleryScale> ScaleClass;
+var int BatteryCount; // At the Battery scale, how many of the package's batteries fire. 0 means all.
 var DHArtilleryMission.ESheaf Sheaf;
 var int RoundsPerGun;
 var int DurationSeconds;

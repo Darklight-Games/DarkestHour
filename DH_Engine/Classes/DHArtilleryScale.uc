@@ -28,21 +28,34 @@ static function bool IsLarge()
     return default.TeamCooldownSeconds > 0;
 }
 
-// Returns the scale's name for a package with a number of its own batteries.
-static function string GetMenuName(int PackageBatteryCount)
+// Returns the scale's name when it fires a number of batteries.
+static function string GetMenuName(int FiredBatteryCount)
 {
-    if (default.BatteryCount <= 1 && PackageBatteryCount > 1)
+    if (default.BatteryCount <= 1 && FiredBatteryCount > 1)
     {
-        return Repl(default.BatteriesText, "{0}", PackageBatteryCount);
+        return Repl(default.BatteriesText, "{0}", FiredBatteryCount);
     }
 
     return default.MenuName;
 }
 
-// Returns the batteries a mission at this scale fires, for a package with a number of its own.
-static function int GetBatteryCount(int PackageBatteryCount)
+// Returns the batteries a mission at this scale fires, for a package with a number of its own. At
+// the Battery scale, the caller chooses how many of the package's batteries fire; 0 means all.
+static function int GetBatteryCount(int PackageBatteryCount, optional int ChosenBatteryCount)
 {
-    return Max(Max(1, PackageBatteryCount), default.BatteryCount);
+    PackageBatteryCount = Max(1, PackageBatteryCount);
+
+    if (default.BatteryCount > 1)
+    {
+        return Max(PackageBatteryCount, default.BatteryCount);
+    }
+
+    if (ChosenBatteryCount <= 0)
+    {
+        return PackageBatteryCount;
+    }
+
+    return Min(ChosenBatteryCount, PackageBatteryCount);
 }
 
 // Returns whether a package with a number of its own batteries can fire at this scale. A larger
