@@ -258,7 +258,8 @@ replication
         ServerSendSquadPromotionRequest, ServerAdminSquadPromote, ServerAcceptSquadPromotionRequest,
         ServerDenySquadPromotionRequest, ServerSquadVolunteerToAssist, ServerSetIncognitoMode, ServerPunishLastFFKiller,
         ServerRequestArtillery, ServerCancelArtillery, /*ServerVote,*/ ServerDoLog, ServerLeaveBody, ServerPossessBody,
-        ServerDebugObstacles, ServerLockWeapons, ServerBotsFillSquads, ServerDebugAddArtillery, // these ones in debug mode only
+        ServerDebugObstacles, ServerLockWeapons, ServerBotsFillSquads, ServerDebugAddArtillery,
+        ServerDebugAllowAllMunitions, // these ones in debug mode only
         ServerTeamSurrenderRequest, ServerParadropPlayer, ServerParadropSquad, ServerParadropTeam, ServerNotifyRoles,
         ServerSaveArtilleryTarget, ServerSaveArtilleryLine, ServerSaveArtillerySupportSquadIndex,
         ServerSetAutomaticVehicleAlerts, ServerSetClientGUID, ServerListClientGUIDs, ServerPlaceAdminSpawn,
@@ -4260,6 +4261,26 @@ function ServerDebugAddArtillery(string PackageName, int BatteryCount)
     }
 
     ClientMessage("DebugAddArtillery: added" @ PackageClass @ "with" @ Max(1, BatteryCount) @ "batteries.");
+}
+
+// Debug exec to make every off-map artillery munition available whatever its date, such as VT
+// fuzes, until the game closes.
+exec function DebugAllowAllMunitions()
+{
+    if (IsDebugModeAllowed())
+    {
+        Class'DHArtilleryMunition'.default.bIgnoresDates = true;
+        ServerDebugAllowAllMunitions();
+    }
+}
+
+function ServerDebugAllowAllMunitions()
+{
+    if (IsDebugModeAllowed())
+    {
+        Class'DHArtilleryMunition'.default.bIgnoresDates = true;
+        ClientMessage("DebugAllowAllMunitions: every munition is available, whatever its date.");
+    }
 }
 
 // Debug: loads a support package class from a name that may leave out its package and

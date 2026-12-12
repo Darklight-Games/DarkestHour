@@ -76,6 +76,7 @@ static function bool CanFire(class<DHArtilleryPackage> PackageClass, int Munitio
         || MunitionIndex >= PackageClass.default.Munitions.Length
         || PackageClass.default.Munitions[MunitionIndex].ShellClass == none
         || PackageClass.default.Munitions[MunitionIndex].MunitionClass == none
+        || !PackageClass.default.Munitions[MunitionIndex].MunitionClass.static.IsAvailable()
         || PackageClass.default.Munitions[MunitionIndex].MunitionClass.default.bIsRocket != default.bFiresRockets)
     {
         return false;

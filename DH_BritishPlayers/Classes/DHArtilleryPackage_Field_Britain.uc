@@ -22,4 +22,6 @@ defaultproperties
     LegacyBatteryCounts(0)=2
     LegacyBatteryCounts(1)=3
     LegacyBatteryCounts(2)=4
+    Munitions(2)=(MunitionClass=Class'DHArtilleryMunition_HETime',ShellClass=Class'DHArtilleryShell_88mm')
+    Munitions(3)=(MunitionClass=Class'DHArtilleryMunition_HEVT',ShellClass=Class'DHArtilleryShell_88mm')
 }

@@ -10,6 +10,7 @@ class DHArtillery_FireMission extends DHArtillery
     dependson(DHArtilleryMission);
 
 var class<DHArtilleryShell> ShellClass;
+var class<DHArtilleryMunition> MunitionClass;
 var class<DHArtilleryMission> MissionClass;
 var DHArtilleryMission.ESheaf Sheaf;
 var Vector LineDirection; // A unit vector along the guns' line.
@@ -71,6 +72,7 @@ function StartFireMission(
     }
 
     ShellClass = PackageClass.default.Munitions[Request.MunitionIndex].ShellClass;
+    MunitionClass = PackageClass.default.Munitions[Request.MunitionIndex].MunitionClass;
     MissionClass = Request.MissionClass;
     Sheaf = Request.Sheaf;
     BatteryGunCount = Max(1, PackageClass.default.GunCount);
@@ -334,6 +336,11 @@ function Timer()
         if (LastSpawnedShell != none)
         {
             LastSpawnedShell.SetInstigatorController(Controller(Owner));
+
+            if (MunitionClass != none)
+            {
+                LastSpawnedShell.BurstHeight = MunitionClass.static.GetBurstHeight();
+            }
         }
 
         // A shell that fails to spawn still counts, so the mission always ends.

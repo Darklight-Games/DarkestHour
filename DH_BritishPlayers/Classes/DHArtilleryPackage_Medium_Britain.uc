@@ -12,4 +12,6 @@ class DHArtilleryPackage_Medium_Britain extends DHArtilleryPackage_Medium
 defaultproperties
 {
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_150mm')
+    Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_HETime',ShellClass=Class'DHArtilleryShell_150mm')
+    Munitions(2)=(MunitionClass=Class'DHArtilleryMunition_HEVT',ShellClass=Class'DHArtilleryShell_150mm')
 }

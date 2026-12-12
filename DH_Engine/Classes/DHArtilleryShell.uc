@@ -20,6 +20,14 @@ var class<Emitter> ShellHitSnowEffectClass; // artillery hitting snow emitter
 var class<Emitter> ShellHitDirtEffectLowClass; // artillery hitting dirt emitter low settings
 var class<Emitter> ShellHitSnowEffectLowClass; // artillery hitting snow emitter low settings
 var float EffectScale; // Scales the hit emitters' particles, for a shell bigger or smaller than they were made for.
+var class<Emitter> AirburstEffectClass;
+var float AirburstEffectScale; // Scales the airburst emitter, on top of EffectScale.
+
+// The height above the ground at which a fuzed shell bursts, in Unreal units, or 0 to burst on impact.
+var float BurstHeight;
+var bool bBurstsInAir;
+var float BurstAltitude; // The height a shell that bursts in the air bursts at, set once it knows the ground below.
+var bool bIsAirburst; // Whether the shell has burst in the air.
 
 // Camera shake & blur
 var Vector ShakeRotMag; // how far to rot view
@@ -35,7 +43,7 @@ replication
 {
     // Variables the server will replicate to clients when this actor is 1st replicated
     reliable if (bNetInitial && bNetDirty && Role == ROLE_Authority)
-        CloseSoundIndex;
+        CloseSoundIndex, BurstHeight;
 }
 
 // Modified from deprecated ROArtilleryShell class so server selects a random CloseSound & replicates the index no. to net clients so their timing is in sync
@@ -88,6 +96,14 @@ simulated function SetUpStrike()
         // We need to time things so the shell lands just as the close sound finishes playing
         // So calculate how long the shell will be in flight to reach the impact location & get duration of selected close sound
         FlightTimeToTarget = VSize(Location - ImpactLocation) / Speed;
+
+        // A fuzed shell bursts above the ground, so it gets there sooner.
+        if (BurstHeight > 0.0)
+        {
+            bBurstsInAir = true;
+            BurstAltitude = ImpactLocation.Z + BurstHeight;
+            FlightTimeToTarget = FMax(0.0, VSize(Location - ImpactLocation) - BurstHeight) / Speed;
+        }
         CloseSoundDuration = GetSoundDuration(CloseSound[CloseSoundIndex]);
 
         // So the timing depends on which is longer: the shell's flight time or the duration of the randomly selected close sound
@@ -125,6 +141,18 @@ simulated function DropProjectile()
 
     Velocity = Normal(PhysicsVolume.Gravity) * Speed;
     bAlreadyDroppedProjectile = true;
+}
+
+// A shell that bursts in the air does so once it falls to its burst height.
+simulated function Tick(float DeltaTime)
+{
+    super.Tick(DeltaTime);
+
+    if (bBurstsInAir && bAlreadyDroppedProjectile && Location.Z <= BurstAltitude)
+    {
+        bIsAirburst = true;
+        Explode(Location, vect(0.0, 0.0, 1.0));
+    }
 }
 
 // Based on DoTraceFX() function from deprecated ROArtilleryShell, but also deprecating use of spawned SoundActor (& FinalHitLocation) to play close sound
@@ -237,7 +265,13 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
 
     DoShakeEffect();
 
-    if (EffectIsRelevant(HitLocation, false))
+    // An airburst leaves no crater or thrown dirt.
+    if (bIsAirburst)
+    {
+        HitEmitter = Spawn(AirburstEffectClass,,, HitLocation, Rotator(vect(0.0, 0.0, 1.0)));
+        ScaleEmitter(HitEmitter, EffectScale * AirburstEffectScale, 1.0);
+    }
+    else if (EffectIsRelevant(HitLocation, false))
     {
         Trace(TraceHitLocation, TraceHitNormal, Location + (16.0 * Vector(Rotation)), Location, false,, HitMaterial);
 
@@ -761,6 +795,8 @@ defaultproperties
     ShellHitDirtEffectLowClass=Class'ROArtilleryDirtEmitter_simple'
     ShellHitSnowEffectLowClass=Class'ROArtillerySnowEmitter_simple'
     EffectScale=1.0
+    AirburstEffectClass=Class'GrenadeExplosion_midair'
+    AirburstEffectScale=3.0
     ExplosionDecal=Class'ArtilleryMarkDirt'
     ExplosionDecalSnow=Class'ArtilleryMarkSnow'
 
