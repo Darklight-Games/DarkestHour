@@ -15,7 +15,7 @@ defaultproperties
     MenuName="HE (VT)"
     BurstHeightMeters=10.0
     BurstHeightErrorMeters=2.0
-    FailureChance=0.15
+    FailureChance=0.1
     FirstYear=1944
     FirstMonth=12
 }
