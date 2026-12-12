@@ -10,6 +10,9 @@ class DHArtilleryShell_150mm extends DHArtilleryShell;
 
 defaultproperties
 {
+    EffectScale=1.26
+    ExplosionDecal=Class'DHArtilleryMarkDirt_Large'
+    ExplosionDecalSnow=Class'DHArtilleryMarkSnow_Large'
     Damage=1850.0
     DamageRadius=2900.0
     BlurEffectScalar=2.8

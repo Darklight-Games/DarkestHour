@@ -19,6 +19,7 @@ var class<Emitter> ShellHitDirtEffectClass; // artillery hitting dirt emitter
 var class<Emitter> ShellHitSnowEffectClass; // artillery hitting snow emitter
 var class<Emitter> ShellHitDirtEffectLowClass; // artillery hitting dirt emitter low settings
 var class<Emitter> ShellHitSnowEffectLowClass; // artillery hitting snow emitter low settings
+var float EffectScale; // Scales the hit emitters' particles, for a shell bigger or smaller than they were made for.
 
 // Camera shake & blur
 var Vector ShakeRotMag; // how far to rot view
@@ -221,6 +222,7 @@ function BlowUp(Vector HitLocation)
 simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
 {
     local ROPawn Victims;
+    local Emitter HitEmitter;
     local ESurfaceTypes ST;
     local Material HitMaterial;
     local Vector TraceHitLocation, TraceHitNormal, Direction, Start;
@@ -254,11 +256,11 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
         {
             if (Level.bDropDetail || Level.DetailMode == DM_Low)
             {
-                Spawn(ShellHitSnowEffectLowClass,,, HitLocation, Rotator(HitNormal));
+                HitEmitter = Spawn(ShellHitSnowEffectLowClass,,, HitLocation, Rotator(HitNormal));
             }
             else
             {
-                Spawn(ShellHitSnowEffectClass,,, HitLocation, Rotator(HitNormal));
+                HitEmitter = Spawn(ShellHitSnowEffectClass,,, HitLocation, Rotator(HitNormal));
             }
 
             Spawn(ExplosionDecalSnow, self,, HitLocation, Rotator(-HitNormal));
@@ -267,14 +269,19 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
         {
             if (Level.bDropDetail || Level.DetailMode == DM_Low)
             {
-                Spawn(ShellHitDirtEffectLowClass,,, HitLocation, Rotator(HitNormal));
+                HitEmitter = Spawn(ShellHitDirtEffectLowClass,,, HitLocation, Rotator(HitNormal));
             }
             else
             {
-                Spawn(ShellHitDirtEffectClass,,, HitLocation, Rotator(HitNormal));
+                HitEmitter = Spawn(ShellHitDirtEffectClass,,, HitLocation, Rotator(HitNormal));
             }
 
             Spawn(ExplosionDecal, self,, HitLocation, Rotator(-HitNormal));
+        }
+
+        if (EffectScale != 1.0)
+        {
+            ScaleEmitter(HitEmitter, EffectScale, 1.0);
         }
     }
 
@@ -292,6 +299,54 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
             Victims.DeadExplosionKarma(MyDamageType, DamageScale * MomentumTransfer * Direction, DamageScale);
         }
     }
+}
+
+// Scales a spawned emitter before its first particles appear. Sizes and starting spread scale by
+// SizeScale, and speeds and lifetimes by its square root, so the effect keeps its shape under the
+// same gravity. DurationScale lengthens particle lifetimes further, for longer-lasting smoke.
+static function ScaleEmitter(Emitter E, float SizeScale, float DurationScale)
+{
+    local int i;
+    local float MotionScale;
+
+    if (E == none)
+    {
+        return;
+    }
+
+    MotionScale = Sqrt(SizeScale);
+
+    for (i = 0; i < E.Emitters.Length; ++i)
+    {
+        if (E.Emitters[i] == none)
+        {
+            continue;
+        }
+
+        ScaleRangeVector(E.Emitters[i].StartSizeRange, SizeScale);
+        ScaleRangeVector(E.Emitters[i].StartLocationRange, SizeScale);
+        ScaleRangeVector(E.Emitters[i].StartVelocityRange, MotionScale);
+        E.Emitters[i].SphereRadiusRange.Min *= SizeScale;
+        E.Emitters[i].SphereRadiusRange.Max *= SizeScale;
+        E.Emitters[i].LifetimeRange.Min *= MotionScale * DurationScale;
+        E.Emitters[i].LifetimeRange.Max *= MotionScale * DurationScale;
+    }
+
+    if (E.LifeSpan > 0.0)
+    {
+        E.LifeSpan *= MotionScale * DurationScale;
+    }
+}
+
+// Scales both ends of each axis of a range vector.
+static function ScaleRangeVector(out RangeVector R, float Scale)
+{
+    R.X.Min *= Scale;
+    R.X.Max *= Scale;
+    R.Y.Min *= Scale;
+    R.Y.Max *= Scale;
+    R.Z.Min *= Scale;
+    R.Z.Max *= Scale;
 }
 
 // Modified to handle new collision mesh actor - if we hit a col mesh, we switch hit actor to col mesh's owner & proceed as if we'd hit that actor
@@ -705,6 +760,7 @@ defaultproperties
     ShellHitSnowEffectClass=Class'ROArtillerySnowEmitter'
     ShellHitDirtEffectLowClass=Class'ROArtilleryDirtEmitter_simple'
     ShellHitSnowEffectLowClass=Class'ROArtillerySnowEmitter_simple'
+    EffectScale=1.0
     ExplosionDecal=Class'ArtilleryMarkDirt'
     ExplosionDecalSnow=Class'ArtilleryMarkSnow'
 

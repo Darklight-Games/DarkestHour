@@ -13,6 +13,8 @@ var class<Emitter> SmokeEmitterClass;
 var Sound SmokeIgniteSound;
 var Sound SmokeLoopSound;
 var float SmokeSoundDuration; // How long the actor stays on clients, to play the smoke sound.
+var float SmokeDurationScale; // Lengthens the borrowed smoke effect's clouds, which last 45 to 60 seconds.
+var float ScreenSeconds; // How long one shell's smoke screens, for missions that renew it.
 
 var bool bHasLanded;
 
@@ -66,7 +68,11 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
 
     if (SmokeEmitterClass != none)
     {
-        Spawn(SmokeEmitterClass, self,, HitLocation, Rotator(vect(0.0, 0.0, 1.0)));
+        ScaleEmitter(
+            Spawn(SmokeEmitterClass, self,, HitLocation, Rotator(vect(0.0, 0.0, 1.0))),
+            1.0,
+            SmokeDurationScale
+            );
     }
 
     PlaySound(SmokeIgniteSound, SLOT_None, 1.5,, 200.0);
@@ -83,6 +89,8 @@ defaultproperties
     SmokeIgniteSound=Sound'Inf_WeaponsTwo.smoke_ignite'
     SmokeLoopSound=Sound'Inf_WeaponsTwo.smoke_loop'
     SmokeSoundDuration=33.0
+    SmokeDurationScale=1.5
+    ScreenSeconds=75.0
     SoundVolume=255
     SoundRadius=200.0
 
