@@ -29,6 +29,8 @@ struct SMunition
 };
 
 var localized string MenuName;
+var localized string BatteryText; // The name of one of the package's batteries.
+var localized string BatteriesText; // The name of several of them.
 var array<SMunition> Munitions;
 // Missions only this package fires, whatever the nation's doctrine, such as a rocket salvo.
 var array<class<DHArtilleryMission> > Missions;
@@ -36,6 +38,9 @@ var int RocketsPerLauncher; // For rocket packages, the rockets each launcher fi
 
 var int GunCount; // The guns in the battery. Each salvo fires one shell per gun.
 var int RoundCount; // The shells the battery can fire in a round, at the Normal amount.
+var int MaxBatteryCount; // The most batteries a map can give one entry.
+// The batteries an entry gets on a legacy map for each Red Orchestra SideData battery size.
+var int LegacyBatteryCounts[3];
 // The guns' probable errors, in metres: half of all shells land within this distance of the aim
 // point along the line of fire (range) and across it (deflection), as in a firing table.
 var float RangeErrorMeters;
@@ -83,6 +88,12 @@ static function int GetCooldownSeconds(int MissionRoundCount)
 defaultproperties
 {
     MenuName="Artillery"
+    BatteryText="1 Battery"
+    BatteriesText="{0} Batteries"
+    MaxBatteryCount=3
+    LegacyBatteryCounts(0)=1
+    LegacyBatteryCounts(1)=2
+    LegacyBatteryCounts(2)=3
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_105mm')
     GunCount=4
     RoundCount=72

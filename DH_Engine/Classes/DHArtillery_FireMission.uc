@@ -179,10 +179,20 @@ function bool GetDirectionToMark(Vector FromLocation, out Vector Direction)
 }
 
 // Returns the longest time between the shells of a salvo: 1.5 seconds for one battery, shorter for
-// more, so a large salvo still lands together.
+// more, so a large salvo still lands together. Ragged salvoes shorten it less, so they land over a
+// few seconds.
 function float GetMaxShellInterval()
 {
-    return FMax(0.05, 1.5 * MissionClass.default.ShellIntervalMultiplier * BatteryGunCount / GunCount);
+    local float Spread;
+
+    Spread = float(BatteryGunCount) / GunCount;
+
+    if (MissionClass.default.bHasRaggedSalvoes)
+    {
+        Spread = Sqrt(Spread);
+    }
+
+    return FMax(0.05, 1.5 * MissionClass.default.ShellIntervalMultiplier * Spread);
 }
 
 // Returns where the current shell's gun aims, relative to the mark. Missions that spread every gun

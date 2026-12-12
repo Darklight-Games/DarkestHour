@@ -66,16 +66,13 @@ enum ETeam
     TEAM_Allies,
 };
 
-// The most batteries of a support package that fire together as one radio entry.
-const BATTERY_COUNT_MAX = 3;
-
 // A support package added for one team: one radio entry whose batteries fire together. Listing a
 // package twice adds a second entry that can fire on a different target.
 struct SArtillery
 {
     var() ETeam TeamIndex;
     var() class<DHArtilleryPackage> PackageClass;
-    var() int BatteryCount; // The batteries that fire together, from 1 to 3. 0 means 1.
+    var() int BatteryCount; // The batteries that fire together, up to the package's maximum (3, or 4 British troops). 0 means 1.
     var() DHArtilleryPackage.EArtilleryAmount Amount; // How much ammunition the battery has for the round.
     var() bool bStartsInactive; // Whether DH_ModifyArtillery must activate it before it can be called.
 };
@@ -464,31 +461,19 @@ simulated function class<DHArtilleryLoadout> GetTeamArtilleryLoadoutClass(int Te
     return NationClass.default.DefaultArtilleryLoadoutClass;
 }
 
-// Returns the guns in each salvo of a team's Red Orchestra SideData artillery, at the middle of
-// the battery size's range.
-function float GetLegacyGunCount(int TeamIndex)
-{
-    switch (GetSideDataByTeam(TeamIndex).ArtilleryBatterySize)
-    {
-        case BAT_8_to_12:
-            return 10.0;
-        case BAT_15:
-            return 17.0;
-        default:
-            return 5.0;
-    }
-}
-
-// Returns the batteries of a package whose guns come closest to a team's Red Orchestra SideData
-// battery size, from 1 to 3. Half a battery rounds down.
+// Returns the batteries of a package an entry gets for a team's Red Orchestra SideData battery size.
 function int GetLegacyBatteryCount(int TeamIndex, class<DHArtilleryPackage> PackageClass)
 {
-    if (PackageClass == none || PackageClass.default.GunCount <= 0)
+    if (PackageClass == none)
     {
         return 1;
     }
 
-    return Clamp(int((GetLegacyGunCount(TeamIndex) / PackageClass.default.GunCount) + 0.49), 1, BATTERY_COUNT_MAX);
+    return PackageClass.default.LegacyBatteryCounts[Clamp(
+        int(GetSideDataByTeam(TeamIndex).ArtilleryBatterySize),
+        0,
+        2
+        )];
 }
 
 // Returns the amount that best matches a team's Red Orchestra SideData artillery settings, from
@@ -555,7 +540,7 @@ function AddPackageEntry(
     Entry.PackageClass = PackageClass;
     Entry.bIsInitiallyActive = bIsInitiallyActive;
     Entry.ModifierIndex = ModifierIndex;
-    Entry.BatteryCount = Clamp(BatteryCount, 1, BATTERY_COUNT_MAX);
+    Entry.BatteryCount = Clamp(BatteryCount, 1, Max(1, PackageClass.default.MaxBatteryCount));
     Entry.Limit = PackageClass.static.GetRoundCount(Amount) * Entry.BatteryCount;
     Entry.DispersionMultiplier = 1.0;
     Entry.DelaySeconds = PackageClass.default.DelaySeconds;
