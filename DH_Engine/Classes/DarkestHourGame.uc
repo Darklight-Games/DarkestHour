@@ -5868,7 +5868,8 @@ function bool IsArtilleryMissionValid(DHArtilleryRequest Request)
             || PackageClass.static.HasMission(Request.MissionClass))
         && Request.MissionClass.static.CanFire(PackageClass, Request.MunitionIndex)
         && LoadoutClass.default.DoctrineClass.static.CanOrderScale(Request.Sender, Request.ScaleClass)
-        && (Request.MissionClass.default.bHasScale || Request.ScaleClass.default.BatteryCount == 1);
+        && (Request.MissionClass.default.bHasScale || Request.ScaleClass.default.BatteryCount == 1)
+        && (Request.MissionClass.default.bIsScheduled || !Request.ScaleClass.default.bRequiresSchedule);
 }
 
 // Attempts to creates an artillery strike from an artillery request object.

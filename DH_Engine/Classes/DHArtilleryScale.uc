@@ -18,6 +18,7 @@ var float DelayMultiplier; // Scales the time from the request to the first salv
 var float CooldownMultiplier; // Scales the package's cooldown after the mission.
 var int TeamCooldownSeconds; // How long the team must wait for its next large mission. Zero for none.
 var float BatteryErrorMeters; // The probable error of each battery's centre of impact from the mark.
+var bool bRequiresSchedule; // Whether only scheduled missions can be fired at this scale.
 
 // Returns whether the scale is a large one, limited by the team-wide cooldown.
 static function bool IsLarge()

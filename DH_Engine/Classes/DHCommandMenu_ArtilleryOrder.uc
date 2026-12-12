@@ -81,6 +81,14 @@ function Setup()
                 Options[Options.Length] = O;
             }
             break;
+        case STEP_Schedule:
+            for (i = 0; i < Order.MissionClass.default.ScheduleChoices.Length; ++i)
+            {
+                O.ActionText = Order.GetScheduleText(Order.MissionClass.default.ScheduleChoices[i]);
+                O.OptionalInteger = Order.MissionClass.default.ScheduleChoices[i];
+                Options[Options.Length] = O;
+            }
+            break;
         case STEP_Amount:
             Order.GetAmountChoices(Choices);
 
@@ -206,13 +214,16 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
         case STEP_Sheaf:
             Order.Sheaf = ESheaf(Options[OptionIndex].OptionalInteger);
             break;
+        case STEP_Schedule:
+            Order.ScheduleSeconds = Options[OptionIndex].OptionalInteger;
+            break;
         case STEP_Amount:
             Order.SetAmount(Options[OptionIndex].OptionalInteger);
             break;
         default:
             PC.ServerRequestArtillery(
                 Order.Radio, Order.ArtilleryTypeIndex, Order.MissionClass, Order.MunitionIndex, Order.Sheaf,
-                Order.RoundsPerGun, Order.DurationSeconds, Order.ScaleClass
+                Order.RoundsPerGun, Order.DurationSeconds, Order.ScaleClass, Order.ScheduleSeconds
                 );
             // The radio is set again when the order is repeated, so the copy doesn't keep it.
             PC.LastArtilleryOrder = Order.Copy();

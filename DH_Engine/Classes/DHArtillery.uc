@@ -25,7 +25,7 @@ var class<DHMapMarker> ActiveArtilleryMarkerClass;
 replication
 {
     reliable if (bNetDirty && Role == ROLE_Authority)
-        TeamIndex, Requester;
+        TeamIndex, Requester, bCanBeCancelled;
 }
 
 function PostBeginPlay()
