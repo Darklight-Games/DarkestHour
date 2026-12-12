@@ -7631,13 +7631,14 @@ function ServerRequestArtillery(
     optional int MunitionIndex,
     optional byte Sheaf,
     optional int RoundsPerGun,
-    optional int DurationSeconds
+    optional int DurationSeconds,
+    optional class<DHArtilleryScale> ScaleClass
     )
 {
     if (Radio != none && Pawn != none)
     {
         Radio.RequestArtillery(
-            Pawn, ArtilleryTypeIndex, MissionClass, MunitionIndex, Sheaf, RoundsPerGun, DurationSeconds
+            Pawn, ArtilleryTypeIndex, MissionClass, MunitionIndex, Sheaf, RoundsPerGun, DurationSeconds, ScaleClass
             );
     }
 }

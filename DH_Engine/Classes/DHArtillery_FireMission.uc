@@ -15,7 +15,9 @@ var DHArtilleryMission.ESheaf Sheaf;
 var Vector LineDirection; // A unit vector along the guns' line.
 var Vector FireDirection; // A unit vector along the line of fire, towards the mark.
 var Vector AdvanceDirection; // A unit vector across the guns' line, away from the observer.
-var int GunCount;
+var int GunCount; // The guns firing, from every battery.
+var int BatteryGunCount; // The guns in each battery.
+var array<Vector> BatteryOffsets; // How far each battery's centre of impact falls from the mark.
 var int SalvoGunCount; // How many of the guns fire in each salvo.
 var int RoundCount; // The shells the mission fires.
 var float RangeError; // The probable errors, in Unreal units.
@@ -56,6 +58,8 @@ function StartFireMission(
     local float Delay, MaxSalvoDuration, MinInterval, MaxInterval;
     local int SalvoCount;
     local Vector FireFromLocation, SightDirection;
+    local float BatteryError;
+    local int i;
 
     if (Request == none
         || Request.MissionClass == none
@@ -69,14 +73,18 @@ function StartFireMission(
     ShellClass = PackageClass.default.Munitions[Request.MunitionIndex].ShellClass;
     MissionClass = Request.MissionClass;
     Sheaf = Request.Sheaf;
-    GunCount = Max(1, PackageClass.default.GunCount);
+    BatteryGunCount = Max(1, PackageClass.default.GunCount);
+    GunCount = BatteryGunCount * Max(1, Request.ScaleClass.default.BatteryCount);
     SalvoGunCount = Clamp(MissionClass.static.GetSalvoGunCount(GunCount), 1, GunCount);
     RoundCount = Max(1, NewRoundCount);
     SalvoCount = (RoundCount + SalvoGunCount - 1) / SalvoGunCount;
     RangeError = Class'DHUnits'.static.MetersToUnreal(PackageClass.default.RangeErrorMeters) * DispersionMultiplier;
     DeflectionError = Class'DHUnits'.static.MetersToUnreal(PackageClass.default.DeflectionErrorMeters)
         * DispersionMultiplier;
-    Delay = DelaySeconds * MissionClass.default.DelayMultiplier * (0.85 + (FRand() * 0.3));
+    Delay = DelaySeconds
+        * MissionClass.default.DelayMultiplier
+        * Request.ScaleClass.default.DelayMultiplier
+        * (0.85 + (FRand() * 0.3));
 
     // The line of fire is taken as coming from the team's side of the map, or failing that from the
     // observer, or failing both from a random direction.
@@ -113,13 +121,27 @@ function StartFireMission(
         }
     }
 
+    // With more than one battery, each one's centre of impact scatters from the mark, as the
+    // batteries of a regiment's concentration did.
+    for (i = 0; i < GunCount / BatteryGunCount; ++i)
+    {
+        BatteryOffsets[i] = vect(0.0, 0.0, 0.0);
+
+        if (GunCount > BatteryGunCount)
+        {
+            BatteryError = Class'DHUnits'.static.MetersToUnreal(Request.ScaleClass.default.BatteryErrorMeters);
+            BatteryOffsets[i] = (FireDirection * GetRandomError(BatteryError))
+                + ((FireDirection cross vect(0.0, 0.0, 1.0)) * GetRandomError(BatteryError));
+        }
+    }
+
     // A minimum avoids setting a null timer.
     SetTimer(FMax(Delay, 1.0), false);
 
     // A fail-safe in case the sequence of timers is interrupted, which would leave the mission
     // live and stop the team from calling more. It lasts as long as the longest possible mission.
     MissionClass.static.GetSalvoInterval(ShellClass, MinInterval, MaxInterval);
-    MaxSalvoDuration = 1.5 * (SalvoGunCount - 1);
+    MaxSalvoDuration = GetMaxShellInterval() * (SalvoGunCount - 1);
     LifeSpan = Delay + (MaxInterval * (SalvoCount - 1)) + (SalvoCount * MaxSalvoDuration) + 1.0;
 }
 
@@ -143,6 +165,32 @@ function bool GetDirectionToMark(Vector FromLocation, out Vector Direction)
     Direction = Normal(Direction);
 
     return true;
+}
+
+// Returns the longest time between the shells of a salvo: 1.5 seconds for one battery, shorter for
+// more, so a large salvo still lands together.
+function float GetMaxShellInterval()
+{
+    return FMax(0.1, 1.5 * BatteryGunCount / GunCount);
+}
+
+// Returns where the current shell's gun aims, relative to the mark. Missions that spread every gun
+// on one line treat all the guns as one battery; otherwise each battery fires its own pattern
+// around its own centre of impact.
+function Vector GetAimOffset(int SalvoIndex)
+{
+    if (MissionClass.default.bSpreadsAllGunsOnLine)
+    {
+        return MissionClass.static.GetAimOffset(
+            ShellCounter, GunCount, SalvoIndex, Sheaf, LineDirection, AdvanceDirection, ShellClass
+            );
+    }
+
+    return BatteryOffsets[Min(ShellCounter / BatteryGunCount, BatteryOffsets.Length - 1)]
+        + MissionClass.static.GetAimOffset(
+            ShellCounter % BatteryGunCount, BatteryGunCount, SalvoIndex, Sheaf, LineDirection, AdvanceDirection,
+            ShellClass
+            );
 }
 
 // Gets the part of a direction that runs across the guns' line, as a unit vector. Returns false if
@@ -258,13 +306,7 @@ function Timer()
 
         LastSpawnedShell = Spawn(
             ShellClass,,,
-            Location
-                + vect(0.0, 0.0, 3000.0)
-                + Dispersion
-                + MissionClass.static.GetAimOffset(
-                    ShellCounter, GunCount, RoundsFired / SalvoGunCount, Sheaf, LineDirection, AdvanceDirection,
-                    ShellClass
-                    ),
+            Location + vect(0.0, 0.0, 3000.0) + Dispersion + GetAimOffset(RoundsFired / SalvoGunCount),
             Rotator(PhysicsVolume.Gravity)
             );
 
@@ -279,8 +321,7 @@ function Timer()
 
         if (ShellCounter < SalvoGunCount && RoundsFired < RoundCount)
         {
-            // 0.05 to 1.5 seconds between shells.
-            SetTimer(0.05 + (FRand() * 1.45), false);
+            SetTimer(0.05 + (FRand() * (GetMaxShellInterval() - 0.05)), false);
             return;
         }
     }

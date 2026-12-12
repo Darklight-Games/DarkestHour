@@ -12,4 +12,5 @@ defaultproperties
 {
     MenuName="Concentration"
     bHasSheaf=true
+    bHasScale=true
 }

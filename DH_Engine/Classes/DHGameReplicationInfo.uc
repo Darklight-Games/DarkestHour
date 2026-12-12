@@ -187,6 +187,8 @@ var ArtilleryTypeInfo ArtilleryTypeInfos[ARTILLERY_TYPES_MAX];
 // The support package of each ArtilleryTypeInfos entry, or none for call-ins that aren't support
 // packages. Kept apart because UnrealScript can't address a larger ArtilleryTypeInfos.
 var class<DHArtilleryPackage> ArtilleryPackageClasses[ARTILLERY_TYPES_MAX];
+// For each team, the time, relative to ElapsedTime, from which it can fire its next large mission.
+var int NextLargeMissionElapsedTimes[2];
 
 // to do: add airstrikes
 enum EArtilleryType
@@ -233,10 +235,10 @@ replication
         CurrentAlliedToAxisRatio, SpawnPoints, SpawningEnableTimes, bIsInSetupPhase, bRoundIsOver,
         bAreConstructionsEnabled, SupplyPoints, AxisMapMarkers, AlliesMapMarkers, bAllChatEnabled, RoundOverTime,
         DHRoundLimit, DHRoundDuration, ServerTickHealth, ServerNetHealth, ArtilleryTypeInfos, ArtilleryPackageClasses,
-        DHArtillery, TeamMunitionPercentages, AlliesVictoryMusicIndex, AxisVictoryMusicIndex, bIsDangerZoneEnabled,
-        DangerZoneNeutral, DangerZoneBalance, DelayedRoundWinnerTeamIndex, bIsSurrenderVoteEnabled,
-        SurrenderVotesInProgress, Constructions, bOffMapArtilleryEnabled, bOnMapArtilleryEnabled, DHMineVolumeIsActives,
-        DHNoArtyVolumeIsActives, TeamScores;
+        NextLargeMissionElapsedTimes, DHArtillery, TeamMunitionPercentages, AlliesVictoryMusicIndex,
+        AxisVictoryMusicIndex, bIsDangerZoneEnabled, DangerZoneNeutral, DangerZoneBalance, DelayedRoundWinnerTeamIndex,
+        bIsSurrenderVoteEnabled, SurrenderVotesInProgress, Constructions, bOffMapArtilleryEnabled,
+        bOnMapArtilleryEnabled, DHMineVolumeIsActives, DHNoArtyVolumeIsActives, TeamScores;
 
     reliable if (bNetInitial && Role == ROLE_Authority)
         MapMarkerClasses;
@@ -2062,6 +2064,17 @@ simulated function class<DHArtillery> GetArtilleryClass(int ArtilleryTypeIndex)
     }
 
     return ArtilleryTypeInfos[ArtilleryTypeIndex].ArtilleryClass;
+}
+
+// Returns the time, relative to ElapsedTime, from which a team can fire its next large mission.
+simulated function int GetNextLargeMissionElapsedTime(int TeamIndex)
+{
+    if (TeamIndex < 0 || TeamIndex >= arraycount(NextLargeMissionElapsedTimes))
+    {
+        return 0;
+    }
+
+    return NextLargeMissionElapsedTimes[TeamIndex];
 }
 
 // Returns the support package of an entry, or none if it isn't one or is out of range.

@@ -6,7 +6,8 @@
 // a line, to stop an advance along a hedgerow or a road. The line follows the
 // caller's marked line, or runs across their line of sight. The 1944 Stonk was
 // 525 yards long for a regiment; a battery keeps the regiment's spacing
-// between aim points, so it covers less.
+// between aim points, so it covers less. At larger scales every gun shares the
+// line, as each regiment covered the full length.
 //==============================================================================
 
 class DHArtilleryMission_Stonk extends DHArtilleryMission
@@ -35,6 +36,8 @@ defaultproperties
     MenuName="Stonk"
     bIsAcrossLineOfSight=true
     bUsesMarkedLine=true
+    bHasScale=true
+    bSpreadsAllGunsOnLine=true
     Munitions(0)=Class'DHArtilleryMunition_HE'
     GunSpacingMeters=20.0
 }

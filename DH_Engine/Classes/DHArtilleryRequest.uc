@@ -10,6 +10,7 @@ var int TeamIndex;
 var int ArtilleryTypeIndex;
 var int MunitionIndex; // In the support package's Munitions.
 var class<DHArtilleryMission> MissionClass;
+var class<DHArtilleryScale> ScaleClass;
 var DHArtilleryMission.ESheaf Sheaf;
 var int RoundsPerGun;
 var int DurationSeconds;
@@ -47,6 +48,7 @@ simulated function Object GetMessageObject()
 defaultproperties
 {
     MissionClass=Class'DHArtilleryMission_Concentration'
+    ScaleClass=Class'DHArtilleryScale_Battery'
     Sheaf=SHEAF_Parallel
     RoundsPerGun=3
     DurationSeconds=120

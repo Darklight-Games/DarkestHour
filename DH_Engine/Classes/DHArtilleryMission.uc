@@ -26,6 +26,10 @@ var bool bHasDuration; // Whether the caller chooses a duration instead of round
 // line of fire, taken as coming from the team's side of the map.
 var bool bIsAcrossLineOfSight;
 var bool bUsesMarkedLine; // Whether the guns' line follows a line the caller marked, if they marked one.
+var bool bHasScale; // Whether the caller chooses how many batteries fire.
+// Whether every gun of a larger scale shares one line. Otherwise each battery fires its own
+// pattern, around its own centre of impact.
+var bool bSpreadsAllGunsOnLine;
 // The amounts the caller can choose, lowest first: rounds per gun, or durations in seconds for
 // missions with a duration.
 var array<int> AmountChoices;
@@ -104,13 +108,15 @@ static function int GetSalvoGunCount(int GunCount)
     return GunCount;
 }
 
-// Returns the shells a mission of a package's munition fires, before the package's shells left
-// are taken into account. The mission reads whichever of rounds per gun and duration it takes.
+// Returns the shells a mission of a package's munition fires at a number of batteries, before the
+// package's shells left are taken into account. The mission reads whichever of rounds per gun
+// and duration it takes.
 static function int GetRoundCount(
     class<DHArtilleryPackage> PackageClass,
     int MunitionIndex,
     int RoundsPerGun,
-    int DurationSeconds
+    int DurationSeconds,
+    int BatteryCount
     )
 {
     if (PackageClass == none || MunitionIndex < 0 || MunitionIndex >= PackageClass.default.Munitions.Length)
@@ -118,7 +124,7 @@ static function int GetRoundCount(
         return 0;
     }
 
-    return GetSalvoGunCount(PackageClass.default.GunCount)
+    return GetSalvoGunCount(PackageClass.default.GunCount * Max(1, BatteryCount))
         * GetSalvoCount(PackageClass.default.Munitions[MunitionIndex].ShellClass, RoundsPerGun, DurationSeconds);
 }
 

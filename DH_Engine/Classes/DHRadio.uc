@@ -167,7 +167,8 @@ function RequestArtillery(
     optional int MunitionIndex,
     optional byte Sheaf,
     optional int RoundsPerGun,
-    optional int DurationSeconds
+    optional int DurationSeconds,
+    optional class<DHArtilleryScale> ScaleClass
     )
 {
     local DHPlayer PC;
@@ -196,6 +197,11 @@ function RequestArtillery(
 
         Request.RoundsPerGun = RoundsPerGun;
         Request.DurationSeconds = DurationSeconds;
+
+        if (ScaleClass != none)
+        {
+            Request.ScaleClass = ScaleClass;
+        }
     }
 
     GotoState('Requesting');

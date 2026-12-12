@@ -5840,9 +5840,9 @@ function ResetArtilleryTypeInfos()
     }
 }
 
-// Returns whether a request's mission and munition are allowed: the team's doctrine must list the
-// mission, and the mission must be able to fire the munition. Call-ins that aren't support
-// packages have no mission.
+// Returns whether a request's mission, munition and scale are allowed: the team's doctrine must list
+// the mission and allow the scale, and the mission must be able to fire the munition and be fired
+// at that scale. Call-ins that aren't support packages have no mission.
 function bool IsArtilleryMissionValid(DHArtilleryRequest Request)
 {
     local class<DHArtilleryPackage> PackageClass;
@@ -5865,7 +5865,9 @@ function bool IsArtilleryMissionValid(DHArtilleryRequest Request)
     return LoadoutClass != none
         && LoadoutClass.default.DoctrineClass != none
         && LoadoutClass.default.DoctrineClass.static.HasMission(Request.MissionClass)
-        && Request.MissionClass.static.CanFire(PackageClass, Request.MunitionIndex);
+        && Request.MissionClass.static.CanFire(PackageClass, Request.MunitionIndex)
+        && LoadoutClass.default.DoctrineClass.static.CanOrderScale(Request.Sender, Request.ScaleClass)
+        && (Request.MissionClass.default.bHasScale || Request.ScaleClass.default.BatteryCount == 1);
 }
 
 // Attempts to creates an artillery strike from an artillery request object.
@@ -5927,8 +5929,15 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
     }
     else if (!IsArtilleryMissionValid(Request))
     {
-        // The doctrine or the package doesn't allow the mission or its munition.
+        // The doctrine or the package doesn't allow the mission, its munition or its scale.
         Response.Type = RESPONSE_BadRequest;
+    }
+    else if (Request.ScaleClass != none
+        && Request.ScaleClass.static.IsLarge()
+        && GRI.ElapsedTime < GRI.GetNextLargeMissionElapsedTime(Request.TeamIndex))
+    {
+        // The team must wait for its next large mission.
+        Response.Type = RESPONSE_TooSoon;
     }
     else
     {
@@ -5962,17 +5971,18 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
         {
             UsedCount = Clamp(
                 Request.MissionClass.static.GetRoundCount(
-                    PackageClass,
-                    Request.MunitionIndex,
-                    Request.RoundsPerGun,
-                    Request.DurationSeconds
+                    PackageClass, Request.MunitionIndex,
+                    Request.ScaleClass.static.ClampRoundsPerGun(Request.RoundsPerGun), Request.DurationSeconds,
+                    Request.ScaleClass.default.BatteryCount
                     ),
                 1,
                 GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].Limit
                     - GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].UsedCount
                 );
             IntervalSeconds = Round(
-                PackageClass.static.GetCooldownSeconds(UsedCount) * Request.MissionClass.default.CooldownMultiplier
+                PackageClass.static.GetCooldownSeconds(UsedCount)
+                    * Request.MissionClass.default.CooldownMultiplier
+                    * Request.ScaleClass.default.CooldownMultiplier
                 );
         }
 
@@ -6000,6 +6010,12 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
             GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].NextConfirmElapsedTime = GRI.ElapsedTime
                 + IntervalSeconds;
             GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].ArtilleryActor = Response.ArtilleryActor;
+
+            if (PackageClass != none && Request.ScaleClass.static.IsLarge())
+            {
+                GRI.NextLargeMissionElapsedTimes[Request.TeamIndex] = GRI.ElapsedTime
+                    + Request.ScaleClass.default.TeamCooldownSeconds;
+            }
 
             if (Response.ArtilleryActor.default.ActiveArtilleryMarkerClass != none)
             {
