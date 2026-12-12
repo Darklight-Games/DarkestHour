@@ -75,6 +75,11 @@ function StartFireMission(
     MunitionClass = PackageClass.default.Munitions[Request.MunitionIndex].MunitionClass;
     MissionClass = Request.MissionClass;
     Sheaf = Request.Sheaf;
+
+    if (!PackageClass.default.bHasSheaf)
+    {
+        Sheaf = SHEAF_Converged;
+    }
     BatteryGunCount = Max(1, PackageClass.default.GunCount);
     GunCount = BatteryGunCount
         * Request.ScaleClass.static.GetBatteryCount(
