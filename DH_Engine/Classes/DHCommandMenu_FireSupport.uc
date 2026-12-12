@@ -13,6 +13,9 @@ var localized string OffMapSupportExhaustedText;
 var localized string AvailableArtilleryText;
 var localized string AvailableParadropsText;
 var localized string AvailableAirstrikesText;
+var localized string MarkLineText;
+var localized string MarkLineInfoText;
+var localized string NoTargetText;
 
 var array<DHGameReplicationInfo.SAvailableArtilleryInfoEntry> AvailableOffMapSupportArray; // cached available artillery support info
 var bool bIsArtilleryTargetValid;
@@ -33,6 +36,18 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
         return;
     }
 
+    if (IsMarkLineOption(OptionIndex))
+    {
+        if (PC.SaveArtilleryLine(Location))
+        {
+            PC.ServerSaveArtilleryLine(Location);
+            PC.ReceiveLocalizedMessage(Class'DHArtilleryMessage', 11);
+        }
+
+        Interaction.Hide();
+        return;
+    }
+
     if (PC.IsArtilleryTargetValid(Location, HitNormal))
     {
         PC.AddMarker(class<DHMapMarker>(Options[OptionIndex].OptionalObject), MapLocation.X, MapLocation.Y, Location);
@@ -44,6 +59,12 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
     }
 
     Interaction.Hide();
+}
+
+// Returns whether an option marks the line of the saved off-map target, rather than placing a marker.
+function bool IsMarkLineOption(int OptionIndex)
+{
+    return OptionIndex >= 0 && OptionIndex < Options.Length && Options[OptionIndex].OptionalInteger == 1;
 }
 
 function class<DHMapMarker> GetMapMarkerClass(int Index)
@@ -189,6 +210,23 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
     local int AvailableBarrages, AvailableParadrops, AvailableAirstrikes;
     local DHGameReplicationInfo GRI;
 
+    if (IsMarkLineOption(OptionIndex))
+    {
+        PC = GetPlayerController();
+        ORI.OptionName = default.MarkLineText;
+        ORI.InfoColor = Class'UColor'.default.White;
+        ORI.InfoText[0] = default.MarkLineInfoText;
+
+        if (PC == none || PC.SavedArtilleryCoords == vect(0.0, 0.0, 0.0))
+        {
+            ORI.InfoColor = Class'UColor'.default.Red;
+            ORI.InfoIcon = Texture'DH_GUI_tex.spawn_point_disabled';
+            ORI.InfoText[0] = default.NoTargetText;
+        }
+
+        return;
+    }
+
     if (!bIsArtilleryTargetValid)
     {
         ORI.InfoColor = Class'UColor'.default.Red;
@@ -291,6 +329,14 @@ function bool IsOptionDisabled(int OptionIndex)
 {
     local DHPlayer PC;
 
+    // The line can be marked through any point, but only once there's an off-map target.
+    if (IsMarkLineOption(OptionIndex))
+    {
+        PC = GetPlayerController();
+
+        return PC == none || PC.SavedArtilleryCoords == vect(0.0, 0.0, 0.0);
+    }
+
     if (OptionIndex < 0
         || OptionIndex >= Options.Length
         || Options[OptionIndex].OptionalObject == none
@@ -317,6 +363,7 @@ defaultproperties
     Options(0)=(ActionText=" ",OptionalObject=Class'DHMapMarker_FireSupport_OffMap',Material=Texture'DH_InterfaceArt2_tex.Artillery')
     Options(1)=(ActionText=" ",OptionalObject=Class'DHMapMarker_FireSupport_Smoke',Material=Texture'DH_InterfaceArt2_tex.FireSupportSmoke')
     Options(2)=(ActionText=" ",OptionalObject=Class'DHMapMarker_FireSupport_HE',Material=Texture'DH_InterfaceArt2_tex.FireSupportHE')
+    Options(3)=(ActionText=" ",OptionalInteger=1,Material=Texture'DH_InterfaceArt2_tex.Calipers')
 
     UnavailableText="Unavailable"
     InvalidTargetText="Invalid target"
@@ -324,6 +371,9 @@ defaultproperties
     AvailableArtilleryText="Artillery: {0}"
     AvailableParadropsText="Paradrops: {0}"
     AvailableAirstrikesText="Airstrikes: {0}"
+    MarkLineText="Mark Line"
+    MarkLineInfoText="Through this point"
+    NoTargetText="Mark a long-range target first"
 
     bShouldTick=true
     bUsesSpottingMarker=true

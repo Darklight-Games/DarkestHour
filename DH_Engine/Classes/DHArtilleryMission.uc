@@ -25,6 +25,7 @@ var bool bHasDuration; // Whether the caller chooses a duration instead of round
 // Whether the guns' line runs across the observer's line of sight. Otherwise it runs across the
 // line of fire, taken as coming from the team's side of the map.
 var bool bIsAcrossLineOfSight;
+var bool bUsesMarkedLine; // Whether the guns' line follows a line the caller marked, if they marked one.
 var int MaxRoundsPerGun;
 var int MinDurationSeconds;
 var int MaxDurationSeconds;
