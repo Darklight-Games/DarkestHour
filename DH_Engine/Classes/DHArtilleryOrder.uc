@@ -305,9 +305,9 @@ function string GetSummary()
 
     Summary = PackageClass.default.MenuName $ "," @ MissionClass.default.MenuName;
 
-    if (ScaleClass != none && ScaleClass.default.BatteryCount > 1)
+    if (ScaleClass != none && GetBatteryCount() > 1)
     {
-        Summary = Summary $ "," @ ScaleClass.default.MenuName;
+        Summary = Summary $ "," @ ScaleClass.static.GetMenuName(PackageBatteryCount);
     }
 
     if (PackageClass.default.Munitions[MunitionIndex].MunitionClass != none)

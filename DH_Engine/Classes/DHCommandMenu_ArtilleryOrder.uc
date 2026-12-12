@@ -52,7 +52,7 @@ function Setup()
 
             for (i = 0; i < Scales.Length; ++i)
             {
-                O.ActionText = Scales[i].default.MenuName;
+                O.ActionText = Scales[i].static.GetMenuName(Order.PackageBatteryCount);
                 O.OptionalObject = Scales[i];
                 Options[Options.Length] = O;
             }
