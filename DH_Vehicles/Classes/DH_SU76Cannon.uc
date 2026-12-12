@@ -57,9 +57,9 @@ defaultproperties
 
 
     // Sounds
-    CannonFireSound(0)=SoundGroup'Vehicle_Weapons.76mm_fire01'
-    CannonFireSound(1)=SoundGroup'Vehicle_Weapons.76mm_fire02'
-    CannonFireSound(2)=SoundGroup'Vehicle_Weapons.76mm_fire03'
+    CannonFireSound(0)=SoundGroup'Vehicle_Weapons.SU_76.76mm_fire01'
+    CannonFireSound(1)=SoundGroup'Vehicle_Weapons.SU_76.76mm_fire02'
+    CannonFireSound(2)=SoundGroup'Vehicle_Weapons.SU_76.76mm_fire03'
     ReloadStages(0)=(Sound=Sound'DH_Vehicle_Reloads.reload_short_1') //3.5 seconds reload, according to books it could be even faster. Comfortable opened loader space allows that.
     ReloadStages(1)=(Sound=Sound'DH_Vehicle_Reloads.reload_short_2')
     ReloadStages(2)=(Sound=Sound'DH_Vehicle_Reloads.reload_short_3')
