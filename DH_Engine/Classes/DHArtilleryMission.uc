@@ -26,9 +26,11 @@ var bool bHasDuration; // Whether the caller chooses a duration instead of round
 // line of fire, taken as coming from the team's side of the map.
 var bool bIsAcrossLineOfSight;
 var bool bUsesMarkedLine; // Whether the guns' line follows a line the caller marked, if they marked one.
-var int MaxRoundsPerGun;
-var int MinDurationSeconds;
-var int MaxDurationSeconds;
+// The amounts the caller can choose, lowest first: rounds per gun, or durations in seconds for
+// missions with a duration.
+var array<int> AmountChoices;
+var float DelayMultiplier; // Scales the time from the request to the first salvo.
+var float CooldownMultiplier; // Scales the package's cooldown after the mission.
 var array<class<DHArtilleryMunition> > Munitions; // The munitions it can fire. Empty means any.
 
 // Returns the sheaf a byte sent by a client stands for, or a parallel sheaf if it's out of range.
@@ -75,10 +77,45 @@ static function bool CanFire(class<DHArtilleryPackage> PackageClass, int Munitio
     return false;
 }
 
+// Returns an amount clamped to the mission's choices, as a client could send any amount.
+static function int ClampAmount(int Amount)
+{
+    if (default.AmountChoices.Length == 0)
+    {
+        return Amount;
+    }
+
+    return Clamp(Amount, default.AmountChoices[0], default.AmountChoices[default.AmountChoices.Length - 1]);
+}
+
 // Returns the number of salvoes the mission fires.
 static function int GetSalvoCount(class<DHArtilleryShell> ShellClass, int RoundsPerGun, int DurationSeconds)
 {
-    return Clamp(RoundsPerGun, 1, default.MaxRoundsPerGun);
+    return Max(1, ClampAmount(RoundsPerGun));
+}
+
+// Returns how many of a battery's guns fire in each salvo.
+static function int GetSalvoGunCount(int GunCount)
+{
+    return GunCount;
+}
+
+// Returns the shells a mission of a package's munition fires, before the package's shells left
+// are taken into account. The mission reads whichever of rounds per gun and duration it takes.
+static function int GetRoundCount(
+    class<DHArtilleryPackage> PackageClass,
+    int MunitionIndex,
+    int RoundsPerGun,
+    int DurationSeconds
+    )
+{
+    if (PackageClass == none || MunitionIndex < 0 || MunitionIndex >= PackageClass.default.Munitions.Length)
+    {
+        return 0;
+    }
+
+    return GetSalvoGunCount(PackageClass.default.GunCount)
+        * GetSalvoCount(PackageClass.default.Munitions[MunitionIndex].ShellClass, RoundsPerGun, DurationSeconds);
 }
 
 // Gets the range of times between salvoes.
@@ -123,5 +160,9 @@ static function Vector GetAimOffset(
 defaultproperties
 {
     MenuName="Fire Mission"
-    MaxRoundsPerGun=5
+    AmountChoices(0)=1
+    AmountChoices(1)=3
+    AmountChoices(2)=5
+    DelayMultiplier=1.0
+    CooldownMultiplier=1.0
 }

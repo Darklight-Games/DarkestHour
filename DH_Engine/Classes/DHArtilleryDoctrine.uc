@@ -39,4 +39,5 @@ defaultproperties
     DispersionMultiplier=1.0
     Missions(0)=Class'DHArtilleryMission_Concentration'
     Missions(1)=Class'DHArtilleryMission_SmokeScreen'
+    Missions(2)=Class'DHArtilleryMission_HarassingFire'
 }

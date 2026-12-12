@@ -125,28 +125,11 @@ function GetMunitionChoices(out array<int> Choices)
 // Gets the amounts the caller can choose: rounds per gun, or durations in seconds.
 function GetAmountChoices(out array<int> Choices)
 {
-    local int i;
-
     Choices.Length = 0;
 
-    if (MissionClass == none)
+    if (MissionClass != none)
     {
-        return;
-    }
-
-    if (MissionClass.default.bHasDuration)
-    {
-        for (i = MissionClass.default.MinDurationSeconds; i <= MissionClass.default.MaxDurationSeconds; i += 60)
-        {
-            Choices[Choices.Length] = i;
-        }
-
-        return;
-    }
-
-    for (i = 1; i <= MissionClass.default.MaxRoundsPerGun; i += 2)
-    {
-        Choices[Choices.Length] = i;
+        Choices = MissionClass.default.AmountChoices;
     }
 }
 
@@ -169,24 +152,13 @@ function string GetAmountText(int Amount)
 // Returns the shells the order would fire with an amount, given the shells the package has left.
 function int GetShellCount(int Amount, int RoundsRemaining)
 {
-    local int SalvoCount;
-
-    if (PackageClass == none
-        || MissionClass == none
-        || MunitionIndex < 0
-        || MunitionIndex >= PackageClass.default.Munitions.Length)
+    if (MissionClass == none)
     {
         return 0;
     }
 
     // The mission reads whichever of rounds per gun and duration it takes.
-    SalvoCount = MissionClass.static.GetSalvoCount(
-        PackageClass.default.Munitions[MunitionIndex].ShellClass,
-        Amount,
-        Amount
-        );
-
-    return Clamp(PackageClass.default.GunCount * SalvoCount, 0, RoundsRemaining);
+    return Clamp(MissionClass.static.GetRoundCount(PackageClass, MunitionIndex, Amount, Amount), 0, RoundsRemaining);
 }
 
 // Returns the text for a shell count.
