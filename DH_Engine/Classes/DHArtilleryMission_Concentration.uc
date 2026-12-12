@@ -13,4 +13,7 @@ defaultproperties
     MenuName="Concentration"
     bHasSheaf=true
     bHasScale=true
+    AmountChoices(0)=1
+    AmountChoices(1)=3
+    AmountChoices(2)=5
 }
