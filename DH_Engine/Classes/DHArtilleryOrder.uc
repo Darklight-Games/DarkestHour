@@ -31,9 +31,6 @@ var int RoundsPerGun;
 var int DurationSeconds;
 
 var localized string SheafNames[3];
-var localized string RoundPerGunText;
-var localized string RoundsPerGunText;
-var localized string DurationText;
 var localized string ShellCountText;
 
 // Returns a new order with the same choices.
@@ -136,17 +133,12 @@ function GetAmountChoices(out array<int> Choices)
 // Returns the text for an amount choice.
 function string GetAmountText(int Amount)
 {
-    if (MissionClass != none && MissionClass.default.bHasDuration)
+    if (MissionClass == none)
     {
-        return Repl(default.DurationText, "{0}", Amount / 60);
+        return "";
     }
 
-    if (Amount == 1)
-    {
-        return default.RoundPerGunText;
-    }
-
-    return Repl(default.RoundsPerGunText, "{0}", Amount);
+    return MissionClass.static.GetAmountText(Amount);
 }
 
 // Returns the shells the order would fire with an amount, given the shells the package has left.
@@ -303,8 +295,5 @@ defaultproperties
     SheafNames(0)="Converged"
     SheafNames(1)="Parallel"
     SheafNames(2)="Open"
-    RoundPerGunText="1 round per gun"
-    RoundsPerGunText="{0} rounds per gun"
-    DurationText="{0} min"
     ShellCountText="{0} shells"
 }

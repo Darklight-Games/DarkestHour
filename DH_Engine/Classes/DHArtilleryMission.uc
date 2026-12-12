@@ -33,6 +33,10 @@ var float DelayMultiplier; // Scales the time from the request to the first salv
 var float CooldownMultiplier; // Scales the package's cooldown after the mission.
 var array<class<DHArtilleryMunition> > Munitions; // The munitions it can fire. Empty means any.
 
+var localized string RoundPerGunText;
+var localized string RoundsPerGunText;
+var localized string DurationText;
+
 // Returns the sheaf a byte sent by a client stands for, or a parallel sheaf if it's out of range.
 static function ESheaf GetSheaf(byte Value)
 {
@@ -125,13 +129,31 @@ static function GetSalvoInterval(class<DHArtilleryShell> ShellClass, out float M
     MaxSeconds = 20.0;
 }
 
-// Returns where a gun aims, relative to the mark. LineDirection is a unit vector along the
-// guns' line.
+// Returns the text for an amount choice: rounds per gun, or a duration for missions with one.
+static function string GetAmountText(int Amount)
+{
+    if (default.bHasDuration)
+    {
+        return Repl(default.DurationText, "{0}", Amount / 60);
+    }
+
+    if (Amount == 1)
+    {
+        return default.RoundPerGunText;
+    }
+
+    return Repl(default.RoundsPerGunText, "{0}", Amount);
+}
+
+// Returns where a gun aims, relative to the mark. LineDirection is a unit vector along the guns'
+// line, and AdvanceDirection one across it, away from the observer.
 static function Vector GetAimOffset(
     int GunIndex,
     int GunCount,
+    int SalvoIndex,
     ESheaf Sheaf,
     Vector LineDirection,
+    Vector AdvanceDirection,
     class<DHArtilleryShell> ShellClass
     )
 {
@@ -165,4 +187,7 @@ defaultproperties
     AmountChoices(2)=5
     DelayMultiplier=1.0
     CooldownMultiplier=1.0
+    RoundPerGunText="1 round per gun"
+    RoundsPerGunText="{0} rounds per gun"
+    DurationText="{0} min"
 }
