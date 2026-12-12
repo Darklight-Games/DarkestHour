@@ -26,13 +26,18 @@ static function int GetRoundCount(
         return 0;
     }
 
-    return PackageClass.default.GunCount * Max(1, PackageClass.default.RocketsPerLauncher);
+    return PackageClass.default.GunCount * Max(1, PackageClass.default.RocketsPerLauncher) * Max(1, BatteryCount);
 }
 
-// A salvo costs one from the pool, however many rockets it fires.
-static function int GetPoolCost(int ShellCount)
+// A salvo costs one from the pool for each battery, however many rockets it fires.
+static function int GetPoolCost(int ShellCount, int BatteryCount)
 {
-    return int(ShellCount > 0);
+    if (ShellCount <= 0)
+    {
+        return 0;
+    }
+
+    return Max(1, BatteryCount);
 }
 
 static function string GetAmountText(int Amount)

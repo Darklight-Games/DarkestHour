@@ -246,6 +246,7 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
     Order.TeamIndex = PC.GetTeamNum();
     Order.ArtilleryTypeIndex = Index;
     Order.PackageClass = Interaction.GRI.GetArtilleryPackageClass(Index);
+    Order.PackageBatteryCount = Interaction.GRI.GetArtilleryBatteryCount(Index);
     Order.PushNextStep(Interaction, 0);
 }
 
