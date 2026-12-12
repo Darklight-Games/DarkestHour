@@ -12,7 +12,8 @@ defaultproperties
 {
     MenuName="Regiment (Scheduled)"
     BatteryCount=6
-    MaxRoundsPerGun=2
+    MinRoundsPerGun=2
+    MaxRoundsPerGun=3
     CooldownMultiplier=1.5
     TeamCooldownSeconds=900
     BatteryErrorMeters=35.0
