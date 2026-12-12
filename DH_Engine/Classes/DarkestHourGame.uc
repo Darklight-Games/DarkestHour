@@ -5976,7 +5976,10 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
             Request.MissionClass.static.GetMissionCost(
                 PackageClass, Request.MunitionIndex, Request.ScaleClass.static.ClampRoundsPerGun(Request.RoundsPerGun),
                 Request.DurationSeconds,
-                Request.ScaleClass.static.GetBatteryCount(GRI.GetArtilleryBatteryCount(Request.ArtilleryTypeIndex)),
+                Request.ScaleClass.static.GetBatteryCount(
+                    GRI.GetArtilleryBatteryCount(Request.ArtilleryTypeIndex),
+                    Request.BatteryCount
+                    ),
                 GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].Limit
                     - GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].UsedCount, UsedCount, ShellCount
                 );

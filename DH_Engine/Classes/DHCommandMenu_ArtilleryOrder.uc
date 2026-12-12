@@ -48,12 +48,15 @@ function Setup()
             }
             break;
         case STEP_Scale:
-            Order.GetScaleChoices(GetPlayerController(), Scales);
+            Order.GetScaleChoices(GetPlayerController(), Scales, Choices);
 
             for (i = 0; i < Scales.Length; ++i)
             {
-                O.ActionText = Scales[i].static.GetMenuName(Order.PackageBatteryCount);
+                O.ActionText = Scales[i].static.GetMenuName(
+                    Scales[i].static.GetBatteryCount(Order.PackageBatteryCount, Choices[i])
+                    );
                 O.OptionalObject = Scales[i];
+                O.OptionalInteger = Choices[i];
                 Options[Options.Length] = O;
             }
             break;
@@ -207,6 +210,7 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
             break;
         case STEP_Scale:
             Order.ScaleClass = class<DHArtilleryScale>(Options[OptionIndex].OptionalObject);
+            Order.BatteryCount = Options[OptionIndex].OptionalInteger;
             break;
         case STEP_Munition:
             Order.MunitionIndex = Options[OptionIndex].OptionalInteger;
@@ -223,7 +227,7 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
         default:
             PC.ServerRequestArtillery(
                 Order.Radio, Order.ArtilleryTypeIndex, Order.MissionClass, Order.MunitionIndex, Order.Sheaf,
-                Order.RoundsPerGun, Order.DurationSeconds, Order.ScaleClass, Order.ScheduleSeconds
+                Order.RoundsPerGun, Order.DurationSeconds, Order.ScaleClass, Order.ScheduleSeconds, Order.BatteryCount
                 );
             // The radio is set again when the order is repeated, so the copy doesn't keep it.
             PC.LastArtilleryOrder = Order.Copy();
