@@ -343,7 +343,7 @@ function UpdatePrecacheMaterials()
     Level.AddPrecacheMaterial(Texture'InterfaceArt2_tex.sniperkill');
     Level.AddPrecacheMaterial(Texture'InterfaceArt_tex.artkill');
     Level.AddPrecacheMaterial(Texture'InterfaceArt_tex.mine');
-    Level.AddPrecacheMaterial(Texture'InterfaceArt_tex.satchel');
+    Level.AddPrecacheMaterial(Texture'InterfaceArt_tex.deathicons.satchel');
     Level.AddPrecacheMaterial(Texture'InterfaceArt_tex.germgrenade');
     Level.AddPrecacheMaterial(Texture'InterfaceArt_tex.rusgrenade');
     Level.AddPrecacheMaterial(Texture'DH_InterfaceArt_tex.usgrenade');

@@ -74,9 +74,9 @@ defaultproperties
     AltFireOffset=(X=-125.0,Y=14.75,Z=-3.25)
 
     // Sounds
-    CannonFireSound(0)=Sound'Vehicle_Weapons.76mm_fire01'
-    CannonFireSound(1)=Sound'Vehicle_Weapons.76mm_fire02'
-    CannonFireSound(2)=Sound'Vehicle_Weapons.76mm_fire03'
+    CannonFireSound(0)=Sound'Vehicle_Weapons.T34_76.76mm_fire01'
+    CannonFireSound(1)=Sound'Vehicle_Weapons.T34_76.76mm_fire02'
+    CannonFireSound(2)=Sound'Vehicle_Weapons.T34_76.76mm_fire03'
     AltFireSoundClass=Sound'DH_WeaponSounds.dt_fire_loop'
     AltFireEndSound=Sound'DH_WeaponSounds.dt_fire_end'
     ReloadStages(0)=(Sound=Sound'DH_Vehicle_Reloads.reload_02s_01')
