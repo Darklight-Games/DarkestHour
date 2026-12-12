@@ -30,6 +30,9 @@ struct SMunition
 
 var localized string MenuName;
 var array<SMunition> Munitions;
+// Missions only this package fires, whatever the nation's doctrine, such as a rocket salvo.
+var array<class<DHArtilleryMission> > Missions;
+var int RocketsPerLauncher; // For rocket packages, the rockets each launcher fires in a salvo.
 
 var int GunCount; // The guns in the battery. Each salvo fires one shell per gun.
 var int RoundCount; // The shells the battery can fire in a round, at the Normal amount.
@@ -40,6 +43,22 @@ var float DeflectionErrorMeters;
 var int DelaySeconds; // The time from the request to the first salvo, randomised by 15% either way.
 var int CooldownSeconds; // The time from a request until another one can be confirmed...
 var int CooldownSecondsPerRound; // ...plus this much for each shell the mission fires.
+
+// Returns whether the package fires a mission of its own.
+static function bool HasMission(class<DHArtilleryMission> MissionClass)
+{
+    local int i;
+
+    for (i = 0; i < default.Missions.Length; ++i)
+    {
+        if (MissionClass != none && MissionClass == default.Missions[i])
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
 
 // Returns the battery's shells for the round at an amount.
 static function int GetRoundCount(EArtilleryAmount Amount)

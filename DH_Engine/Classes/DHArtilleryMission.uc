@@ -27,6 +27,8 @@ var bool bHasDuration; // Whether the caller chooses a duration instead of round
 var bool bIsAcrossLineOfSight;
 var bool bUsesMarkedLine; // Whether the guns' line follows a line the caller marked, if they marked one.
 var bool bHasScale; // Whether the caller chooses how many batteries fire.
+var bool bFiresRockets; // Whether it fires rocket munitions. Missions fire either rockets or shells.
+var float ShellIntervalMultiplier; // Scales the time between the shells of a salvo.
 // Whether every gun of a larger scale shares one line. Otherwise each battery fires its own
 // pattern, around its own centre of impact.
 var bool bSpreadsAllGunsOnLine;
@@ -64,7 +66,9 @@ static function bool CanFire(class<DHArtilleryPackage> PackageClass, int Munitio
     if (PackageClass == none
         || MunitionIndex < 0
         || MunitionIndex >= PackageClass.default.Munitions.Length
-        || PackageClass.default.Munitions[MunitionIndex].ShellClass == none)
+        || PackageClass.default.Munitions[MunitionIndex].ShellClass == none
+        || PackageClass.default.Munitions[MunitionIndex].MunitionClass == none
+        || PackageClass.default.Munitions[MunitionIndex].MunitionClass.default.bIsRocket != default.bFiresRockets)
     {
         return false;
     }
@@ -83,6 +87,35 @@ static function bool CanFire(class<DHArtilleryPackage> PackageClass, int Munitio
     }
 
     return false;
+}
+
+// Returns what firing a number of shells costs the package's pool: one each, for most missions.
+static function int GetPoolCost(int ShellCount)
+{
+    return ShellCount;
+}
+
+// Gets what a mission costs the package's pool and how many shells it fires, given how much of
+// the pool is left. A mission the pool can't fully cover fires what's left.
+static function GetMissionCost(
+    class<DHArtilleryPackage> PackageClass,
+    int MunitionIndex,
+    int RoundsPerGun,
+    int DurationSeconds,
+    int BatteryCount,
+    int PoolRemaining,
+    out int PoolCost,
+    out int ShellCount
+    )
+{
+    ShellCount = GetRoundCount(PackageClass, MunitionIndex, RoundsPerGun, DurationSeconds, BatteryCount);
+    PoolCost = GetPoolCost(ShellCount);
+
+    if (PoolCost > PoolRemaining)
+    {
+        PoolCost = Max(0, PoolRemaining);
+        ShellCount = PoolCost;
+    }
 }
 
 // Returns an amount clamped to the mission's choices, as a client could send any amount.
@@ -193,6 +226,7 @@ defaultproperties
     AmountChoices(2)=5
     DelayMultiplier=1.0
     CooldownMultiplier=1.0
+    ShellIntervalMultiplier=1.0
     RoundPerGunText="1 round per gun"
     RoundsPerGunText="{0} rounds per gun"
     DurationText="{0} min"

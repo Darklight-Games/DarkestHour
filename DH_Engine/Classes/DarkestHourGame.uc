@@ -5871,7 +5871,8 @@ function bool IsArtilleryMissionValid(DHArtilleryRequest Request)
 
     return LoadoutClass != none
         && LoadoutClass.default.DoctrineClass != none
-        && LoadoutClass.default.DoctrineClass.static.HasMission(Request.MissionClass)
+        && (LoadoutClass.default.DoctrineClass.static.HasMission(Request.MissionClass)
+            || PackageClass.static.HasMission(Request.MissionClass))
         && Request.MissionClass.static.CanFire(PackageClass, Request.MunitionIndex)
         && LoadoutClass.default.DoctrineClass.static.CanOrderScale(Request.Sender, Request.ScaleClass)
         && (Request.MissionClass.default.bHasScale || Request.ScaleClass.default.BatteryCount == 1);
@@ -5889,7 +5890,7 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
     local class<DHArtillery> ArtilleryClass;
     local class<DHArtilleryPackage> PackageClass;
     local DHArtillery_FireMission FireMission;
-    local int UsedCount, IntervalSeconds;
+    local int UsedCount, ShellCount, IntervalSeconds;
 
     if (Request == none
         || GRI == none
@@ -5976,18 +5977,16 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
 
         if (PackageClass != none)
         {
-            UsedCount = Clamp(
-                Request.MissionClass.static.GetRoundCount(
-                    PackageClass, Request.MunitionIndex,
-                    Request.ScaleClass.static.ClampRoundsPerGun(Request.RoundsPerGun), Request.DurationSeconds,
-                    Request.ScaleClass.default.BatteryCount
-                    ),
-                1,
+            Request.MissionClass.static.GetMissionCost(
+                PackageClass, Request.MunitionIndex, Request.ScaleClass.static.ClampRoundsPerGun(Request.RoundsPerGun),
+                Request.DurationSeconds, Request.ScaleClass.default.BatteryCount,
                 GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].Limit
-                    - GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].UsedCount
+                    - GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].UsedCount, UsedCount, ShellCount
                 );
+            UsedCount = Max(1, UsedCount);
+            ShellCount = Max(1, ShellCount);
             IntervalSeconds = Round(
-                PackageClass.static.GetCooldownSeconds(UsedCount)
+                PackageClass.static.GetCooldownSeconds(ShellCount)
                     * Request.MissionClass.default.CooldownMultiplier
                     * Request.ScaleClass.default.CooldownMultiplier
                 );
@@ -5996,7 +5995,7 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
         if (FireMission != none)
         {
             FireMission.StartFireMission(
-                Request, PackageClass, UsedCount,
+                Request, PackageClass, ShellCount,
                 DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].DispersionMultiplier,
                 DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].DelaySeconds
                 );

@@ -1,0 +1,15 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// German rocket artillery: a battery of six 15 cm Nebelwerfer 41, with six rockets each.
+//==============================================================================
+
+class DHArtilleryPackage_Rocket_Germany extends DHArtilleryPackage_Rocket
+    abstract;
+
+defaultproperties
+{
+    GunCount=6
+    RocketsPerLauncher=6
+}
