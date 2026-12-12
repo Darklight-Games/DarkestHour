@@ -1,0 +1,22 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// A light cruiser's 6-inch main guns.
+//==============================================================================
+
+class DHArtilleryPackage_Cruiser extends DHArtilleryPackage_Naval
+    abstract;
+
+defaultproperties
+{
+    MenuName="Cruiser"
+    Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_152mm')
+    GunCount=12
+    RoundCount=48
+    RangeErrorMeters=40.0
+    DeflectionErrorMeters=7.0
+    DelaySeconds=60
+    CooldownSeconds=180
+    CooldownSecondsPerRound=3
+}

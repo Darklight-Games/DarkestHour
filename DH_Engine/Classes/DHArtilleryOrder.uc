@@ -96,7 +96,7 @@ function GetScaleChoices(DHPlayer PC, out array<class<DHArtilleryScale> > Choice
     Choices.Length = 0;
     BatteryCounts.Length = 0;
 
-    if (PC == none || MissionClass == none)
+    if (PC == none || MissionClass == none || PackageClass == none)
     {
         return;
     }
@@ -116,9 +116,11 @@ function GetScaleChoices(DHPlayer PC, out array<class<DHArtilleryScale> > Choice
             continue;
         }
 
-        // Missions without a scale choice are fired by the package's own batteries, a larger scale
-        // must add batteries, and some scales are for scheduled missions only.
-        if ((!MissionClass.default.bHasScale && DoctrineClass.default.Scales[i].default.BatteryCount > 1)
+        // Missions without a scale choice and packages outside the doctrine are fired by the
+        // package's own batteries, a larger scale must add batteries, and some scales are for
+        // scheduled missions only.
+        if ((!(MissionClass.default.bHasScale && PackageClass.default.bUsesDoctrine)
+                && DoctrineClass.default.Scales[i].default.BatteryCount > 1)
             || !DoctrineClass.default.Scales[i].static.CanBeFiredBy(PackageBatteryCount)
             || (DoctrineClass.default.Scales[i].default.bRequiresSchedule && !MissionClass.default.bIsScheduled))
         {
@@ -151,6 +153,15 @@ function int GetBatteryCount()
     return ScaleClass.static.GetBatteryCount(PackageBatteryCount, BatteryCount);
 }
 
+// Returns whether the caller chooses a sheaf, which both the mission and the package must allow.
+function bool HasSheaf()
+{
+    return MissionClass != none
+        && MissionClass.default.bHasSheaf
+        && PackageClass != none
+        && PackageClass.default.bHasSheaf;
+}
+
 // Gets the missions the team's doctrine allows that can fire one of the package's munitions.
 function GetMissionChoices(LevelInfo Level, out array<class<DHArtilleryMission> > Choices)
 {
@@ -166,16 +177,20 @@ function GetMissionChoices(LevelInfo Level, out array<class<DHArtilleryMission> 
         return;
     }
 
+    // The doctrine's missions, then the package's own.
     for (i = 0; i < DoctrineClass.default.Missions.Length + PackageClass.default.Missions.Length; ++i)
     {
-        // The doctrine's missions, then the package's own.
-        if (i < DoctrineClass.default.Missions.Length)
+        if (i >= DoctrineClass.default.Missions.Length)
+        {
+            Candidate = PackageClass.default.Missions[i - DoctrineClass.default.Missions.Length];
+        }
+        else if (PackageClass.default.bUsesDoctrine)
         {
             Candidate = DoctrineClass.default.Missions[i];
         }
         else
         {
-            Candidate = PackageClass.default.Missions[i - DoctrineClass.default.Missions.Length];
+            continue;
         }
 
         if (Candidate == none)
@@ -334,7 +349,7 @@ function string GetSummary()
         Summary = Summary $ "," @ PackageClass.default.Munitions[MunitionIndex].MunitionClass.default.MenuName;
     }
 
-    if (MissionClass.default.bHasSheaf)
+    if (HasSheaf())
     {
         Summary = Summary $ "," @ default.SheafNames[Sheaf];
     }
@@ -394,7 +409,7 @@ function bool IsChoiceNeeded(EStep Step, DHPlayer PC, out byte bIsBlocked)
             bIsBlocked = byte(Choices.Length == 0);
             return Choices.Length > 1;
         case STEP_Sheaf:
-            return MissionClass != none && MissionClass.default.bHasSheaf;
+            return HasSheaf();
         case STEP_Schedule:
             if (MissionClass == none || !MissionClass.default.bIsScheduled)
             {

@@ -21,6 +21,7 @@ enum ESheaf
 
 var localized string MenuName;
 var bool bHasSheaf; // Whether the caller chooses a sheaf.
+var float MaxBurstRadiusMeters; // The most a burst radius can space a sheaf's aim points.
 var bool bHasDuration; // Whether the caller chooses a duration instead of rounds per gun.
 // Whether the guns' line runs across the observer's line of sight. Otherwise it runs across the
 // line of fire, taken as coming from the team's side of the map.
@@ -220,20 +221,25 @@ static function Vector GetAimOffset(
     class<DHArtilleryShell> ShellClass
     )
 {
-    local float Spacing;
+    local float BurstRadius, Spacing;
 
     if (ShellClass == none)
     {
         return vect(0.0, 0.0, 0.0);
     }
 
+    BurstRadius = FMin(
+        ShellClass.default.DamageRadius,
+        Class'DHUnits'.static.MetersToUnreal(default.MaxBurstRadiusMeters)
+        );
+
     switch (Sheaf)
     {
         case SHEAF_Parallel:
-            Spacing = ShellClass.default.DamageRadius;
+            Spacing = BurstRadius;
             break;
         case SHEAF_Open:
-            Spacing = 2.0 * ShellClass.default.DamageRadius;
+            Spacing = 2.0 * BurstRadius;
             break;
         default:
             return vect(0.0, 0.0, 0.0);
@@ -248,6 +254,7 @@ defaultproperties
     DelayMultiplier=1.0
     CooldownMultiplier=1.0
     ShellIntervalMultiplier=1.0
+    MaxBurstRadiusMeters=40.0
     RoundPerGunText="1 round per gun"
     RoundsPerGunText="{0} rounds per gun"
     DurationText="{0} min"

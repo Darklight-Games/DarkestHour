@@ -35,6 +35,8 @@ var array<SMunition> Munitions;
 // Missions only this package fires, whatever the nation's doctrine, such as a rocket salvo.
 var array<class<DHArtilleryMission> > Missions;
 var int RocketsPerLauncher; // For rocket packages, the rockets each launcher fires in a salvo.
+var bool bUsesDoctrine; // Whether it fires the doctrine's missions and larger scales, as well as its own missions.
+var bool bHasSheaf; // Whether the caller chooses a sheaf. Otherwise every gun aims at the mark.
 
 var int GunCount; // The guns in the battery. Each salvo fires one shell per gun.
 var int RoundCount; // The shells the battery can fire in a round, at the Normal amount.
@@ -91,6 +93,8 @@ defaultproperties
     BatteryText="1 Battery"
     BatteriesText="{0} Batteries"
     MaxBatteryCount=3
+    bUsesDoctrine=true
+    bHasSheaf=true
     LegacyBatteryCounts(0)=1
     LegacyBatteryCounts(1)=2
     LegacyBatteryCounts(2)=3
