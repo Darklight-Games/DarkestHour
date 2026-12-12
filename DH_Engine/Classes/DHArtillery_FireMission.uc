@@ -86,6 +86,13 @@ function StartFireMission(
         * Request.ScaleClass.default.DelayMultiplier
         * (0.85 + (FRand() * 0.3));
 
+    // A scheduled mission lands when the caller chose, and can't be called off.
+    if (MissionClass.default.bIsScheduled)
+    {
+        Delay = MissionClass.static.ClampSchedule(Request.ScheduleSeconds);
+        bCanBeCancelled = false;
+    }
+
     // The line of fire is taken as coming from the team's side of the map, or failing that from the
     // observer, or failing both from a random direction.
     if ((!GRI.GetTeamSideLocation(TeamIndex, FireFromLocation)

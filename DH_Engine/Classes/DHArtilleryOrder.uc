@@ -18,6 +18,7 @@ enum EStep
     STEP_Munition,
     STEP_Sheaf,
     STEP_Amount,
+    STEP_Schedule,
     STEP_FireForEffect,
 };
 
@@ -31,9 +32,11 @@ var int MunitionIndex;
 var DHArtilleryMission.ESheaf Sheaf;
 var int RoundsPerGun;
 var int DurationSeconds;
+var int ScheduleSeconds; // For scheduled missions, how long from the order until the fire lands.
 
 var localized string SheafNames[3];
 var localized string ShellCountText;
+var localized string ScheduleText;
 
 // Returns a new order with the same choices.
 function DHArtilleryOrder Copy()
@@ -51,6 +54,7 @@ function DHArtilleryOrder Copy()
     Order.Sheaf = Sheaf;
     Order.RoundsPerGun = RoundsPerGun;
     Order.DurationSeconds = DurationSeconds;
+    Order.ScheduleSeconds = ScheduleSeconds;
 
     return Order;
 }
@@ -106,8 +110,10 @@ function GetScaleChoices(DHPlayer PC, out array<class<DHArtilleryScale> > Choice
             continue;
         }
 
-        // Missions without a scale choice are fired by one battery.
-        if (!MissionClass.default.bHasScale && DoctrineClass.default.Scales[i].default.BatteryCount > 1)
+        // Missions without a scale choice are fired by one battery, and some scales are for
+        // scheduled missions only.
+        if ((!MissionClass.default.bHasScale && DoctrineClass.default.Scales[i].default.BatteryCount > 1)
+            || (DoctrineClass.default.Scales[i].default.bRequiresSchedule && !MissionClass.default.bIsScheduled))
         {
             continue;
         }
@@ -251,6 +257,12 @@ static function string GetShellCountText(int ShellCount)
     return Repl(default.ShellCountText, "{0}", ShellCount);
 }
 
+// Returns the text for a schedule, such as "lands in 3 min".
+static function string GetScheduleText(int Seconds)
+{
+    return Repl(default.ScheduleText, "{0}", Seconds / 60);
+}
+
 // Returns the chosen amount: rounds per gun, or the duration for missions that take one.
 function int GetAmount()
 {
@@ -305,7 +317,14 @@ function string GetSummary()
         Summary = Summary $ "," @ default.SheafNames[Sheaf];
     }
 
-    return Summary $ "," @ GetAmountText(GetAmount());
+    Summary = Summary $ "," @ GetAmountText(GetAmount());
+
+    if (MissionClass.default.bIsScheduled)
+    {
+        Summary = Summary $ "," @ GetScheduleText(MissionClass.static.ClampSchedule(ScheduleSeconds));
+    }
+
+    return Summary;
 }
 
 // Returns whether the caller has a choice to make at a step. A step with only one option is
@@ -353,6 +372,18 @@ function bool IsChoiceNeeded(EStep Step, DHPlayer PC, out byte bIsBlocked)
             return Choices.Length > 1;
         case STEP_Sheaf:
             return MissionClass != none && MissionClass.default.bHasSheaf;
+        case STEP_Schedule:
+            if (MissionClass == none || !MissionClass.default.bIsScheduled)
+            {
+                return false;
+            }
+
+            if (MissionClass.default.ScheduleChoices.Length == 1)
+            {
+                ScheduleSeconds = MissionClass.default.ScheduleChoices[0];
+            }
+
+            return MissionClass.default.ScheduleChoices.Length > 1;
         case STEP_Amount:
             GetAmountChoices(Choices);
 
@@ -422,4 +453,6 @@ defaultproperties
     SheafNames(1)="Parallel"
     SheafNames(2)="Open"
     ShellCountText="{0} shells"
+    ScheduleText="lands in {0} min"
+    ScheduleSeconds=180
 }

@@ -14,6 +14,7 @@ var class<DHArtilleryScale> ScaleClass;
 var DHArtilleryMission.ESheaf Sheaf;
 var int RoundsPerGun;
 var int DurationSeconds;
+var int ScheduleSeconds; // For scheduled missions, how long from the request until the fire lands.
 var Vector Location;
 var Vector LineDirection; // The line the caller marked for linear targets, or zero if they marked none.
 var Vector ObserverLocation; // Where the caller marked the target from, to orient lines across their line of sight.
