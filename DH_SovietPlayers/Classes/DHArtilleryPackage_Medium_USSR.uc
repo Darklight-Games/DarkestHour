@@ -8,3 +8,8 @@
 
 class DHArtilleryPackage_Medium_USSR extends DHArtilleryPackage_Medium
     abstract;
+
+defaultproperties
+{
+    Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_HETime',ShellClass=Class'DHArtilleryShell_155mm')
+}
