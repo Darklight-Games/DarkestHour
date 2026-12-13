@@ -23,7 +23,7 @@ var() array<name> InitialSpawnPointTags; // Tags of spawn points that should onl
 var() bool bScaleUpPhaseEndReinforcements; // Scales the reinforcements set in "PhaseEndReinforcements" upward to account for more players
 var() bool bResetRoundTimer; // If true will reset the round's timer to the proper value when phase is over
 
-var() TeamReinf PhaseEndReinforcements; // What to set reinforcements to at the end of the phase (-1 means no change)
+var() TeamReinf PhaseEndReinforcements; // What to set reinforcements to at the end of the phase (-1 means infinite)
 
 var() name PhaseEndEventName; // Event to call when the phase ends
 
