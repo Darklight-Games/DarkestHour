@@ -23,6 +23,7 @@ defaultproperties
 
     // --- Round ---
     RoundDuration=17
+    NumObjectiveWin=4
     AxisReinforcementInterval=12
     AlliesReinforcementInterval=15
 

@@ -24,6 +24,7 @@ defaultproperties
 
     // --- Round ---
     RoundDuration=0 // No time limit.
+    NumObjectiveWin=32
     AxisReinforcementInterval=17
     AlliesReinforcementInterval=12
     BaseMunitionPercentages(0)=80.0 // Axis.

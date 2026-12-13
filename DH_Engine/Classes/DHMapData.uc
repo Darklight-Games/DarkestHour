@@ -43,6 +43,7 @@ var localized string AlliesUnitDescription;
 
 // Round.
 var int RoundDuration; // In minutes. 0 means no time limit.
+var int NumObjectiveWin; // Objectives a team must hold to win. 0 means all. More than the map has means none.
 var int AxisReinforcementInterval; // Seconds between the team's respawn waves.
 var int AlliesReinforcementInterval;
 var float AlliesToAxisRatio; // Share of the players that go to the Allies, from 0.0 to 1.0. 0.5 makes even teams.

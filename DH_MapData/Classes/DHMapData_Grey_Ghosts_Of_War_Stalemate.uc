@@ -21,6 +21,7 @@ defaultproperties
     AlliesUnitDescription=""
 
     // --- Round ---
+    NumObjectiveWin=7
     AxisReinforcementInterval=5
     AlliesReinforcementInterval=5
     BaseMunitionPercentages(0)=0.0 // Axis.

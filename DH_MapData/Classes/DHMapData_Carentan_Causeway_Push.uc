@@ -22,6 +22,7 @@ defaultproperties
     AlliesUnitDescription="In July 1941, the United States Army formed the 502nd Parachute Battalion as an experimental unit to test the doctrine and tactics of parachute assault.|The unit was re-designated as the 502nd Parachute Infantry Regiment in March 1942 and in August that year formed part of the new 101st Airborne Division."
 
     // --- Round ---
+    NumObjectiveWin=4
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=20
     AlliesToAxisRatio=0.57
