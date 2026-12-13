@@ -29,7 +29,7 @@ simulated function PostRender(Canvas C)
 
     PC = GetPlayerController();
 
-    if (PC == none || !PC.VHPDebug.bDebugVHP)
+    if (PC == none || !PC.VHPDebug.bDebugVHP || PC.VHPDebug.DebugVehicle == none)
     {
         return;
     }
@@ -58,7 +58,7 @@ function bool KeyEvent(EInputKey Key, EInputAction Action, float Delta)
 
     PC = GetPlayerController();
 
-    if (PC == none || !PC.VHPDebug.bDebugVHP || Action != IST_Press)
+    if (PC == none || !PC.VHPDebug.bDebugVHP || Action != IST_Press || PC.VHPDebug.DebugVehicle == none)
     {
         return false;
     }
