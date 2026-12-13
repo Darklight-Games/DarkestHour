@@ -375,6 +375,11 @@ simulated function Tick(float DeltaTime)
 
     super.Tick(DeltaTime);
 
+    if (Physics == PHYS_Swimming)
+    {
+        KeepAboveFloorWhileSwimming();
+    }
+
     // Clamp descent speed while parachuting. This must run on all machines, otherwise simulated proxies
     // accelerate under gravity between server updates and visibly snap back up when corrected.
     if (bIsParachuting && Physics == PHYS_Falling && Health > 0)
@@ -1904,6 +1909,8 @@ simulated function SetWeaponAttachment(ROWeaponAttachment NewAtt)
 {
     WeaponAttachment = NewAtt;
 
+    UpdateSwimAnims();
+
     if (WeaponAttachment != none)
     {
         if (!bInitializedWeaponAttachment)
@@ -1923,6 +1930,34 @@ simulated function SetWeaponAttachment(ROWeaponAttachment NewAtt)
         {
             WeaponAttachment.Hide(true);
         }
+    }
+}
+
+// Matches the swimming anims to the current weapon attachment, as the native swimming code only plays the pawn's own
+// SwimAnims & IdleSwimAnim. Otherwise the player is always shown holding a grenade while swimming, whatever weapon they carry.
+simulated function UpdateSwimAnims()
+{
+    local int i;
+
+    for (i = 0; i < ArrayCount(SwimAnims); ++i)
+    {
+        if (WeaponAttachment != none && WeaponAttachment.PA_WalkAnims[i] != '')
+        {
+            SwimAnims[i] = WeaponAttachment.PA_WalkAnims[i];
+        }
+        else
+        {
+            SwimAnims[i] = default.SwimAnims[i];
+        }
+    }
+
+    if (WeaponAttachment != none && WeaponAttachment.PA_IdleWeaponAnim != '')
+    {
+        IdleSwimAnim = WeaponAttachment.PA_IdleWeaponAnim;
+    }
+    else
+    {
+        IdleSwimAnim = default.IdleSwimAnim;
     }
 }
 
@@ -6723,6 +6758,27 @@ function SetMovementPhysics()
         {
             SetPhysics(PHYS_Walking);
         }
+    }
+}
+
+// Pushes a swimming player back up if they have started to sink into the floor.
+// The native swimming physics lets a player slowly sink into terrain while moving along it, and once they are below
+// its surface it no longer blocks them (terrain only collides from above), so they could then swim straight through it.
+simulated function KeepAboveFloorWhileSwimming()
+{
+    local Vector HitLocation, HitNormal;
+    local float Penetration;
+
+    if (Trace(HitLocation, HitNormal, Location - vect(0.0, 0.0, 1.0) * CollisionHeight, Location, false) == none)
+    {
+        return;
+    }
+
+    Penetration = HitLocation.Z - (Location.Z - CollisionHeight);
+
+    if (Penetration > 0.0)
+    {
+        Move(vect(0.0, 0.0, 1.0) * Penetration);
     }
 }
 
