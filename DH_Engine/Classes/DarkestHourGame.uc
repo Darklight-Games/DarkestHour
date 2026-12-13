@@ -3021,6 +3021,7 @@ state RoundInPlay
     {
         local int i, ArtilleryStrikeInt;
         local Controller P;
+        local bool bIsDefendingTeam;
 
         global.Timer();
 
@@ -3080,26 +3081,16 @@ state RoundInPlay
             // Combine attrition values and set GRI
             GRI.AttritionRate[i] = CalculatedAttritionRate[i];
 
-            // Apply time-based attrition (to stop rounds from lasting ages)
-            if (bIsAttritionEnabled)
+            // Apply time-based attrition (to stop rounds from lasting ages), unless the game type spares the defending team.
+            bIsDefendingTeam = (LevelInfo.DefendingSide == SIDE_Axis && i == AXIS_TEAM_INDEX)
+                || (LevelInfo.DefendingSide == SIDE_Allies && i == ALLIES_TEAM_INDEX);
+
+            if (bIsAttritionEnabled && !(bIsDefendingTeam && GRI.GameType.default.bOmitTimeAttritionForDefender))
             {
-                // If we are supposed to omit defender AND the level has a defender AND this is not the defending side, the apply attrition
-                if (GRI.GameType.default.bOmitTimeAttritionForDefender
-                    && LevelInfo.DefendingSide != SIDE_None
-                    && LevelInfo.DefendingSide != i)
-                {
-                    GRI.AttritionRate[i] += InterpCurveEval(
-                        GRI.GameType.default.ElapsedTimeAttritionCurve,
-                        float(GRI.ElapsedTime - GRI.RoundStartTime)
-                        );
-                }
-                else
-                {
-                    GRI.AttritionRate[i] += InterpCurveEval(
-                        GRI.GameType.default.ElapsedTimeAttritionCurve,
-                        float(GRI.ElapsedTime - GRI.RoundStartTime)
-                        );
-                }
+                GRI.AttritionRate[i] += InterpCurveEval(
+                    GRI.GameType.default.ElapsedTimeAttritionCurve,
+                    float(GRI.ElapsedTime - GRI.RoundStartTime)
+                    );
             }
 
             // Convert from tickets-per-minute to tickets-per-second.
