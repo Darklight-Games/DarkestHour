@@ -24,13 +24,16 @@ defaultproperties
 
     // --- Round ---
     RoundDuration=0 // No time limit.
+    // More than the map's 3 objectives, so holding all of them doesn't end the round.
+    NumObjectiveWin=4
     AxisReinforcementInterval=20
     AlliesReinforcementInterval=20
     bHardTeamRatio=true
     BaseMunitionPercentages(0)=100.0 // Axis.
     BaseMunitionPercentages(1)=100.0 // Allies.
-    // A team loses 10 reinforcements a minute while the enemy holds 2 objectives and the third is neutral.
-    AttritionRateCurve=(Points=((InVal=0.0,OutVal=0.0),(InVal=0.5,OutVal=0.0),(InVal=0.6,OutVal=10.0),(InVal=1.0,OutVal=10.0)))
+    // The team behind loses 10 reinforcements a minute while the enemy leads by 1 or 2 objectives, and 30 while
+    // the enemy holds all 3.
+    AttritionRateCurve=(Points=((InVal=0.0,OutVal=0.0),(InVal=0.3,OutVal=10.0),(InVal=0.7,OutVal=10.0),(InVal=1.0,OutVal=30.0)))
     DangerZoneNeutral=255
 
     // --- Environment ---
@@ -54,8 +57,8 @@ defaultproperties
     Constructions(6)=(TeamIndex=1,ConstructionClass=Class'DH_AT57GunConstruction',Limit=-1,MaxActive=4) // Unlimited total.
 
     // --- Setup phase ---
-    SetupPhaseDuration=120
-    PhaseEndReinforcements=(AxisReinforcements=20,AlliesReinforcements=20)
+    SetupPhaseDuration=180
+    PhaseEndReinforcements=(AxisReinforcements=28,AlliesReinforcements=28)
 
     // --- Vehicles ---
     MaxTeamVehicles(0)=3 // Axis.
