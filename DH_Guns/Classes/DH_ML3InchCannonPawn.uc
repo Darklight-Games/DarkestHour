@@ -43,7 +43,7 @@ defaultproperties
     AmmoShellReloadTextures(0)=Texture'DH_ML3InchMortar_tex.ML3INCH_HE_ICON_RELOAD'
     AmmoShellReloadTextures(1)=Texture'DH_ML3InchMortar_tex.ML3INCH_SMOKE_ICON_RELOAD'
 
-    ArtillerySpottingScopeClass=Class'DH_Model35MortarArtillerySpottingScope'
+    ArtillerySpottingScopeClass=Class'DH_ML3InchArtillerySpottingScope'
 
     GunPitchOffset=8192 // +45 degrees  // TODO: this should be on the cannon class
 

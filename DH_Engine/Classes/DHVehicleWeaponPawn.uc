@@ -516,20 +516,49 @@ function bool ArePlayersWeaponsLocked(optional bool bNoScreenMessage)
 }
 
 // Re-stated here just to make into simulated functions, so modified LeanLeft & LeanRight exec functions in DHPlayer can call this on the client as a pre-check
+// Modified so that artillery uses the range keys, which it otherwise has no use for, to mark an elevation on the
+// spotting scope's pitch dial.
 simulated function IncrementRange()
 {
-    if (Gun != none)
+    if (ShouldRangeKeysMarkElevation())
+    {
+        ArtillerySpottingScope.SetPitchNotch(self);
+    }
+    else if (Gun != none)
     {
         Gun.IncrementRange();
     }
 }
 
+// Modified so that artillery uses the range keys to clear the elevation mark on the spotting scope's pitch dial.
 simulated function DecrementRange()
 {
-    if (Gun != none)
+    if (ShouldRangeKeysMarkElevation())
+    {
+        ArtillerySpottingScope.ClearPitchNotch();
+    }
+    else if (Gun != none)
     {
         Gun.DecrementRange();
     }
+}
+
+// Determines whether the range keys should set and clear the spotting scope's elevation mark. They are left alone
+// while debugging the gun's range or sights, which also use them.
+simulated function bool ShouldRangeKeysMarkElevation()
+{
+    local DHVehicleCannon Cannon;
+    local DHVehicleCannonPawn CannonPawn;
+
+    if (ArtillerySpottingScope == none)
+    {
+        return false;
+    }
+
+    Cannon = DHVehicleCannon(Gun);
+    CannonPawn = DHVehicleCannonPawn(self);
+
+    return !(Cannon != none && Cannon.bDebugRangeManually) && !(CannonPawn != none && CannonPawn.bDebugSights);
 }
 
 // Modified to use new ResupplyAmmo() in the VehicleWeapon classes, instead of GiveInitialAmmo()

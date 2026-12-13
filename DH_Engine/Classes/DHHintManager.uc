@@ -12,7 +12,7 @@ struct HintInfo
     var localized string Text; // hint display text
 };
 
-const HINT_COUNT = 70;
+const HINT_COUNT = 72;
 
 var HintInfo Hints[HINT_COUNT]; // array of hints in default properties
 var array<byte> QueuedHintIndices; // queue of hints waiting to be displayed in turn
@@ -216,4 +216,6 @@ defaultproperties
     Hints(66)=(Title="Incoming!",Text="You have just launched a mortar round straight up into the air. You may want to take cover!")
 
     Hints(67)=(Title="Sending Messages On The Move",Text="You will continue moving autonomously if you open the chat prompt while walking on foot or accelerating in a vehicle. You can disable this option in \"Input\" settings.")
+
+    Hints(70)=(Title="Height Correction",Text="The spotting scope shows the target's height difference in relation to your gun. For every 10m of height, add the \"Pitch, per 10m\" value from the range table to your pitch. For targets below you, subtract it.")
 }
