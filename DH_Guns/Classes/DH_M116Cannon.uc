@@ -52,7 +52,6 @@ defaultproperties
 
     // Weapon fire
     WeaponFireOffset=16.0  // TODO: REPLACE
-    AddedPitch=-15  // TODO: REPLACE
 
     // Sounds
     CannonFireSound(0)=SoundGroup'DH_ArtillerySounds.57mm_fire01'

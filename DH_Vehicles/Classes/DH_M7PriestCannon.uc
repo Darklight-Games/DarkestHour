@@ -52,7 +52,6 @@ defaultproperties
 
     // Weapon fire
     WeaponFireOffset=18.0
-    AddedPitch=68
 
     // Artillery
     bIsArtillery=true
