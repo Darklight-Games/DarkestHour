@@ -179,7 +179,6 @@ class Dimensions:
 
 class FontConfiguration:
     def __init__(self):
-        self.package_name: str
         self.defaults = Defaults()
         self.unrealscript = UnrealScript()
         self.font_styles: dict[str, FontStyle] = {}
@@ -191,7 +190,6 @@ class FontConfiguration:
         with open(path, 'r') as file:
             data = yaml.load(file, Loader=yaml.FullLoader)
         config = FontConfiguration()
-        config.package_name = data['package_name']
         config.defaults = Defaults.from_data(data['defaults'])
         config.unrealscript = UnrealScript.from_data(data['unrealscript'])
         config.resolution = Resolution.from_data(data['resolution'])

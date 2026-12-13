@@ -1,11 +1,10 @@
 # This file is used to generate the fonts and supporting code for the game.
-# All fonts must be installed before executing the script.
-# On Linux, the fonts must be installed on both the host machine and the WINE prefix.
-package_name: DH_Fonts_int
+# The fonts are drawn from the font files in the `Fonts` folder next to this file.
 unrealscript:
     # The directory where the GUIFonts will be generated.
   gui_fonts_directory: ./DH_Interface/Classes
-  # The path to the script that will be generated to support loading and accessing fonts.
+  # The package of the script that will be generated to support loading and accessing fonts.
+  # The base fonts are made in this package too.
   fonts_package_name: DH_Fonts
   fonts_class_name: DHFonts
 resolution:

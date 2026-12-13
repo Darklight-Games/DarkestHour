@@ -12,32 +12,23 @@ Once the font had been generated, there were competing and incompatible systems 
 
 This new system is designed to be as automated and easy to modify as possible, with a unified system for referencing the generated fonts in the game code.
 
-## Font Installation
-Before running the font generation script, ensure that all of the requisite fonts are installed on the machine. This is required because the SDK can only retrieve the fonts that are installed on the machine.
+## Font Files
+The fonts are drawn from the font files in the `Fonts` folder next to this file. Nothing needs to be installed: `usagi build` reads them from there (the `build.fonts` setting in `DarkestHourDev/usagi.toml`), so every machine draws the same fonts.
 
-On Linux, the "Arial" font does not come pre-installed on many distros, so you will need to install it manually. On Arch Linux, it can be installed by installing the [ttf-ms-win11-auto](https://aur.archlinux.org/packages/ttf-ms-win11-auto) package.
+To use a new font, add its files to the `Fonts` folder and name its family in `fonts.yml`.
 
 ## Font Generation
-The batch file for generating fonts is found in the `tools\localization\generate_fonts.bat` file.
+The fonts are described in `fonts.yml`. After changing it, run the font generation script, `tools/localization/generate_fonts.bat` (or `generate_fonts.sh generate` on Linux), then build the game with `usagi build`.
 
-Executing this batch file will generate a text file full of commands that can be executed within the SDK using the following command, as well as printing out the command to be pasted into the SDK later. For example:
+The script generates:
 
-```
-EXEC "C:\Program Files (x86)\Steam\steamapps\common\Red Orchestra\DarkestHourDev\Fonts\ImportFonts.exec.txt"
-```
+* The `DHFonts` class in the package named by `unrealscript.fonts_package_name` (`DH_Fonts`), with an `#exec NEW TrueTypeFontFactory` line for each base font. The build makes the fonts in that package.
+* A package for each entry of `packages` (`DH_Fonts_jap`, `DH_Fonts_chi`), with a class that holds the `#exec` lines of that package's fonts. These packages must be in the `EditPackages` of `DarkestHourDev/System/Default.ini`.
+* The characters to draw for each font file, in a `Chars` folder in each package (`DH_Fonts/Chars/Inter-Medium.txt`), which the `#exec` lines read with `Path` and `Wildcard`.
+* The localization files (`DH_Fonts.jap`, `DH_Fonts.chi`) that swap in each language's fonts.
+* The `GUIFont` classes in the directory named by `unrealscript.gui_fonts_directory`.
 
-> Note that the above path may be different on your system depending on where Red Orchestra is installed!
-
-It will also generate the UnrealScript classes for the fonts in the directory specified in `unrealscript.gui_fonts_directory` and `unrealscript.fonts_directory` in the `fonts.yml` file. 
-
-To execute the script file within the SDK, press the **Show Full Log Window** button at the bottom left of the screen (to the right of the command prompt input) and copy-paste the command into the console and press enter.
-
-This will generate the font atlases and data structures in the package specified in the `fonts.yml` file (`package_name` field).
-
-### Linux Font Installation
-On Linux, the fonts must be installed to the Wine prefix you are using. You can simply install the fonts to `~/.local/share/fonts` by just copy-pasting the files from the `DarkestHourDev/Fonts/Fonts` folder.
-
-You may need to run `fc-cache -r -v` on the host machine in order for the fonts to be recognized.
+The fonts can only be made by usagi's own compiler (`compiler = "usagi"` in `DarkestHourDev/usagi.toml`). The font packages come first in `EditPackages` and depend on nothing else, so they are only built again when the fonts change.
 
 ## Using Fonts in UnrealScript
 The main way for accessing fonts is though the generated fonts class.  In Darkest Hour, this is the `DHFonts` class. A number of functions are generated for accessing the font styles in various ways. For example:
