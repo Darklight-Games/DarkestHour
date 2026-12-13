@@ -60,7 +60,8 @@ function StartFireMission(
     local int SalvoCount;
     local Vector FireFromLocation, SightDirection;
     local float BatteryError;
-    local int i;
+    local bool bSpreadsBatteriesOnLine;
+    local int i, BatteryCount;
 
     if (Request == none
         || Request.MissionClass == none
@@ -140,16 +141,29 @@ function StartFireMission(
     }
 
     // With more than one battery, each one's centre of impact scatters from the mark, as the
-    // batteries of a regiment's concentration did.
-    for (i = 0; i < GunCount / BatteryGunCount; ++i)
+    // batteries of a regiment's concentration did. A sheaf laid along a marked line spreads the
+    // batteries evenly along it instead, so together they cover the line.
+    BatteryCount = GunCount / BatteryGunCount;
+    bSpreadsBatteriesOnLine = MissionClass.default.bHasSheaf
+        && Sheaf != SHEAF_Converged
+        && MissionClass.default.bUsesMarkedLine
+        && Request.LineDirection != vect(0.0, 0.0, 0.0);
+
+    for (i = 0; i < BatteryCount; ++i)
     {
         BatteryOffsets[i] = vect(0.0, 0.0, 0.0);
 
-        if (GunCount > BatteryGunCount)
+        if (BatteryCount > 1)
         {
             BatteryError = Class'DHUnits'.static.MetersToUnreal(Request.ScaleClass.default.BatteryErrorMeters);
             BatteryOffsets[i] = (FireDirection * GetRandomError(BatteryError))
                 + ((FireDirection cross vect(0.0, 0.0, 1.0)) * GetRandomError(BatteryError));
+
+            if (bSpreadsBatteriesOnLine)
+            {
+                BatteryOffsets[i] = (FireDirection * GetRandomError(BatteryError))
+                    + (LineDirection * Request.LineLength * (((i + 0.5) / BatteryCount) - 0.5));
+            }
         }
     }
 
@@ -202,18 +216,10 @@ function float GetMaxShellInterval()
     return FMax(0.05, 1.5 * MissionClass.default.ShellIntervalMultiplier * Spread);
 }
 
-// Returns where the current shell's gun aims, relative to the mark. Missions that spread every gun
-// on one line treat all the guns as one battery; otherwise each battery fires its own pattern
-// around its own centre of impact.
+// Returns where the current shell's gun aims, relative to the mark. Each battery fires its own
+// pattern around its own centre of impact.
 function Vector GetAimOffset(int SalvoIndex)
 {
-    if (MissionClass.default.bSpreadsAllGunsOnLine)
-    {
-        return MissionClass.static.GetAimOffset(
-            ShellCounter, GunCount, SalvoIndex, Sheaf, LineDirection, AdvanceDirection, ShellClass
-            );
-    }
-
     return BatteryOffsets[Min(ShellCounter / BatteryGunCount, BatteryOffsets.Length - 1)]
         + MissionClass.static.GetAimOffset(
             ShellCounter % BatteryGunCount, BatteryGunCount, SalvoIndex, Sheaf, LineDirection, AdvanceDirection,

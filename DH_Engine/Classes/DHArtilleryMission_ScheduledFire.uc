@@ -14,6 +14,7 @@ defaultproperties
 {
     MenuName="Scheduled Fire"
     bHasSheaf=true
+    bUsesMarkedLine=true
     bHasScale=true
     bIsScheduled=true
     bHasRaggedSalvoes=true
