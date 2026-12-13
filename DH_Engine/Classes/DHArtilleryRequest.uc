@@ -18,6 +18,7 @@ var int DurationSeconds;
 var int ScheduleSeconds; // For scheduled missions, how long from the request until the fire lands.
 var Vector Location;
 var Vector LineDirection; // The line the caller marked for linear targets, or zero if they marked none.
+var float LineLength; // The marked line's level length, in Unreal units.
 var Vector ObserverLocation; // Where the caller marked the target from, to orient lines across their line of sight.
 var DHPlayer Sender; // TODO: objects holding refs to actors = bad news, use ROID?
 

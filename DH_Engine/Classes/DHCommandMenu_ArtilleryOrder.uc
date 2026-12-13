@@ -188,6 +188,7 @@ function bool IsUsingMarkedLine()
     return Order != none
         && Order.MissionClass != none
         && Order.MissionClass.default.bUsesMarkedLine
+        && (!Order.HasSheaf() || Order.Sheaf != SHEAF_Converged)
         && GetPlayerController() != none
         && GetPlayerController().GetArtilleryLineDirection(Direction);
 }

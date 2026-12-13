@@ -29,6 +29,7 @@ var bool bIsAcrossLineOfSight;
 var bool bUsesMarkedLine; // Whether the guns' line follows a line the caller marked, if they marked one.
 var bool bHasScale; // Whether the caller chooses how many batteries fire.
 var bool bFiresRockets; // Whether it fires rocket munitions. Missions fire either rockets or shells.
+var bool bCanFireAirbursts; // Whether it can fire fuzed munitions that burst in the air.
 var float ShellIntervalMultiplier; // Scales the time between the shells of a salvo.
 // Whether a salvo from several batteries lands over a few seconds, as each battery fires on its
 // own time, rather than together.
@@ -37,9 +38,6 @@ var bool bHasRaggedSalvoes;
 // first), instead of after the package's delay. A scheduled mission can't be cancelled.
 var bool bIsScheduled;
 var array<int> ScheduleChoices;
-// Whether every gun of a larger scale shares one line. Otherwise each battery fires its own
-// pattern, around its own centre of impact.
-var bool bSpreadsAllGunsOnLine;
 // The amounts the caller can choose, lowest first: rounds per gun, or durations in seconds for
 // missions with a duration. Each mission sets its own, as a subclass would inherit any entries
 // past the ones it sets.
@@ -78,7 +76,9 @@ static function bool CanFire(class<DHArtilleryPackage> PackageClass, int Munitio
         || PackageClass.default.Munitions[MunitionIndex].ShellClass == none
         || PackageClass.default.Munitions[MunitionIndex].MunitionClass == none
         || !PackageClass.default.Munitions[MunitionIndex].MunitionClass.static.IsAvailable()
-        || PackageClass.default.Munitions[MunitionIndex].MunitionClass.default.bIsRocket != default.bFiresRockets)
+        || PackageClass.default.Munitions[MunitionIndex].MunitionClass.default.bIsRocket != default.bFiresRockets
+        || (!default.bCanFireAirbursts
+            && PackageClass.default.Munitions[MunitionIndex].MunitionClass.default.BurstHeightMeters > 0.0))
     {
         return false;
     }
@@ -255,6 +255,7 @@ defaultproperties
     CooldownMultiplier=1.0
     ShellIntervalMultiplier=1.0
     MaxBurstRadiusMeters=40.0
+    bCanFireAirbursts=true
     RoundPerGunText="1 round per gun"
     RoundsPerGunText="{0} rounds per gun"
     DurationText="{0} min"

@@ -52,6 +52,7 @@ defaultproperties
     MenuName="Creeping Barrage"
     bIsAcrossLineOfSight=true
     bUsesMarkedLine=true
+    bCanFireAirbursts=false
     Munitions(0)=Class'DHArtilleryMunition_HE'
     AmountChoices(0)=3
     AmountChoices(1)=5

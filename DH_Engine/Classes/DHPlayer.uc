@@ -1263,9 +1263,9 @@ simulated function bool GetArtilleryLine(out Vector LineStart, out Vector LineEn
     return true;
 }
 
-// Gets a level unit vector along the line the player marked for the saved target. Returns false if
-// they haven't marked one for it.
-simulated function bool GetArtilleryLineDirection(out Vector Direction)
+// Gets a level unit vector along the line the player marked for the saved target, and the line's
+// level length. Returns false if they haven't marked one for it.
+simulated function bool GetArtilleryLineDirection(out Vector Direction, optional out float Length)
 {
     local Vector LineStart, LineEnd;
 
@@ -1277,7 +1277,9 @@ simulated function bool GetArtilleryLineDirection(out Vector Direction)
     Direction = LineEnd - LineStart;
     Direction.Z = 0.0;
 
-    if (VSize(Direction) < 1.0)
+    Length = VSize(Direction);
+
+    if (Length < 1.0)
     {
         return false;
     }

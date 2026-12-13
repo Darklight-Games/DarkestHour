@@ -21,6 +21,7 @@ defaultproperties
 {
     MenuName="Feuerüberfall"
     bHasSheaf=true
+    bUsesMarkedLine=true
     AmountChoices(0)=1
     AmountChoices(1)=2
     DelayMultiplier=0.5
