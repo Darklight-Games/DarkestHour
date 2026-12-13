@@ -2845,14 +2845,18 @@ state RoundInPlay
 
         if (NumObj > 0)
         {
-            // Add attrition rates from the AttritionRateCurve to the already established specific objective attrition rates (look above in this function)
+            // Add attrition rates from the AttritionRateCurve to the already established specific objective attrition rates (look above in this function).
+            // The curve's input is the share of all groups that the enemy holds more of, from 0 to 1.
+            // Note that "groups" also include single objectives that are not part of any group.
             AttRateAxis += InterpCurveEval(
                 DHLevelInfo.AttritionRateCurve,
-                Max(0, (OwnedGroupsCount[ALLIES_TEAM_INDEX] - OwnedGroupsCount[AXIS_TEAM_INDEX])) / GroupsCount
+                float(Max(0, OwnedGroupsCount[ALLIES_TEAM_INDEX] - OwnedGroupsCount[AXIS_TEAM_INDEX]))
+                    / float(GroupsCount)
                 );
             AttRateAllies += InterpCurveEval(
                 DHLevelInfo.AttritionRateCurve,
-                Max(0, (OwnedGroupsCount[AXIS_TEAM_INDEX] - OwnedGroupsCount[ALLIES_TEAM_INDEX])) / GroupsCount
+                float(Max(0, OwnedGroupsCount[AXIS_TEAM_INDEX] - OwnedGroupsCount[ALLIES_TEAM_INDEX]))
+                    / float(GroupsCount)
                 );
 
             // Update the calculated attrition rate.
@@ -3080,27 +3084,10 @@ state RoundInPlay
             // Combine attrition values and set GRI
             GRI.AttritionRate[i] = CalculatedAttritionRate[i];
 
-            // Apply time-based attrition (to stop rounds from lasting ages)
-            if (bIsAttritionEnabled)
-            {
-                // If we are supposed to omit defender AND the level has a defender AND this is not the defending side, the apply attrition
-                if (GRI.GameType.default.bOmitTimeAttritionForDefender
-                    && LevelInfo.DefendingSide != SIDE_None
-                    && LevelInfo.DefendingSide != i)
-                {
-                    GRI.AttritionRate[i] += InterpCurveEval(
-                        GRI.GameType.default.ElapsedTimeAttritionCurve,
-                        float(GRI.ElapsedTime - GRI.RoundStartTime)
-                        );
-                }
-                else
-                {
-                    GRI.AttritionRate[i] += InterpCurveEval(
-                        GRI.GameType.default.ElapsedTimeAttritionCurve,
-                        float(GRI.ElapsedTime - GRI.RoundStartTime)
-                        );
-                }
-            }
+            GRI.AttritionRate[i] += InterpCurveEval(
+                GRI.GameType.default.ElapsedTimeAttritionCurve,
+                float(GRI.ElapsedTime - GRI.RoundStartTime)
+                );
 
             // Convert from tickets-per-minute to tickets-per-second.
             GRI.AttritionRate[i] /= 60;
