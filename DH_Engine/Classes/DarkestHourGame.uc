@@ -3084,27 +3084,10 @@ state RoundInPlay
             // Combine attrition values and set GRI
             GRI.AttritionRate[i] = CalculatedAttritionRate[i];
 
-            // Apply time-based attrition (to stop rounds from lasting ages)
-            if (bIsAttritionEnabled)
-            {
-                // If we are supposed to omit defender AND the level has a defender AND this is not the defending side, the apply attrition
-                if (GRI.GameType.default.bOmitTimeAttritionForDefender
-                    && LevelInfo.DefendingSide != SIDE_None
-                    && LevelInfo.DefendingSide != i)
-                {
-                    GRI.AttritionRate[i] += InterpCurveEval(
-                        GRI.GameType.default.ElapsedTimeAttritionCurve,
-                        float(GRI.ElapsedTime - GRI.RoundStartTime)
-                        );
-                }
-                else
-                {
-                    GRI.AttritionRate[i] += InterpCurveEval(
-                        GRI.GameType.default.ElapsedTimeAttritionCurve,
-                        float(GRI.ElapsedTime - GRI.RoundStartTime)
-                        );
-                }
-            }
+            GRI.AttritionRate[i] += InterpCurveEval(
+                GRI.GameType.default.ElapsedTimeAttritionCurve,
+                float(GRI.ElapsedTime - GRI.RoundStartTime)
+                );
 
             // Convert from tickets-per-minute to tickets-per-second.
             GRI.AttritionRate[i] /= 60;
