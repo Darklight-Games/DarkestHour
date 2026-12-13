@@ -168,6 +168,7 @@ simulated function ApplyMapData()
     Axis.ReinforcementInterval = MapDataClass.default.AxisReinforcementInterval;
     Allies.ReinforcementInterval = MapDataClass.default.AlliesReinforcementInterval;
     RoundDuration = MapDataClass.default.RoundDuration;
+    NumObjectiveWin = MapDataClass.default.NumObjectiveWin;
     AlliesToAxisRatio = MapDataClass.default.AlliesToAxisRatio;
     bHardTeamRatio = MapDataClass.default.bHardTeamRatio;
     AttritionRateCurve = MapDataClass.default.AttritionRateCurve;
@@ -211,8 +212,8 @@ simulated function LogMapDataSettings()
     Log("AlliesUnitDescription=" $ AlliesUnitDescription);
     Log(
         "Axis.ReinforcementInterval=" $ Axis.ReinforcementInterval @ "Allies.ReinforcementInterval="
-            $ Allies.ReinforcementInterval @ "RoundDuration=" $ RoundDuration @ "AlliesToAxisRatio="
-            $ AlliesToAxisRatio @ "bHardTeamRatio=" $ bHardTeamRatio
+            $ Allies.ReinforcementInterval @ "RoundDuration=" $ RoundDuration @ "NumObjectiveWin=" $ NumObjectiveWin
+            @ "AlliesToAxisRatio=" $ AlliesToAxisRatio @ "bHardTeamRatio=" $ bHardTeamRatio
         );
     Log(
         "BaseMunitionPercentages=" $ BaseMunitionPercentages[0] $ "," $ BaseMunitionPercentages[1]

@@ -22,6 +22,7 @@ defaultproperties
 
     // --- Round ---
     RoundDuration=30
+    NumObjectiveWin=6
     AxisReinforcementInterval=10
     AlliesReinforcementInterval=10
     bHardTeamRatio=true

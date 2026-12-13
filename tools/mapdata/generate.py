@@ -70,6 +70,7 @@ DEFAULTS = {
     'AxisReinforcementInterval': 30,
     'AlliesReinforcementInterval': 30,
     'RoundDuration': 10,
+    'NumObjectiveWin': 0,
     'AlliesToAxisRatio': 0.5,
     'bHardTeamRatio': False,
     'BaseMunitionPercentages': [60.0, 60.0],
@@ -375,7 +376,7 @@ def effective_settings(map_name: str, exported: dict, size: str) -> dict:
         if get(name) is not None:
             s[name] = normalise_text(map_name, name, parse_string(get(name)))
 
-    for name in ('RoundDuration', 'DangerZoneNeutral', 'DangerZoneBalance', 'TempFahrenheit'):
+    for name in ('RoundDuration', 'NumObjectiveWin', 'DangerZoneNeutral', 'DangerZoneBalance', 'TempFahrenheit'):
         if get(name) is not None:
             s[name] = int(get(name))
     if get('AlliesToAxisRatio') is not None:
@@ -579,10 +580,12 @@ def lay_out(text: str) -> str:
 
 
 def add_settings(map_name: str, settings: dict, names: list[str]):
-    """Adds the named settings to an existing data class, before the end of its default properties.
+    """Adds the named settings to an existing data class. Role entries go at the end of its default
+    properties and other settings at the start, where laying out the class moves them to their section.
     A setting the class already has a line for is left as it is, because it may have been edited."""
     path = CLASSES_DIR / f'{data_class_name(map_name)}.uc'
     lines = read_text(path).split('\n')
+    start = lines.index('{')
     end = max(i for i, line in enumerate(lines) if line == '}')
     existing = {re.match(r'\s*(\w+)', line).group(1) for line in lines if re.match(r'\s+\w+[=(]', line)}
     # Role entries are written as one block per role, so they are added all together or not at all.
@@ -591,9 +594,12 @@ def add_settings(map_name: str, settings: dict, names: list[str]):
     for name in names:
         if name in existing:
             print(f'{map_name}: {name} is already set in {path.name}, left as it is')
-    new_lines = indent(settings_lines(settings, [name for name in names if name not in existing]))
-    if new_lines:
-        lines[end:end] = new_lines
+    added = [name for name in names if name not in existing]
+    role_lines = indent(settings_lines(settings, [name for name in added if name in ROLE_NAMES]))
+    other_lines = indent(settings_lines(settings, [name for name in added if name not in ROLE_NAMES]))
+    if role_lines or other_lines:
+        lines[end:end] = role_lines
+        lines[start + 1:start + 1] = other_lines
         write_text(path, lay_out('\n'.join(lines)))
 
 
