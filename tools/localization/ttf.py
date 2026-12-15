@@ -76,6 +76,8 @@ class TrueTypeFactory:
             f'Name={self.font.name}',
             f'FontName="{self.font.fontname}"',
             f'Compression={self.font.compression.value}',
+            # usagi's own property: text is drawn at its size, so mipmaps are a third more data that's barely sampled.
+            'Mipmaps=0',
         ]
 
         if self.characters_file_name is not None:

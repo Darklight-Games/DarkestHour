@@ -7,37 +7,37 @@
 class DHFonts extends Object
     abstract;
 
-#exec NEW TrueTypeFontFactory Name=InterA18 FontName="Inter" Compression=8 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=18 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=InterA14 FontName="Inter" Compression=8 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=14 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=InterA12 FontName="Inter" Compression=8 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=12 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=InterA10 FontName="Inter" Compression=8 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=10 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=InterAD18 FontName="Inter" Compression=8 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=18 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=InterAD14 FontName="Inter" Compression=8 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=14 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=InterAD12 FontName="Inter" Compression=8 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=12 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=InterAD10 FontName="Inter" Compression=8 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=10 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedAW100026 FontName="Sofia Sans Condensed" Compression=8 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=26 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedAW100020 FontName="Sofia Sans Condensed" Compression=8 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=20 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedAW100016 FontName="Sofia Sans Condensed" Compression=8 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedADW100026 FontName="Sofia Sans Condensed" Compression=8 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=26 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedADW100020 FontName="Sofia Sans Condensed" Compression=8 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=20 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedADW100016 FontName="Sofia Sans Condensed" Compression=8 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedA42 FontName="Sofia Sans Condensed" Compression=8 Path=Chars Wildcard=SofiaSansCondensed-Medium.txt Style=500 Height=42 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedA32 FontName="Sofia Sans Condensed" Compression=8 Path=Chars Wildcard=SofiaSansCondensed-Medium.txt Style=500 Height=32 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedA26 FontName="Sofia Sans Condensed" Compression=8 Path=Chars Wildcard=SofiaSansCondensed-Medium.txt Style=500 Height=26 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=ArialA26 FontName="Arial" Compression=8 Path=Chars Wildcard=arial.txt Style=500 Height=26 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=ArialA20 FontName="Arial" Compression=8 Path=Chars Wildcard=arial.txt Style=500 Height=20 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=ArialA16 FontName="Arial" Compression=8 Path=Chars Wildcard=arial.txt Style=500 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=ArialAD26 FontName="Arial" Compression=8 Path=Chars Wildcard=arial.txt Style=500 Height=26 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=ArialAD20 FontName="Arial" Compression=8 Path=Chars Wildcard=arial.txt Style=500 Height=20 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=ArialAD16 FontName="Arial" Compression=8 Path=Chars Wildcard=arial.txt Style=500 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedAW100028 FontName="Sofia Sans Condensed" Compression=8 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=28 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedAW100022 FontName="Sofia Sans Condensed" Compression=8 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=22 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedAW100018 FontName="Sofia Sans Condensed" Compression=8 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=18 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedADW100028 FontName="Sofia Sans Condensed" Compression=8 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=28 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedADW100022 FontName="Sofia Sans Condensed" Compression=8 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=22 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedADW100018 FontName="Sofia Sans Condensed" Compression=8 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=18 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=InterA8 FontName="Inter" Compression=8 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=8 USize=512 VSize=512 AntiAlias=1
-#exec NEW TrueTypeFontFactory Name=InterA6 FontName="Inter" Compression=8 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=6 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=InterA18 FontName="Inter" Compression=8 Mipmaps=0 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=18 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=InterA14 FontName="Inter" Compression=8 Mipmaps=0 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=14 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=InterA12 FontName="Inter" Compression=8 Mipmaps=0 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=12 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=InterA10 FontName="Inter" Compression=8 Mipmaps=0 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=10 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=InterAD18 FontName="Inter" Compression=8 Mipmaps=0 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=18 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=InterAD14 FontName="Inter" Compression=8 Mipmaps=0 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=14 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=InterAD12 FontName="Inter" Compression=8 Mipmaps=0 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=12 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=InterAD10 FontName="Inter" Compression=8 Mipmaps=0 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=10 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedAW100026 FontName="Sofia Sans Condensed" Compression=8 Mipmaps=0 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=26 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedAW100020 FontName="Sofia Sans Condensed" Compression=8 Mipmaps=0 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=20 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedAW100016 FontName="Sofia Sans Condensed" Compression=8 Mipmaps=0 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedADW100026 FontName="Sofia Sans Condensed" Compression=8 Mipmaps=0 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=26 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedADW100020 FontName="Sofia Sans Condensed" Compression=8 Mipmaps=0 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=20 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedADW100016 FontName="Sofia Sans Condensed" Compression=8 Mipmaps=0 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedA42 FontName="Sofia Sans Condensed" Compression=8 Mipmaps=0 Path=Chars Wildcard=SofiaSansCondensed-Medium.txt Style=500 Height=42 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedA32 FontName="Sofia Sans Condensed" Compression=8 Mipmaps=0 Path=Chars Wildcard=SofiaSansCondensed-Medium.txt Style=500 Height=32 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedA26 FontName="Sofia Sans Condensed" Compression=8 Mipmaps=0 Path=Chars Wildcard=SofiaSansCondensed-Medium.txt Style=500 Height=26 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=ArialA26 FontName="Arial" Compression=8 Mipmaps=0 Path=Chars Wildcard=arial.txt Style=500 Height=26 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=ArialA20 FontName="Arial" Compression=8 Mipmaps=0 Path=Chars Wildcard=arial.txt Style=500 Height=20 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=ArialA16 FontName="Arial" Compression=8 Mipmaps=0 Path=Chars Wildcard=arial.txt Style=500 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=ArialAD26 FontName="Arial" Compression=8 Mipmaps=0 Path=Chars Wildcard=arial.txt Style=500 Height=26 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=ArialAD20 FontName="Arial" Compression=8 Mipmaps=0 Path=Chars Wildcard=arial.txt Style=500 Height=20 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=ArialAD16 FontName="Arial" Compression=8 Mipmaps=0 Path=Chars Wildcard=arial.txt Style=500 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedAW100028 FontName="Sofia Sans Condensed" Compression=8 Mipmaps=0 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=28 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedAW100022 FontName="Sofia Sans Condensed" Compression=8 Mipmaps=0 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=22 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedAW100018 FontName="Sofia Sans Condensed" Compression=8 Mipmaps=0 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=18 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedADW100028 FontName="Sofia Sans Condensed" Compression=8 Mipmaps=0 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=28 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedADW100022 FontName="Sofia Sans Condensed" Compression=8 Mipmaps=0 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=22 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=SofiaSansCondensedADW100018 FontName="Sofia Sans Condensed" Compression=8 Mipmaps=0 Path=Chars Wildcard=SofiaSansCondensed-Black.txt Style=1000 Height=18 USize=512 VSize=512 DropShadowX=1 DropShadowY=1 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=InterA8 FontName="Inter" Compression=8 Mipmaps=0 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=8 USize=512 VSize=512 AntiAlias=1
+#exec NEW TrueTypeFontFactory Name=InterA6 FontName="Inter" Compression=8 Mipmaps=0 Path=Chars Wildcard=Inter-Medium.txt Style=500 Height=6 USize=512 VSize=512 AntiAlias=1
 
 struct FontStyleItem
 {
