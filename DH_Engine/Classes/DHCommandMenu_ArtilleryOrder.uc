@@ -132,6 +132,8 @@ function int GetRoundsRemaining()
 // Shows the shell cost of each amount, and the summary of the order at Fire For Effect.
 function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
 {
+    local int LineMeters;
+
     super.GetOptionRenderInfo(OptionIndex, ORI);
 
     if (Order == none || OptionIndex < 0 || OptionIndex >= Options.Length)
@@ -159,9 +161,11 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
         case STEP_FireForEffect:
             ORI.InfoText[0] = Order.GetSummary();
 
-            if (IsUsingMarkedLine())
+            LineMeters = GetMarkedLineMeters();
+
+            if (LineMeters > 0)
             {
-                ORI.InfoText[0] = ORI.InfoText[0] $ "," @ default.MarkedLineText;
+                ORI.InfoText[0] = ORI.InfoText[0] $ "," @ Repl(default.MarkedLineText, "{0}", LineMeters);
             }
 
             ORI.InfoText[1] = Order.GetShellCountText(Order.GetShellCount(Order.GetAmount(), GetRoundsRemaining()));
@@ -182,17 +186,43 @@ function int GetScaleCooldownSeconds(class<DHArtilleryScale> ScaleClass)
     return Max(0, Interaction.GRI.GetNextLargeMissionElapsedTime(Order.TeamIndex) - Interaction.GRI.ElapsedTime);
 }
 
-// Returns whether the order's mission will follow the line the player marked.
-function bool IsUsingMarkedLine()
+// Returns how long a line, in metres, the order's guns will lay along the line the player marked,
+// as the fire mission works it out. Zero means they won't spread along it.
+function int GetMarkedLineMeters()
 {
     local Vector Direction;
+    local float MarkedLength;
+    local DHArtilleryMission.ESheaf Sheaf;
 
-    return Order != none
-        && Order.MissionClass != none
-        && Order.MissionClass.default.bUsesMarkedLine
-        && (!Order.HasSheaf() || Order.Sheaf != SHEAF_Converged)
-        && GetPlayerController() != none
-        && GetPlayerController().GetArtilleryLineDirection(Direction);
+    if (Order == none
+        || Order.MissionClass == none
+        || !Order.MissionClass.default.bUsesMarkedLine
+        || Order.PackageClass == none
+        || Order.MunitionIndex < 0
+        || Order.MunitionIndex >= Order.PackageClass.default.Munitions.Length
+        || GetPlayerController() == none
+        || !GetPlayerController().GetArtilleryLineDirection(Direction, MarkedLength))
+    {
+        return 0;
+    }
+
+    Sheaf = Order.Sheaf;
+
+    if (!Order.PackageClass.default.bHasSheaf)
+    {
+        Sheaf = SHEAF_Converged;
+    }
+
+    return int(
+        Class'DHUnits'.static.UnrealToMeters(
+            Order.MissionClass.static.GetLineLength(
+                MarkedLength,
+                Max(1, Order.PackageClass.default.GunCount) * Order.GetBatteryCount(),
+                Sheaf,
+                Order.PackageClass.default.Munitions[Order.MunitionIndex].ShellClass
+                )
+            )
+        );
 }
 
 // Records the choice and moves to the next step, or sends the order at Fire For Effect.
@@ -278,5 +308,5 @@ defaultproperties
 {
     SlotCountOverride=3
     FireForEffectText="Fire For Effect"
-    MarkedLineText="along marked line"
+    MarkedLineText="{0} m along marked line"
 }

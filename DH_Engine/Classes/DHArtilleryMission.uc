@@ -227,6 +227,22 @@ static function Vector GetAimOffset(
     return LineDirection * GetGunSpacing(Sheaf, ShellClass) * (GunIndex - ((GunCount - 1) * 0.5));
 }
 
+// Returns how long a line the guns lay along a marked line, in Unreal units: the marked length,
+// cut to what the guns can fill and to the longest line a caller can mark. Zero means they don't
+// spread along it.
+static function float GetLineLength(
+    float MarkedLength,
+    int GunCount,
+    ESheaf Sheaf,
+    class<DHArtilleryShell> ShellClass
+    )
+{
+    return FMin(
+        FMin(MarkedLength, Class'DHUnits'.static.MetersToUnreal(default.MaxLineMeters)),
+        GunCount * GetGunSpacing(Sheaf, ShellClass)
+        );
+}
+
 // Returns the distance between neighbouring guns' aim points along the line, in Unreal units, or
 // zero if every gun aims at the mark.
 static function float GetGunSpacing(ESheaf Sheaf, class<DHArtilleryShell> ShellClass)
