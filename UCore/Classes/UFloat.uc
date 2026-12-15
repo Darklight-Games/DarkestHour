@@ -29,17 +29,17 @@ final static function float Infinity()
 
 final static function float MaxValue()
 {
-    return 3.40282347E+38f;
+    return 3.40282347E38f;
 }
 
 final static function float MinValue()
 {
-    return -3.40282347E+38f;
+    return -3.40282347E38f;
 }
 
 final static function float Epsilon()
 {
-    return 1.401298E-45f;
+    return 0.000000000000000000000000000000000000000000001401298;
 }
 
 final static function Mod(float Dividend, float Divisor, optional out int Quotient, optional out float Remainder)

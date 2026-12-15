@@ -33,8 +33,10 @@ jobs:
       if: steps.cache-usagi.outputs.cache-hit != 'true'
       run: cargo install usagi-cli --version "$USAGI_VERSION" --locked
 
+    # CI doesn't have the game's packages, so object references can't be
+    # resolved there.
     - name: Lint
-      run: usagi lint --format=concise
+      run: usagi lint --format=concise --ignore unresolved-object-reference
 
     - name: Check formatting
       run: usagi format --check
