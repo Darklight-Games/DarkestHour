@@ -17,6 +17,28 @@ var localized string AvailableText;
 var localized string CancelText;
 var localized string RepeatLastMissionText;
 
+// Tells the server the player is using the radio, so its carrier is told to hold still.
+function OnPush()
+{
+    super.OnPush();
+
+    if (GetPlayerController() != none)
+    {
+        GetPlayerController().ServerSetRadioUser(DHRadio(MenuObject), true);
+    }
+}
+
+// Called when the menu closes for any reason, including after the order is sent.
+function OnPop()
+{
+    super.OnPop();
+
+    if (GetPlayerController() != none)
+    {
+        GetPlayerController().ServerSetRadioUser(DHRadio(MenuObject), false);
+    }
+}
+
 function Setup()
 {
     local int i;

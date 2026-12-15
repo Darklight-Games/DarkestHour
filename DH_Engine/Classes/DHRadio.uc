@@ -23,6 +23,9 @@ var DHPawn Carrier;
 // Used to signal to the client that the radio cannot be used.
 var protected bool bIsBusy;
 
+// The player who has the radio's menu open, so its carrier knows to hold still.
+var DHPlayerReplicationInfo UserPRI;
+
 var class<LocalMessage> ArtilleryMessageClass;
 
 enum ERadioUsageError
@@ -40,7 +43,7 @@ enum ERadioUsageError
 replication
 {
     reliable if (bNetDirty && Role == ROLE_Authority)
-        TeamIndex, bIsBusy, bShouldShowOnSituationMap, Carrier;
+        TeamIndex, bIsBusy, bShouldShowOnSituationMap, Carrier, UserPRI;
 }
 
 function PostBeginPlay()
@@ -65,6 +68,7 @@ function Reset()
     super.Reset();
 
     Request = none;
+    UserPRI = none;
 
     if (Carrier != none)
     {
