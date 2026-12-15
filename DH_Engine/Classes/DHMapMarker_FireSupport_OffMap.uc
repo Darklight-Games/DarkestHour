@@ -33,7 +33,8 @@ static function bool GetMarkedLine(DHPlayer PC, out Vector LineStart, out Vector
     return PC != none && PC.GetArtilleryLine(LineStart, LineEnd);
 }
 
-// The player's own target shows the line they marked through it.
+// The target shows the line the player marked through it. The marker is personal, so it's always
+// the player's own (personal markers don't record an author).
 static function bool GetMapLine(
     DHPlayer PC,
     DHGameReplicationInfo.MapMarker Marker,
@@ -41,7 +42,7 @@ static function bool GetMapLine(
     out Vector LineEnd
     )
 {
-    return PC != none && Marker.Author == PC.PlayerReplicationInfo && GetMarkedLine(PC, LineStart, LineEnd);
+    return GetMarkedLine(PC, LineStart, LineEnd);
 }
 
 static function OnMapMarkerPlaced(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker)

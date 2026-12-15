@@ -15,7 +15,7 @@ var class<DHArtilleryMission> MissionClass;
 var DHArtilleryMission.ESheaf Sheaf;
 var Vector LineDirection; // A unit vector along the guns' line.
 var Vector FireDirection; // A unit vector along the line of fire, towards the mark.
-var Vector AdvanceDirection; // A unit vector across the guns' line, away from the observer.
+var Vector AdvanceDirection; // A unit vector across the guns' line, the way a barrage advances.
 var int GunCount; // The guns firing, from every battery.
 var int BatteryGunCount; // The guns in each battery.
 var array<Vector> BatteryOffsets; // How far each battery's centre of impact falls from the mark.
@@ -146,15 +146,17 @@ function StartFireMission(
         LineDirection = SightDirection cross vect(0.0, 0.0, 1.0);
     }
 
-    // Forward is away from the observer. If their position is unknown, or they look along the line,
-    // it's along the line of fire instead. Failing both, either side will do.
-    if (!GetDirectionToMark(Request.ObserverLocation, SightDirection)
-        || !GetDirectionAcrossLine(SightDirection, AdvanceDirection))
+    // Forward is the way the caller set across their marked line. Otherwise it's away from the
+    // observer, or if their position is unknown or they look along the line, along the line of
+    // fire. Failing all of those, either side will do.
+    if (!(MissionClass.default.bUsesMarkedLine
+            && Request.LineDirection != vect(0.0, 0.0, 0.0)
+            && GetDirectionAcrossLine(Request.AdvanceDirection, AdvanceDirection))
+        && !(GetDirectionToMark(Request.ObserverLocation, SightDirection)
+            && GetDirectionAcrossLine(SightDirection, AdvanceDirection))
+        && !GetDirectionAcrossLine(FireDirection, AdvanceDirection))
     {
-        if (!GetDirectionAcrossLine(FireDirection, AdvanceDirection))
-        {
-            AdvanceDirection = LineDirection cross vect(0.0, 0.0, 1.0);
-        }
+        AdvanceDirection = LineDirection cross vect(0.0, 0.0, 1.0);
     }
 
     // With more than one battery, each one's centre of impact scatters from the mark, as the
