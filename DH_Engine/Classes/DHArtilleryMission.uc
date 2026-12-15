@@ -20,6 +20,21 @@ enum ESheaf
     SHEAF_Open, // The guns are two burst radii apart.
 };
 
+// What a mission's aim points are worked out from. GunIndex and SalvoIndex change with each shell.
+struct SFirePattern
+{
+    var int GunIndex;
+    var int GunCount; // The guns sharing the pattern.
+    var int SalvoIndex;
+    var int SalvoCount;
+    var float GunSpacing; // The distance between neighbouring guns' aim points along the line.
+    var float LineLength; // The length of the marked line the guns lay along, or zero.
+    var float Depth; // How deep the caller marked the target, across the line, or zero.
+    var Vector LineDirection; // A unit vector along the guns' line.
+    var Vector AdvanceDirection; // A unit vector across it, the way a barrage advances.
+    var class<DHArtilleryShell> ShellClass;
+};
+
 var localized string MenuName;
 var bool bHasSheaf; // Whether the caller chooses a sheaf.
 // The most a burst radius can space a sheaf's aim points. An open sheaf is two burst radii apart, so
@@ -28,6 +43,10 @@ var bool bHasSheaf; // Whether the caller chooses a sheaf.
 var float MaxBurstRadiusMeters;
 // The longest line a caller can mark, about the frontage of a Commonwealth field regiment's Stonk.
 var float MaxLineMeters;
+var float MaxMarkedDepthMeters; // The deepest a caller can mark a target, across its line.
+var bool bUsesDepth; // Whether it spreads its fire through the depth the caller marked.
+// The deepest it fires. For a concentration, 200 yards, as British policy limited them from 1943.
+var float MaxDepthMeters;
 var bool bHasDuration; // Whether the caller chooses a duration instead of rounds per gun.
 // Whether the guns' line runs across the observer's line of sight. Otherwise it runs across the
 // line of fire, taken as coming from the team's side of the map.
@@ -215,20 +234,30 @@ static function string GetAmountText(int Amount)
     return Repl(default.RoundsPerGunText, "{0}", Amount);
 }
 
-// Returns where a gun aims, relative to the mark: evenly spaced along the guns' line, GunSpacing
-// apart. LineDirection is a unit vector along the line, and AdvanceDirection one across it, the
-// way a barrage advances.
-static function Vector GetAimOffset(
-    int GunIndex,
-    int GunCount,
-    int SalvoIndex,
-    float GunSpacing,
-    Vector LineDirection,
-    Vector AdvanceDirection,
-    class<DHArtilleryShell> ShellClass
-    )
+// Returns where a gun aims, relative to the mark: evenly spaced along the guns' line. With a
+// marked depth, each salvo falls on a row further through it, as fire "searched" a target in range.
+static function Vector GetAimOffset(SFirePattern Pattern)
 {
-    return LineDirection * GunSpacing * (GunIndex - ((GunCount - 1) * 0.5));
+    local int Rows;
+
+    Rows = Max(1, Pattern.SalvoCount);
+
+    return (Pattern.LineDirection * Pattern.GunSpacing * (Pattern.GunIndex - ((Pattern.GunCount - 1) * 0.5)))
+        + (Pattern.AdvanceDirection
+            * GetDepth(Pattern.Depth, Pattern.SalvoCount, Pattern.ShellClass)
+            * ((((Pattern.SalvoIndex % Rows) + 0.5) / Rows) - 0.5));
+}
+
+// Returns how deep the mission fires, in Unreal units, given the depth the caller marked: up to its
+// most, and only with at least two salvoes to spread through it.
+static function float GetDepth(float MarkedDepth, int SalvoCount, class<DHArtilleryShell> ShellClass)
+{
+    if (!default.bUsesDepth || SalvoCount < 2)
+    {
+        return 0.0;
+    }
+
+    return FClamp(MarkedDepth, 0.0, Class'DHUnits'.static.MetersToUnreal(default.MaxDepthMeters));
 }
 
 // Returns how long a line the guns lay along a marked line, in Unreal units: the marked length,
@@ -282,6 +311,9 @@ defaultproperties
     ShellIntervalMultiplier=1.0
     MaxBurstRadiusMeters=32.0
     MaxLineMeters=500.0
+    MaxMarkedDepthMeters=300.0
+    bUsesDepth=true
+    MaxDepthMeters=200.0
     bCanFireAirbursts=true
     RoundPerGunText="1 round per gun"
     RoundsPerGunText="{0} rounds per gun"

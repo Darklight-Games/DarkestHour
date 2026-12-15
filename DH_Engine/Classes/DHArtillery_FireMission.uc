@@ -19,8 +19,8 @@ var Vector AdvanceDirection; // A unit vector across the guns' line, the way a b
 var int GunCount; // The guns firing, from every battery.
 var int BatteryGunCount; // The guns in each battery.
 var array<Vector> BatteryOffsets; // How far each battery's centre of impact falls from the mark.
-var float GunSpacing; // The distance between neighbouring guns' aim points along the line.
 var bool bFillsMarkedLine; // Whether every gun, from every battery, is spread evenly along the marked line.
+var DHArtilleryMission.SFirePattern Pattern; // What the mission's aim points are worked out from.
 var int SalvoGunCount; // How many of the guns fire in each salvo.
 var int RoundCount; // The shells the mission fires.
 var float RangeError; // The probable errors, in Unreal units.
@@ -165,7 +165,7 @@ function StartFireMission(
     // is cut short to what they can fill at their normal spacing, and to the longest a caller can
     // mark. Otherwise each battery fires its own pattern at its normal spacing.
     BatteryCount = GunCount / BatteryGunCount;
-    GunSpacing = MissionClass.static.GetGunSpacing(Sheaf, ShellClass);
+    Pattern.GunSpacing = MissionClass.static.GetGunSpacing(Sheaf, ShellClass);
     LineLength = MissionClass.static.GetLineLength(Request.LineLength, GunCount, Sheaf, ShellClass);
     bFillsMarkedLine = MissionClass.default.bUsesMarkedLine
         && Request.LineDirection != vect(0.0, 0.0, 0.0)
@@ -173,8 +173,20 @@ function StartFireMission(
 
     if (bFillsMarkedLine)
     {
-        GunSpacing = LineLength / GunCount;
+        Pattern.GunSpacing = LineLength / GunCount;
+        Pattern.LineLength = LineLength;
     }
+
+    // The depth the caller marked goes with their line.
+    if (MissionClass.default.bUsesMarkedLine && Request.LineDirection != vect(0.0, 0.0, 0.0))
+    {
+        Pattern.Depth = Request.Depth;
+    }
+
+    Pattern.SalvoCount = SalvoCount;
+    Pattern.LineDirection = LineDirection;
+    Pattern.AdvanceDirection = AdvanceDirection;
+    Pattern.ShellClass = ShellClass;
 
     // With more than one battery, each one's centre of impact scatters from the mark, as the
     // batteries of a regiment's concentration did. On a marked line they only scatter in range,
@@ -250,24 +262,20 @@ function float GetMaxShellInterval()
 function Vector GetAimOffset(int SalvoIndex)
 {
     local int GunIndex;
-    local Vector BatteryOffset;
 
     GunIndex = RoundsFired % GunCount;
-    BatteryOffset = BatteryOffsets[Min(GunIndex / BatteryGunCount, BatteryOffsets.Length - 1)];
+    Pattern.SalvoIndex = SalvoIndex;
+    Pattern.GunIndex = GunIndex;
+    Pattern.GunCount = GunCount;
 
-    if (bFillsMarkedLine)
+    if (!bFillsMarkedLine)
     {
-        return BatteryOffset
-            + MissionClass.static.GetAimOffset(
-                GunIndex, GunCount, SalvoIndex, GunSpacing, LineDirection, AdvanceDirection, ShellClass
-                );
+        Pattern.GunIndex = GunIndex % BatteryGunCount;
+        Pattern.GunCount = BatteryGunCount;
     }
 
-    return BatteryOffset
-        + MissionClass.static.GetAimOffset(
-            GunIndex % BatteryGunCount, BatteryGunCount, SalvoIndex, GunSpacing, LineDirection, AdvanceDirection,
-            ShellClass
-            );
+    return BatteryOffsets[Min(GunIndex / BatteryGunCount, BatteryOffsets.Length - 1)]
+        + MissionClass.static.GetAimOffset(Pattern);
 }
 
 // Gets the part of a direction that runs across the guns' line, as a unit vector. Returns false if

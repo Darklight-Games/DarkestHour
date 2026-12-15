@@ -53,15 +53,7 @@ static function GetSalvoInterval(class<DHArtilleryShell> ShellClass, out float M
 }
 
 // Every launcher aims at the mark; the rockets' wide dispersion covers the area.
-static function Vector GetAimOffset(
-    int GunIndex,
-    int GunCount,
-    int SalvoIndex,
-    float GunSpacing,
-    Vector LineDirection,
-    Vector AdvanceDirection,
-    class<DHArtilleryShell> ShellClass
-    );
+static function Vector GetAimOffset(SFirePattern Pattern);
 
 defaultproperties
 {
