@@ -2,9 +2,10 @@
 // Darkest Hour: Europe '44-'45
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
-// One step of ordering a fire mission on the radio: the mission, munition,
-// sheaf, rounds per gun or duration, then Fire For Effect, which sends the
-// order. MenuObject is the DHArtilleryOrder and MenuInteger is the step.
+// One step of ordering a fire mission on the radio: the mission, scale,
+// munition, sheaf, rounds per gun or duration, schedule, then Fire For Effect,
+// which sends the order. Steps that offer no choice are skipped. MenuObject is
+// the DHArtilleryOrder and MenuInteger is the step.
 //==============================================================================
 
 class DHCommandMenu_ArtilleryOrder extends DHCommandMenu
@@ -162,6 +163,7 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
             {
                 ORI.InfoText[0] = ORI.InfoText[0] $ "," @ default.MarkedLineText;
             }
+
             ORI.InfoText[1] = Order.GetShellCountText(Order.GetShellCount(Order.GetAmount(), GetRoundsRemaining()));
             break;
         default:

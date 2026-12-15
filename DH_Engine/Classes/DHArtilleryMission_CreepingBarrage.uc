@@ -39,12 +39,16 @@ static function Vector GetAimOffset(
     class<DHArtilleryShell> ShellClass
     )
 {
-    return (LineDirection
-            * Class'DHUnits'.static.MetersToUnreal(default.GunSpacingMeters)
-            * (GunIndex - ((GunCount - 1) * 0.5)))
+    return (LineDirection * GetGunSpacing(Sheaf, ShellClass) * (GunIndex - ((GunCount - 1) * 0.5)))
         + (AdvanceDirection
             * Class'DHUnits'.static.MetersToUnreal(default.LiftMeters)
             * (SalvoIndex / Max(1, default.SalvosPerLine)));
+}
+
+// The guns are evenly spaced, whatever the sheaf.
+static function float GetGunSpacing(ESheaf Sheaf, class<DHArtilleryShell> ShellClass)
+{
+    return Class'DHUnits'.static.MetersToUnreal(default.GunSpacingMeters);
 }
 
 defaultproperties

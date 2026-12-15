@@ -121,7 +121,7 @@ function GetScaleChoices(DHPlayer PC, out array<class<DHArtilleryScale> > Choice
         // scheduled missions only.
         if ((!(MissionClass.default.bHasScale && PackageClass.default.bUsesDoctrine)
                 && DoctrineClass.default.Scales[i].default.BatteryCount > 1)
-            || !DoctrineClass.default.Scales[i].static.CanBeFiredBy(PackageBatteryCount)
+            || !DoctrineClass.default.Scales[i].static.CanBeFiredBy(PackageClass, PackageBatteryCount)
             || (DoctrineClass.default.Scales[i].default.bRequiresSchedule && !MissionClass.default.bIsScheduled))
         {
             continue;

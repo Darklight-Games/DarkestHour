@@ -10,18 +10,21 @@
 class DHArtilleryMission extends Object
     abstract;
 
-// How the guns' aim points are spread. Parallel and open sheaves place the guns along a line
-// across the line of fire, as guns laid parallel did.
+// How the guns' aim points are spread. Parallel and open sheaves place the guns along a line, as
+// guns laid parallel did: the caller's marked line if they marked one, or else across the line of
+// fire.
 enum ESheaf
 {
     SHEAF_Converged, // Every gun aims at the mark.
-    SHEAF_Parallel, // The guns are one burst radius apart.
+    SHEAF_Parallel, // The guns are one burst radius apart, up to MaxBurstRadiusMeters.
     SHEAF_Open, // The guns are two burst radii apart.
 };
 
 var localized string MenuName;
 var bool bHasSheaf; // Whether the caller chooses a sheaf.
 var float MaxBurstRadiusMeters; // The most a burst radius can space a sheaf's aim points.
+// The longest line a caller can mark, about the frontage of a Commonwealth field regiment's Stonk.
+var float MaxLineMeters;
 var bool bHasDuration; // Whether the caller chooses a duration instead of rounds per gun.
 // Whether the guns' line runs across the observer's line of sight. Otherwise it runs across the
 // line of fire, taken as coming from the team's side of the map.
@@ -221,11 +224,18 @@ static function Vector GetAimOffset(
     class<DHArtilleryShell> ShellClass
     )
 {
-    local float BurstRadius, Spacing;
+    return LineDirection * GetGunSpacing(Sheaf, ShellClass) * (GunIndex - ((GunCount - 1) * 0.5));
+}
+
+// Returns the distance between neighbouring guns' aim points along the line, in Unreal units, or
+// zero if every gun aims at the mark.
+static function float GetGunSpacing(ESheaf Sheaf, class<DHArtilleryShell> ShellClass)
+{
+    local float BurstRadius;
 
     if (ShellClass == none)
     {
-        return vect(0.0, 0.0, 0.0);
+        return 0.0;
     }
 
     BurstRadius = FMin(
@@ -236,16 +246,12 @@ static function Vector GetAimOffset(
     switch (Sheaf)
     {
         case SHEAF_Parallel:
-            Spacing = BurstRadius;
-            break;
+            return BurstRadius;
         case SHEAF_Open:
-            Spacing = 2.0 * BurstRadius;
-            break;
+            return 2.0 * BurstRadius;
         default:
-            return vect(0.0, 0.0, 0.0);
+            return 0.0;
     }
-
-    return LineDirection * Spacing * (GunIndex - ((GunCount - 1) * 0.5));
 }
 
 defaultproperties
@@ -255,6 +261,7 @@ defaultproperties
     CooldownMultiplier=1.0
     ShellIntervalMultiplier=1.0
     MaxBurstRadiusMeters=40.0
+    MaxLineMeters=500.0
     bCanFireAirbursts=true
     RoundPerGunText="1 round per gun"
     RoundsPerGunText="{0} rounds per gun"

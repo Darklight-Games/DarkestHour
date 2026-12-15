@@ -51,7 +51,13 @@ static function Vector GetAimOffset(
     class<DHArtilleryShell> ShellClass
     )
 {
-    return LineDirection * default.PointSpacing * (GunIndex - ((GunCount - 1) * 0.5));
+    return LineDirection * GetGunSpacing(Sheaf, ShellClass) * (GunIndex - ((GunCount - 1) * 0.5));
+}
+
+// The points are evenly spaced, whatever the sheaf.
+static function float GetGunSpacing(ESheaf Sheaf, class<DHArtilleryShell> ShellClass)
+{
+    return default.PointSpacing;
 }
 
 defaultproperties

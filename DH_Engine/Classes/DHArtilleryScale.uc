@@ -65,10 +65,17 @@ static function int GetBatteryCount(int PackageBatteryCount, optional int Chosen
 }
 
 // Returns whether a package with a number of its own batteries can fire at this scale. A larger
-// scale must add batteries.
-static function bool CanBeFiredBy(int PackageBatteryCount)
+// scale must add batteries, and only field and medium packages can be joined by others.
+static function bool CanBeFiredBy(class<DHArtilleryPackage> PackageClass, int PackageBatteryCount)
 {
-    return default.BatteryCount <= 1 || default.BatteryCount > PackageBatteryCount;
+    if (default.BatteryCount <= 1)
+    {
+        return true;
+    }
+
+    return PackageClass != none
+        && PackageClass.default.bCanFireLargerScales
+        && default.BatteryCount > PackageBatteryCount;
 }
 
 // Returns rounds per gun limited to the scale's minimum and maximum.

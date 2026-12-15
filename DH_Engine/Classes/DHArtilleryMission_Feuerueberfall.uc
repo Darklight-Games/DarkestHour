@@ -26,4 +26,6 @@ defaultproperties
     AmountChoices(1)=2
     DelayMultiplier=0.5
     CooldownMultiplier=1.5
+    Munitions(0)=Class'DHArtilleryMunition_HE'
+    Munitions(1)=Class'DHArtilleryMunition_WP'
 }

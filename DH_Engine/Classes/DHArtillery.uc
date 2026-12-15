@@ -59,6 +59,9 @@ function bool HasStarted()
     return true;
 }
 
+// Called on the server when the requester cancels it, just before it's destroyed.
+function OnCancelled();
+
 // Returns how much of its entry's limit to give back if it's cancelled.
 function int GetRefundCount()
 {

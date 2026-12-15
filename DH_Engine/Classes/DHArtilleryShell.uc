@@ -28,6 +28,9 @@ var float BurstHeight;
 var bool bBurstsInAir;
 var float BurstAltitude; // The height a shell that bursts in the air bursts at, set once it knows the ground below.
 var bool bIsAirburst; // Whether the shell has burst in the air.
+// How much of an airburst's height above a person counts toward its distance from them, because its
+// fragments are thrown down over a wide area.
+var float AirburstHeightScale;
 
 // Camera shake & blur
 var Vector ShakeRotMag; // how far to rot view
@@ -402,7 +405,7 @@ function HurtRadius(
     local array<ROPawn> CheckedROPawns;
     local bool bAlreadyChecked;
     local Vector VictimLocation, Direction, TraceHitLocation, TraceHitNormal;
-    local float DamageScale, Distance, DamageExposure;
+    local float DamageScale, Distance, DamageExposure, SearchRadius;
     local int i;
 
     // Make sure nothing else runs HurtRadius() while we are in the middle of the function
@@ -417,7 +420,15 @@ function HurtRadius(
 
     // Find all colliding actors within blast radius, which the blast should damage
     // No longer use VisibleCollidingActors as much slower (FastTrace on every actor found), but we can filter actors & then we do our own, more accurate trace anyway
-    foreach CollidingActors(Class'Actor', Victim, DamageRadius, HitLocation)
+    // An airburst reaches people further from it, since only part of its height counts.
+    SearchRadius = DamageRadius;
+
+    if (bIsAirburst)
+    {
+        SearchRadius = Sqrt(Square(DamageRadius) + ((1.0 - Square(AirburstHeightScale)) * Square(BurstHeight + 200.0)));
+    }
+
+    foreach CollidingActors(Class'Actor', Victim, SearchRadius, HitLocation)
     {
         if (!Victim.bBlockActors)
         {
@@ -527,7 +538,18 @@ function HurtRadius(
         Direction = VictimLocation - HitLocation;
         Distance = FMax(1.0, VSize(Direction));
         Direction = Direction / Distance;
+
+        if (P != none)
+        {
+            Distance = GetDistanceToPerson(VictimLocation - HitLocation);
+        }
+
         DamageScale = 1.0 - FMax(0.0, (Distance - Victim.CollisionRadius) / DamageRadius);
+
+        if (DamageScale <= 0.0)
+        {
+            continue;
+        }
 
         if (P != none)
         {
@@ -635,6 +657,18 @@ function CheckVehicleOccupantsRadiusDamage(
     }
 }
 
+// Returns how far the blast is from a person, given the offset from the blast to them. Only part of
+// an airburst's height above them counts, as its fragments are thrown down over a wide area.
+function float GetDistanceToPerson(Vector Offset)
+{
+    if (bIsAirburst && Offset.Z < 0.0)
+    {
+        Offset.Z *= AirburstHeightScale;
+    }
+
+    return FMax(1.0, VSize(Offset));
+}
+
 // New function to handle blast damage to vehicle occupants
 function VehicleOccupantRadiusDamage(
     Pawn P,
@@ -669,6 +703,7 @@ function VehicleOccupantRadiusDamage(
         Direction = P.Location - HitLocation;
         Distance = FMax(1.0, VSize(Direction));
         Direction = Direction / Distance;
+        Distance = GetDistanceToPerson(P.Location - HitLocation);
         DamageScale = 1.0 - FMax(0.0, (Distance - P.CollisionRadius) / DamageRadius);
 
         // Damage the vehicle occupant
@@ -797,6 +832,7 @@ defaultproperties
     EffectScale=1.0
     AirburstEffectClass=Class'GrenadeExplosion_midair'
     AirburstEffectScale=3.0
+    AirburstHeightScale=0.25
     ExplosionDecal=Class'ArtilleryMarkDirt'
     ExplosionDecalSnow=Class'ArtilleryMarkSnow'
 

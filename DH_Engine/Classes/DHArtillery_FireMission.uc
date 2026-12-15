@@ -24,6 +24,14 @@ var int RoundCount; // The shells the mission fires.
 var float RangeError; // The probable errors, in Unreal units.
 var float DeflectionError;
 
+// What the package's cooldown is worked out from, so a cancelled mission can shorten it.
+var class<DHArtilleryPackage> FiringPackageClass;
+var int FiringPackageBatteryCount; // The package's own batteries, not those its scale adds.
+var float CooldownMultiplier;
+var int ArtilleryTypeIndex;
+var int RequestElapsedTime;
+var bool bIsLargeMission;
+
 var int ShellCounter; // The number of shells fired so far in the current salvo.
 var int RoundsFired; // The number of shells fired so far in the mission.
 
@@ -59,7 +67,7 @@ function StartFireMission(
     local float Delay, MaxSalvoDuration, MinInterval, MaxInterval;
     local int SalvoCount;
     local Vector FireFromLocation, SightDirection;
-    local float BatteryError;
+    local float BatteryError, LineLength;
     local bool bSpreadsBatteriesOnLine;
     local int i, BatteryCount;
 
@@ -72,6 +80,14 @@ function StartFireMission(
         return;
     }
 
+    FiringPackageClass = PackageClass;
+    FiringPackageBatteryCount = GRI.GetArtilleryBatteryCount(Request.ArtilleryTypeIndex);
+    CooldownMultiplier = Request.MissionClass.default.CooldownMultiplier
+        * Request.ScaleClass.default.CooldownMultiplier;
+    ArtilleryTypeIndex = Request.ArtilleryTypeIndex;
+    RequestElapsedTime = GRI.ElapsedTime;
+    bIsLargeMission = Request.ScaleClass.static.IsLarge();
+
     ShellClass = PackageClass.default.Munitions[Request.MunitionIndex].ShellClass;
     MunitionClass = PackageClass.default.Munitions[Request.MunitionIndex].MunitionClass;
     MissionClass = Request.MissionClass;
@@ -81,6 +97,7 @@ function StartFireMission(
     {
         Sheaf = SHEAF_Converged;
     }
+
     BatteryGunCount = Max(1, PackageClass.default.GunCount);
     GunCount = BatteryGunCount
         * Request.ScaleClass.static.GetBatteryCount(
@@ -141,13 +158,17 @@ function StartFireMission(
     }
 
     // With more than one battery, each one's centre of impact scatters from the mark, as the
-    // batteries of a regiment's concentration did. A sheaf laid along a marked line spreads the
-    // batteries evenly along it instead, so together they cover the line.
+    // batteries of a regiment's concentration did. A mission laid along a marked line places the
+    // batteries side by side along it instead, so together they cover the line. The line is cut
+    // short to what the batteries can fill, and to the longest a caller can mark.
     BatteryCount = GunCount / BatteryGunCount;
-    bSpreadsBatteriesOnLine = MissionClass.default.bHasSheaf
-        && Sheaf != SHEAF_Converged
-        && MissionClass.default.bUsesMarkedLine
-        && Request.LineDirection != vect(0.0, 0.0, 0.0);
+    LineLength = FMin(
+        FMin(Request.LineLength, Class'DHUnits'.static.MetersToUnreal(MissionClass.default.MaxLineMeters)),
+        GunCount * MissionClass.static.GetGunSpacing(Sheaf, ShellClass)
+        );
+    bSpreadsBatteriesOnLine = MissionClass.default.bUsesMarkedLine
+        && Request.LineDirection != vect(0.0, 0.0, 0.0)
+        && LineLength > 0.0;
 
     for (i = 0; i < BatteryCount; ++i)
     {
@@ -162,7 +183,7 @@ function StartFireMission(
             if (bSpreadsBatteriesOnLine)
             {
                 BatteryOffsets[i] = (FireDirection * GetRandomError(BatteryError))
-                    + (LineDirection * Request.LineLength * (((i + 0.5) / BatteryCount) - 0.5));
+                    + (LineDirection * LineLength * (((i + 0.5) / BatteryCount) - 0.5));
             }
         }
     }
@@ -217,13 +238,17 @@ function float GetMaxShellInterval()
 }
 
 // Returns where the current shell's gun aims, relative to the mark. Each battery fires its own
-// pattern around its own centre of impact.
+// pattern around its own centre of impact. The guns take turns, so a mission that fires fewer
+// shells a salvo than it has guns still uses every battery.
 function Vector GetAimOffset(int SalvoIndex)
 {
-    return BatteryOffsets[Min(ShellCounter / BatteryGunCount, BatteryOffsets.Length - 1)]
+    local int GunIndex;
+
+    GunIndex = RoundsFired % GunCount;
+
+    return BatteryOffsets[Min(GunIndex / BatteryGunCount, BatteryOffsets.Length - 1)]
         + MissionClass.static.GetAimOffset(
-            ShellCounter % BatteryGunCount, BatteryGunCount, SalvoIndex, Sheaf, LineDirection, AdvanceDirection,
-            ShellClass
+            GunIndex % BatteryGunCount, BatteryGunCount, SalvoIndex, Sheaf, LineDirection, AdvanceDirection, ShellClass
             );
 }
 
@@ -267,6 +292,42 @@ function bool HasStarted()
 function int GetRefundCount()
 {
     return Clamp(UsedCount - RoundsFired, 0, UsedCount);
+}
+
+// Returns the package's cooldown after the mission fires a number of shells. It grows with the
+// shells each of the package's own batteries fired.
+function int GetCooldownSeconds(int ShellCount)
+{
+    if (FiringPackageClass == none)
+    {
+        return 0;
+    }
+
+    return Round(
+        FiringPackageClass.static.GetCooldownSeconds(ShellCount / Max(1, FiringPackageBatteryCount))
+            * CooldownMultiplier
+        );
+}
+
+// A cancelled mission's cooldown only counts the shells it fired, and one that fired none frees
+// the team for its next large mission.
+function OnCancelled()
+{
+    if (GRI == none || ArtilleryTypeIndex < 0 || ArtilleryTypeIndex >= arraycount(GRI.ArtilleryTypeInfos))
+    {
+        return;
+    }
+
+    GRI.ArtilleryTypeInfos[ArtilleryTypeIndex].NextConfirmElapsedTime = RequestElapsedTime
+        + GetCooldownSeconds(RoundsFired);
+
+    if (bIsLargeMission
+        && RoundsFired == 0
+        && TeamIndex >= 0
+        && TeamIndex < arraycount(GRI.NextLargeMissionElapsedTimes))
+    {
+        GRI.NextLargeMissionElapsedTimes[TeamIndex] = GRI.ElapsedTime;
+    }
 }
 
 // Removes the team's ongoing barrage marker when the mission ends.
