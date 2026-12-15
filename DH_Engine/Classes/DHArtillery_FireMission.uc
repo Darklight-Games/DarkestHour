@@ -162,10 +162,7 @@ function StartFireMission(
     // batteries side by side along it instead, so together they cover the line. The line is cut
     // short to what the batteries can fill, and to the longest a caller can mark.
     BatteryCount = GunCount / BatteryGunCount;
-    LineLength = FMin(
-        FMin(Request.LineLength, Class'DHUnits'.static.MetersToUnreal(MissionClass.default.MaxLineMeters)),
-        GunCount * MissionClass.static.GetGunSpacing(Sheaf, ShellClass)
-        );
+    LineLength = MissionClass.static.GetLineLength(Request.LineLength, GunCount, Sheaf, ShellClass);
     bSpreadsBatteriesOnLine = MissionClass.default.bUsesMarkedLine
         && Request.LineDirection != vect(0.0, 0.0, 0.0)
         && LineLength > 0.0;
