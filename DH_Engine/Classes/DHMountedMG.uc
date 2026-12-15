@@ -536,7 +536,11 @@ Begin:
 
 simulated function bool CanChangeBarrels()
 {
-    return !IsBusy() && !WeaponPawn.bWeaponIsFiring && BarrelBundle != none && BarrelBundle.CanChangeBarrel();
+    return !IsBusy()
+        && WeaponPawn != none
+        && !WeaponPawn.bWeaponIsFiring
+        && BarrelBundle != none
+        && BarrelBundle.CanChangeBarrel();
 }
 
 // Attempt to change barrels. Returns true if the gun is now in the changing barrel state.

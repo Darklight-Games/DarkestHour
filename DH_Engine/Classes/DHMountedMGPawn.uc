@@ -157,7 +157,7 @@ simulated state LeavingViewTransition
         {
             MaybeTransitionToTargetDriverPosition();
         }
-        else if (PendingAction == ACTION_Reload && ShouldAttemptReload())
+        else if (PendingAction == ACTION_Reload && CanAttemptReload())
         {
             AttemptReload();
         }
@@ -301,7 +301,7 @@ simulated function bool CanReload()
 }
 
 // Modified to do not try reloading if weapon is firing.
-simulated function bool ShouldAttemptReload()
+simulated function bool CanAttemptReload()
 {
     return !bWeaponIsFiring;
 }
@@ -809,7 +809,7 @@ function ServerAttemptReload()
 
 exec simulated function ROManualReload()
 {
-    if (ShouldAttemptReload())
+    if (CanAttemptReload())
     {
         AttemptReload();
     }

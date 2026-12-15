@@ -547,7 +547,7 @@ function CheckResumeReloadingOnEntry()
         OldReloadState = VehWep.ReloadState;
 
         // Try to resume any paused reload, or start a new reload if in waiting state & the player does not use manual reloading
-        if (ShouldAttemptReload()
+        if (CanAttemptReload()
             && (VehWep.ReloadState < RL_ReadyToFire
                 || (VehWep.ReloadState == RL_Waiting && !VehWep.PlayerUsesManualReloading())))
         {
@@ -589,7 +589,7 @@ simulated function bool CanReload()
 }
 
 // New function to allow (or not) attempt reloading - implement in subclasses.
-simulated function bool ShouldAttemptReload()
+simulated function bool CanAttemptReload()
 {
     return true;
 }
