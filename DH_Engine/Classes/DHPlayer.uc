@@ -257,8 +257,8 @@ replication
         ServerSendSquadMergeRequest, ServerAcceptSquadMergeRequest, ServerDenySquadMergeRequest,
         ServerSendSquadPromotionRequest, ServerAdminSquadPromote, ServerAcceptSquadPromotionRequest,
         ServerDenySquadPromotionRequest, ServerSquadVolunteerToAssist, ServerSetIncognitoMode, ServerPunishLastFFKiller,
-        ServerRequestArtillery, ServerCancelArtillery, /*ServerVote,*/ ServerDoLog, ServerLeaveBody, ServerPossessBody,
-        ServerDebugObstacles, ServerLockWeapons, ServerBotsFillSquads, ServerDebugAddArtillery,
+        ServerRequestArtillery, ServerCancelArtillery, ServerSetRadioUser, /*ServerVote,*/ ServerDoLog, ServerLeaveBody,
+        ServerPossessBody, ServerDebugObstacles, ServerLockWeapons, ServerBotsFillSquads, ServerDebugAddArtillery,
         ServerDebugAllowAllMunitions, // these ones in debug mode only
         ServerTeamSurrenderRequest, ServerParadropPlayer, ServerParadropSquad, ServerParadropTeam, ServerNotifyRoles,
         ServerSaveArtilleryTarget, ServerSaveArtilleryLine, ServerSaveArtillerySupportSquadIndex,
@@ -7760,6 +7760,35 @@ function ServerRequestArtillery(
             Pawn, ArtilleryTypeIndex, MissionClass, MunitionIndex, Sheaf, RoundsPerGun, DurationSeconds, ScaleClass,
             ScheduleSeconds, BatteryCount
             );
+    }
+}
+
+// Records that the player opened or closed a radio's menu, so the radio's carrier is told to hold
+// still. Opening only counts if the player could use the radio.
+function ServerSetRadioUser(DHRadio Radio, bool bIsUsing)
+{
+    local DHPlayerReplicationInfo PRI;
+
+    PRI = DHPlayerReplicationInfo(PlayerReplicationInfo);
+
+    if (Radio == none || PRI == none)
+    {
+        return;
+    }
+
+    if (!bIsUsing)
+    {
+        if (Radio.UserPRI == PRI)
+        {
+            Radio.UserPRI = none;
+        }
+
+        return;
+    }
+
+    if (Radio.GetRadioUsageError(Pawn) == ERROR_None)
+    {
+        Radio.UserPRI = PRI;
     }
 }
 

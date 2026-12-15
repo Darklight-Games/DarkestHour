@@ -71,6 +71,8 @@ var SpriteWidget SupplyPointIcon;
 var SpriteWidget SupplyCountWidget;
 var SpriteWidget SupplyCountIconWidget;
 var TextWidget SupplyCountTextWidget;
+var TextWidget RadioUserTextWidget;
+var localized string RadioUserText;
 
 // Construction
 var SpriteWidget VehicleSuppliesIcon;
@@ -1162,6 +1164,8 @@ function DrawHudPassC(Canvas C)
     // Draw the currently available supply count.
     DrawSupplyCount(C);
 
+    DrawRadioUser(C);
+
     // DEBUG OPTIONS = slow!
 
     // Draw actors on the HUD to help debugging network relevancy (toggle using console command: ShowNetDebugOverlay)
@@ -1261,6 +1265,31 @@ function DrawSupplyCount(Canvas C)
         SupplyCountTextWidget.Text = string(TouchingSupplyCount);
         C.Font = GetSmallerMenuFont(C);
         DrawTextWidgetClipped(C, SupplyCountTextWidget, Coords);
+    }
+}
+
+// Tells a radio operator when someone is using the radio they carry, so they hold still.
+function DrawRadioUser(Canvas C)
+{
+    local AbsoluteCoordsInfo Coords;
+    local int i;
+
+    if (PawnOwner == none || DHGRI == none)
+    {
+        return;
+    }
+
+    for (i = 0; i < arraycount(DHGRI.Radios); ++i)
+    {
+        if (DHGRI.Radios[i] != none && DHGRI.Radios[i].Carrier == PawnOwner && DHGRI.Radios[i].UserPRI != none)
+        {
+            Coords.Width = C.ClipX;
+            Coords.Height = C.ClipY;
+            RadioUserTextWidget.Text = Repl(RadioUserText, "{0}", DHGRI.Radios[i].UserPRI.PlayerName);
+            C.Font = GetSmallerMenuFont(C);
+            DrawTextWidgetClipped(C, RadioUserTextWidget, Coords);
+            return;
+        }
     }
 }
 
@@ -6612,6 +6641,8 @@ defaultproperties
     SupplyCountWidget=(WidgetTexture=Texture'DH_GUI_Tex.supply_indicator',RenderStyle=STY_Alpha,TextureCoords=(X2=127,Y2=31),TextureScale=1.0,DrawPivot=DP_UpperMiddle,PosX=0.5,PosY=0.0,Scale=1.0,Tints[0]=(B=255,G=255,R=255,A=255),Tints[1]=(B=255,G=255,R=255,A=255),OffsetY=8)
     SupplyCountIconWidget=(WidgetTexture=Texture'DH_InterfaceArt2_tex.supply_cache',RenderStyle=STY_Alpha,TextureCoords=(X2=31,Y2=31),TextureScale=0.9,DrawPivot=DP_UpperMiddle,PosX=0.5,PosY=0.0,Scale=1.0,Tints[0]=(B=255,G=255,R=255,A=255),Tints[1]=(B=255,G=255,R=255,A=255),OffsetX=51,OffsetY=8)
     SupplyCountTextWidget=(PosX=0.5,PosY=0,WrapWidth=0,WrapHeight=0,OffsetX=0,OffsetY=0,DrawPivot=DP_MiddleRight,RenderStyle=STY_Alpha,Tints[0]=(R=255,G=255,B=255,A=255),Tints[1]=(R=255,G=255,B=255,A=255),OffsetX=16,OffsetY=24)
+    RadioUserTextWidget=(PosX=0.5,PosY=0.7,WrapWidth=0,WrapHeight=0,OffsetX=0,OffsetY=0,DrawPivot=DP_MiddleMiddle,RenderStyle=STY_Alpha,Tints[0]=(R=255,G=200,B=0,A=255),Tints[1]=(R=255,G=200,B=0,A=255))
+    RadioUserText="{0} is using your radio. Hold still."
 
     // Rally Point
     RallyPointWidget=(WidgetTexture=Material'DH_InterfaceArt2_tex.rp',TextureCoords=(X1=0,Y1=0,X2=127,Y2=127),TextureScale=0.15,DrawPivot=DP_LowerRight,PosX=0.9,PosY=1.0,OffsetX=-3,OffsetY=3,ScaleMode=SM_Left,Scale=1.0,RenderStyle=STY_Alpha,Tints[0]=(R=255,G=255,B=255,A=255),Tints[1]=(R=255,G=255,B=255,A=255))
