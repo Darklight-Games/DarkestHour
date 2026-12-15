@@ -1219,7 +1219,7 @@ simulated function ClientSetReloadState(byte NewState)
         ReloadState = EReloadState(NewState);
 
         // If reload has started, try to progress it
-        if (ReloadState < RL_ReadyToFire)
+        if (ReloadState < RL_ReadyToFire && WeaponPawn != none && WeaponPawn.ShouldAttemptReload())
         {
             AttemptReload();
         }

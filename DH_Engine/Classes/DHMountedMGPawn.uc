@@ -157,7 +157,7 @@ simulated state LeavingViewTransition
         {
             MaybeTransitionToTargetDriverPosition();
         }
-        else if (PendingAction == ACTION_Reload)
+        else if (PendingAction == ACTION_Reload && ShouldAttemptReload())
         {
             AttemptReload();
         }
@@ -298,6 +298,12 @@ simulated function bool CanReload()
     }
 
     return super.CanReload();
+}
+
+// Modified to do not try reloading if weapon is firing.
+simulated function bool ShouldAttemptReload()
+{
+    return !bWeaponIsFiring;
 }
 
 simulated function SetIsZoomed(bool bNewIsZoomed)
@@ -803,7 +809,10 @@ function ServerAttemptReload()
 
 exec simulated function ROManualReload()
 {
-    AttemptReload();
+    if (ShouldAttemptReload())
+    {
+        AttemptReload();
+    }
 }
 
 // Modified so that mounted machine guns can be resupplied by infantry resupply types.
