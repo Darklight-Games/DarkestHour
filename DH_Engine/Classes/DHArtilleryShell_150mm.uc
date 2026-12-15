@@ -10,6 +10,7 @@ class DHArtilleryShell_150mm extends DHArtilleryShell;
 
 defaultproperties
 {
+    NormalRoundsPerMinute=1.0
     EffectScale=1.26
     ExplosionDecal=Class'DHArtilleryMarkDirt_Large'
     ExplosionDecalSnow=Class'DHArtilleryMarkSnow_Large'

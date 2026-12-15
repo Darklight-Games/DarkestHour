@@ -41,20 +41,6 @@ static function GetSalvoInterval(class<DHArtilleryShell> ShellClass, out float M
 }
 
 // The points are evenly spaced, whatever the sheaf.
-static function Vector GetAimOffset(
-    int GunIndex,
-    int GunCount,
-    int SalvoIndex,
-    ESheaf Sheaf,
-    Vector LineDirection,
-    Vector AdvanceDirection,
-    class<DHArtilleryShell> ShellClass
-    )
-{
-    return LineDirection * GetGunSpacing(Sheaf, ShellClass) * (GunIndex - ((GunCount - 1) * 0.5));
-}
-
-// The points are evenly spaced, whatever the sheaf.
 static function float GetGunSpacing(ESheaf Sheaf, class<DHArtilleryShell> ShellClass)
 {
     return default.PointSpacing;
