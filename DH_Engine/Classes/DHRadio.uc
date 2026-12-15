@@ -192,7 +192,11 @@ function RequestArtillery(
     Request.ArtilleryTypeIndex = ArtilleryTypeIndex;
     Request.Location = PC.SavedArtilleryCoords;
     Request.ObserverLocation = PC.SavedArtilleryObserverLocation;
-    PC.GetArtilleryLineDirection(Request.LineDirection, Request.LineLength);
+
+    if (PC.GetArtilleryLineDirection(Request.LineDirection, Request.LineLength))
+    {
+        Request.AdvanceDirection = PC.SavedArtilleryAdvanceDirection;
+    }
 
     if (MissionClass != none)
     {

@@ -38,6 +38,23 @@ var Range ZoomScaleRange;
 var bool bIsPanning;
 var bool bIsViewportInterpolating;
 
+// The player's off-map target can be reshaped on the map, about its fixed middle: its line's ends
+// dragged, or a line dragged out of a target without one, and a barrage's advance flipped.
+enum EArtilleryLineHandle
+{
+    HANDLE_None,
+    HANDLE_LineStart,
+    HANDLE_LineEnd,
+    HANDLE_Target, // Drags a new line out of a target without one.
+    HANDLE_Advance, // Flips the way a barrage advances across the line.
+};
+
+var EArtilleryLineHandle DraggedArtilleryLineHandle;
+var float ArtilleryLineHandleSize; // Half the width of a handle, in pixels.
+var float ArtilleryAdvanceArrowLength; // In pixels.
+var Color ArtilleryLineHandleColor;
+var localized string ArtilleryLineLengthText;
+
 var localized string SquadRallyPointDestroyText;
 var localized string SquadRallyPointSetAsSecondaryText;
 var localized string RemoveText;
@@ -252,10 +269,228 @@ function bool InternalOnDraw(Canvas C)
         if (MyHud != none)
         {
             MyHud.DrawMap(C, SubCoords, PC, Viewport);
+            DrawArtilleryLineHandles(C);
         }
     }
 
     return false;
+}
+
+// Returns whether the player can reshape their off-map target on the map.
+function bool CanEditArtilleryLine()
+{
+    return PC != none && GRI != none && PC.IsSquadLeader() && PC.SavedArtilleryCoords != vect(0.0, 0.0, 0.0);
+}
+
+// Gets where a world location appears on the map, in screen coordinates.
+function Vector GetMapScreenLocation(Vector WorldLocation)
+{
+    local Vector ScreenLocation;
+    local float X, Y, ViewportSize;
+
+    GRI.GetMapCoords(WorldLocation, X, Y);
+    ViewportSize = FMax(0.001, Viewport.Max.X - Viewport.Min.X);
+    ScreenLocation.X = ActualLeft() + (ActualWidth() * ((1.0 - X - Viewport.Min.X) / ViewportSize));
+    ScreenLocation.Y = ActualTop() + (ActualHeight() * ((1.0 - Y - Viewport.Min.Y) / ViewportSize));
+
+    return ScreenLocation;
+}
+
+// Gets the world location under a screen location on the map, at the height of the player's
+// off-map target.
+function Vector GetMapWorldLocation(float ScreenX, float ScreenY)
+{
+    local Vector MapLocation, WorldLocation;
+
+    MapLocation = GetNormalizedLocation(ScreenX, ScreenY);
+    WorldLocation = GRI.GetWorldCoords(
+        1.0 - (Viewport.Min.X + (MapLocation.X * (Viewport.Max.X - Viewport.Min.X))),
+        1.0 - (Viewport.Min.Y + (MapLocation.Y * (Viewport.Max.Y - Viewport.Min.Y)))
+        );
+    WorldLocation.Z = PC.SavedArtilleryCoords.Z;
+
+    return WorldLocation;
+}
+
+// Gets the screen location of the tip of the arrow showing the way a barrage advances across the
+// player's line.
+function Vector GetArtilleryAdvanceArrowTip()
+{
+    local Vector Middle, Direction;
+
+    Middle = GetMapScreenLocation(PC.SavedArtilleryCoords);
+    Direction = GetMapScreenLocation(
+        PC.SavedArtilleryCoords + (PC.SavedArtilleryAdvanceDirection * Class'DHUnits'.static.MetersToUnreal(50.0))
+        )
+        - Middle;
+    Direction.Z = 0.0;
+
+    return Middle + (Normal(Direction) * ArtilleryAdvanceArrowLength);
+}
+
+// Returns the handle of the player's off-map target under the mouse cursor.
+function EArtilleryLineHandle GetArtilleryLineHandleUnderCursor()
+{
+    local Vector Cursor, LineStart, LineEnd;
+
+    if (!CanEditArtilleryLine())
+    {
+        return HANDLE_None;
+    }
+
+    Cursor.X = Controller.MouseX;
+    Cursor.Y = Controller.MouseY;
+
+    if (!PC.GetArtilleryLine(LineStart, LineEnd))
+    {
+        if (IsNearScreenLocation(Cursor, GetMapScreenLocation(PC.SavedArtilleryCoords)))
+        {
+            return HANDLE_Target;
+        }
+
+        return HANDLE_None;
+    }
+
+    if (IsNearScreenLocation(Cursor, GetMapScreenLocation(LineStart)))
+    {
+        return HANDLE_LineStart;
+    }
+
+    if (IsNearScreenLocation(Cursor, GetMapScreenLocation(LineEnd)))
+    {
+        return HANDLE_LineEnd;
+    }
+
+    if (IsNearScreenLocation(Cursor, GetArtilleryAdvanceArrowTip()))
+    {
+        return HANDLE_Advance;
+    }
+
+    return HANDLE_None;
+}
+
+// Returns whether two screen locations are within a handle of each other.
+function bool IsNearScreenLocation(Vector A, Vector B)
+{
+    A.Z = 0.0;
+    B.Z = 0.0;
+
+    return VSize(A - B) <= ArtilleryLineHandleSize * 2.0;
+}
+
+// Moves the dragged end of the player's line to the mouse cursor. The other end moves the opposite
+// way, so the line keeps its middle on the target.
+function DragArtilleryLine()
+{
+    local Vector Middle, HalfLine, AdvanceTowards;
+    local float MinHalfLength;
+
+    Middle = PC.SavedArtilleryCoords;
+    HalfLine = GetMapWorldLocation(Controller.MouseX, Controller.MouseY) - Middle;
+    HalfLine.Z = 0.0;
+    MinHalfLength = Class'DHUnits'.static.MetersToUnreal(Class'DHCommandMenu_FireSupport'.default.MinLineMeters * 0.5);
+
+    if (VSize(HalfLine) < MinHalfLength)
+    {
+        // A new line waits until it's long enough, and an existing one keeps its direction.
+        if (DraggedArtilleryLineHandle == HANDLE_Target || VSize(HalfLine) < 1.0)
+        {
+            return;
+        }
+
+        HalfLine = Normal(HalfLine) * MinHalfLength;
+    }
+
+    if (DraggedArtilleryLineHandle == HANDLE_LineStart)
+    {
+        HalfLine = -HalfLine;
+    }
+
+    // A new line's barrage advances away from the player, and a line being dragged keeps its side.
+    AdvanceTowards = PC.SavedArtilleryAdvanceDirection;
+
+    if (DraggedArtilleryLineHandle == HANDLE_Target)
+    {
+        AdvanceTowards = Middle - PC.CalcViewLocation;
+        DraggedArtilleryLineHandle = HANDLE_LineEnd;
+    }
+
+    PC.SaveArtilleryLine(Middle - HalfLine, Middle + HalfLine, AdvanceTowards);
+}
+
+// Flips the way a barrage advances across the player's line.
+function FlipArtilleryAdvance()
+{
+    local Vector LineStart, LineEnd, AdvanceTowards;
+
+    if (!PC.GetArtilleryLine(LineStart, LineEnd))
+    {
+        return;
+    }
+
+    AdvanceTowards = -PC.SavedArtilleryAdvanceDirection;
+    PC.SaveArtilleryLine(LineStart, LineEnd, AdvanceTowards);
+    PC.ServerSaveArtilleryLine(LineStart, LineEnd, AdvanceTowards);
+}
+
+// Draws the handles that reshape the player's off-map target: one on each end of its line and an
+// arrow for the way a barrage advances, or one on a target without a line to drag a line out of it.
+function DrawArtilleryLineHandles(Canvas C)
+{
+    local Vector LineStart, LineEnd, Middle, Tip, Back, Side;
+    local float TextWidth, TextHeight;
+    local string LengthText;
+
+    if (C == none || !CanEditArtilleryLine())
+    {
+        return;
+    }
+
+    if (!PC.GetArtilleryLine(LineStart, LineEnd))
+    {
+        DrawArtilleryLineHandle(GetMapScreenLocation(PC.SavedArtilleryCoords));
+        return;
+    }
+
+    DrawArtilleryLineHandle(GetMapScreenLocation(LineStart));
+    DrawArtilleryLineHandle(GetMapScreenLocation(LineEnd));
+
+    // The arrow's head is two strokes back from its tip, either side of its shaft.
+    Middle = GetMapScreenLocation(PC.SavedArtilleryCoords);
+    Tip = GetArtilleryAdvanceArrowTip();
+    Back = Normal(Middle - Tip) * ArtilleryLineHandleSize * 2.0;
+    Side.X = -Back.Y;
+    Side.Y = Back.X;
+    MyHud.DrawCanvasLine(Middle.X, Middle.Y, Tip.X, Tip.Y, ArtilleryLineHandleColor);
+    MyHud.DrawCanvasLine(Tip.X, Tip.Y, Tip.X + Back.X + Side.X, Tip.Y + Back.Y + Side.Y, ArtilleryLineHandleColor);
+    MyHud.DrawCanvasLine(Tip.X, Tip.Y, Tip.X + Back.X - Side.X, Tip.Y + Back.Y - Side.Y, ArtilleryLineHandleColor);
+
+    // While an end is dragged, the line's length shows beside its middle.
+    if (DraggedArtilleryLineHandle != HANDLE_None)
+    {
+        LengthText = Repl(
+            ArtilleryLineLengthText,
+            "{0}",
+            int(Class'DHCommandMenu_FireSupport'.static.GetLineMeters(LineStart, LineEnd))
+            );
+        C.Font = Class'DHHud'.static.GetSmallerMenuFont(C);
+        C.DrawColor = ArtilleryLineHandleColor;
+        C.TextSize(LengthText, TextWidth, TextHeight);
+        C.SetPos(Middle.X - (TextWidth * 0.5), Middle.Y + ArtilleryLineHandleSize * 2.0);
+        C.DrawText(LengthText);
+    }
+}
+
+// Draws a square handle centred on a screen location.
+function DrawArtilleryLineHandle(Vector Location)
+{
+    local float S;
+
+    S = ArtilleryLineHandleSize;
+    MyHud.DrawCanvasLine(Location.X - S, Location.Y - S, Location.X + S, Location.Y - S, ArtilleryLineHandleColor);
+    MyHud.DrawCanvasLine(Location.X + S, Location.Y - S, Location.X + S, Location.Y + S, ArtilleryLineHandleColor);
+    MyHud.DrawCanvasLine(Location.X + S, Location.Y + S, Location.X - S, Location.Y + S, ArtilleryLineHandleColor);
+    MyHud.DrawCanvasLine(Location.X - S, Location.Y + S, Location.X - S, Location.Y - S, ArtilleryLineHandleColor);
 }
 
 function Box ConstrainViewport(Box ViewportBox, Vector Min, Vector Max)
@@ -871,16 +1106,47 @@ function bool InternalOnKeyEvent(out byte Key, out byte State, float Delta)
     return false;
 }
 
+// A press on a handle of the player's off-map target reshapes it instead of panning.
 function InternalOnMousePressed(GUIComponent Sender, bool bRepeat)
 {
+    local EArtilleryLineHandle Handle;
+
+    if (DraggedArtilleryLineHandle != HANDLE_None || bRepeat)
+    {
+        return;
+    }
+
+    Handle = GetArtilleryLineHandleUnderCursor();
+
+    if (Handle == HANDLE_Advance)
+    {
+        FlipArtilleryAdvance();
+        return;
+    }
+
+    if (Handle != HANDLE_None)
+    {
+        DraggedArtilleryLineHandle = Handle;
+        return;
+    }
+
     if (ZoomLevel > 0)
     {
         bIsPanning = true;
     }
 }
 
+// Releasing a dragged line saves it on the server.
 function InternalOnMouseRelease(GUIComponent Sender)
 {
+    local Vector LineStart, LineEnd;
+
+    if (DraggedArtilleryLineHandle != HANDLE_None && PC != none && PC.GetArtilleryLine(LineStart, LineEnd))
+    {
+        PC.ServerSaveArtilleryLine(LineStart, LineEnd, PC.SavedArtilleryAdvanceDirection);
+    }
+
+    DraggedArtilleryLineHandle = HANDLE_None;
     bIsPanning = false;
 }
 
@@ -888,6 +1154,16 @@ function bool InternalOnCapturedMouseMove(float DeltaX, float DeltaY)
 {
     local float W, H;
     local Vector OriginDelta;
+
+    if (DraggedArtilleryLineHandle != HANDLE_None)
+    {
+        if (CanEditArtilleryLine())
+        {
+            DragArtilleryLine();
+        }
+
+        return true;
+    }
 
     if (!bIsViewportInterpolating && bIsPanning)
     {
@@ -935,6 +1211,10 @@ defaultproperties
     ActiveTargetSelectText="Select as Active Target"
     ActiveTargetDeselectText="Deselect Active Target"
     TargetSquadIndex=-1;
+    ArtilleryLineHandleSize=5.0
+    ArtilleryAdvanceArrowLength=40.0
+    ArtilleryLineHandleColor=(R=255,G=200,B=0,A=255)
+    ArtilleryLineLengthText="{0} m"
 
     OnKeyEvent=InternalOnKeyEvent
     OnMousePressed=InternalOnMousePressed

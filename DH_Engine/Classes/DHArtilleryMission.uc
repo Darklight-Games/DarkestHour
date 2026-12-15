@@ -22,7 +22,10 @@ enum ESheaf
 
 var localized string MenuName;
 var bool bHasSheaf; // Whether the caller chooses a sheaf.
-var float MaxBurstRadiusMeters; // The most a burst radius can space a sheaf's aim points.
+// The most a burst radius can space a sheaf's aim points. An open sheaf is two burst radii apart, so
+// this keeps medium guns to the 70 yards a 5.5-inch or 155 mm shell covered (1943 British planning
+// data).
+var float MaxBurstRadiusMeters;
 // The longest line a caller can mark, about the frontage of a Commonwealth field regiment's Stonk.
 var float MaxLineMeters;
 var bool bHasDuration; // Whether the caller chooses a duration instead of rounds per gun.
@@ -276,7 +279,7 @@ defaultproperties
     DelayMultiplier=1.0
     CooldownMultiplier=1.0
     ShellIntervalMultiplier=1.0
-    MaxBurstRadiusMeters=40.0
+    MaxBurstRadiusMeters=32.0
     MaxLineMeters=500.0
     bCanFireAirbursts=true
     RoundPerGunText="1 round per gun"
