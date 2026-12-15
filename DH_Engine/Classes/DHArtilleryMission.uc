@@ -215,19 +215,20 @@ static function string GetAmountText(int Amount)
     return Repl(default.RoundsPerGunText, "{0}", Amount);
 }
 
-// Returns where a gun aims, relative to the mark. LineDirection is a unit vector along the guns'
-// line, and AdvanceDirection one across it, away from the observer.
+// Returns where a gun aims, relative to the mark: evenly spaced along the guns' line, GunSpacing
+// apart. LineDirection is a unit vector along the line, and AdvanceDirection one across it, the
+// way a barrage advances.
 static function Vector GetAimOffset(
     int GunIndex,
     int GunCount,
     int SalvoIndex,
-    ESheaf Sheaf,
+    float GunSpacing,
     Vector LineDirection,
     Vector AdvanceDirection,
     class<DHArtilleryShell> ShellClass
     )
 {
-    return LineDirection * GetGunSpacing(Sheaf, ShellClass) * (GunIndex - ((GunCount - 1) * 0.5));
+    return LineDirection * GunSpacing * (GunIndex - ((GunCount - 1) * 0.5));
 }
 
 // Returns how long a line the guns lay along a marked line, in Unreal units: the marked length,

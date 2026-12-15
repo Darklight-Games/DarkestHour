@@ -39,7 +39,7 @@ static function Vector GetAimOffset(
     int GunIndex,
     int GunCount,
     int SalvoIndex,
-    ESheaf Sheaf,
+    float GunSpacing,
     Vector LineDirection,
     Vector AdvanceDirection,
     class<DHArtilleryShell> ShellClass

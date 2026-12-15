@@ -19,6 +19,8 @@ var Vector AdvanceDirection; // A unit vector across the guns' line, the way a b
 var int GunCount; // The guns firing, from every battery.
 var int BatteryGunCount; // The guns in each battery.
 var array<Vector> BatteryOffsets; // How far each battery's centre of impact falls from the mark.
+var float GunSpacing; // The distance between neighbouring guns' aim points along the line.
+var bool bFillsMarkedLine; // Whether every gun, from every battery, is spread evenly along the marked line.
 var int SalvoGunCount; // How many of the guns fire in each salvo.
 var int RoundCount; // The shells the mission fires.
 var float RangeError; // The probable errors, in Unreal units.
@@ -68,7 +70,6 @@ function StartFireMission(
     local int SalvoCount;
     local Vector FireFromLocation, SightDirection;
     local float BatteryError, LineLength;
-    local bool bSpreadsBatteriesOnLine;
     local int i, BatteryCount;
 
     if (Request == none
@@ -159,16 +160,25 @@ function StartFireMission(
         AdvanceDirection = LineDirection cross vect(0.0, 0.0, 1.0);
     }
 
-    // With more than one battery, each one's centre of impact scatters from the mark, as the
-    // batteries of a regiment's concentration did. A mission laid along a marked line places the
-    // batteries side by side along it instead, so together they cover the line. The line is cut
-    // short to what the batteries can fill, and to the longest a caller can mark.
+    // A mission laid along a marked line spreads every gun, from every battery, evenly along it, as
+    // a troop's guns were spread across its lane. A short line closes the guns up, and a long one
+    // is cut short to what they can fill at their normal spacing, and to the longest a caller can
+    // mark. Otherwise each battery fires its own pattern at its normal spacing.
     BatteryCount = GunCount / BatteryGunCount;
+    GunSpacing = MissionClass.static.GetGunSpacing(Sheaf, ShellClass);
     LineLength = MissionClass.static.GetLineLength(Request.LineLength, GunCount, Sheaf, ShellClass);
-    bSpreadsBatteriesOnLine = MissionClass.default.bUsesMarkedLine
+    bFillsMarkedLine = MissionClass.default.bUsesMarkedLine
         && Request.LineDirection != vect(0.0, 0.0, 0.0)
         && LineLength > 0.0;
 
+    if (bFillsMarkedLine)
+    {
+        GunSpacing = LineLength / GunCount;
+    }
+
+    // With more than one battery, each one's centre of impact scatters from the mark, as the
+    // batteries of a regiment's concentration did. On a marked line they only scatter in range,
+    // as the line already places them.
     for (i = 0; i < BatteryCount; ++i)
     {
         BatteryOffsets[i] = vect(0.0, 0.0, 0.0);
@@ -176,13 +186,11 @@ function StartFireMission(
         if (BatteryCount > 1)
         {
             BatteryError = Class'DHUnits'.static.MetersToUnreal(Request.ScaleClass.default.BatteryErrorMeters);
-            BatteryOffsets[i] = (FireDirection * GetRandomError(BatteryError))
-                + ((FireDirection cross vect(0.0, 0.0, 1.0)) * GetRandomError(BatteryError));
+            BatteryOffsets[i] = FireDirection * GetRandomError(BatteryError);
 
-            if (bSpreadsBatteriesOnLine)
+            if (!bFillsMarkedLine)
             {
-                BatteryOffsets[i] = (FireDirection * GetRandomError(BatteryError))
-                    + (LineDirection * LineLength * (((i + 0.5) / BatteryCount) - 0.5));
+                BatteryOffsets[i] += (FireDirection cross vect(0.0, 0.0, 1.0)) * GetRandomError(BatteryError);
             }
         }
     }
@@ -236,18 +244,29 @@ function float GetMaxShellInterval()
     return FMax(0.05, 1.5 * MissionClass.default.ShellIntervalMultiplier * Spread);
 }
 
-// Returns where the current shell's gun aims, relative to the mark. Each battery fires its own
-// pattern around its own centre of impact. The guns take turns, so a mission that fires fewer
-// shells a salvo than it has guns still uses every battery.
+// Returns where the current shell's gun aims, relative to the mark: its place among every gun on a
+// marked line, or otherwise in its own battery's pattern, plus its battery's error. The guns take
+// turns, so a mission that fires fewer shells a salvo than it has guns still uses every battery.
 function Vector GetAimOffset(int SalvoIndex)
 {
     local int GunIndex;
+    local Vector BatteryOffset;
 
     GunIndex = RoundsFired % GunCount;
+    BatteryOffset = BatteryOffsets[Min(GunIndex / BatteryGunCount, BatteryOffsets.Length - 1)];
 
-    return BatteryOffsets[Min(GunIndex / BatteryGunCount, BatteryOffsets.Length - 1)]
+    if (bFillsMarkedLine)
+    {
+        return BatteryOffset
+            + MissionClass.static.GetAimOffset(
+                GunIndex, GunCount, SalvoIndex, GunSpacing, LineDirection, AdvanceDirection, ShellClass
+                );
+    }
+
+    return BatteryOffset
         + MissionClass.static.GetAimOffset(
-            GunIndex % BatteryGunCount, BatteryGunCount, SalvoIndex, Sheaf, LineDirection, AdvanceDirection, ShellClass
+            GunIndex % BatteryGunCount, BatteryGunCount, SalvoIndex, GunSpacing, LineDirection, AdvanceDirection,
+            ShellClass
             );
 }
 

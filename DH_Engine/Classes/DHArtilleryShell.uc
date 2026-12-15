@@ -31,6 +31,9 @@ var bool bIsAirburst; // Whether the shell has burst in the air.
 // How much of an airburst's height above a person counts toward its distance from them, because its
 // fragments are thrown down over a wide area.
 var float AirburstHeightScale;
+// The rounds per minute each gun fires at the normal rate of fire, which barrages are fired at.
+// Field guns fired about three (1943 British planning data) and medium guns about one.
+var float NormalRoundsPerMinute;
 
 // Camera shake & blur
 var Vector ShakeRotMag; // how far to rot view
@@ -833,6 +836,7 @@ defaultproperties
     AirburstEffectClass=Class'GrenadeExplosion_midair'
     AirburstEffectScale=3.0
     AirburstHeightScale=0.25
+    NormalRoundsPerMinute=3.0
     ExplosionDecal=Class'ArtilleryMarkDirt'
     ExplosionDecalSnow=Class'ArtilleryMarkSnow'
 
