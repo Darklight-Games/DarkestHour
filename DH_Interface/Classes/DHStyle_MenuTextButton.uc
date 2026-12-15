@@ -18,22 +18,22 @@ defaultproperties
 
     // Small
     FontNames(0)="DHButtonFont"   // Blurry
-    FontNames(1)="DHButtonFont"   // Watched
-    FontNames(2)="DHButtonFont"   // Focused
+    FontNames(1)="DHButtonFontDS"   // Watched
+    FontNames(2)="DHButtonFontDS"   // Focused
     FontNames(3)="DHButtonFont"   // Pressed
     FontNames(4)="DHButtonFont"   // Disabled
 
     // Medium
     FontNames(5)="DHButtonFont"   // Blurry
-    FontNames(6)="DHButtonFont"   // Watched
-    FontNames(7)="DHButtonFont"   // Focused
+    FontNames(6)="DHButtonFontDS"   // Watched
+    FontNames(7)="DHButtonFontDS"   // Focused
     FontNames(8)="DHButtonFont"   // Pressed
     FontNames(9)="DHButtonFont"   // Disabled
 
     // Large
     FontNames(10)="DHButtonFont"  // Blurry
-    FontNames(11)="DHButtonFont"  // Watched
-    FontNames(12)="DHButtonFont"  // Focused
+    FontNames(11)="DHButtonFontDS"  // Watched
+    FontNames(12)="DHButtonFontDS"  // Focused
     FontNames(13)="DHButtonFont"  // Pressed
     FontNames(14)="DHButtonFont"  // Disabled
 

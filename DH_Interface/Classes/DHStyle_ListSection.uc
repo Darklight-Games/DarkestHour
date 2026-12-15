@@ -8,9 +8,9 @@ class DHStyle_ListSection extends ROSTY_Header;
 defaultproperties
 {
     KeyName="DHListSection"
-    FontNames(0)="DHLargeFont"
-    FontNames(1)="DHLargeFont"
-    FontNames(2)="DHLargeFont"
+    FontNames(0)="DHLargeFontDS"
+    FontNames(1)="DHLargeFontDS"
+    FontNames(2)="DHLargeFontDS"
     FontNames(3)="DHLargeFont"
     FontNames(4)="DHLargeFont"
     ImgColors(0)=(B=0,G=0,R=0)

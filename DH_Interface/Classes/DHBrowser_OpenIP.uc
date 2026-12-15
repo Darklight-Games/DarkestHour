@@ -130,7 +130,7 @@ defaultproperties
         Caption="Enter New IP Address"
         TextAlign=TXTA_Center
         TextColor=(B=255,G=255,R=255)
-        TextFont="DHMenuFont"
+        TextFont="DHMenuFontDS"
         FontScale=FNS_Large
         WinTop=0.38
         WinHeight=32.0

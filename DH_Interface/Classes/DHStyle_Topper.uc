@@ -8,14 +8,14 @@ class DHStyle_Topper extends ROSTY_Header;
 defaultproperties
 {
     KeyName="DHTopper"
-    FontNames(0)="DHMenuFont"
-    FontNames(1)="DHMenuFont"
-    FontNames(2)="DHMenuFont"
+    FontNames(0)="DHMenuFontDS"
+    FontNames(1)="DHMenuFontDS"
+    FontNames(2)="DHMenuFontDS"
     FontNames(3)="DHMenuFont"
     FontNames(4)="DHMenuFont"
-    FontNames(5)="DHLargeFont"
-    FontNames(6)="DHLargeFont"
-    FontNames(7)="DHLargeFont"
+    FontNames(5)="DHLargeFontDS"
+    FontNames(6)="DHLargeFontDS"
+    FontNames(7)="DHLargeFontDS"
     FontNames(8)="DHLargeFont"
     Images(0)=Texture'DH_GUI_Tex.DHSectionTopper'
     Images(1)=Texture'DH_GUI_Tex.DHSectionTopper'

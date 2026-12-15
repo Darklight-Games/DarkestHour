@@ -78,6 +78,11 @@ defaults:
       x: 1
       y: 1
     anti_alias: 1
+    # Every glyph is 1px wider than its advance, and kerning takes that pixel back between characters.
+    # A drop shadow widens glyphs by the same pixel, so a font and its drop-shadowed version measure the same
+    # width; otherwise buttons that switch between them on hover change size.
+    margin: { top: 0, bottom: 0, left: 0, right: 1 }
+    kerning: -1
   resolution_group: canvas
 font_styles:
   # TODO: do not duplicate duplicate font styles if the hash of all the settings are identical.
@@ -94,6 +99,7 @@ font_styles:
     drop_shadow:
       x: 1
       y: 1
+    margin: { top: 0, bottom: 0, left: 0, right: 0 }  # The drop shadow already adds the extra column.
   DHButtonFont:
     font: Sofia Sans Condensed
     size:
@@ -110,6 +116,7 @@ font_styles:
     drop_shadow:
       x: 1
       y: 1
+    margin: { top: 0, bottom: 0, left: 0, right: 0 }  # The drop shadow already adds the extra column.
     weight: 1000
   DHHugeButtonFont:
     size:
@@ -131,6 +138,7 @@ font_styles:
     drop_shadow:
       x: 1
       y: 1
+    margin: { top: 0, bottom: 0, left: 0, right: 0 }  # The drop shadow already adds the extra column.
     font: Arial
   DHMenuFont:
     size:
@@ -149,6 +157,7 @@ font_styles:
     drop_shadow:
       x: 1
       y: 1
+    margin: { top: 0, bottom: 0, left: 0, right: 0 }  # The drop shadow already adds the extra column.
   DHSmallFont:
     font: Inter
     size:
@@ -164,6 +173,7 @@ font_styles:
     drop_shadow:
       x: 1
       y: 1
+    margin: { top: 0, bottom: 0, left: 0, right: 0 }  # The drop shadow already adds the extra column.
   DHTinyFont:
     font: Inter
     size:
