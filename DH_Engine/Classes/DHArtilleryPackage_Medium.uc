@@ -16,4 +16,5 @@ defaultproperties
     MenuName="Medium Artillery"
     RoundCount=32
     DelaySeconds=45
+    bCanFireLargerScales=true
 }

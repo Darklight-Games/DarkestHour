@@ -12,4 +12,5 @@ class DHArtilleryPackage_Field extends DHArtilleryPackage
 defaultproperties
 {
     MenuName="Field Artillery"
+    bCanFireLargerScales=true
 }

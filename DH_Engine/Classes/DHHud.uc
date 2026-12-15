@@ -2006,10 +2006,12 @@ function DrawMarkedArtilleryLine(Canvas C)
         DrawGroundLine(C, LineStart, LineEnd, Class'UColor'.default.White);
     }
 
-    // The line being marked runs from its first end to where the player is looking.
+    // The line being marked runs from its first end towards where the player is looking, as far as
+    // the longest line allowed.
     if (PC.PendingArtilleryLineStart != vect(0.0, 0.0, 0.0))
     {
         PC.GetEyeTraceLocation(LineEnd, HitNormal);
+        LineEnd = Class'DHCommandMenu_FireSupport'.static.ClampLineEnd(PC.PendingArtilleryLineStart, LineEnd);
         DrawGroundLine(C, PC.PendingArtilleryLineStart, LineEnd, Class'UColor'.default.Yellow);
     }
 }

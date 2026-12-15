@@ -64,4 +64,6 @@ defaultproperties
     AmountChoices(1)=240
     AmountChoices(2)=360
     TargetRadiusMeters=50.0
+    Munitions(0)=Class'DHArtilleryMunition_HE'
+    Munitions(1)=Class'DHArtilleryMunition_WP'
 }

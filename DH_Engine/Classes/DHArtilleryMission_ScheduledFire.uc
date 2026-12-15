@@ -24,4 +24,6 @@ defaultproperties
     ScheduleChoices(0)=120
     ScheduleChoices(1)=180
     ScheduleChoices(2)=240
+    Munitions(0)=Class'DHArtilleryMunition_HE'
+    Munitions(1)=Class'DHArtilleryMunition_WP'
 }

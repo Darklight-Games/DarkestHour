@@ -30,14 +30,20 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
     local Vector MapLocation;
 
     PC = GetPlayerController();
-    GRI = DHGameReplicationInfo(PC.GameReplicationInfo);
-
-    GRI.GetMapCoords(Location, MapLocation.X, MapLocation.Y);
 
     if (PC == none || OptionIndex < 0 || OptionIndex >= Options.Length)
     {
         return;
     }
+
+    GRI = DHGameReplicationInfo(PC.GameReplicationInfo);
+
+    if (GRI == none)
+    {
+        return;
+    }
+
+    GRI.GetMapCoords(Location, MapLocation.X, MapLocation.Y);
 
     if (IsMarkLineOption(OptionIndex))
     {
@@ -63,7 +69,8 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
 }
 
 // Marks an end of a line target. The first end waits for the second. With both, the line's middle
-// becomes the off-map target. A second end too close to the first starts the line again from it.
+// becomes the off-map target. A second end too close to the first starts the line again from it,
+// and one too far from it is brought in to the longest line allowed.
 function MarkLineEnd(DHPlayer PC, Vector Location)
 {
     local DHGameReplicationInfo GRI;
@@ -88,6 +95,8 @@ function MarkLineEnd(DHPlayer PC, Vector Location)
         PC.ReceiveLocalizedMessage(Class'DHArtilleryMessage', 12);
         return;
     }
+
+    Location = ClampLineEnd(PC.PendingArtilleryLineStart, Location);
 
     // The target is the ground under the line's middle.
     Middle = (PC.PendingArtilleryLineStart + Location) * 0.5;
@@ -124,6 +133,28 @@ static function float GetLineMeters(Vector PointA, Vector PointB)
     PointB.Z = 0.0;
 
     return Class'DHUnits'.static.UnrealToMeters(VSize(PointB - PointA));
+}
+
+// Returns the end of a line, brought in towards its start if the line is longer than allowed.
+static function Vector ClampLineEnd(Vector LineStart, Vector LineEnd)
+{
+    local Vector Offset;
+    local float MaxLength;
+
+    Offset = LineEnd - LineStart;
+    Offset.Z = 0.0;
+    MaxLength = Class'DHUnits'.static.MetersToUnreal(Class'DHArtilleryMission'.default.MaxLineMeters);
+
+    if (VSize(Offset) <= MaxLength)
+    {
+        return LineEnd;
+    }
+
+    Offset = Normal(Offset) * MaxLength;
+    LineEnd.X = LineStart.X + Offset.X;
+    LineEnd.Y = LineStart.Y + Offset.Y;
+
+    return LineEnd;
 }
 
 // Returns whether an option marks an end of a line target, rather than placing a marker.
@@ -288,7 +319,12 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
             ORI.InfoText[0] = Repl(
                 default.LineLengthText,
                 "{0}",
-                int(GetLineMeters(PC.PendingArtilleryLineStart, PC.SpottingMarker.Location))
+                int(
+                    GetLineMeters(
+                        PC.PendingArtilleryLineStart,
+                        ClampLineEnd(PC.PendingArtilleryLineStart, PC.SpottingMarker.Location)
+                        )
+                    )
                 );
         }
 

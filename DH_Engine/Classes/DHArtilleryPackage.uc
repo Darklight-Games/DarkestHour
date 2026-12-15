@@ -37,6 +37,9 @@ var array<class<DHArtilleryMission> > Missions;
 var int RocketsPerLauncher; // For rocket packages, the rockets each launcher fires in a salvo.
 var bool bUsesDoctrine; // Whether it fires the doctrine's missions and larger scales, as well as its own missions.
 var bool bHasSheaf; // Whether the caller chooses a sheaf. Otherwise every gun aims at the mark.
+// Whether other batteries can join it at the doctrine's larger scales, as divisional and corps
+// field and medium regiments did.
+var bool bCanFireLargerScales;
 
 var int GunCount; // The guns in the battery. Each salvo fires one shell per gun.
 var int RoundCount; // The shells the battery can fire in a round, at the Normal amount.

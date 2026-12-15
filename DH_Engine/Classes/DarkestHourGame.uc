@@ -5828,6 +5828,11 @@ function ResetArtilleryTypeInfos()
         GRI.ArtilleryPackageClasses[i] = none;
         SetArtilleryTypeInfo(i);
     }
+
+    for (i = 0; i < arraycount(GRI.NextLargeMissionElapsedTimes); ++i)
+    {
+        GRI.NextLargeMissionElapsedTimes[i] = 0;
+    }
 }
 
 // Fills an ArtilleryTypeInfos entry from the level's evaluated artillery entry of the same index.
@@ -5917,7 +5922,10 @@ function bool IsArtilleryMissionValid(DHArtilleryRequest Request)
         && LoadoutClass.default.DoctrineClass.static.CanOrderScale(Request.Sender, Request.ScaleClass)
         && ((Request.MissionClass.default.bHasScale && PackageClass.default.bUsesDoctrine)
             || Request.ScaleClass.default.BatteryCount == 1)
-        && Request.ScaleClass.static.CanBeFiredBy(GRI.GetArtilleryBatteryCount(Request.ArtilleryTypeIndex))
+        && Request.ScaleClass.static.CanBeFiredBy(
+            PackageClass,
+            GRI.GetArtilleryBatteryCount(Request.ArtilleryTypeIndex)
+            )
         && (Request.MissionClass.default.bIsScheduled || !Request.ScaleClass.default.bRequiresSchedule);
 }
 
@@ -6032,13 +6040,6 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
                 );
             UsedCount = Max(1, UsedCount);
             ShellCount = Max(1, ShellCount);
-            IntervalSeconds = Round(
-                PackageClass.static.GetCooldownSeconds(
-                    ShellCount / GRI.GetArtilleryBatteryCount(Request.ArtilleryTypeIndex)
-                    )
-                    * Request.MissionClass.default.CooldownMultiplier
-                    * Request.ScaleClass.default.CooldownMultiplier
-                );
         }
 
         if (FireMission != none)
@@ -6048,6 +6049,11 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
                 DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].DispersionMultiplier,
                 DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].DelaySeconds
                 );
+
+            if (PackageClass != none)
+            {
+                IntervalSeconds = FireMission.GetCooldownSeconds(ShellCount);
+            }
         }
 
         if (Response.ArtilleryActor == none || Response.ArtilleryActor.bDeleteMe)

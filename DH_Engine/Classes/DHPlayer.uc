@@ -7795,6 +7795,7 @@ function ServerCancelArtillery(DHRadio Radio, int ArtilleryTypeIndex)
             GRI.ArtilleryTypeInfos[ArtilleryTypeIndex].UsedCount - ArtilleryActor.GetRefundCount()
             );
 
+        ArtilleryActor.OnCancelled();
         ArtilleryActor.Destroy();
     }
 }
