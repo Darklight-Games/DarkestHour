@@ -20,6 +20,7 @@ var Vector Location;
 var Vector LineDirection; // The line the caller marked for linear targets, or zero if they marked none.
 var float LineLength; // The marked line's level length, in Unreal units.
 var Vector AdvanceDirection; // The way across the marked line the caller chose for a barrage to advance.
+var float Depth; // How deep the caller marked the target, across their line, in Unreal units.
 var Vector ObserverLocation; // Where the caller marked the target from, to orient lines across their line of sight.
 var DHPlayer Sender; // TODO: objects holding refs to actors = bad news, use ROID?
 

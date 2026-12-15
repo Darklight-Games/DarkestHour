@@ -88,6 +88,7 @@ var Vector SavedArtilleryLineStart;
 var Vector SavedArtilleryLineEnd;
 var Vector PendingArtilleryLineStart; // Client only. The first end of a line being marked, or zero.
 var Vector SavedArtilleryAdvanceDirection; // A level unit vector across the marked line, the way a barrage on it advances.
+var float SavedArtilleryDepth; // How deep the target is across the marked line, in Unreal units.
 var Vector SavedArtilleryObserverLocation; // Server only. Where the player was when they marked SavedArtilleryCoords.
 
 // View FOV
@@ -1227,8 +1228,9 @@ function ServerSaveArtilleryTarget(Vector Location)
 
 // Saves the ends of a marked line. It applies to the saved target once the target is its middle.
 // A line longer than allowed is shortened about its middle. A barrage on it advances across it, on
-// the side AdvanceTowards points to.
-simulated function SaveArtilleryLine(Vector LineStart, Vector LineEnd, Vector AdvanceTowards)
+// the side AdvanceTowards points to. Depth is how deep the target is across the line, up to the
+// most allowed.
+simulated function SaveArtilleryLine(Vector LineStart, Vector LineEnd, Vector AdvanceTowards, float Depth)
 {
     local Vector Middle, HalfLine;
     local float MaxHalfLength;
@@ -1249,6 +1251,11 @@ simulated function SaveArtilleryLine(Vector LineStart, Vector LineEnd, Vector Ad
 
     SavedArtilleryLineStart = LineStart;
     SavedArtilleryLineEnd = LineEnd;
+    SavedArtilleryDepth = FClamp(
+        Depth,
+        0.0,
+        Class'DHUnits'.static.MetersToUnreal(Class'DHArtilleryMission'.default.MaxMarkedDepthMeters)
+        );
     SavedArtilleryAdvanceDirection = Normal(HalfLine cross vect(0.0, 0.0, 1.0));
 
     if ((SavedArtilleryAdvanceDirection dot AdvanceTowards) < 0.0)
@@ -1258,9 +1265,9 @@ simulated function SaveArtilleryLine(Vector LineStart, Vector LineEnd, Vector Ad
 }
 
 // Saves the marked line on the server as well.
-function ServerSaveArtilleryLine(Vector LineStart, Vector LineEnd, Vector AdvanceTowards)
+function ServerSaveArtilleryLine(Vector LineStart, Vector LineEnd, Vector AdvanceTowards, float Depth)
 {
-    SaveArtilleryLine(LineStart, LineEnd, AdvanceTowards);
+    SaveArtilleryLine(LineStart, LineEnd, AdvanceTowards, Depth);
 }
 
 // Gets the ends of the line the player marked for the saved target. Returns false if they haven't

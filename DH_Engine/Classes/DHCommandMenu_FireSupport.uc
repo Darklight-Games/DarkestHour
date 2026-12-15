@@ -120,9 +120,10 @@ function MarkLineEnd(DHPlayer PC, Vector Location)
     }
 
     PC.AddMarker(Class'DHMapMarker_FireSupport_OffMap', MapLocation.X, MapLocation.Y, HitLocation);
-    // A barrage on the line advances away from the observer, until they change it on the map.
-    PC.SaveArtilleryLine(PC.PendingArtilleryLineStart, Location, HitLocation - PC.CalcViewLocation);
-    PC.ServerSaveArtilleryLine(PC.PendingArtilleryLineStart, Location, HitLocation - PC.CalcViewLocation);
+    // A new line has no depth, and a barrage on it advances away from the observer, until they
+    // change them on the map.
+    PC.SaveArtilleryLine(PC.PendingArtilleryLineStart, Location, HitLocation - PC.CalcViewLocation, 0.0);
+    PC.ServerSaveArtilleryLine(PC.PendingArtilleryLineStart, Location, HitLocation - PC.CalcViewLocation, 0.0);
     PC.PendingArtilleryLineStart = vect(0.0, 0.0, 0.0);
     PC.ReceiveLocalizedMessage(Class'DHArtilleryMessage', 11);
 }

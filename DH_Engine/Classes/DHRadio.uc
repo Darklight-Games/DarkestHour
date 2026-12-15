@@ -196,6 +196,7 @@ function RequestArtillery(
     if (PC.GetArtilleryLineDirection(Request.LineDirection, Request.LineLength))
     {
         Request.AdvanceDirection = PC.SavedArtilleryAdvanceDirection;
+        Request.Depth = PC.SavedArtilleryDepth;
     }
 
     if (MissionClass != none)

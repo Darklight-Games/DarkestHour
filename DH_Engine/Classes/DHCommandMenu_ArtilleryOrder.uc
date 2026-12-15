@@ -17,6 +17,7 @@ var DHArtilleryOrder.EStep Step;
 
 var localized string FireForEffectText;
 var localized string MarkedLineText;
+var localized string MarkedDepthText;
 
 // Builds the options for the step.
 function Setup()
@@ -132,7 +133,7 @@ function int GetRoundsRemaining()
 // Shows the shell cost of each amount, and the summary of the order at Fire For Effect.
 function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
 {
-    local int LineMeters;
+    local int LineMeters, DepthMeters;
 
     super.GetOptionRenderInfo(OptionIndex, ORI);
 
@@ -168,6 +169,13 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
                 ORI.InfoText[0] = ORI.InfoText[0] $ "," @ Repl(default.MarkedLineText, "{0}", LineMeters);
             }
 
+            DepthMeters = GetMarkedDepthMeters();
+
+            if (DepthMeters > 0)
+            {
+                ORI.InfoText[0] = ORI.InfoText[0] $ "," @ Repl(default.MarkedDepthText, "{0}", DepthMeters);
+            }
+
             ORI.InfoText[1] = Order.GetShellCountText(Order.GetShellCount(Order.GetAmount(), GetRoundsRemaining()));
             break;
         default:
@@ -186,13 +194,11 @@ function int GetScaleCooldownSeconds(class<DHArtilleryScale> ScaleClass)
     return Max(0, Interaction.GRI.GetNextLargeMissionElapsedTime(Order.TeamIndex) - Interaction.GRI.ElapsedTime);
 }
 
-// Returns how long a line, in metres, the order's guns will lay along the line the player marked,
-// as the fire mission works it out. Zero means they won't spread along it.
-function int GetMarkedLineMeters()
+// Gets the length of the line the player marked and the shell the order fires, for the order's
+// mission. Returns false if the mission won't follow a marked line.
+function bool GetMarkedLine(out float MarkedLength, out class<DHArtilleryShell> ShellClass)
 {
     local Vector Direction;
-    local float MarkedLength;
-    local DHArtilleryMission.ESheaf Sheaf;
 
     if (Order == none
         || Order.MissionClass == none
@@ -202,6 +208,24 @@ function int GetMarkedLineMeters()
         || Order.MunitionIndex >= Order.PackageClass.default.Munitions.Length
         || GetPlayerController() == none
         || !GetPlayerController().GetArtilleryLineDirection(Direction, MarkedLength))
+    {
+        return false;
+    }
+
+    ShellClass = Order.PackageClass.default.Munitions[Order.MunitionIndex].ShellClass;
+
+    return true;
+}
+
+// Returns how long a line, in metres, the order's guns will lay along the line the player marked,
+// as the fire mission works it out. Zero means they won't spread along it.
+function int GetMarkedLineMeters()
+{
+    local float MarkedLength;
+    local class<DHArtilleryShell> ShellClass;
+    local DHArtilleryMission.ESheaf Sheaf;
+
+    if (!GetMarkedLine(MarkedLength, ShellClass))
     {
         return 0;
     }
@@ -219,7 +243,30 @@ function int GetMarkedLineMeters()
                 MarkedLength,
                 Max(1, Order.PackageClass.default.GunCount) * Order.GetBatteryCount(),
                 Sheaf,
-                Order.PackageClass.default.Munitions[Order.MunitionIndex].ShellClass
+                ShellClass
+                )
+            )
+        );
+}
+
+// Returns how deep, in metres, the order will fire through the depth the player marked, as the
+// fire mission works it out.
+function int GetMarkedDepthMeters()
+{
+    local float MarkedLength;
+    local class<DHArtilleryShell> ShellClass;
+
+    if (!GetMarkedLine(MarkedLength, ShellClass))
+    {
+        return 0;
+    }
+
+    return int(
+        Class'DHUnits'.static.UnrealToMeters(
+            Order.MissionClass.static.GetDepth(
+                GetPlayerController().SavedArtilleryDepth,
+                Order.MissionClass.static.GetSalvoCount(ShellClass, Order.RoundsPerGun, Order.DurationSeconds),
+                ShellClass
                 )
             )
         );
@@ -309,4 +356,5 @@ defaultproperties
     SlotCountOverride=3
     FireForEffectText="Fire For Effect"
     MarkedLineText="{0} m along marked line"
+    MarkedDepthText="{0} m deep"
 }

@@ -52,6 +52,7 @@ defaultproperties
     bHasDuration=true
     bIsAcrossLineOfSight=true
     bUsesMarkedLine=true
+    bUsesDepth=false
     AmountChoices(0)=60
     AmountChoices(1)=120
     AmountChoices(2)=180

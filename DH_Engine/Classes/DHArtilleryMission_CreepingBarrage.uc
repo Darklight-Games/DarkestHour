@@ -12,7 +12,9 @@ class DHArtilleryMission_CreepingBarrage extends DHArtilleryMission
     abstract;
 
 var float GunSpacingMeters; // The distance between the guns' aim points on a line.
-var float LiftMeters; // How far each lift moves the line forward.
+// The most a lift moves the line forward, about the 100 yards lines were usually apart, and how far
+// it moves it when the caller marked no depth.
+var float MaxLiftMeters;
 var float LineSeconds; // How long each line is fired on before the barrage lifts.
 
 var localized string LinesText;
@@ -41,25 +43,51 @@ static function string GetAmountText(int Amount)
 }
 
 // Each gun keeps its place on the line, shifting along it a little each salvo so that together the
-// salvoes lay an even belt, and the line moves forward after every few salvoes.
-static function Vector GetAimOffset(
-    int GunIndex,
-    int GunCount,
-    int SalvoIndex,
-    float GunSpacing,
-    Vector LineDirection,
-    Vector AdvanceDirection,
-    class<DHArtilleryShell> ShellClass
-    )
+// salvoes lay an even belt. The line lifts after each line's salvoes, through the marked depth, so
+// the barrage passes over the mark.
+static function Vector GetAimOffset(SFirePattern Pattern)
 {
-    local int LineSalvoCount;
-    local float Shift;
+    local int LineSalvoCount, LineCount;
+    local float Shift, LineOffset;
 
-    LineSalvoCount = GetSalvosPerLine(ShellClass);
-    Shift = ((((SalvoIndex % LineSalvoCount) + 0.5) / LineSalvoCount) - 0.5) * GunSpacing;
+    LineSalvoCount = GetSalvosPerLine(Pattern.ShellClass);
+    LineCount = Max(1, Pattern.SalvoCount / LineSalvoCount);
+    Shift = ((((Pattern.SalvoIndex % LineSalvoCount) + 0.5) / LineSalvoCount) - 0.5) * Pattern.GunSpacing;
 
-    return (LineDirection * ((GunSpacing * (GunIndex - ((GunCount - 1) * 0.5))) + Shift))
-        + (AdvanceDirection * Class'DHUnits'.static.MetersToUnreal(default.LiftMeters) * (SalvoIndex / LineSalvoCount));
+    if (LineCount > 1)
+    {
+        LineOffset = GetDepth(Pattern.Depth, Pattern.SalvoCount, Pattern.ShellClass)
+            * ((float(Pattern.SalvoIndex / LineSalvoCount) / (LineCount - 1)) - 0.5);
+    }
+
+    return (Pattern.LineDirection
+            * ((Pattern.GunSpacing * (Pattern.GunIndex - ((Pattern.GunCount - 1) * 0.5))) + Shift))
+        + (Pattern.AdvanceDirection * LineOffset);
+}
+
+// Returns how deep the barrage runs, from its first line to its last: the marked depth with its
+// lines spread evenly through it, but no more than the most a lift moves them apart. With no
+// depth marked, the lines are the most a lift moves them apart.
+static function float GetDepth(float MarkedDepth, int SalvoCount, class<DHArtilleryShell> ShellClass)
+{
+    local int LineCount;
+    local float MaxDepth;
+
+    LineCount = SalvoCount / GetSalvosPerLine(ShellClass);
+
+    if (LineCount < 2)
+    {
+        return 0.0;
+    }
+
+    MaxDepth = Class'DHUnits'.static.MetersToUnreal(default.MaxLiftMeters) * (LineCount - 1);
+
+    if (MarkedDepth <= 0.0)
+    {
+        return MaxDepth;
+    }
+
+    return FMin(MarkedDepth, MaxDepth);
 }
 
 // A line's salvoes are spread evenly over its time.
@@ -86,7 +114,7 @@ defaultproperties
     AmountChoices(1)=3
     AmountChoices(2)=4
     GunSpacingMeters=30.0
-    LiftMeters=90.0
+    MaxLiftMeters=90.0
     LineSeconds=60.0
     LinesText="{0} lines"
 }
