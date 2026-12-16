@@ -4374,7 +4374,9 @@ simulated event SetAnimAction(name NewAction)
 {
     local name UsedAction;
 
-    if (!bWaitForAnim)
+    // 'TossedWeapon' must not be dropped while waiting for a full body animation (e.g. landing or a stance change),
+    // otherwise the player keeps playing the dropped weapon's upper body anims (e.g. a reload) with empty hands.
+    if (!bWaitForAnim || NewAction == 'TossedWeapon')
     {
         // Since you can't call SetAnimAction for the same action twice in a row (it won't get replicated)
         // For animations that need to happen twice in a row (such as working the bolt of a rifle) we alternate animaction names for these actions so they replicate properly
