@@ -22,6 +22,7 @@ var class<Emitter> ShellHitSnowEffectLowClass; // artillery hitting snow emitter
 var float EffectScale; // Scales the hit emitters' particles, for a shell bigger or smaller than they were made for.
 var class<Emitter> AirburstEffectClass;
 var float AirburstEffectScale; // Scales the airburst emitter, on top of EffectScale.
+var class<Actor> FlashEffectClass; // Brief light at the burst, scaled by EffectScale.
 
 // The height above the ground at which a fuzed shell bursts, in Unreal units, or 0 to burst on impact.
 var float BurstHeight;
@@ -271,6 +272,8 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
 
     DoShakeEffect();
 
+    SpawnFlash(HitLocation + (16.0 * HitNormal));
+
     // An airburst leaves no crater or thrown dirt.
     if (bIsAirburst)
     {
@@ -338,6 +341,24 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
             DamageScale = 1.0 - FMax(0.0, (Distance - Victims.CollisionRadius) / DamageRadius);
             Victims.DeadExplosionKarma(MyDamageType, DamageScale * MomentumTransfer * Direction, DamageScale);
         }
+    }
+}
+
+// Lights up the surroundings for a moment, sized to the shell.
+simulated function SpawnFlash(Vector FlashLocation)
+{
+    local Actor Flash;
+
+    if (FlashEffectClass == none)
+    {
+        return;
+    }
+
+    Flash = Spawn(FlashEffectClass,,, FlashLocation);
+
+    if (Flash != none)
+    {
+        Flash.LightRadius = FMin(255.0, Flash.default.LightRadius * EffectScale);
     }
 }
 
@@ -835,6 +856,7 @@ defaultproperties
     EffectScale=1.0
     AirburstEffectClass=Class'GrenadeExplosion_midair'
     AirburstEffectScale=3.0
+    FlashEffectClass=Class'DHArtilleryFlashEffect'
     AirburstHeightScale=0.25
     NormalRoundsPerMinute=3.0
     ExplosionDecal=Class'ArtilleryMarkDirt'
