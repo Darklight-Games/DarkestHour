@@ -4,5 +4,12 @@ include = ["DH_*", "UCore"]
 
 # `usagi build` settings for DarkestHourDev.
 [build]
-version = "12.2.10"
+version = "12.2.11"
 version-class = "DH_Engine/Classes/DHBuildManifest.uc"
+
+# usagi's own compiler draws the fonts of `#exec NEW TrueTypeFontFactory` (see
+# DarkestHourDev/Fonts/README.md), which UCC can't do on every platform.
+compiler = "usagi"
+
+# The font files the fonts are drawn from, so that every machine draws the same fonts.
+fonts = ["DarkestHourDev/Fonts/Fonts"]

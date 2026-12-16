@@ -60,9 +60,9 @@ defaultproperties
     WeaponFireOffset=9.0
 
     // Sounds
-    CannonFireSound(0)=SoundGroup'Vehicle_Weapons.75mm_L_fire01'
-    CannonFireSound(1)=SoundGroup'Vehicle_Weapons.75mm_L_fire02'
-    CannonFireSound(2)=SoundGroup'Vehicle_Weapons.75mm_L_fire03'
+    CannonFireSound(0)=SoundGroup'Vehicle_Weapons.StugIIIG.75mm_L_fire01'
+    CannonFireSound(1)=SoundGroup'Vehicle_Weapons.StugIIIG.75mm_L_fire02'
+    CannonFireSound(2)=SoundGroup'Vehicle_Weapons.StugIIIG.75mm_L_fire03'
     ReloadStages(0)=(Sound=Sound'Vehicle_reloads.SU_76_Reload_01')
     ReloadStages(1)=(Sound=Sound'Vehicle_reloads.SU_76_Reload_02')
     ReloadStages(2)=(Sound=Sound'Vehicle_reloads.SU_76_Reload_03')

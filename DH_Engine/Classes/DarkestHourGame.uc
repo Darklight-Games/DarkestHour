@@ -49,7 +49,7 @@ var() config bool bUseIdleKickingThreshold; // If enabled, will change idle kick
 var array<float> ReinforcementMessagePercentages;
 var int TeamReinforcementMessageIndices[2];
 var int OriginalReinforcementIntervals[2];
-var int SpawnsAtRoundStart[2]; // Number of spawns for each team at start of round (used for reinforcement warning calc)
+var int SpawnsAtRoundStart[2]; // Number of spawns for each team at start of round (used for reinforcement warnings and choosing the winner)
 var byte bDidSendEnemyTeamWeakMessage[2]; // Flag as to whether or not the "enemy team is weak" has been sent for each team.
 
 const SERVERTICKRATE_UPDATETIME = 15.0; // The duration we use to calculate the average tick the server is running
@@ -2688,6 +2688,10 @@ state RoundInPlay
             GRI.SpawnsRemaining[AXIS_TEAM_INDEX] = LevelInfo.Axis.SpawnLimit;
         }
 
+        // The setup phase manager replaces these when it sets the reinforcements at the end of the phase.
+        SpawnsAtRoundStart[ALLIES_TEAM_INDEX] = GRI.SpawnsRemaining[ALLIES_TEAM_INDEX];
+        SpawnsAtRoundStart[AXIS_TEAM_INDEX] = GRI.SpawnsRemaining[AXIS_TEAM_INDEX];
+
         // Set ReinforcementsComing
         if (!SpawnLimitReached(AXIS_TEAM_INDEX))
         {
@@ -2801,14 +2805,18 @@ state RoundInPlay
 
         if (NumObj > 0)
         {
-            // Add attrition rates from the AttritionRateCurve to the already established specific objective attrition rates (look above in this function)
+            // Add attrition rates from the AttritionRateCurve to the already established specific objective attrition rates (look above in this function).
+            // The curve's input is the share of all groups that the enemy holds more of, from 0 to 1.
+            // Note that "groups" also include single objectives that are not part of any group.
             AttRateAxis += InterpCurveEval(
                 DHLevelInfo.AttritionRateCurve,
-                Max(0, (OwnedGroupsCount[ALLIES_TEAM_INDEX] - OwnedGroupsCount[AXIS_TEAM_INDEX])) / GroupsCount
+                float(Max(0, OwnedGroupsCount[ALLIES_TEAM_INDEX] - OwnedGroupsCount[AXIS_TEAM_INDEX]))
+                    / float(GroupsCount)
                 );
             AttRateAllies += InterpCurveEval(
                 DHLevelInfo.AttritionRateCurve,
-                Max(0, (OwnedGroupsCount[AXIS_TEAM_INDEX] - OwnedGroupsCount[ALLIES_TEAM_INDEX])) / GroupsCount
+                float(Max(0, OwnedGroupsCount[AXIS_TEAM_INDEX] - OwnedGroupsCount[ALLIES_TEAM_INDEX]))
+                    / float(GroupsCount)
                 );
 
             // Update the calculated attrition rate.
@@ -3036,27 +3044,10 @@ state RoundInPlay
             // Combine attrition values and set GRI
             GRI.AttritionRate[i] = CalculatedAttritionRate[i];
 
-            // Apply time-based attrition (to stop rounds from lasting ages)
-            if (bIsAttritionEnabled)
-            {
-                // If we are supposed to omit defender AND the level has a defender AND this is not the defending side, the apply attrition
-                if (GRI.GameType.default.bOmitTimeAttritionForDefender
-                    && LevelInfo.DefendingSide != SIDE_None
-                    && LevelInfo.DefendingSide != i)
-                {
-                    GRI.AttritionRate[i] += InterpCurveEval(
-                        GRI.GameType.default.ElapsedTimeAttritionCurve,
-                        float(GRI.ElapsedTime - GRI.RoundStartTime)
-                        );
-                }
-                else
-                {
-                    GRI.AttritionRate[i] += InterpCurveEval(
-                        GRI.GameType.default.ElapsedTimeAttritionCurve,
-                        float(GRI.ElapsedTime - GRI.RoundStartTime)
-                        );
-                }
-            }
+            GRI.AttritionRate[i] += InterpCurveEval(
+                GRI.GameType.default.ElapsedTimeAttritionCurve,
+                float(GRI.ElapsedTime - GRI.RoundStartTime)
+                );
 
             // Convert from tickets-per-minute to tickets-per-second.
             GRI.AttritionRate[i] /= 60;
@@ -4546,6 +4537,7 @@ function ChooseWinner()
     local Controller C;
     local int i, Num[2], NumReq[2], AxisScore, AlliedScore;
     local float AxisReinforcementsPercent, AlliedReinforcementsPercent;
+    local bool bCanCompareReinforcements;
 
     // Setup some GRI stuff
 
@@ -4565,13 +4557,28 @@ function ChooseWinner()
         return;
     }
 
-    AxisReinforcementsPercent = (float(GRI.SpawnsRemaining[AXIS_TEAM_INDEX]) / LevelInfo.Axis.SpawnLimit) * 100;
-    AlliedReinforcementsPercent = (float(GRI.SpawnsRemaining[ALLIES_TEAM_INDEX]) / LevelInfo.Allies.SpawnLimit) * 100;
+    // Reinforcements can only be compared when both teams have a limited number of them. Otherwise both percentages stay
+    // at 0, so the reinforcements check at the end is skipped as well.
+    bCanCompareReinforcements = GRI.SpawnsRemaining[AXIS_TEAM_INDEX] >= 0
+        && GRI.SpawnsRemaining[ALLIES_TEAM_INDEX] >= 0
+        && SpawnsAtRoundStart[AXIS_TEAM_INDEX] > 0
+        && SpawnsAtRoundStart[ALLIES_TEAM_INDEX] > 0;
+
+    if (bCanCompareReinforcements)
+    {
+        AxisReinforcementsPercent = (float(GRI.SpawnsRemaining[AXIS_TEAM_INDEX])
+                / SpawnsAtRoundStart[AXIS_TEAM_INDEX])
+            * 100;
+        AlliedReinforcementsPercent = (float(GRI.SpawnsRemaining[ALLIES_TEAM_INDEX])
+                / SpawnsAtRoundStart[ALLIES_TEAM_INDEX])
+            * 100;
+    }
 
     // If gametype has time changes at zero reinf OR round ends at zero reinf
     // Highest reinforcements percent wins, if equal then draw
-    if (DHLevelInfo.GameTypeClass.default.bTimeCanChangeAtZeroReinf
-        || DHLevelInfo.GameTypeClass.default.bRoundEndsAtZeroReinf)
+    if (bCanCompareReinforcements
+        && (DHLevelInfo.GameTypeClass.default.bTimeCanChangeAtZeroReinf
+            || DHLevelInfo.GameTypeClass.default.bRoundEndsAtZeroReinf))
     {
         // The winner is the one with higher reinforcements (no concern over objective counts)
         if (AxisReinforcementsPercent > AlliedReinforcementsPercent)

@@ -334,7 +334,7 @@ defaultproperties
         TextAlign=TXTA_Center
         VertAlign=TXTA_Center
         TextColor=(R=255,G=255,B=255,A=255)
-        TextFont="DHMenuFont"
+        TextFont="DHMenuFontDS"
     End Object
     l_SquadName=SquadNameLabel
 

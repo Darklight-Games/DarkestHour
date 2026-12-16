@@ -9,7 +9,7 @@ defaultproperties
 {
     Mesh=SkeletalMesh'Weapons3rd_anm.satchel'
     Skins(0)=Texture'Weapons3rd_tex.satchel_world'
-    MenuImage=Texture'InterfaceArt_tex.satchel'
+    MenuImage=Texture'InterfaceArt_tex.Menu_weapons.satchel'
 
     WA_Idle="idle_satchel"
     WA_Fire="idle_satchel"

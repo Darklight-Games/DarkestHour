@@ -90,7 +90,7 @@ defaultproperties
     Begin Object Class=GUILabel Name=NetStatLabel
         TextAlign=TXTA_Center
         TextColor=(B=255,G=255,R=255)
-        TextFont="DHLargeFont"
+        TextFont="DHLargeFontDS"
         bMultiLine=true
         WinTop=0.125
         WinHeight=0.5
