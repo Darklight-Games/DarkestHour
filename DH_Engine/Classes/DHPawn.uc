@@ -4374,7 +4374,9 @@ simulated event SetAnimAction(name NewAction)
 {
     local name UsedAction;
 
-    if (!bWaitForAnim)
+    // The looping reload actions only affect the upper body, so they must not be dropped while waiting for a full body
+    // animation (e.g. landing), otherwise the looping reload animation never ends.
+    if (!bWaitForAnim || NewAction == 'DoLoopingReload' || NewAction == 'DoReloadEnd')
     {
         // Since you can't call SetAnimAction for the same action twice in a row (it won't get replicated)
         // For animations that need to happen twice in a row (such as working the bolt of a rifle) we alternate animaction names for these actions so they replicate properly
