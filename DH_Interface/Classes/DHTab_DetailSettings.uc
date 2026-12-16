@@ -25,6 +25,43 @@ const DEFAULT_DECAL_INDEX = 2;
 
 var float DecalStayScales[6]; // The decal stay scale of each option in the decal combo box.
 
+// The render device classes that the 64-bit engine offers.
+var string D3D9RenderDeviceClass;
+var string D3D11RenderDeviceClass;
+var string D3D12RenderDeviceClass;
+var string OpenGLRenderDeviceClass;
+
+// Options that only the 64-bit engine's render devices have. The 32-bit client never shows them.
+var automated GUISectionBackground sb_Section4;
+var automated moCheckBox ch_PostAA;
+var automated moCheckBox ch_AlphaToCoverage;
+var automated moCheckBox ch_SunShadows;
+var automated moComboBox co_SunShadowQuality;
+var automated moCheckBox ch_AmbientOcclusion;
+var automated moCheckBox ch_HDROutput;
+var automated moComboBox co_MaxFrameRate;
+
+var bool bPostAA;
+var bool bAlphaToCoverage;
+var bool bSunShadows;
+var bool bAmbientOcclusion;
+var bool bHDROutput;
+var int iSunShadowQuality;
+var int MaxFrameRate;
+
+var localized string D3D9RenderDeviceText;
+var localized string D3D11RenderDeviceText;
+var localized string D3D12RenderDeviceText;
+var localized string OpenGLRenderDeviceText;
+var localized string SunShadowQualityTexts[3];
+var localized string UnlimitedFrameRateText;
+
+var int SunShadowResolutions[3]; // The sun shadow resolution of each option in the sun shadow quality combo box.
+var int MultiSampleSamples[4]; // The MSAA sample count of each option in the antialiasing combo box (64-bit only).
+var int AnisotropyLevels[5]; // The anisotropy level of each option in the anisotropy combo box (64-bit only).
+var int MaxFrameRates[8]; // The frame rate cap of each option in the max FPS combo box, 0 being unlimited.
+var string ModernRenderDeviceProperties[7]; // The render device properties this tab sets on the 64-bit engine.
+
 function SetupPositions()
 {
     super.SetupPositions();
@@ -36,6 +73,18 @@ function SetupPositions()
     sb_Section2.ManageComponent(nu_MinDesiredFPS);
     sb_Section2.ManageComponent(sl_DistanceLOD);
     sb_Section2.ManageComponent(sl_CorpseStayTime);
+
+    if (IsModernEngine())
+    {
+        sb_Section1.ManageComponent(co_MaxFrameRate);
+
+        sb_Section4.ManageComponent(ch_PostAA);
+        sb_Section4.ManageComponent(ch_AlphaToCoverage);
+        sb_Section4.ManageComponent(ch_SunShadows);
+        sb_Section4.ManageComponent(co_SunShadowQuality);
+        sb_Section4.ManageComponent(ch_AmbientOcclusion);
+        sb_Section4.ManageComponent(ch_HDROutput);
+    }
 }
 
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
@@ -43,6 +92,211 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
     super(UT2K4Tab_DetailSettings).InitComponent(MyController, MyOwner);
 
     RemoveComponent(ch_Advanced);
+
+    // The gamma test image is no help in setting the gamma, so its space goes to the rendering options.
+    RemoveComponent(sb_Section3);
+    RemoveComponent(i_GammaBar);
+
+    if (IsModernEngine())
+    {
+        // Share the left side with the advanced rendering options.
+        sb_Section1.WinHeight = 0.558;
+    }
+    else
+    {
+        RemoveComponent(sb_Section4);
+        RemoveComponent(ch_PostAA);
+        RemoveComponent(ch_AlphaToCoverage);
+        RemoveComponent(ch_SunShadows);
+        RemoveComponent(co_SunShadowQuality);
+        RemoveComponent(ch_AmbientOcclusion);
+        RemoveComponent(ch_HDROutput);
+        RemoveComponent(co_MaxFrameRate);
+    }
+}
+
+// The 64-bit engine's render devices have the options that this tab only shows there. Anyone still on the 32-bit
+// client gets the settings as they always were.
+function bool IsModernEngine()
+{
+    return PlatformIs64Bit();
+}
+
+// Whether the render device can draw the projected (render-to-texture) player shadows.
+function bool IsRenderToTextureDevice(string RenderDevice)
+{
+    return RenderDevice == "D3DDrv.D3DRenderDevice"
+        || RenderDevice == D3D9RenderDeviceClass
+        || RenderDevice == D3D11RenderDeviceClass
+        || RenderDevice == D3D12RenderDeviceClass;
+}
+
+function SetComponentEnabled(GUIComponent Component, bool bEnabled)
+{
+    if (Component == none)
+    {
+        return;
+    }
+
+    if (bEnabled)
+    {
+        Component.EnableMe();
+    }
+    else
+    {
+        Component.DisableMe();
+    }
+}
+
+function bool GetRenderDeviceBool(string PropertyName)
+{
+    return bool(PlayerOwner().ConsoleCommand("get ini:Engine.Engine.RenderDevice" @ PropertyName));
+}
+
+function int GetRenderDeviceInt(string PropertyName)
+{
+    return int(PlayerOwner().ConsoleCommand("get ini:Engine.Engine.RenderDevice" @ PropertyName));
+}
+
+// Setting a render device property also changes the running device, which picks up the change on its next frame.
+function SaveRenderDeviceBool(string PropertyName, bool bValue)
+{
+    if (GetRenderDeviceBool(PropertyName) != bValue)
+    {
+        PlayerOwner().ConsoleCommand("set ini:Engine.Engine.RenderDevice" @ PropertyName @ bValue);
+    }
+}
+
+function SaveRenderDeviceInt(string PropertyName, int Value)
+{
+    if (GetRenderDeviceInt(PropertyName) != Value)
+    {
+        PlayerOwner().ConsoleCommand("set ini:Engine.Engine.RenderDevice" @ PropertyName @ Value);
+    }
+}
+
+// Returns the antialiasing option with the most samples that is not more than the given sample count.
+function int GetMultiSampleIndex(int Samples)
+{
+    local int i;
+
+    for (i = MultiSampleModes.Length - 1; i > 0; --i)
+    {
+        if (MultiSampleModes[i] <= Samples)
+        {
+            return i;
+        }
+    }
+
+    return 0;
+}
+
+// Returns the sun shadow quality option with the highest resolution that is not more than the given resolution.
+function int GetSunShadowQualityIndex(int Resolution)
+{
+    local int i;
+
+    // The render device takes a resolution of 0 as its highest.
+    if (Resolution <= 0)
+    {
+        return arraycount(SunShadowResolutions) - 1;
+    }
+
+    for (i = arraycount(SunShadowResolutions) - 1; i > 0; --i)
+    {
+        if (SunShadowResolutions[i] <= Resolution)
+        {
+            return i;
+        }
+    }
+
+    return 0;
+}
+
+// The options of the combo boxes that differ on the 64-bit engine.
+function GetModernComboOptions(moComboBox Combo, out array<GUIListElem> Options)
+{
+    local int i;
+
+    switch (Combo)
+    {
+        case co_RenderDevice:
+            Options.Length = 4;
+            Options[0].Item = D3D11RenderDeviceText;
+            Options[0].ExtraStrData = D3D11RenderDeviceClass;
+            Options[1].Item = D3D9RenderDeviceText;
+            Options[1].ExtraStrData = D3D9RenderDeviceClass;
+            Options[2].Item = D3D12RenderDeviceText;
+            Options[2].ExtraStrData = D3D12RenderDeviceClass;
+            Options[3].Item = OpenGLRenderDeviceText;
+            Options[3].ExtraStrData = OpenGLRenderDeviceClass;
+            break;
+
+        // The 32-bit client asks the render device which modes it supports. The 64-bit render devices use the most
+        // samples they support, up to the number asked for.
+        case co_MultiSamples:
+            MultiSampleModes.Length = arraycount(MultiSampleSamples);
+            MultiSampleQualityModes.Length = arraycount(MultiSampleSamples);
+            Options.Length = arraycount(MultiSampleSamples);
+
+            for (i = 0; i < arraycount(MultiSampleSamples); ++i)
+            {
+                MultiSampleModes[i] = MultiSampleSamples[i];
+                MultiSampleQualityModes[i] = 0;
+                Options[i].Item = MultiSampleSamples[i] $ "x";
+            }
+
+            Options[0].Item = NoneText;
+            break;
+
+        case co_Anisotropy:
+            AnisotropyModes.Length = arraycount(AnisotropyLevels);
+            Options.Length = arraycount(AnisotropyLevels);
+
+            for (i = 0; i < arraycount(AnisotropyLevels); ++i)
+            {
+                AnisotropyModes[i] = AnisotropyLevels[i];
+                Options[i].Item = AnisotropyLevels[i] $ "x";
+            }
+
+            Options[0].Item = NoneText;
+            break;
+
+        case co_MaxFrameRate:
+            Options.Length = arraycount(MaxFrameRates);
+
+            for (i = 0; i < arraycount(MaxFrameRates); ++i)
+            {
+                Options[i].Item = string(MaxFrameRates[i]);
+                Options[i].ExtraStrData = string(MaxFrameRates[i]);
+            }
+
+            Options[0].Item = UnlimitedFrameRateText;
+            break;
+
+        case co_SunShadowQuality:
+            Options.Length = arraycount(SunShadowQualityTexts);
+
+            for (i = 0; i < arraycount(SunShadowQualityTexts); ++i)
+            {
+                Options[i].Item = SunShadowQualityTexts[i];
+            }
+
+            break;
+
+        case co_Shadows:
+            if (IsRenderToTextureDevice(GetNativeClassName("Engine.Engine.RenderDevice")))
+            {
+                Options.Length = arraycount(ShadowOptions);
+
+                for (i = 0; i < arraycount(ShadowOptions); ++i)
+                {
+                    Options[i].Item = ShadowOptions[i];
+                }
+            }
+
+            break;
+    }
 }
 
 // Overrided to remove extra options for scope detail
@@ -84,6 +338,11 @@ function MyGetComboOptions(moComboBox Combo, out array<GUIListElem> Options)
             Options[4].Item = DetailLevels[7];
             Options[5].Item = DetailLevels[8];
             break;
+    }
+
+    if (Options.Length == 0 && IsModernEngine())
+    {
+        GetModernComboOptions(Combo, Options);
     }
 
     if (Options.Length == 0)
@@ -180,7 +439,7 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
             TempStr = GetNativeClassName("Engine.Engine.RenderDevice");
 
             // No render-to-texture on anything but Direct3D
-            if (TempStr == "D3DDrv.D3DRenderDevice" || TempStr == "D3D9Drv.D3D9RenderDevice")
+            if (IsRenderToTextureDevice(TempStr))
             {
                 bPlayerShadows = bool(PC.ConsoleCommand("get ROEngine.ROPawn bPlayerShadows"));
                 bBlobShadows = bool(PC.ConsoleCommand("get ROEngine.ROPawn bBlobShadow"));
@@ -231,6 +490,60 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
             nu_MinDesiredFPS.SetComponentValue(NumMinDesiredFPS, true);
             break;
 
+        case co_MultiSamples:
+            if (!IsModernEngine())
+            {
+                super(UT2K4Tab_DetailSettings).InternalOnLoadINI(Sender, s);
+                break;
+            }
+
+            iMultiSamples = GetMultiSampleIndex(GetRenderDeviceInt("MultisampleSamples"));
+            iMultiSamplesD = iMultiSamples;
+            co_MultiSamples.SilentSetIndex(iMultiSamples);
+            break;
+
+        case ch_PostAA:
+            bPostAA = GetRenderDeviceBool("UsePostAA");
+            ch_PostAA.SetComponentValue(bPostAA, true);
+            break;
+
+        case ch_AlphaToCoverage:
+            bAlphaToCoverage = GetRenderDeviceBool("UseAlphaToCoverage");
+            ch_AlphaToCoverage.SetComponentValue(bAlphaToCoverage, true);
+            break;
+
+        case ch_SunShadows:
+            bSunShadows = GetRenderDeviceBool("UseSunShadows");
+            ch_SunShadows.SetComponentValue(bSunShadows, true);
+            break;
+
+        case co_SunShadowQuality:
+            iSunShadowQuality = GetSunShadowQualityIndex(GetRenderDeviceInt("SunShadowResolution"));
+            co_SunShadowQuality.SilentSetIndex(iSunShadowQuality);
+            break;
+
+        case ch_AmbientOcclusion:
+            bAmbientOcclusion = GetRenderDeviceBool("UseAmbientOcclusion");
+            ch_AmbientOcclusion.SetComponentValue(bAmbientOcclusion, true);
+            break;
+
+        case ch_HDROutput:
+            bHDROutput = GetRenderDeviceBool("UseHDR10");
+            ch_HDROutput.SetComponentValue(bHDROutput, true);
+            break;
+
+        case co_MaxFrameRate:
+            MaxFrameRate = Class'DHPlayer'.default.MaxFrameRate;
+
+            // A cap set by hand in the ini gets its own option.
+            if (co_MaxFrameRate.FindExtra(string(MaxFrameRate), true) == -1)
+            {
+                co_MaxFrameRate.AddItem(string(MaxFrameRate),, string(MaxFrameRate));
+            }
+
+            co_MaxFrameRate.SilentSetIndex(co_MaxFrameRate.FindExtra(string(MaxFrameRate), true));
+            break;
+
         default:
             super(UT2K4Tab_DetailSettings).InternalOnLoadINI(Sender, s);
     }
@@ -260,7 +573,7 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
             break;
 
         case co_RenderDevice:
-            DisableHDRControlIfNeeded();
+            UpdateGlobalDetailsVisibility();
 
             // Disable control if card doesn't support hdr
             if (ROPlayer(PlayerOwner()) != none && !ROPlayer(PlayerOwner()).PostFX_IsBloomCapable())
@@ -280,6 +593,8 @@ function ResetClicked()
     Class'DHPlayer'.static.ResetConfig("CorpseStayTime");
     Class'DHPlayer'.static.ResetConfig("bDynamicFogRatio");
     Class'DHPlayer'.static.ResetConfig("MinDesiredFPS");
+    Class'DHPlayer'.static.ResetConfig("MaxFrameRate");
+    Class'DHPlayer'.static.ApplyMaxFrameRate(PlayerOwner());
 
     // Resetting the config doesn't affect existing instances, so update the player's immediately.
     DHP = DHPlayer(PlayerOwner());
@@ -292,6 +607,40 @@ function ResetClicked()
     }
 
     super.ResetClicked();
+}
+
+// Also resets the options that only the 64-bit engine's render devices have.
+function ResetRenderDevice()
+{
+    local class<Object> RenderClass;
+    local PlayerController PC;
+    local int i;
+
+    super.ResetRenderDevice();
+
+    if (!IsModernEngine())
+    {
+        return;
+    }
+
+    RenderClass = class<Object>(DynamicLoadObject(sRenDevD, Class'Class', true));
+    PC = PlayerOwner();
+
+    if (RenderClass == none || PC == none)
+    {
+        return;
+    }
+
+    for (i = 0; i < arraycount(ModernRenderDeviceProperties); ++i)
+    {
+        RenderClass.static.ResetConfig(ModernRenderDeviceProperties[i]);
+
+        // Resetting the config doesn't affect the running render device, so set it to the reset value too.
+        PC.ConsoleCommand(
+            "set ini:Engine.Engine.RenderDevice" @ ModernRenderDeviceProperties[i]
+                @ PC.ConsoleCommand("get ini:Engine.Engine.RenderDevice" @ ModernRenderDeviceProperties[i])
+            );
+    }
 }
 
 function InternalOnChange(GUIComponent Sender)
@@ -312,6 +661,8 @@ function InternalOnChange(GUIComponent Sender)
             case sl_Brightness:
             case ch_FullScreen:
             case ch_UseVSync:
+            case ch_HDROutput:
+            case co_MaxFrameRate:
             case ch_DynamicFogRatio:
             case nu_MinDesiredFPS:
             case sl_CorpseStayTime:
@@ -354,6 +705,44 @@ function InternalOnChange(GUIComponent Sender)
         case ch_MotionBlur:
             bMotionBlur = ch_MotionBlur.IsChecked();
             bGoingUp = bMotionBlur && bMotionBlur != bMotionBlurD;
+            break;
+
+        case co_RenderDevice:
+            UpdateGlobalDetailsVisibility();
+            break;
+
+        case ch_PostAA:
+            bPostAA = ch_PostAA.IsChecked();
+            bGoingUp = bPostAA;
+            break;
+
+        case ch_AlphaToCoverage:
+            bAlphaToCoverage = ch_AlphaToCoverage.IsChecked();
+            bGoingUp = bAlphaToCoverage;
+            break;
+
+        case ch_SunShadows:
+            bSunShadows = ch_SunShadows.IsChecked();
+            bGoingUp = bSunShadows;
+            break;
+
+        case co_SunShadowQuality:
+            i = co_SunShadowQuality.GetIndex();
+            bGoingUp = i > iSunShadowQuality;
+            iSunShadowQuality = i;
+            break;
+
+        case ch_AmbientOcclusion:
+            bAmbientOcclusion = ch_AmbientOcclusion.IsChecked();
+            bGoingUp = bAmbientOcclusion;
+            break;
+
+        case ch_HDROutput:
+            bHDROutput = ch_HDROutput.IsChecked();
+            break;
+
+        case co_MaxFrameRate:
+            MaxFrameRate = int(co_MaxFrameRate.GetExtra());
             break;
 
         case ch_HDR:
@@ -673,20 +1062,109 @@ function UpdateGlobalDetails()
             break;
     }
 
+    if (IsModernEngine())
+    {
+        UpdateModernGlobalDetails();
+    }
+
     bIsUpdatingGameDetails = false;
     bShowPerfWarning = true;
+}
+
+// Sets the options that only the 64-bit engine's render devices have for the global detail level. HDR output is
+// left alone, since it depends on the display rather than the detail level.
+function UpdateModernGlobalDetails()
+{
+    ch_PostAA.SetComponentValue(iGlobalDetails >= 2, false); // Medium and up
+    ch_AlphaToCoverage.SetComponentValue(iGlobalDetails >= 2, false); // Medium and up
+    ch_SunShadows.SetComponentValue(iGlobalDetails >= 3, false); // High and up
+    co_SunShadowQuality.SetIndex(Clamp(iGlobalDetails - 2, 0, arraycount(SunShadowResolutions) - 1));
+    ch_AmbientOcclusion.SetComponentValue(iGlobalDetails >= 4, false); // Higher and up
 }
 
 // Modified to simply always show the advanced options.
 function UpdateGlobalDetailsVisibility()
 {
+    local string RenderDevice;
+    local bool bD3D9, bModernD3D;
+
     sb_Section2.EnableMe();
     DisableHDRControlIfNeeded();
 
-    if (co_RenderDevice.GetExtra() != RenderMode[0])
+    RenderDevice = co_RenderDevice.GetExtra();
+
+    if (!IsModernEngine())
     {
-        co_MultiSamples.DisableMe();
-        ch_ForceFSAAScreenshotSupport.DisableMe();
+        if (RenderDevice != RenderMode[0])
+        {
+            co_MultiSamples.DisableMe();
+            ch_ForceFSAAScreenshotSupport.DisableMe();
+        }
+
+        return;
+    }
+
+    // Enable only the options that the selected render device has.
+    bD3D9 = RenderDevice == D3D9RenderDeviceClass;
+    bModernD3D = RenderDevice == D3D11RenderDeviceClass || RenderDevice == D3D12RenderDeviceClass;
+
+    SetComponentEnabled(
+        co_MultiSamples,
+        bD3D9 || RenderDevice == D3D11RenderDeviceClass || RenderDevice == OpenGLRenderDeviceClass
+        );
+    SetComponentEnabled(ch_ForceFSAAScreenshotSupport, false);
+    SetComponentEnabled(ch_PostAA, bD3D9 || bModernD3D);
+    SetComponentEnabled(ch_AlphaToCoverage, bD3D9 || bModernD3D);
+    SetComponentEnabled(ch_AmbientOcclusion, bD3D9 || bModernD3D);
+    SetComponentEnabled(ch_SunShadows, bModernD3D);
+    SetComponentEnabled(co_SunShadowQuality, bModernD3D);
+    SetComponentEnabled(ch_HDROutput, bModernD3D);
+}
+
+// Bloom is drawn by Direct3D 9 and, on the 64-bit engine, Direct3D 11.
+function DisableHDRControlIfNeeded()
+{
+    local string RenderDevice;
+
+    if (!IsModernEngine())
+    {
+        super.DisableHDRControlIfNeeded();
+        return;
+    }
+
+    RenderDevice = co_RenderDevice.GetExtra();
+    SetComponentEnabled(ch_HDR, RenderDevice == D3D9RenderDeviceClass || RenderDevice == D3D11RenderDeviceClass);
+}
+
+function SaveModernSettings()
+{
+    if (iMultiSamples >= 0 && iMultiSamples < MultiSampleModes.Length)
+    {
+        SaveRenderDeviceInt("MultisampleSamples", MultiSampleModes[iMultiSamples]);
+    }
+
+    if (iSunShadowQuality >= 0 && iSunShadowQuality < arraycount(SunShadowResolutions))
+    {
+        SaveRenderDeviceInt("SunShadowResolution", SunShadowResolutions[iSunShadowQuality]);
+    }
+
+    SaveRenderDeviceBool("UsePostAA", bPostAA);
+    SaveRenderDeviceBool("UseAlphaToCoverage", bAlphaToCoverage);
+    SaveRenderDeviceBool("UseSunShadows", bSunShadows);
+    SaveRenderDeviceBool("UseAmbientOcclusion", bAmbientOcclusion);
+    SaveRenderDeviceBool("UseHDR10", bHDROutput);
+
+    if (MaxFrameRate != Class'DHPlayer'.default.MaxFrameRate)
+    {
+        Class'DHPlayer'.default.MaxFrameRate = MaxFrameRate;
+        Class'DHPlayer'.static.StaticSaveConfig();
+
+        if (DHPlayer(PlayerOwner()) != none)
+        {
+            DHPlayer(PlayerOwner()).MaxFrameRate = MaxFrameRate;
+        }
+
+        Class'DHPlayer'.static.ApplyMaxFrameRate(PlayerOwner());
     }
 }
 
@@ -812,6 +1290,11 @@ function SaveSettings()
         bSavePlayerConfig = true;
     }
 
+    if (IsModernEngine())
+    {
+        SaveModernSettings();
+    }
+
     if (bSavePlayerConfig)
     {
         Class'ROPlayer'.static.StaticSaveConfig();
@@ -831,6 +1314,7 @@ function bool RenderDeviceClick(byte Btn)
             sRenDev = sRenDevD;
             co_RenderDevice.Find(sRenDev);
             co_RenderDevice.SetComponentValue(sRenDev, true);
+            UpdateGlobalDetailsVisibility();
             break;
     }
 
@@ -859,6 +1343,52 @@ defaultproperties
     RenderMode(1)="D3DDrv.D3DRenderDevice"
     RenderMode(2)="OpenGLDrv.OpenGLRenderDevice"
 
+    D3D9RenderDeviceClass="D3D9Drv.D3D9RenderDevice"
+    D3D11RenderDeviceClass="D3D11Drv.D3D11RenderDevice"
+    D3D12RenderDeviceClass="D3D12Drv.D3D12RenderDevice"
+    OpenGLRenderDeviceClass="OpenGLDrv.OpenGLRenderDevice"
+
+    D3D11RenderDeviceText="Direct3D 11 (Recommended)"
+    D3D9RenderDeviceText="Direct3D 9"
+    D3D12RenderDeviceText="Direct3D 12"
+    OpenGLRenderDeviceText="OpenGL"
+
+    MultiSampleSamples(0)=0
+    MultiSampleSamples(1)=2
+    MultiSampleSamples(2)=4
+    MultiSampleSamples(3)=8
+
+    UnlimitedFrameRateText="Unlimited"
+    MaxFrameRates(0)=0
+    MaxFrameRates(1)=60
+    MaxFrameRates(2)=90
+    MaxFrameRates(3)=120
+    MaxFrameRates(4)=144
+    MaxFrameRates(5)=165
+    MaxFrameRates(6)=240
+    MaxFrameRates(7)=360
+
+    AnisotropyLevels(0)=1
+    AnisotropyLevels(1)=2
+    AnisotropyLevels(2)=4
+    AnisotropyLevels(3)=8
+    AnisotropyLevels(4)=16
+
+    SunShadowQualityTexts(0)="Low"
+    SunShadowQualityTexts(1)="Medium"
+    SunShadowQualityTexts(2)="High"
+    SunShadowResolutions(0)=1024
+    SunShadowResolutions(1)=2048
+    SunShadowResolutions(2)=4096
+
+    ModernRenderDeviceProperties(0)="MultisampleSamples"
+    ModernRenderDeviceProperties(1)="UsePostAA"
+    ModernRenderDeviceProperties(2)="UseAlphaToCoverage"
+    ModernRenderDeviceProperties(3)="UseSunShadows"
+    ModernRenderDeviceProperties(4)="SunShadowResolution"
+    ModernRenderDeviceProperties(5)="UseAmbientOcclusion"
+    ModernRenderDeviceProperties(6)="UseHDR10"
+
     DisplayModes(0)=(Width=1024,Height=768)
     DisplayModes(1)=(Width=1280,Height=800)
     DisplayModes(2)=(Width=1280,Height=1024)
@@ -882,7 +1412,7 @@ defaultproperties
         WinTop=0.004
         WinLeft=0.022
         WinWidth=0.485
-        WinHeight=0.540729
+        WinHeight=0.969928
         RenderWeight=0.01
         OnPreDraw=sbSection1.InternalPreDraw
     End Object
@@ -899,29 +1429,6 @@ defaultproperties
         OnPreDraw=sbSection2.InternalPreDraw
     End Object
     sb_Section2=DHGUISectionBackground'DH_Interface.sbSection2'
-
-    // Background for left side 2 "Gamma Test"
-    Begin Object Class=DHGUISectionBackground Name=sbSection3
-        bFillClient=true
-        Caption="Gamma Test"
-        ImageOffset(3)=10.0
-        WinTop=0.562
-        WinLeft=0.022
-        WinWidth=0.485
-        WinHeight=0.411928
-        RenderWeight=0.01
-        OnPreDraw=sbSection3.InternalPreDraw
-    End Object
-    sb_Section3=DHGUISectionBackground'DH_Interface.sbSection3'
-
-    // Gamma Test Image
-    Begin Object Class=GUIImage Name=GammaBar
-        Image=Texture'DH_GUI_Tex.DHGammaSet'
-        ImageStyle=ISTY_Scaled
-        ImageRenderStyle=MSTY_Normal
-        OnChange=DHTab_DetailSettings.InternalOnChange
-    End Object
-    i_GammaBar=GUIImage'DH_Interface.GammaBar'
 
 
 // ======================================================
@@ -1051,6 +1558,116 @@ defaultproperties
         OnLoadINI=DHTab_DetailSettings.InternalOnLoadINI
     End Object
     ch_UseVSync=UseVSyncCheckBox
+
+    Begin Object Class=DHmoComboBox Name=MaxFrameRateCombo
+        ComponentJustification=TXTA_Left
+        CaptionWidth=0.55
+        Caption="Max FPS"
+        Hint="Caps the frame rate, which keeps your graphics card cooler and quieter."
+        OnCreateComponent=MaxFrameRateCombo.InternalOnCreateComponent
+        IniOption="@Internal"
+        TabOrder=9
+        OnChange=DHTab_DetailSettings.InternalOnChange
+        OnLoadINI=DHTab_DetailSettings.InternalOnLoadINI
+    End Object
+    co_MaxFrameRate=DHmoComboBox'DH_Interface.MaxFrameRateCombo'
+
+
+// ======================================================
+// [Advanced Rendering] "LEFT SIDE" (64-bit only)
+// ======================================================
+    Begin Object Class=DHGUISectionBackground Name=sbSection4
+        Caption="Advanced Rendering"
+        WinTop=0.576
+        WinLeft=0.022
+        WinWidth=0.485
+        WinHeight=0.397928
+        RenderWeight=0.01
+        OnPreDraw=sbSection4.InternalPreDraw
+    End Object
+    sb_Section4=DHGUISectionBackground'DH_Interface.sbSection4'
+
+    Begin Object Class=DHmoCheckBox Name=PostAACheckBox
+        ComponentJustification=TXTA_Left
+        CaptionWidth=0.94
+        Caption="FXAA"
+        Hint="Smooths jagged edges after the scene is drawn. Cheap, but slightly softens the image."
+        OnCreateComponent=PostAACheckBox.InternalOnCreateComponent
+        IniOption="@Internal"
+        IniDefault="false"
+        TabOrder=10
+        OnChange=DHTab_DetailSettings.InternalOnChange
+        OnLoadINI=DHTab_DetailSettings.InternalOnLoadINI
+    End Object
+    ch_PostAA=PostAACheckBox
+
+    Begin Object Class=DHmoCheckBox Name=AlphaToCoverageCheckBox
+        ComponentJustification=TXTA_Left
+        CaptionWidth=0.94
+        Caption="Foliage Antialiasing"
+        Hint="Smooths the edges of foliage, fences and other see-through textures when antialiasing is on."
+        OnCreateComponent=AlphaToCoverageCheckBox.InternalOnCreateComponent
+        IniOption="@Internal"
+        IniDefault="false"
+        TabOrder=11
+        OnChange=DHTab_DetailSettings.InternalOnChange
+        OnLoadINI=DHTab_DetailSettings.InternalOnLoadINI
+    End Object
+    ch_AlphaToCoverage=AlphaToCoverageCheckBox
+
+    Begin Object Class=DHmoCheckBox Name=SunShadowsCheckBox
+        ComponentJustification=TXTA_Left
+        CaptionWidth=0.94
+        Caption="Sun Shadows"
+        Hint="Casts shadows from the sun onto the world (Direct3D 11 and 12 only)."
+        OnCreateComponent=SunShadowsCheckBox.InternalOnCreateComponent
+        IniOption="@Internal"
+        IniDefault="false"
+        TabOrder=12
+        OnChange=DHTab_DetailSettings.InternalOnChange
+        OnLoadINI=DHTab_DetailSettings.InternalOnLoadINI
+    End Object
+    ch_SunShadows=SunShadowsCheckBox
+
+    Begin Object Class=DHmoComboBox Name=SunShadowQualityCombo
+        ComponentJustification=TXTA_Left
+        CaptionWidth=0.55
+        Caption="Sun Shadow Quality"
+        OnCreateComponent=SunShadowQualityCombo.InternalOnCreateComponent
+        IniOption="@Internal"
+        TabOrder=13
+        OnChange=DHTab_DetailSettings.InternalOnChange
+        OnLoadINI=DHTab_DetailSettings.InternalOnLoadINI
+    End Object
+    co_SunShadowQuality=DHmoComboBox'DH_Interface.SunShadowQualityCombo'
+
+    Begin Object Class=DHmoCheckBox Name=AmbientOcclusionCheckBox
+        ComponentJustification=TXTA_Left
+        CaptionWidth=0.94
+        Caption="Ambient Occlusion"
+        Hint="Darkens corners and creases where light has a hard time reaching."
+        OnCreateComponent=AmbientOcclusionCheckBox.InternalOnCreateComponent
+        IniOption="@Internal"
+        IniDefault="false"
+        TabOrder=14
+        OnChange=DHTab_DetailSettings.InternalOnChange
+        OnLoadINI=DHTab_DetailSettings.InternalOnLoadINI
+    End Object
+    ch_AmbientOcclusion=AmbientOcclusionCheckBox
+
+    Begin Object Class=DHmoCheckBox Name=HDROutputCheckBox
+        ComponentJustification=TXTA_Left
+        CaptionWidth=0.94
+        Caption="HDR Output"
+        Hint="Sends a high dynamic range picture to displays that have HDR turned on in Windows (Direct3D 11 and 12 only)."
+        OnCreateComponent=HDROutputCheckBox.InternalOnCreateComponent
+        IniOption="@Internal"
+        IniDefault="false"
+        TabOrder=15
+        OnChange=DHTab_DetailSettings.InternalOnChange
+        OnLoadINI=DHTab_DetailSettings.InternalOnLoadINI
+    End Object
+    ch_HDROutput=HDROutputCheckBox
 
 
 // ======================================================

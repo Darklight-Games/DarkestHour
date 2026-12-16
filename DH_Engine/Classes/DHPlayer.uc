@@ -77,6 +77,7 @@ var int CorpseStayTimeMax;
 var globalconfig string ROIDHash; // client ROID hash (this gets set/updated when a player joins a server)
 var globalconfig bool bDynamicFogRatio; // client option to have their fog distance dynamic based on FPS and MinDesiredFPS
 var globalconfig int MinDesiredFPS; // client option used to calculate fog ratio when dynamic fog ratio is true
+var globalconfig int MaxFrameRate; // client option to cap the frame rate on the 64-bit engine (0 is unlimited)
 var config bool bUseNativeItemNames; // client option to display native item names instead of translated ones
 var globalconfig bool bIsIncognito; // when true, patron & developer tags are not displayed on the scoreboard
 
@@ -296,6 +297,32 @@ simulated function ClientAddPersonalMapMarker(class<DHMapMarker> MapMarkerClass,
     }
 }
 
+// The 64-bit engine caps the frame rate separately online, offline and in the menus, and leaves all three unlimited by
+// default. DH sets all three to the player's MaxFrameRate, so players with an existing ini get DH's default cap too.
+static function ApplyMaxFrameRate(PlayerController PC)
+{
+    local string FrameRateProperties[3];
+    local int i;
+
+    if (PC == none || !PC.PlatformIs64Bit())
+    {
+        return;
+    }
+
+    FrameRateProperties[0] = "MaxOnlineFrameRate";
+    FrameRateProperties[1] = "MaxOfflineFrameRate";
+    FrameRateProperties[2] = "MaxMenuFrameRate";
+
+    for (i = 0; i < arraycount(FrameRateProperties); ++i)
+    {
+        if (int(PC.ConsoleCommand("get ini:Engine.Engine.ViewportManager" @ FrameRateProperties[i]))
+            != default.MaxFrameRate)
+        {
+            PC.ConsoleCommand("set ini:Engine.Engine.ViewportManager" @ FrameRateProperties[i] @ default.MaxFrameRate);
+        }
+    }
+}
+
 // Modified to have client setup access to DH_LevelInfo so it can get info from it
 // Also to set the default view FOV from the player's own setting for ConfigViewFOV
 simulated event PostBeginPlay()
@@ -312,6 +339,8 @@ simulated event PostBeginPlay()
     // Make this only run by the owning client
     if (Level.NetMode != NM_DedicatedServer)
     {
+        ApplyMaxFrameRate(self);
+
         // Find DH_LevelInfo and assign it to ClientLevelInfo, so client can access it
         foreach AllActors(Class'DH_LevelInfo', ClientLevelInfo)
         {
@@ -8739,6 +8768,7 @@ defaultproperties
     VehiclePoolIndex=-1
     SpectateSpeed=+1200.0
     MinDesiredFPS=+60
+    MaxFrameRate=120
     bKeepMovingWhileTyping=true
 
     DHPrimaryWeapon=-1
