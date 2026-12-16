@@ -608,6 +608,9 @@ simulated event AnimEnd(int Channel)
     {
         if (WeaponState == GS_Ready)
         {
+            // Stop any looping anim (e.g. a looping reload interrupted by going prone), otherwise it keeps playing
+            // its sound notifies while blended out.
+            AnimStopLooping(1);
             AnimBlendToAlpha(1, 0.0, 0.12);
             WeaponState = GS_None;
         }
