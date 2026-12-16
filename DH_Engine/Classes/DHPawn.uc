@@ -4377,9 +4377,10 @@ simulated event SetAnimAction(name NewAction)
 {
     local name UsedAction;
 
-    // The looping reload actions only affect the upper body, so they must not be dropped while waiting for a full body
-    // animation (e.g. landing), otherwise the looping reload animation never ends.
-    if (!bWaitForAnim || NewAction == 'DoLoopingReload' || NewAction == 'DoReloadEnd')
+    // These actions only affect the upper body, so they must not be dropped while waiting for a full body animation
+    // (e.g. landing or a stance change). Otherwise a looping reload animation never ends, or a dropped weapon's upper
+    // body anims (e.g. a reload) keep playing with empty hands.
+    if (!bWaitForAnim || NewAction == 'DoLoopingReload' || NewAction == 'DoReloadEnd' || NewAction == 'TossedWeapon')
     {
         // Since you can't call SetAnimAction for the same action twice in a row (it won't get replicated)
         // For animations that need to happen twice in a row (such as working the bolt of a rifle) we alternate animaction names for these actions so they replicate properly
@@ -4420,6 +4421,12 @@ simulated event SetAnimAction(name NewAction)
         else if (UsedAction == 'TossedWeapon')
         {
             SetWeaponAttachment(none);
+
+            // There is no longer a weapon in the player's hands, so stop any upper body weapon anim (e.g. a reload).
+            // Freezing it, rather than letting it finish, stops it playing any more sound notifies while it blends out.
+            FreezeAnimAt(0.0, 1);
+            AnimBlendToAlpha(1, 0.0, 0.12);
+            WeaponState = GS_None;
         }
         else if (UsedAction == 'DoStandardReload')
         {
