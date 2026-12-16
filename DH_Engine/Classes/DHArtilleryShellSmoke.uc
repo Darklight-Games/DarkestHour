@@ -61,6 +61,8 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
 
     PlaySound(ExplosionSound[Rand(arraycount(ExplosionSound))],, 2.0 * TransientSoundVolume,, 10000.0);
 
+    SpawnFlash(HitLocation + (16.0 * HitNormal));
+
     if (ShellHitDirtEffectClass != none)
     {
         Spawn(ShellHitDirtEffectClass,,, HitLocation, Rotator(HitNormal));
@@ -99,4 +101,5 @@ defaultproperties
     ExplosionSound(2)=SoundGroup'ProjectileSounds.OUT_HE_explode03'
     ExplosionSound(3)=SoundGroup'ProjectileSounds.OUT_HE_explode04'
     ShellHitDirtEffectClass=none
+    FlashEffectClass=none
 }

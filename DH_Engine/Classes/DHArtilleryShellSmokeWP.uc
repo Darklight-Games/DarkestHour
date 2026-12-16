@@ -50,4 +50,5 @@ defaultproperties
 
     SmokeEmitterClass=Class'DHSmokeEffect_LargeShellWP'
     ShellHitDirtEffectClass=Class'DHShellExplosion_MediumWP'
+    FlashEffectClass=Class'DHArtilleryFlashEffect'
 }
