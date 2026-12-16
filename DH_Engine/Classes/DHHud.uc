@@ -747,6 +747,8 @@ event PostRender(Canvas Canvas)
             {
                 if (PlayerOwner.ProgressTimeOut > Level.TimeSeconds)
                 {
+                    // LoadProgressFont() uses this instead of ProgressFontName, which can't show every language.
+                    ProgressFontFont = GetConsoleFont(Canvas);
                     DisplayProgressMessages(Canvas);
                 }
                 else if (MOTDState == 1)
