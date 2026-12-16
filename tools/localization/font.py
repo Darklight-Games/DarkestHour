@@ -19,12 +19,10 @@ def read_font_unicode_ranges(font_path: str) -> UnicodeRanges:
     font_number = -1
     if font_path.endswith('.ttc'):
         font_number = 0
-    with TTFont(font_path, fontNumber=font_number) as ttf:
-        from itertools import chain
-        x = chain.from_iterable(x.cmap.keys() for x in ttf['cmap'].tables)
-        for ordinal in x:
-            font_unicode_ranges.add_ordinal(ordinal)
-    print(f'Font "{font_path}" supports {len(list(font_unicode_ranges.iter_ordinals()))} characters')
+    with TTFont(font_path, fontNumber=font_number, lazy=True) as ttf:
+        font_unicode_ranges.add_ordinals({ordinal for table in ttf['cmap'].tables for ordinal in table.cmap})
+    character_count = sum(end - start + 1 for start, end in font_unicode_ranges.get_ranges())
+    print(f'Font "{font_path}" supports {character_count} characters')
     return font_unicode_ranges
 
 
