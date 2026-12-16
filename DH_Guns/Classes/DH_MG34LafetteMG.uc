@@ -17,7 +17,6 @@
 // QUALITY OF LIFE IMPROVEMENTS
 //==============================================================================
 // [ ] add click sound when trying to fire while barrel is broken
-// [ ] shooting the sight should break it!
 // [ ] should be destroyable by enough explosives, not just direct hits
 //==============================================================================
 // BUGS

@@ -2,8 +2,6 @@
 // Darkest Hour: Europe '44-'45
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
-// [ ] holding fire while reloading/barrel swapping doesn't cease fire.
-//==============================================================================
 
 class DHMountedMG extends DHVehicleWeapon
     abstract;
