@@ -154,10 +154,6 @@ var class<DHHealthFigure> HealthFigureClass;
 // Localized strings
 var localized string AdminSpawnedVehicleText;
 
-// Reference to the voice message effect that the player is currently playing.
-// Deleted when the player dies so that the player doesn't keep talking after death.
-var ROVoiceMessageEffect VoiceMessageEffect;
-
 replication
 {
     // Variables the server will replicate to clients when this actor is 1st replicated
@@ -3205,14 +3201,19 @@ simulated function PlayDying(class<DamageType> DamageType, Vector HitLoc)
     StopVoiceSound();
 }
 
+// Silences every voice message effect attached to this pawn (voice commands & radio requests), e.g. when the pawn dies.
 simulated function StopVoiceSound()
 {
-    // Destroy voice message effect actor, causing any sound it's playing to stop.
-    if (VoiceMessageEffect != none)
+    local int i;
+
+    for (i = 0; i < Attached.Length; ++i)
     {
         // NOTE: Destroying the sound does not stop the sound from playing.
         // The dumb hack to work around this is to banish the sound actor to the shadow realm so that it can't be heard.
-        VoiceMessageEffect.SetRelativeLocation(vect(0, 0, -65536));
+        if (ROVoiceMessageEffect(Attached[i]) != none)
+        {
+            Attached[i].SetRelativeLocation(vect(0, 0, -65536));
+        }
     }
 }
 

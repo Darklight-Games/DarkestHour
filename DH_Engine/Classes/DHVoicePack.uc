@@ -149,17 +149,10 @@ function Timer()
                 if (PawnSender != none)
                 {
                     // Set the base of the sound player to the pawn that sent the message.
-                    // This makes it so that the sound will be attached to the pawn.
+                    // This makes it so that the sound will be attached to the pawn, which silences it if the pawn dies.
                     SoundPlayer.SetBase(PawnSender);
                     // TODO: if we wanna get crazy with it we could attach it to the head bone.
                     SoundPlayer.SetRelativeLocation(vect(0, 0, 0));
-
-                    // Set the voice message effect for the pawn that sent the message.
-                    // This will allow us to delete the effect when the pawn dies.
-                    if (DHPawn(pawnSender) != none)
-                    {
-                        DHPawn(pawnSender).VoiceMessageEffect = SoundPlayer;
-                    }
                 }
 
                 if (SoundPlayer != none)

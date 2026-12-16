@@ -9,6 +9,8 @@ var int TeamIndex;
 var float ResponseDelaySeconds;
 var float UsageDistanceMaximumMeters;
 
+var float RequestSoundVolume;
+var float RequestSoundRadius;
 var float ResponseSoundVolume;
 var float ResponseSoundRadius;
 
@@ -16,6 +18,7 @@ var float ResponseSoundRadius;
 var bool bShouldShowOnSituationMap;
 
 var DHArtilleryRequest Request;
+var DHPawn RequestingPawn; // the player making the current request, which is cancelled if they die
 
 // A reference to the pawn that carries this radio (used for scoring).
 var DHPawn Carrier;
@@ -88,21 +91,29 @@ state Busy
     }
 }
 
+// Returns the infantry pawn of a radio user, who may be in a vehicle weapon position.
+static function DHPawn GetUserPawn(Pawn User)
+{
+    local VehicleWeaponPawn VWP;
+
+    VWP = VehicleWeaponPawn(User);
+
+    if (VWP != none)
+    {
+        return DHPawn(VWP.Driver);
+    }
+
+    return DHPawn(User);
+}
+
 simulated function ERadioUsageError GetRadioUsageError(Pawn User)
 {
     local DHPawn P;
     local DHPlayerReplicationInfo PRI;
     local DHPlayer PC;
     local DHGameReplicationInfo GRI;
-    local VehicleWeaponPawn VWP;
 
-    P = DHPawn(User);
-    VWP = VehicleWeaponPawn(User);
-
-    if (P == none && VWP != none)
-    {
-        P = DHPawn(VWP.Driver);
-    }
+    P = GetUserPawn(User);
 
     if (P == none || P.Health <= 0 || Carrier == P)
     {
@@ -175,7 +186,34 @@ function RequestArtillery(Pawn Sender, int ArtilleryTypeIndex)
     Request.ArtilleryTypeIndex = ArtilleryTypeIndex;
     Request.Location = PC.SavedArtilleryCoords;
 
+    RequestingPawn = GetUserPawn(Sender);
+
     GotoState('Requesting');
+}
+
+// Plays the request sound on every player's client, attached to the requesting pawn so it is silenced if they die.
+function PlayRequestSound(Sound RequestSound)
+{
+    local Controller C;
+    local DHPlayer PC;
+
+    if (RequestSound == none || RequestingPawn == none)
+    {
+        return;
+    }
+
+    for (C = Level.ControllerList; C != none; C = C.NextController)
+    {
+        PC = DHPlayer(C);
+
+        if (PC != none)
+        {
+            PC.ClientPlayRadioRequestSound(
+                RequestSound, RequestingPawn, RequestingPawn.Location, RequestSoundVolume, RequestSoundRadius,
+                ResponseDelaySeconds
+                );
+        }
+    }
 }
 
 simulated function Destroyed()
@@ -230,14 +268,20 @@ state Requesting extends Busy
 
         // Play request sound.
         RequestSound = GetRequestSound(Request.TeamIndex, LI);
-
-        if (Request.Sender.Pawn != none)
-        {
-            Request.Sender.Pawn.PlaySound(RequestSound, SLOT_None, 3.0, false, 100.0, 1.0, true);
-        }
+        PlayRequestSound(RequestSound);
 
         // Wait for the length of the response delay, then move to Responding state.
         SetTimer(ResponseDelaySeconds, false);
+    }
+
+    // Cancels the request if the requesting player dies.
+    function Tick(float DeltaTime)
+    {
+        if (RequestingPawn == none || RequestingPawn.Health <= 0)
+        {
+            Request = none;
+            GotoState('Idle');
+        }
     }
 
     function Timer()
@@ -426,6 +470,8 @@ defaultproperties
     ResponseDelaySeconds=15.0   // TODO: also make italian request sounds shorter
     AmbientSound=Sound'DH_SundrySounds.RadioStatic'
 
+    RequestSoundRadius=100.0
+    RequestSoundVolume=3.0
     ResponseSoundRadius=100.0
     ResponseSoundVolume=3.0
 
