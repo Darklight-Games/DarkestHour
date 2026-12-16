@@ -4415,6 +4415,12 @@ simulated event SetAnimAction(name NewAction)
         else if (UsedAction == 'TossedWeapon')
         {
             SetWeaponAttachment(none);
+
+            // There is no longer a weapon in the player's hands, so stop any upper body weapon anim (e.g. a reload).
+            // Freezing it, rather than letting it finish, stops it playing any more sound notifies while it blends out.
+            FreezeAnimAt(0.0, 1);
+            AnimBlendToAlpha(1, 0.0, 0.12);
+            WeaponState = GS_None;
         }
         else if (UsedAction == 'DoStandardReload')
         {
