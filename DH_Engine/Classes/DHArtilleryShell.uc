@@ -15,13 +15,14 @@ var bool bAlreadyPlayedCloseSound; // renamed from bAlreadyPlayedFarSound (was i
 var Sound DistantSound; // sound of the artillery distant overhead (no longer an array as there's only 1 sound)
 var Sound CloseSound[3]; // sound of the artillery whooshing in close (array size reduced from 4 as there are only 3 sounds)
 var Sound ExplosionSound[4]; // sound of the artillery exploding
-var class<Emitter> ShellHitDirtEffectClass; // artillery hitting dirt emitter
-var class<Emitter> ShellHitSnowEffectClass; // artillery hitting snow emitter
+var class<DHHitEffect> HitEffectClass; // The burst emitter for each surface, at normal detail.
+var float HitEffectScale; // Scales the surface burst emitters, on top of EffectScale.
 var class<Emitter> ShellHitDirtEffectLowClass; // artillery hitting dirt emitter low settings
 var class<Emitter> ShellHitSnowEffectLowClass; // artillery hitting snow emitter low settings
 var float EffectScale; // Scales the hit emitters' particles, for a shell bigger or smaller than they were made for.
 var class<Emitter> AirburstEffectClass;
 var float AirburstEffectScale; // Scales the airburst emitter, on top of EffectScale.
+var class<Emitter> AirburstFragmentsClass; // Fragments thrown down from an airburst, at normal detail.
 var class<Actor> FlashEffectClass; // Brief light at the burst, scaled by EffectScale.
 
 // The height above the ground at which a fuzed shell bursts, in Unreal units, or 0 to burst on impact.
@@ -260,6 +261,7 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
     local Emitter HitEmitter;
     local ESurfaceTypes ST;
     local Material HitMaterial;
+    local bool bIsLowDetail;
     local Vector TraceHitLocation, TraceHitNormal, Direction, Start;
     local float DamageScale, Distance;
 
@@ -274,11 +276,18 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
 
     SpawnFlash(HitLocation + (16.0 * HitNormal));
 
+    bIsLowDetail = Level.bDropDetail || Level.DetailMode == DM_Low;
+
     // An airburst leaves no crater or thrown dirt.
     if (bIsAirburst)
     {
         HitEmitter = Spawn(AirburstEffectClass,,, HitLocation, Rotator(vect(0.0, 0.0, 1.0)));
         ScaleEmitter(HitEmitter, EffectScale * AirburstEffectScale, 1.0);
+
+        if (!bIsLowDetail && AirburstFragmentsClass != none)
+        {
+            ScaleEmitter(Spawn(AirburstFragmentsClass,,, HitLocation), EffectScale, 1.0);
+        }
     }
     else if (EffectIsRelevant(HitLocation, false))
     {
@@ -293,38 +302,33 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
             ST = EST_Default;
         }
 
-        Spawn(Class'RORocketExplosion',,, HitLocation + (16.0 * HitNormal), Rotator(HitNormal));
-
-        if (ST == EST_Snow || ST == EST_Ice)
+        if (!bIsLowDetail && HitEffectClass != none)
         {
-            if (Level.bDropDetail || Level.DetailMode == DM_Low)
+            SpawnSurfaceEffect(ST, HitLocation, HitNormal);
+        }
+        else
+        {
+            Spawn(Class'RORocketExplosion',,, HitLocation + (16.0 * HitNormal), Rotator(HitNormal));
+
+            if (ST == EST_Snow || ST == EST_Ice)
             {
                 HitEmitter = Spawn(ShellHitSnowEffectLowClass,,, HitLocation, Rotator(HitNormal));
             }
             else
             {
-                HitEmitter = Spawn(ShellHitSnowEffectClass,,, HitLocation, Rotator(HitNormal));
-            }
-
-            Spawn(ExplosionDecalSnow, self,, HitLocation, Rotator(-HitNormal));
-        }
-        else
-        {
-            if (Level.bDropDetail || Level.DetailMode == DM_Low)
-            {
                 HitEmitter = Spawn(ShellHitDirtEffectLowClass,,, HitLocation, Rotator(HitNormal));
             }
-            else
-            {
-                HitEmitter = Spawn(ShellHitDirtEffectClass,,, HitLocation, Rotator(HitNormal));
-            }
 
-            Spawn(ExplosionDecal, self,, HitLocation, Rotator(-HitNormal));
+            ScaleEmitter(HitEmitter, EffectScale, 1.0);
         }
 
-        if (EffectScale != 1.0)
+        if (ST == EST_Snow || ST == EST_Ice)
         {
-            ScaleEmitter(HitEmitter, EffectScale, 1.0);
+            Spawn(ExplosionDecalSnow, self,, HitLocation, Rotator(-HitNormal));
+        }
+        else if (ST != EST_Water)
+        {
+            Spawn(ExplosionDecal, self,, HitLocation, Rotator(-HitNormal));
         }
     }
 
@@ -341,6 +345,21 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
             DamageScale = 1.0 - FMax(0.0, (Distance - Victims.CollisionRadius) / DamageRadius);
             Victims.DeadExplosionKarma(MyDamageType, DamageScale * MomentumTransfer * Direction, DamageScale);
         }
+    }
+}
+
+// Spawns the burst emitter for the surface that was hit, scaled up to the shell.
+simulated function SpawnSurfaceEffect(ESurfaceTypes ST, Vector HitLocation, Vector HitNormal)
+{
+    local Emitter HitEmitter;
+
+    HitEmitter = Spawn(HitEffectClass.static.GetHitEmitterClass(ST),,, HitLocation, Rotator(HitNormal));
+
+    if (HitEmitter != none)
+    {
+        // The shell brings its own flash, sized to the shell.
+        HitEmitter.bDynamicLight = false;
+        ScaleEmitter(HitEmitter, EffectScale * HitEffectScale, 1.0);
     }
 }
 
@@ -849,13 +868,14 @@ defaultproperties
     ExplosionSound(3)=Sound'Artillery.explo04'
     TransientSoundVolume=1.0
 
-    ShellHitDirtEffectClass=Class'ROArtilleryDirtEmitter'
-    ShellHitSnowEffectClass=Class'ROArtillerySnowEmitter'
+    HitEffectClass=Class'DHMortarHitEffect81mm'
+    HitEffectScale=1.4
     ShellHitDirtEffectLowClass=Class'ROArtilleryDirtEmitter_simple'
     ShellHitSnowEffectLowClass=Class'ROArtillerySnowEmitter_simple'
     EffectScale=1.0
     AirburstEffectClass=Class'GrenadeExplosion_midair'
     AirburstEffectScale=3.0
+    AirburstFragmentsClass=Class'DHArtilleryAirburstFragments'
     FlashEffectClass=Class'DHArtilleryFlashEffect'
     AirburstHeightScale=0.25
     NormalRoundsPerMinute=3.0
