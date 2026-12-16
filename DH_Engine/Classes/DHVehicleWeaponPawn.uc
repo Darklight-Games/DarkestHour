@@ -547,8 +547,9 @@ function CheckResumeReloadingOnEntry()
         OldReloadState = VehWep.ReloadState;
 
         // Try to resume any paused reload, or start a new reload if in waiting state & the player does not use manual reloading
-        if (VehWep.ReloadState < RL_ReadyToFire
-            || (VehWep.ReloadState == RL_Waiting && !VehWep.PlayerUsesManualReloading()))
+        if (CanAttemptReload()
+            && (VehWep.ReloadState < RL_ReadyToFire
+                || (VehWep.ReloadState == RL_Waiting && !VehWep.PlayerUsesManualReloading())))
         {
             VehWep.AttemptReload();
         }
@@ -583,6 +584,12 @@ function float GetAmmoReloadState()
 
 // New helper function to check whether player is in a position where he can reload the weapon - implement functionality in subclasses as required
 simulated function bool CanReload()
+{
+    return true;
+}
+
+// New function to allow (or not) attempt reloading - implement in subclasses.
+simulated function bool CanAttemptReload()
 {
     return true;
 }
