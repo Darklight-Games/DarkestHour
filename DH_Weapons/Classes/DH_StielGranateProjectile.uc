@@ -16,7 +16,7 @@ defaultproperties
     DamageRadius=639.0
     SpinType=ST_Tumble
 
-    AmbientSound=Sound'DH_WeaponSounds.stieldhandgranate.stieldhandgranate_fuze_burn'
+    AmbientSound=Sound'DH_WeaponSounds.stieldhandgranate_fuze_burn'
     SoundVolume=255
     SoundRadius=25.0
 }
