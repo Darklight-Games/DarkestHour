@@ -10,6 +10,7 @@
 class DHArtilleryShellSmoke extends DHArtilleryShell;
 
 var class<Emitter> SmokeEmitterClass;
+var class<Emitter> BurstEffectClass; // The burst before the smoke, if the shell has one.
 var Sound SmokeIgniteSound;
 var Sound SmokeLoopSound;
 var float SmokeSoundDuration; // How long the actor stays on clients, to play the smoke sound.
@@ -63,9 +64,9 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
 
     SpawnFlash(HitLocation + (16.0 * HitNormal));
 
-    if (ShellHitDirtEffectClass != none)
+    if (BurstEffectClass != none)
     {
-        Spawn(ShellHitDirtEffectClass,,, HitLocation, Rotator(HitNormal));
+        Spawn(BurstEffectClass,,, HitLocation, Rotator(HitNormal));
     }
 
     if (SmokeEmitterClass != none)
@@ -100,6 +101,5 @@ defaultproperties
     ExplosionSound(1)=SoundGroup'ProjectileSounds.OUT_HE_explode02'
     ExplosionSound(2)=SoundGroup'ProjectileSounds.OUT_HE_explode03'
     ExplosionSound(3)=SoundGroup'ProjectileSounds.OUT_HE_explode04'
-    ShellHitDirtEffectClass=none
     FlashEffectClass=none
 }

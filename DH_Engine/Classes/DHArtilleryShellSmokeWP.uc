@@ -49,6 +49,6 @@ defaultproperties
     GasEffectDuration=50.0
 
     SmokeEmitterClass=Class'DHSmokeEffect_LargeShellWP'
-    ShellHitDirtEffectClass=Class'DHShellExplosion_MediumWP'
+    BurstEffectClass=Class'DHShellExplosion_MediumWP'
     FlashEffectClass=Class'DHArtilleryFlashEffect'
 }
