@@ -65,7 +65,7 @@ defaultproperties
         Caption="Are you sure you wish to quit?"
         TextAlign=TXTA_Center
         TextColor=(B=255,G=255,R=255)
-        TextFont="DHMenuFont"
+        TextFont="DHMenuFontDS"
         StyleName="none"
         WinTop=0.42
         WinHeight=32.0

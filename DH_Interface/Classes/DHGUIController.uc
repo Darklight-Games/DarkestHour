@@ -350,6 +350,12 @@ defaultproperties
     Begin Object class=DHSmallFontDS Name=fntDHSmallFontDS
     End Object
     FontStack(18)=fntDHSmallFontDS
+    Begin Object class=DHLargeFontDS Name=fntDHLargeFontDS
+    End Object
+    FontStack(19)=fntDHLargeFontDS
+    Begin Object class=DHMenuFontDS Name=fntDHMenuFontDS
+    End Object
+    FontStack(20)=fntDHMenuFontDS
     MouseCursors(0)=Texture'DH_GUI_Tex.DHPointer'
     MouseCursors(1)=Texture'InterfaceArt_tex.ResizeAll'
     MouseCursors(2)=Texture'InterfaceArt_tex.ResizeSWNE'
