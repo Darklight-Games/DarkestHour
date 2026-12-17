@@ -3651,6 +3651,18 @@ function Vector GetObjectiveLocation(int Index)
     return vect(0.0, 0.0, 0.0);
 }
 
+// Overriden to reset FOV only if we can throw weapon.
+exec function ThrowWeapon()
+{
+    if (Pawn == none || !Pawn.CanThrowWeapon() || (DHVehicle(Pawn) != none) || (DHVehicleWeaponPawn(Pawn) != none))
+    {
+        return;
+    }
+
+    ResetFOV();
+    ServerThrowWeapon();
+}
+
 // Modified to not have player automatically switch to best weapon when player requests to drop weapon
 function ServerThrowWeapon()
 {
