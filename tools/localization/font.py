@@ -19,12 +19,10 @@ def read_font_unicode_ranges(font_path: str) -> UnicodeRanges:
     font_number = -1
     if font_path.endswith('.ttc'):
         font_number = 0
-    with TTFont(font_path, fontNumber=font_number) as ttf:
-        from itertools import chain
-        x = chain.from_iterable(x.cmap.keys() for x in ttf['cmap'].tables)
-        for ordinal in x:
-            font_unicode_ranges.add_ordinal(ordinal)
-    print(f'Font "{font_path}" supports {len(list(font_unicode_ranges.iter_ordinals()))} characters')
+    with TTFont(font_path, fontNumber=font_number, lazy=True) as ttf:
+        font_unicode_ranges.add_ordinals({ordinal for table in ttf['cmap'].tables for ordinal in table.cmap})
+    character_count = sum(end - start + 1 for start, end in font_unicode_ranges.get_ranges())
+    print(f'Font "{font_path}" supports {character_count} characters')
     return font_unicode_ranges
 
 
@@ -208,7 +206,8 @@ def write_fonts_class_file(
         '',
         *exec_lines,
         '',
-        'struct FontStyleItem {',
+        'struct FontStyleItem',
+        '{',
         '    var int FontIndex;',
         '    var int Resolution;',
         '};',
@@ -224,10 +223,14 @@ def write_fonts_class_file(
     lines.append('')
 
     lines += [
-        'static function Font GetFontByIndex(int i) {',
-        '    if (default.Fonts[i] == none) {',
+        'static function Font GetFontByIndex(int i)',
+        '{',
+        '    if (default.Fonts[i] == none)',
+        '    {',
         '        default.Fonts[i] = Font(DynamicLoadObject(default.FontNames[i], Class\'Font\'));',
-        '        if (default.Fonts[i] == none) {',
+        '',
+        '        if (default.Fonts[i] == none)',
+        '        {',
         '            Warn("Could not dynamically load" @ default.FontNames[i]);',
         '        }',
         '    }',
@@ -236,7 +239,7 @@ def write_fonts_class_file(
         '',
         'static function int GetEffectiveResolution(int ResX, int ResY)',
         '{',
-        '    const BASELINE_ASPECT_RATIO = 1.7777777777777777777777777777778;    // 16:9 aspect ratio',
+        '    const BASELINE_ASPECT_RATIO = 1.7777777777777777777777777777778; // 16:9 aspect ratio',
         '    return ResY * FMax(1.0, ((float(ResX) / float(ResY)) / BASELINE_ASPECT_RATIO));',
         '}',
         '',
@@ -246,16 +249,22 @@ def write_fonts_class_file(
     for font_style_name in font_style_items:
         items_array_name = f'{font_style_name}Items'
         lines += [
-            f'static function Font Get{font_style_name}ByIndex(int i) {{',
+            f'static function Font Get{font_style_name}ByIndex(int i)',
+            '{',
             f'    return GetFontByIndex(default.{items_array_name}[i].FontIndex);',
             '}',
             '',
             '// Load a font by the nearest target resolution',
-            f'static function Font Get{font_style_name}ByResolution(int ResX, int ResY) {{',
+            f'static function Font Get{font_style_name}ByResolution(int ResX, int ResY)',
+            '{',
             '    local int i;',
+            '',
             '    ResY = GetEffectiveResolution(ResX, ResY);',
-            f'    for (i = 0; i < arraycount(default.{items_array_name}); i++) {{',
-            f'        if (ResY >= default.{items_array_name}[i].Resolution) {{',
+            '',
+            f'    for (i = 0; i < arraycount(default.{items_array_name}); i++)',
+            '    {',
+            f'        if (ResY >= default.{items_array_name}[i].Resolution)',
+            '        {',
             f'            return Get{font_style_name}ByIndex(i);',
             '        }',
             '    }',
