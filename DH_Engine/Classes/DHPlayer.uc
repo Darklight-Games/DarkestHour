@@ -8835,27 +8835,6 @@ exec function KillMyVehicle()
     }
 }
 
-// Debug function to break mounted mg's barrel.
-exec function BreakMGBarrel()
-{
-    local DHMountedMG MG;
-
-    if (!IsDebugModeAllowed())
-    {
-        return;
-    }
-
-    if (DHMountedMGPawn(Pawn) != none)
-    {
-        MG = DHMountedMG(DHMountedMGPawn(Pawn).Gun);
-    }
-
-    if (MG != none)
-    {
-        MG.BarrelCondition = BC_Failed;
-    }
-}
-
 defaultproperties
 {
     CorpseStayTime=15
