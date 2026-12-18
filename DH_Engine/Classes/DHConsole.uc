@@ -1195,9 +1195,12 @@ function bool CanUseVehicleCommands()
 
     P = ViewportOwner.Actor.Pawn;
 
-    V = DHVehicle(P);
+    if (P != none)
+    {
+        V = DHVehicle(P);
+    }
 
-    return P != none && V != none && V.CanUseVehicleCommands();
+    return V != none && V.CanUseVehicleCommands();
 }
 
 // Loads the console command history from the player and inserts it into this console's history.
