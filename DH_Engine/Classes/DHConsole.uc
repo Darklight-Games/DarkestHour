@@ -1191,10 +1191,13 @@ function bool CanUseOrderCommands()
 function bool CanUseVehicleCommands()
 {
     local Pawn P;
+    local DHVehicle V;
 
     P = ViewportOwner.Actor.Pawn;
 
-    return P != none && (P.IsA('ROVehicle') || P.IsA('ROVehicleWeaponPawn')) && !P.IsA('DHPassengerPawn');
+    V = DHVehicle(P);
+
+    return P != none && V != none && V.CanUseVehicleCommands();
 }
 
 // Loads the console command history from the player and inserts it into this console's history.

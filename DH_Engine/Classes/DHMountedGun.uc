@@ -1137,6 +1137,7 @@ simulated function SpecialCalcFirstPersonView(
 simulated function DrawHUD(Canvas C);
 simulated function DrawPeriscopeOverlay(Canvas C);
 simulated function POVChanged(PlayerController PC, bool bBehindViewChanged);
+function bool CanUseVehicleCommands();
 
 simulated function int LimitYaw(int yaw)
 {

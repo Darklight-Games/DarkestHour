@@ -4590,6 +4590,12 @@ function bool HasDamageableWheels()
     return false;
 }
 
+// New function to separate vehicles which should have access to vehicle commands or not.
+function bool CanUseVehicleCommands()
+{
+    return true;
+}
+
 // Modified to prevent "enter vehicle" screen messages if vehicle is destroyed or if it's an enemy vehicle
 // Also to pass self as optional object to message, allowing it to display the vehicle name.
 simulated event NotifySelected(Pawn User)
