@@ -7,6 +7,7 @@ class DHRadio extends Actor;
 
 var int TeamIndex;
 var float ResponseDelaySeconds;
+var float RequestCommitSeconds; // the request can no longer be cancelled after this long (the coordinates have been sent)
 var float UsageDistanceMaximumMeters;
 
 var float RequestSoundVolume;
@@ -18,7 +19,8 @@ var float ResponseSoundRadius;
 var bool bShouldShowOnSituationMap;
 
 var DHArtilleryRequest Request;
-var DHPawn RequestingPawn; // the player making the current request, which is cancelled if they die
+var DHPawn RequestingPawn; // the player making the current request, which is cancelled if they die before it is committed
+var float RequestStartTime;
 
 // A reference to the pawn that carries this radio (used for scoring).
 var DHPawn Carrier;
@@ -187,6 +189,7 @@ function RequestArtillery(Pawn Sender, int ArtilleryTypeIndex)
     Request.Location = PC.SavedArtilleryCoords;
 
     RequestingPawn = GetUserPawn(Sender);
+    RequestStartTime = Level.TimeSeconds;
 
     GotoState('Requesting');
 }
@@ -274,9 +277,14 @@ state Requesting extends Busy
         SetTimer(ResponseDelaySeconds, false);
     }
 
-    // Cancels the request if the requesting player dies.
+    // Cancels the request if the requesting player dies before the coordinates have been sent.
     function Tick(float DeltaTime)
     {
+        if (Level.TimeSeconds - RequestStartTime >= RequestCommitSeconds)
+        {
+            return;
+        }
+
         if (RequestingPawn == none || RequestingPawn.Health <= 0)
         {
             Request = none;
@@ -467,6 +475,7 @@ defaultproperties
     TeamIndex=2 // NEUTRAL_TEAM_INDEX
     bAlwaysRelevant=true
     RemoteRole=ROLE_DumbProxy
+    RequestCommitSeconds=7.0
     ResponseDelaySeconds=15.0   // TODO: also make italian request sounds shorter
     AmbientSound=Sound'DH_SundrySounds.RadioStatic'
 
