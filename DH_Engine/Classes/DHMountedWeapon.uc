@@ -663,6 +663,8 @@ defaultproperties
     SprintStartAnim="sprint_start"
     SprintEndAnim="sprint_end"
     SprintLoopAnim="sprint_middle"
+    CrawlForwardAnim="crawlF"
+    CrawlBackwardAnim="crawlB"
     bUsesFreeAim=true
     AIRating=1.0
     CurrentRating=1.0
