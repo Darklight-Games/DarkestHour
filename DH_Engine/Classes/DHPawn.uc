@@ -92,7 +92,6 @@ var bool bIsMantling; // fairly straightforward
 var bool bCrouchMantle; // whether a climb ends in a crouch or not, for tight spaces
 var bool bMantleAnimRun; // has the anim been started on the server/remote clients yet?
 var bool bCancelledMantle; // whether a mantle has ended naturally or been aborted
-var bool bMantleDebug; // show debug output while mantling
 var float MantleHeight; // how high we're climbing
 var float StartMantleTime; // used for smoothing out pitch at mantle start
 var int MantleYaw; // for locking rotation during climb
@@ -459,11 +458,6 @@ function PossessedBy(Controller C)
     if (Controller != none)
     {
         OldController = Controller; // OldController records our controller so it can be used even after this pawn gets unpossessed, e.g. when dead
-
-        if (Controller.IsA('DHPlayer'))
-        {
-            bMantleDebug = DHPlayer(Controller).bMantleDebug;
-        }
     }
 
     // Pass current stamina to net client
@@ -4283,20 +4277,6 @@ simulated function PlayMantle()
             PlayAnim(Anim, MANTLE_ANIM_RATE, 0.1, 0);
         }
     }
-
-    if (bMantleDebug)
-    {
-        if (Role == ROLE_Authority)
-        {
-            ClientMessage("SERVER playing mantling anim:" @ Anim);
-            Log("SERVER playing mantling anim:" @ Anim);
-        }
-        else
-        {
-            ClientMessage("CLIENT playing mantling anim:" @ Anim);
-            Log("CLIENT playing mantling anim:" @ Anim);
-        }
-    }
 }
 
 simulated function PlayEndMantle() // TODO: perhaps ought to play these anims on a dedicated server to put player's hit boxes in correct position? (server hit boxes must match client)
@@ -4694,12 +4674,6 @@ simulated function bool CanMantle(optional bool bActualMantle, optional bool bFo
         return false;
     }
 
-    if (bMantleDebug && bForceTest)
-    {
-        ClientMessage("Client mantle test is being forced");
-        Log("Client mantle test is being forced");
-    }
-
     // The extent size and trace height are set to detect anything above MAXSTEPHEIGHT (35uu) and below shoulder height (94uu)
     // A player's "location" is 57.45 uu above "ground"
     Extent.X = CollisionRadius;
@@ -4788,12 +4762,6 @@ simulated function bool CanMantle(optional bool bActualMantle, optional bool bFo
     // Calculations for the actual mantle action - only run when server initiates an actual mantle
     if (bActualMantle)
     {
-        if (bMantleDebug && IsLocallyControlled())
-        {
-            ClientMessage("------------- Start Mantle Debug -------------");
-            Log("------------- Start Mantle Debug -------------");
-        }
-
         // Stop any movement before the climb to prevent any overshoot
         Velocity = vect(0.0, 0.0, 0.0);
         Acceleration = vect(0.0, 0.0, 0.0);
@@ -4818,20 +4786,6 @@ simulated function bool CanMantle(optional bool bActualMantle, optional bool bFo
         }
 
         MantleHeight = (HitLoc.Z + 58.0) - Location.Z;
-
-        if (bMantleDebug)
-        {
-            if (Role == ROLE_Authority)
-            {
-                ClientMessage("SERVER MantleHeight (approx): " @ MantleHeight);
-                Log("SERVER MantleHeight (approx): " @ MantleHeight);
-            }
-            else
-            {
-                ClientMessage("CLIENT MantleHeight (approx): " @ MantleHeight);
-                Log("CLIENT MantleHeight (approx): " @ MantleHeight);
-            }
-        }
 
         bIsMantling = true;
         StartMantleTime = Level.TimeSeconds;
@@ -4978,20 +4932,6 @@ function PostMantle()
     }
 
     bMantleAnimRun = false;
-
-    if (bMantleDebug)
-    {
-        if (Role == ROLE_Authority)
-        {
-            ClientMessage("SERVER running PostMantle");
-            Log("SERVER running PostMantle");
-        }
-        else
-        {
-            ClientMessage("CLIENT running PostMantle");
-            Log("CLIENT running PostMantle");
-        }
-    }
 }
 
 // Make sure we ended up vaguely near where we were supposed to
@@ -5011,25 +4951,6 @@ function TestMantleSuccess()
         || Location.Z > MantleEndPoint.Z + 15.0
         || VSize(Location - MantleEndPoint) > CollisionRadius * 2.5)
     {
-        if (bMantleDebug)
-        {
-            if (Location.Z < MantleEndPoint.Z - 10.0)
-            {
-                ClientMessage("We've finished too low");
-                Log("We've finished too low");
-            }
-            else if (Location.Z > MantleEndPoint.Z + 15.0)
-            {
-                ClientMessage("We've finished too high");
-                Log("We've finished too high");
-            }
-            else if (VSize(Location - MantleEndPoint) > CollisionRadius * 2.5)
-            {
-                ClientMessage("We've finished too far away");
-                Log("We've finished too far away");
-            }
-        }
-
         SetLocation(MantleEndPoint);
         Velocity = vect(0.0, 0.0, 0.0);
         NewAcceleration = vect(0.0, 0.0, 0.0);
@@ -5073,12 +4994,6 @@ simulated function CancelMantle()
         PostMantle();
         PlayEndMantle();
     }
-
-    if (bMantleDebug)
-    {
-        ClientMessage("Mantle was cancelled");
-        Log("Mantle was cancelled");
-    }
 }
 
 // Called only when we have desync between client and server
@@ -5095,20 +5010,6 @@ simulated state Mantling
 
     simulated function Timer()
     {
-        if (bMantleDebug)
-        {
-            if (Role == ROLE_Authority)
-            {
-                ClientMessage("SERVER running mantling timer");
-                Log("SERVER running mantling timer");
-            }
-            else
-            {
-                ClientMessage("CLIENT running mantling timer");
-                Log("CLIENT running mantling timer");
-            }
-        }
-
         if (Physics == PHYS_Flying || Physics == PHYS_RootMotion)
         {
             if (Role == ROLE_Authority)

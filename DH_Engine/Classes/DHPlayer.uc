@@ -119,7 +119,6 @@ var bool bDidMantle; // is the mantle complete?
 var bool bDidCrouchCheck;
 var bool bWaitingToMantle;
 var bool bLockJump;
-var bool bMantleDebug;
 var int MantleLoopCount;
 
 // Spawning
@@ -1912,20 +1911,6 @@ state Mantling
 
     function BeginState()
     {
-        if (bMantleDebug)
-        {
-            if (Role == ROLE_Authority)
-            {
-                ClientMessage("SERVER ENTER Controller Mantling state");
-                Log("SERVER ENTER Controller Mantling state");
-            }
-            else
-            {
-                ClientMessage("CLIENT ENTER Controller Mantling state");
-                Log("CLIENT ENTER Controller Mantling state");
-            }
-        }
-
         // If the client has failed the mantle check conditions but server has not, this should force it to bypass the start conditions & resync with the server
         if (Role < ROLE_Authority && !DHPawn(Pawn).bIsMantling)
         {
@@ -1947,20 +1932,6 @@ state Mantling
     {
         local DHPawn P;
 
-        if (bMantleDebug)
-        {
-            if (Role == ROLE_Authority)
-            {
-                ClientMessage("SERVER EXIT Controller Mantling state");
-                Log("SERVER EXIT Controller Mantling state");
-            }
-            else
-            {
-                ClientMessage("CLIENT EXIT Controller Mantling state");
-                Log("CLIENT EXIT Controller Mantling state");
-            }
-        }
-
         bDidMantle = false;
         bDidCrouchCheck = false;
         bLockJump = false;
@@ -1970,12 +1941,6 @@ state Mantling
         if (P != none && P.bIsMantling)
         {
             P.CancelMantle();
-        }
-
-        if (bMantleDebug)
-        {
-            ClientMessage("------------- End Mantle Debug -------------");
-            Log("------------- End Mantle Debug -------------");
         }
     }
 }
