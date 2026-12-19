@@ -15,7 +15,7 @@ defaultproperties
     // As the M1 carbine, but the folding wire stock shifts on the shoulder, mostly adding horizontal wander.
     RecoilRate=0.05
     MaxVerticalRecoilAngle=460
-    MaxHorizontalRecoilAngle=180
+    MaxHorizontalRecoilAngle=170
     RecoilCurve=(Points=((InVal=0.0,OutVal=0.6),(InVal=2.0,OutVal=0.8),(InVal=6.0,OutVal=1.4),(InVal=12.0,OutVal=1.4),(InVal=10000000000.0,OutVal=1.0)))
     RecoilFallOffFactor=18.0
 
