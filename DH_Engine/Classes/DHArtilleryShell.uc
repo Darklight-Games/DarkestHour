@@ -24,6 +24,9 @@ var class<Emitter> AirburstEffectClass;
 var float AirburstEffectScale; // Scales the airburst emitter, on top of EffectScale.
 var class<Emitter> AirburstFragmentsClass; // Fragments thrown down from an airburst, at normal detail.
 var class<Actor> FlashEffectClass; // Brief light at the burst, scaled by EffectScale.
+var class<DHFragmentWhiz> FragmentWhizClass;
+var float FragmentWhizRadiusScale; // How far fragments are heard whizzing past, as a multiple of DamageRadius.
+var int MaxFragmentWhizzes; // How many fragments whiz past a player right at the burst; fewer further away.
 
 // The height above the ground at which a fuzed shell bursts, in Unreal units, or 0 to burst on impact.
 var float BurstHeight;
@@ -275,6 +278,7 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
     DoShakeEffect();
 
     SpawnFlash(HitLocation + (16.0 * HitNormal));
+    SpawnFragmentWhizzes(HitLocation);
 
     bIsLowDetail = Level.bDropDetail || Level.DetailMode == DM_Low;
 
@@ -360,6 +364,55 @@ simulated function SpawnSurfaceEffect(ESurfaceTypes ST, Vector HitLocation, Vect
         // The shell brings its own flash, sized to the shell.
         HitEmitter.bDynamicLight = false;
         ScaleEmitter(HitEmitter, EffectScale * HitEffectScale, 1.0);
+    }
+}
+
+// Plays fragments whizzing past the local player, if they're on foot, in range and in sight of the burst.
+// The closer they are, the more fragments they hear.
+simulated function SpawnFragmentWhizzes(Vector HitLocation)
+{
+    local PlayerController PC;
+    local DHFragmentWhiz Whiz;
+    local Vector HeadLocation, Direction;
+    local float Distance, Radius;
+    local int Count, i;
+
+    if (FragmentWhizClass == none)
+    {
+        return;
+    }
+
+    PC = Level.GetLocalPlayerController();
+
+    if (PC == none || DHPawn(PC.Pawn) == none)
+    {
+        return;
+    }
+
+    HeadLocation = PC.Pawn.Location + PC.Pawn.EyePosition();
+    Distance = VSize(HeadLocation - HitLocation);
+    Radius = DamageRadius * FragmentWhizRadiusScale;
+
+    if (Distance > Radius || !FastTrace(HeadLocation, HitLocation))
+    {
+        return;
+    }
+
+    Direction = Normal(HeadLocation - HitLocation);
+    Count = Max(1, Round(MaxFragmentWhizzes * (1.0 - (Distance / Radius))));
+
+    for (i = 0; i < Count; ++i)
+    {
+        // Each fragment passes close by, on its way out from the burst.
+        Whiz = Spawn(
+            FragmentWhizClass,,,
+            HeadLocation + (Direction * RandRange(-100.0, 100.0)) + (VRand() * RandRange(50.0, 150.0))
+            );
+
+        if (Whiz != none)
+        {
+            Whiz.PlayAfter(FRand() * 0.3);
+        }
     }
 }
 
@@ -877,6 +930,9 @@ defaultproperties
     AirburstEffectScale=3.0
     AirburstFragmentsClass=Class'DHArtilleryAirburstFragments'
     FlashEffectClass=Class'DHArtilleryFlashEffect'
+    FragmentWhizClass=Class'DHFragmentWhiz'
+    FragmentWhizRadiusScale=2.5
+    MaxFragmentWhizzes=4
     AirburstHeightScale=0.25
     NormalRoundsPerMinute=3.0
     ExplosionDecal=Class'ArtilleryMarkDirt'
