@@ -156,7 +156,6 @@ var() array<SAnimationDriver> AnimationDrivers;
 // InVal is the signed gun yaw & OutVal is the minimum signed gun pitch, both in Unreal units (-32768 to 32767).
 // The curve holds its end values beyond the first & last points, so a zone around the rear needs points at both -32768 & 32768.
 var()   InterpCurve     YawPitchDownLimitCurve;     // empty = disabled
-var()   bool            bBlockTraverseAtPitchLimit; // if true, traverse is blocked instead of the gun being raised to clear the limit
 
 
 replication
@@ -371,9 +370,9 @@ simulated function int GetPitchDownLimitForYaw(int Yaw)
 }
 
 // Constrains an aim rotation (relative to the vehicle) so the gun's pitch respects the yaw-dependent depression limit.
-// If the gun is too low, either the traverse is undone (bBlockTraverseAtPitchLimit) or the gun is raised to the limit.
+// If the gun is too low, it is raised to the limit.
 // Returns true if the aim was changed.
-simulated function bool ConstrainAim(out Rotator Aim, Rotator PreviousAim)
+simulated function bool ConstrainAim(out Rotator Aim)
 {
     local int MinPitch;
 
@@ -387,18 +386,6 @@ simulated function bool ConstrainAim(out Rotator Aim, Rotator PreviousAim)
     if (Class'URotator'.static.UnwindAngle(Aim.Pitch) >= MinPitch)
     {
         return false;
-    }
-
-    if (bBlockTraverseAtPitchLimit)
-    {
-        Aim.Yaw = PreviousAim.Yaw;
-        MinPitch = GetPitchDownLimitForYaw(Aim.Yaw);
-
-        // The gun may still be too low at the previous yaw (e.g. it started inside the zone), so fall through & raise it.
-        if (Class'URotator'.static.UnwindAngle(Aim.Pitch) >= MinPitch)
-        {
-            return true;
-        }
     }
 
     // Write the pitch back in the same encoding it came in (wrapped 0 to 65535, or signed).
