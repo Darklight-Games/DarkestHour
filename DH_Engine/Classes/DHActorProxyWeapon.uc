@@ -77,6 +77,11 @@ simulated function bool ShouldShowProxyCursor()
     return true;
 }
 
+simulated function bool ShouldUpdateProxyError()
+{
+    return true;
+}
+
 simulated function OnTick(float DeltaTime)
 {
     local Actor HitActor;
