@@ -23,6 +23,8 @@ var float EffectScale; // Scales the hit emitters' particles, for a shell bigger
 var class<Emitter> AirburstEffectClass;
 var float AirburstEffectScale; // Scales the airburst emitter, on top of EffectScale.
 var class<Emitter> AirburstFragmentsClass; // Fragments thrown down from an airburst, at normal detail.
+var class<DHArtilleryAirburstDust> AirburstDustClass; // Dust raised from the ground below an airburst, at normal detail.
+var float AirburstDustMaxHeight; // The burst height, in Unreal units, at which no dust is raised.
 var class<Actor> FlashEffectClass; // Brief light at the burst, scaled by EffectScale.
 var class<DHFragmentWhiz> FragmentWhizClass;
 var float FragmentWhizRadiusScale; // How far fragments are heard whizzing past, as a multiple of DamageRadius.
@@ -288,9 +290,14 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
         HitEmitter = Spawn(AirburstEffectClass,,, HitLocation, Rotator(vect(0.0, 0.0, 1.0)));
         ScaleEmitter(HitEmitter, EffectScale * AirburstEffectScale, 1.0);
 
-        if (!bIsLowDetail && AirburstFragmentsClass != none)
+        if (!bIsLowDetail)
         {
-            ScaleEmitter(Spawn(AirburstFragmentsClass,,, HitLocation), EffectScale, 1.0);
+            if (AirburstFragmentsClass != none)
+            {
+                ScaleEmitter(Spawn(AirburstFragmentsClass,,, HitLocation), EffectScale, 1.0);
+            }
+
+            SpawnAirburstDust(HitLocation);
         }
     }
     else if (EffectIsRelevant(HitLocation, false))
@@ -364,6 +371,50 @@ simulated function SpawnSurfaceEffect(ESurfaceTypes ST, Vector HitLocation, Vect
         // The shell brings its own flash, sized to the shell.
         HitEmitter.bDynamicLight = false;
         ScaleEmitter(HitEmitter, EffectScale * HitEffectScale, 1.0);
+    }
+}
+
+// Raises dust from the ground below an airburst, fainter the higher it burst.
+simulated function SpawnAirburstDust(Vector HitLocation)
+{
+    local DHArtilleryAirburstDust Dust;
+    local Vector GroundLocation, GroundNormal;
+    local Material GroundMaterial;
+    local ESurfaceTypes ST;
+
+    if (AirburstDustClass == none || AirburstDustMaxHeight <= 0.0)
+    {
+        return;
+    }
+
+    if (Trace(
+        GroundLocation, GroundNormal, HitLocation - vect(0.0, 0.0, 1.0) * AirburstDustMaxHeight, HitLocation, false,,
+        GroundMaterial
+        )
+        == none)
+    {
+        return;
+    }
+
+    if (GroundMaterial != none)
+    {
+        ST = ESurfaceTypes(GroundMaterial.SurfaceType);
+    }
+
+    if (ST == EST_Water)
+    {
+        return;
+    }
+
+    Dust = Spawn(AirburstDustClass,,, GroundLocation, Rotator(vect(0.0, 0.0, 1.0)));
+
+    if (Dust != none)
+    {
+        ScaleEmitter(Dust, EffectScale, 1.0);
+        Dust.SetStrength(
+            1.0 - (VSize(HitLocation - GroundLocation) / AirburstDustMaxHeight),
+            ST == EST_Snow || ST == EST_Ice
+            );
     }
 }
 
@@ -929,6 +980,8 @@ defaultproperties
     AirburstEffectClass=Class'GrenadeExplosion_midair'
     AirburstEffectScale=3.0
     AirburstFragmentsClass=Class'DHArtilleryAirburstFragments'
+    AirburstDustClass=Class'DHArtilleryAirburstDust'
+    AirburstDustMaxHeight=1500.0
     FlashEffectClass=Class'DHArtilleryFlashEffect'
     FragmentWhizClass=Class'DHFragmentWhiz'
     FragmentWhizRadiusScale=2.5
