@@ -14,6 +14,8 @@ var class<DHHitEffect> FragmentHitEffectClass; // hit effect for fragments that 
 var class<DHHitEffect> SilentFragmentHitEffectClass; // hit effect for the remaining fragments
 var bool bShouldCheckVehicles; // whether fragments can hit vehicles, for explosions that will often be next to one
 var class<DHVehicleHitEffect> VehicleFragmentHitEffectClass; // hit effect for fragments that hit a vehicle
+var class<Emitter> DustRingClass; // dust kicked up from the ground beneath the burst
+var float DustRingMaxHeight; // the burst must be within this height (in UU) of the ground to kick up dust
 
 // Modified to trace fragments in random directions & spawn a hit effect wherever they hit the world, or a vehicle if enabled.
 // Vehicles are checked individually, as that's cheaper than tracing against all actors.
@@ -32,6 +34,8 @@ simulated function PostBeginPlay()
     {
         return;
     }
+
+    SpawnDustRing();
 
     // Vehicle weapons (e.g. turrets) are separate collision actors from their vehicle, so we need to check them too.
     if (bShouldCheckVehicles)
@@ -95,6 +99,19 @@ simulated function PostBeginPlay()
     }
 }
 
+// Spawns a ring of dust on the ground beneath the burst, if the ground is close enough.
+simulated function SpawnDustRing()
+{
+    local Vector HitLocation, HitNormal;
+
+    if (DustRingClass == none || Trace(HitLocation, HitNormal, Location - vect(0.0, 0.0, 1.0) * DustRingMaxHeight, Location, false) == none)
+    {
+        return;
+    }
+
+    Spawn(DustRingClass,,, HitLocation, Rotator(vect(0.0, 0.0, 1.0)));
+}
+
 defaultproperties
 {
     NumFragments=20
@@ -103,4 +120,6 @@ defaultproperties
     FragmentHitEffectClass=Class'DHFragmentHitEffect'
     SilentFragmentHitEffectClass=Class'DHFragmentHitEffect_Silent'
     VehicleFragmentHitEffectClass=Class'DHVehicleHitEffect'
+    DustRingClass=Class'DHGrenadeEffect_AirburstDust'
+    DustRingMaxHeight=300.0 // 5m
 }
