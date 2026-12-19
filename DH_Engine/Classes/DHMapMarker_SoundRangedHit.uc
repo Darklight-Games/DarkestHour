@@ -8,7 +8,7 @@ class DHMapMarker_SoundRangedHit extends DHMapMarker
 
 defaultproperties
 {
-    IconColor=(R=255,G=220,B=120,A=255)
+    IconColor=(R=150,G=190,B=255,A=255)
     IconMaterial=MaterialSequence'DH_InterfaceArt2_tex.HitMarker'
     IconCoords=(X1=0,Y1=0,X2=31,Y2=31)
     GroupIndex=8
