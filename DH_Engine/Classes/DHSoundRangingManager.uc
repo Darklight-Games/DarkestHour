@@ -14,7 +14,8 @@ class DHSoundRangingManager extends Actor
 
 const MAX_PENDING_REPORTS = 32; // Beyond this, the map is already full of reports, so new ones are dropped.
 
-// Tracks how long an enemy gun has been firing from the same position, which makes its counter-battery reports faster.
+// Tracks how long an enemy gun has been firing from the same position, which makes its counter-battery reports faster
+// and more accurate.
 struct CounterBatteryPlot
 {
     var DHVehicleWeapon VehicleWeapon;
@@ -81,7 +82,7 @@ var config Range ReportDelaySeconds;
 var config int RoundsToMinDelay;
 
 var config float RegistrationRadius; // [m] Impacts within this distance of the gun's previous impact keep its registration.
-var config float RegisteredDeviationScale; // Impact deviation multiplier once a gun is fully registered.
+var config float RegisteredDeviationScale; // Deviation multiplier once a gun is fully plotted or registered.
 var config float PlotFullResetDistance; // [m] A gun moving this far resets its plot. Shorter moves reduce the plot's weight.
 var config float PlotTimeout; // [s] Plots and registrations are dropped if the gun stops firing for this long.
 
@@ -210,7 +211,7 @@ function OnArtilleryFired(DHVehicleWeapon VehicleWeapon, Vector GunLocation)
 {
     local PendingReport Report;
     local DHVehicleWeapon.ECounterBatteryReport ReportSize;
-    local float DeviationMeters;
+    local float Progress, DeviationMeters;
 
     ReportSize = GetReportSize(VehicleWeapon);
 
@@ -219,12 +220,14 @@ function OnArtilleryFired(DHVehicleWeapon VehicleWeapon, Vector GunLocation)
         return;
     }
 
+    Progress = GetProgress(UpdatePlot(VehicleWeapon, GunLocation));
     DeviationMeters = ReportSizes[ReportSize].CounterBatteryDeviationMeters
         * WeatherEffects[WeatherIndex].DeviationScale;
+    DeviationMeters *= Lerp(Progress, 1.0, RegisteredDeviationScale);
 
     Report.bIsCounterBattery = true;
     Report.Location = GetReportLocation(GunLocation, DeviationMeters);
-    Report.ReportTime = Level.TimeSeconds + GetReportDelay(GetProgress(UpdatePlot(VehicleWeapon, GunLocation)));
+    Report.ReportTime = Level.TimeSeconds + GetReportDelay(Progress);
 
     QueueReport(Report);
 }
@@ -427,14 +430,14 @@ defaultproperties
     RemoteRole=ROLE_None
 
     ReportSizes(0)=(CounterBatteryDeviationMeters=0.0,ImpactDeviationMeters=0.0,NoiseWeight=0.0) // CBR_None
-    ReportSizes(1)=(CounterBatteryDeviationMeters=50.0,ImpactDeviationMeters=75.0,NoiseWeight=0.5) // CBR_Small
-    ReportSizes(2)=(CounterBatteryDeviationMeters=37.0,ImpactDeviationMeters=50.0,NoiseWeight=1.0) // CBR_Medium
-    ReportSizes(3)=(CounterBatteryDeviationMeters=25.0,ImpactDeviationMeters=35.0,NoiseWeight=1.5) // CBR_Large
+    ReportSizes(1)=(CounterBatteryDeviationMeters=100.0,ImpactDeviationMeters=125.0,NoiseWeight=0.5) // CBR_Small
+    ReportSizes(2)=(CounterBatteryDeviationMeters=74.0,ImpactDeviationMeters=100.0,NoiseWeight=1.0) // CBR_Medium
+    ReportSizes(3)=(CounterBatteryDeviationMeters=50.0,ImpactDeviationMeters=70.0,NoiseWeight=1.5) // CBR_Large
 
     MaxTeamOffset=15.0
 
     ReportDelaySeconds=(Min=4.0,Max=15.0)
-    RoundsToMinDelay=4
+    RoundsToMinDelay=8
 
     RegistrationRadius=150.0
     RegisteredDeviationScale=0.5
