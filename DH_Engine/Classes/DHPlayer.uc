@@ -263,7 +263,8 @@ replication
         ClientSignal, ClientSquadLeaderVolunteerPrompt, ClientTeamKillPrompt, ClientOpenLogFile, ClientLogToFile,
         ClientCloseLogFile, ClientSquadAssistantVolunteerPrompt, ClientReceiveSquadMergeRequest,
         ClientSendSquadMergeRequestResult, ClientReceiveSquadPromotionRequest, ClientSendSquadPromotionRequestResult,
-        ClientTeamSurrenderResponse, ClientReceiveVotePrompt, ClientMapVoteResponse, ClientAddPersonalMapMarker;
+        ClientTeamSurrenderResponse, ClientReceiveVotePrompt, ClientMapVoteResponse, ClientAddPersonalMapMarker,
+        ClientPlayRadioRequestSound;
 
     unreliable if (Role < ROLE_Authority)
         VehicleVoiceMessage;
@@ -8025,6 +8026,43 @@ function ClientLocationalVoiceMessage(
             Voice.ClientInitialize(Sender, Recipient, MessageType, MessageID);
         }
     }
+}
+
+// Plays an artillery radio request on a voice message effect attached to the requesting pawn, like a voice command,
+// so that it is silenced if that pawn dies (see DHPawn.StopVoiceSound). MinDuration keeps the effect alive for at least
+// the length of the request, as a sound group's duration can't be relied on.
+simulated function ClientPlayRadioRequestSound(
+    Sound RequestSound,
+    Pawn SenderPawn,
+    Vector SenderLocation,
+    float Volume,
+    float Radius,
+    float MinDuration
+    )
+{
+    local ROVoiceMessageEffect SoundPlayer;
+
+    if (RequestSound == none || Level.NetMode == NM_DedicatedServer || (SenderPawn != none && SenderPawn.Health <= 0))
+    {
+        return;
+    }
+
+    SoundPlayer = Spawn(Class'ROVoiceMessageEffect',,, SenderLocation);
+
+    if (SoundPlayer == none)
+    {
+        return;
+    }
+
+    SoundPlayer.LifeSpan = FMax(SoundPlayer.LifeSpan, MinDuration);
+
+    if (SenderPawn != none)
+    {
+        SoundPlayer.SetBase(SenderPawn);
+        SoundPlayer.SetRelativeLocation(vect(0, 0, 0));
+    }
+
+    SoundPlayer.PlaySound(RequestSound, SLOT_Talk, Volume,, Radius, 1.0, true);
 }
 
 function VehicleVoiceMessage(PlayerReplicationInfo Sender, string Msg)
