@@ -33,6 +33,9 @@ var localized string Section_Inventory;
 var array<string> Bindings_Inventory;
 var localized string Captions_Inventory[15];
 
+var array<string> Bindings_WeaponsDH; // additional weapon keybinds, as the inherited Captions_Weapons array is full
+var localized string Captions_WeaponsDH[8];
+
 var CPKeys ControlProfileKeys[CONTROL_PROFILE_AMOUNT];
 var CPCmds ControlProfileCommands[CONTROL_PROFILE_AMOUNT];
 var localized string ControlProfiles[CONTROL_PROFILE_AMOUNT];
@@ -73,6 +76,12 @@ function LoadCommands()
     AddControlBindings(Section_Game, Bindings_Game.length, CID_Game);
     AddControlBindings(Section_Movement, Bindings_Movement.length, CID_Movement);
     AddControlBindings(Section_Weapons, Bindings_Weapons.length, CID_Weapons);
+
+    for (i = 0; i < Bindings_WeaponsDH.Length && i < arraycount(Captions_WeaponsDH); ++i)
+    {
+        CreateAliasMapping(Bindings_WeaponsDH[i], Captions_WeaponsDH[i], false);
+    }
+
     AddControlBindings(Section_Inventory, Bindings_Inventory.length, CID_Inventory);
     AddControlBindings(Section_Looking, Bindings_Looking.length, CID_Looking);
     AddControlBindings(Section_Comm, Bindings_Comm.length, CID_Comm);
@@ -361,6 +370,8 @@ defaultproperties
     Captions_Weapons(13)="Decrease Vehicle Smoke Launcher Range/Rotation Setting"
     Bindings_Weapons(14)="ToggleSelectedArtilleryTarget"
     Captions_Weapons(14)="Toggle Selected Artillery Target"
+    Bindings_WeaponsDH(0)="SwitchSmokeLauncherAmmo"
+    Captions_WeaponsDH(0)="Switch Vehicle Smoke Launcher Ammo Type"
 
     // Overriden & Additional Communications keybinds
     Bindings_Comm(3)="SquadTalk"
@@ -450,12 +461,12 @@ defaultproperties
     // DO NOT EDIT ANYTHING BELOW WITHOUT ASKING
 
     // Defaults Basic (this always gets applied before every profile)
-    ControlProfileKeys(0)=    (Keys=("Tab",        "GreyMinus ",      "F2",          "F3",               "Insert",     "CapsLock",                               "Home",         "End",             "Minus",                       "Equals",                      "Joy4","Joy6","Joy7","Joy8","Joy9","Joy10","Joy11","Joy12"))
-    ControlProfileCommands(0)=(Cmds=("ScoreToggle","Menu",            "ShowVoteMenu","CommunicationMenu","Speak Squad","ShowOrderMenu | OnRelease HideOrderMenu","Speak Command","Speak Unassigned","DecreaseSmokeLauncherSetting","IncreaseSmokeLauncherSetting","",    "",    "",    "",    "",    "",     "",     ""))
+    ControlProfileKeys(0)=    (Keys=("Tab",        "GreyMinus ",      "F2",          "F3",               "Insert",     "CapsLock",                               "Home",         "End",             "Minus",                       "Equals",                      "M",                      "Joy4","Joy6","Joy7","Joy8","Joy9","Joy10","Joy11","Joy12"))
+    ControlProfileCommands(0)=(Cmds=("ScoreToggle","Menu",            "ShowVoteMenu","CommunicationMenu","Speak Squad","ShowOrderMenu | OnRelease HideOrderMenu","Speak Command","Speak Unassigned","DecreaseSmokeLauncherSetting","IncreaseSmokeLauncherSetting","SwitchSmokeLauncherAmmo","",    "",    "",    "",    "",    "",     "",     ""))
 
     // Defaults Filled (this always gets applied EXCEPT for when RO Classic is selected)
     ControlProfileKeys(1)=    (Keys=("T",        "Y",   "U",       "I",          "O",        "P",        "F",             "G",          "H",          "N",     "GreySlash",          "NumPadPeriod",       "NumPad3",            "NumPad9",            "GreyPlus",           "RightMouse",  "MiddleMouse","Enter",      "M","J",               "K","L",                "Comma",                         "Period","LeftBracket","RightBracket","Backslash","Slash",        "Semicolon","SingleQuote","BackSpace","PageUp","PageDown","Up","Down","Left","Right","ScrollLock","JOY1","JOY2","JOY3","JOY5","JOY13","JOY14","JOY15","JOY16","F24"))
-    ControlProfileCommands(1)=(Cmds=("VoiceTalk","Talk","TeamTalk","VehicleTalk","SquadTalk","SquadMenu","ShowObjectives","ThrowWeapon","ThrowMGAmmo","Deploy","speech VEH_ORDERS 0","speech VEH_ORDERS 7","speech VEH_ORDERS 6","speech VEH_ORDERS 9","speech VEH_ALERTS 9","ROIronSights","AltFire",    "StartTyping","", "PlaceRallyPoint", "", "ToggleVehicleLock","ToggleSelectedArtilleryTarget", "",      "",           "",            "",         "SquadJoinAuto","",         "",           "",         "",      "",        "",  "",    "",    "",     "",          "",    "",    "",    "",    "",     "",     "",     "",     ""))
+    ControlProfileCommands(1)=(Cmds=("VoiceTalk","Talk","TeamTalk","VehicleTalk","SquadTalk","SquadMenu","ShowObjectives","ThrowWeapon","ThrowMGAmmo","Deploy","speech VEH_ORDERS 0","speech VEH_ORDERS 7","speech VEH_ORDERS 6","speech VEH_ORDERS 9","speech VEH_ALERTS 9","ROIronSights","AltFire",    "StartTyping","SwitchSmokeLauncherAmmo", "PlaceRallyPoint", "", "ToggleVehicleLock","ToggleSelectedArtilleryTarget", "",      "",           "",            "",         "SquadJoinAuto","",         "",           "",         "",      "",        "",  "",    "",    "",     "",          "",    "",    "",    "",    "",     "",     "",     "",     ""))
 
     // RO Classic
     ControlProfileKeys(2)=    (Keys=())

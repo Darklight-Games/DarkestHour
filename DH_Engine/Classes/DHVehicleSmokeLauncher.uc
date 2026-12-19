@@ -12,20 +12,76 @@ Includes a variety of self-descriptive static functions, giving user-friendly ac
 
 class DHVehicleSmokeLauncher extends Object;
 
-var class<Projectile> ProjectileClass; // the smoke projectile class
-// TODO: probably delete InitialAmmo here & set NumSmokeLauncherRounds in cannon's def props, as no. of rounds carried is likely to vary from vehicle to vehicle
-var byte InitialAmmo; // the initial & maximum no. of smoke rounds carried
+// A type of ammo the launcher can fire, e.g. smoke or HE.
+struct AmmoType
+{
+    var class<Projectile> ProjectileClass; // the projectile class
+    // TODO: probably move InitialAmmo to cannon's def props, as no. of rounds carried is likely to vary from vehicle to vehicle
+    var byte InitialAmmo; // the initial & maximum no. of rounds carried
+    var Material HUDAmmoIcon; // ammo icon for the HUD display
+    var Material HUDAmmoReloadTexture; // ammo reload icon for the HUD display (the red overlay to show reloading progress)
+};
+
+var array<AmmoType> AmmoTypes; // the selectable ammo types (the first is selected by default)
 var byte ProjectilesPerFire; // no. of projectiles launched each time fire button is pressed (external launchers are often paired)
 var array<Rotator> FireRotation; // the firing rotation to launch the projectile(s), relative to vehicle - may be multiple for external launchers
 var float Spread; // random spread of launched projectiles
 var Sound FireSound; // firing sound
 var bool bCanBeReloaded; // whether smoke launcher can be reloaded after firing (not for external launch tubes)
 var array<DHVehicleWeapon.ReloadStage> ReloadStages; // stages for multi-part reload, including sounds, durations & HUD reload icon proportions
-var Material HUDAmmoIcon; // ammo icon for the HUD display
-var Material HUDAmmoReloadTexture; // ammo reload icon for the HUD display (the red overlay to show reloading progress)
 var byte NumRotationSettings; // how many rotation settings there are for a smoke launcher that can be rotated to aim it
 var array<float> RangeSettingSpeedModifier; // initial launch speed for projectiles fired from a smoke launcher has a range adjustment mechanism
 var bool bShowHUDInfo; // whether to show ammo & any other information on the commander's HUD
+
+// Returns the number of selectable ammo types.
+static function int GetNumAmmoTypes()
+{
+    return default.AmmoTypes.Length;
+}
+
+// Returns the projectile class of the given ammo type.
+static function class<Projectile> GetProjectileClass(int AmmoIndex)
+{
+    if (AmmoIndex >= 0 && AmmoIndex < default.AmmoTypes.Length)
+    {
+        return default.AmmoTypes[AmmoIndex].ProjectileClass;
+    }
+
+    return none;
+}
+
+// Returns the initial & maximum no. of rounds carried of the given ammo type.
+static function byte GetInitialAmmo(int AmmoIndex)
+{
+    if (AmmoIndex >= 0 && AmmoIndex < default.AmmoTypes.Length)
+    {
+        return default.AmmoTypes[AmmoIndex].InitialAmmo;
+    }
+
+    return 0;
+}
+
+// Returns the HUD ammo icon of the given ammo type.
+static function Material GetHUDAmmoIcon(int AmmoIndex)
+{
+    if (AmmoIndex >= 0 && AmmoIndex < default.AmmoTypes.Length)
+    {
+        return default.AmmoTypes[AmmoIndex].HUDAmmoIcon;
+    }
+
+    return none;
+}
+
+// Returns the HUD reload overlay of the given ammo type.
+static function Material GetHUDAmmoReloadTexture(int AmmoIndex)
+{
+    if (AmmoIndex >= 0 && AmmoIndex < default.AmmoTypes.Length)
+    {
+        return default.AmmoTypes[AmmoIndex].HUDAmmoReloadTexture;
+    }
+
+    return none;
+}
 
 static function int GetNumberOfLauncherTubes()
 {
@@ -100,14 +156,24 @@ static function float GetLaunchSpeedModifier(byte RangeSetting)
 
 static function StaticPrecache(LevelInfo L)
 {
-    if (default.HUDAmmoIcon != none)
+    local int i;
+
+    if (L == none)
     {
-        L.AddPrecacheMaterial(default.HUDAmmoIcon);
+        return;
     }
 
-    if (default.HUDAmmoReloadTexture != none)
+    for (i = 0; i < default.AmmoTypes.Length; ++i)
     {
-        L.AddPrecacheMaterial(default.HUDAmmoReloadTexture);
+        if (default.AmmoTypes[i].HUDAmmoIcon != none)
+        {
+            L.AddPrecacheMaterial(default.AmmoTypes[i].HUDAmmoIcon);
+        }
+
+        if (default.AmmoTypes[i].HUDAmmoReloadTexture != none)
+        {
+            L.AddPrecacheMaterial(default.AmmoTypes[i].HUDAmmoReloadTexture);
+        }
     }
 }
 

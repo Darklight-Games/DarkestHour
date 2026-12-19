@@ -111,7 +111,7 @@ defaultproperties
     MyDamageType=Class'DHThrowableExplosiveDamageType'
     ExplodeDirtEffectClass=Class'DHGrenadeEffect_Generic'
     ExplodeSnowEffectClass=Class'GrenadeExplosionSnow' // added instead of using same as ExplodeDirtEffectClass, as there is an RO snow effect available
-    ExplodeMidAirEffectClass=Class'GrenadeExplosion_midair'
+    ExplodeMidAirEffectClass=Class'DHGrenadeEffect_Airburst'
     ImpactSound=SoundGroup'DH_ProjectileSounds.GrenadeImpacts_Concrete'
     ImpactSoundDirt=SoundGroup'DH_ProjectileSounds.GrenadeImpacts_Dirt'
     ImpactSoundWood=SoundGroup'DH_ProjectileSounds.GrenadeImpacts_Wood'
