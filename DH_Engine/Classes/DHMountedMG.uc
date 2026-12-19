@@ -74,6 +74,7 @@ var DHWeaponBarrelBundle.EBarrelCondition BarrelCondition;
 var float BarrelTemperature;
 var bool bBarrelIsSteamActive, bOldBarrelIsSteamActive;
 var int SpareBarrelCount;
+var Sound BarrelFailedSound; // Trying to fire while barrel is failed.
 
 // Timing for force-aim during reload and barrel changes.
 var float ForceAimStartSeconds;
@@ -316,6 +317,8 @@ simulated function bool ReadyToFire(bool bAltFire)
 {
     if (BarrelCondition == BC_Failed)
     {
+        PlaySound(BarrelFailedSound, SLOT_None, 1.5,, 25.0,, true);
+
         return false;
     }
 
@@ -1119,4 +1122,6 @@ defaultproperties
 
     bIsWeaponMounted=true
     bOldIsWeaponMounted=true
+
+    BarrelFailedSound=Sound'Inf_Weapons_Foley.dryfire_smg' // TODO: replace
 }

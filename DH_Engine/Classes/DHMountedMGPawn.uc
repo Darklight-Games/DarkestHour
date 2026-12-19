@@ -932,6 +932,23 @@ exec simulated function DumpRangeTable()
     }
 }
 
+exec function BreakMGBarrel()
+{
+    local DHMountedMG MG;
+
+    if (Level.NetMode != NM_Standalone && !Class'DH_LevelInfo'.static.DHDebugMode())
+    {
+        return;
+    }
+
+    MG = DHMountedMG(Gun);
+
+    if (MG != none)
+    {
+        MG.BarrelCondition = BC_Failed;
+    }
+}
+
 simulated function bool CanSwitchToVehiclePosition(byte F);
 
 defaultproperties
