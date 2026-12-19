@@ -33,12 +33,17 @@ var localized string OtherCrewmanCanLockVehicle;
 var localized string UnbuttonToReload;
 var localized string VehicleScuttleInitiated;
 var localized string UnbuttonHatchToChangePosition;
-
 var localized string GunObstructed;
+var localized string PlayerRestricted;
 
 var string NextWeaponButtonString;
 
-static function string GetString(optional int Switch, optional PlayerReplicationInfo RelatedPRI_1, optional PlayerReplicationInfo RelatedPRI_2, optional Object OptionalObject)
+static function string GetString(
+    optional int Switch,
+    optional PlayerReplicationInfo RelatedPRI_1,
+    optional PlayerReplicationInfo RelatedPRI_2,
+    optional Object OptionalObject
+    )
 {
     local string S;
 
@@ -62,7 +67,7 @@ static function string GetString(optional int Switch, optional PlayerReplication
         case 5:
             S = default.VehicleBurning;
             break;
-//      case 6, 7 & 8 LEFT SPARE
+        //      case 6, 7 & 8 LEFT SPARE
         case 9:
             S = Repl(default.OpenHatchToExit, "{0}", default.NextWeaponButtonString);
             break;
@@ -78,11 +83,11 @@ static function string GetString(optional int Switch, optional PlayerReplication
         case 13:
             S = default.CantFindExitPosition;
             break;
-//      case 14 & 15 LEFT SPARE
+        //      case 14 & 15 LEFT SPARE
         case 16:
             S = Repl(default.UnbuttonToReload, "{0}", default.NextWeaponButtonString);
             break;
-//      case 17, 18 & 19 LEFT SPARE
+        //      case 17, 18 & 19 LEFT SPARE
         case 20:
             S = default.VehicleNowLocked;
             break;
@@ -118,6 +123,9 @@ static function string GetString(optional int Switch, optional PlayerReplication
             break;
         case 31:
             S = default.GunObstructed;
+            break;
+        case 32:
+            S = default.PlayerRestricted;
             break;
         default:
             break;
@@ -158,6 +166,7 @@ defaultproperties
     OtherCrewmanCanLockVehicle="Only the most senior crew position can lock or unlock vehicle"
     VehicleScuttleInitiated="currently deprecated"
     GunObstructed="The gun cannot fire because it is obstructed"
+    PlayerRestricted="You're not allowed to operate vehicles"
 
     NextWeaponButtonString="[%NEXTWEAPON%]"
 }

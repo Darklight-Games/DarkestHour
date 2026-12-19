@@ -5,8 +5,8 @@
 
 class DHBrowser_ServerListPageInternet extends ROUT2k4Browser_ServerListPageInternet;
 
-var bool            bDisableWhitelist;  // Kill-switch for the whitelist.
-var array<string>   ServerWhitelist;    // Show only servers in this list if they aren't password-protected.
+var bool bDisableWhitelist; // Kill-switch for the whitelist.
+var array<string> ServerWhitelist; // Show only servers in this list if they aren't password-protected.
 
 function InitServerList()
 {
@@ -86,9 +86,7 @@ defaultproperties
     bStandardized=true
     StandardHeight=0.8
 
-    bDisableWhitelist=true
 
     ServerWhitelist(0)="104.243.41.183"     // Official US
-    ServerWhitelist(1)="185.206.148.38"     // Official EU
-    ServerWhitelist(2)="45.76.59.241"       // Amish USA
+    ServerWhitelist(1)="87.98.237.193"     // RO.PL Fight Nights
 }

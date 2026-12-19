@@ -3,16 +3,20 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DHRadioHQAttachment extends Actor;
+class DHRadioHQAttachment extends DHConstructionAttachment;
 
-var byte           TeamIndex;
+var byte TeamIndex;
 
-var DHRadio        Radio;
-var class<DHRadio> RadioClass;
-var Vector         RadioOffset;
+var DHRadioHQ Radio;
+var class<DHRadioHQ> RadioClass;
+var Vector RadioOffset;
 
 simulated function MakeVisible();
-simulated function MakeInvisible() { GotoState('Invisible'); }
+
+simulated function MakeInvisible()
+{
+    GotoState('Invisible');
+}
 
 function Setup()
 {
@@ -26,25 +30,20 @@ function Setup()
         Radio.TeamIndex = TeamIndex;
         Radio.SetBase(self);
         Radio.SetRelativeLocation(RadioOffset);
-        Radio.bShouldShowOnSituationMap = false;
     }
     else
     {
-        Warn("Failed to spawn a radio!");
-    }
-}
-
-simulated function Destroyed()
-{
-    if (Radio != none)
-    {
-        Radio.Destroy();
+        Warn("Failed to spawn radio!");
     }
 }
 
 simulated state Invisible
 {
-    simulated function MakeVisible() { GotoState(''); }
+    simulated function MakeVisible()
+    {
+        GotoState('');
+    }
+
     simulated function MakeInvisible();
 
     simulated function BeginState()
@@ -70,30 +69,18 @@ simulated state Invisible
     }
 }
 
+simulated function Destroyed()
+{
+    if (Radio != none)
+    {
+        Radio.Destroy();
+    }
+}
+
 defaultproperties
 {
-    DrawType=DT_StaticMesh
-    RemoteRole=ROLE_DumbProxy
-
-    NetUpdateFrequency=10.0
-    bAlwaysRelevant=true
-    bOnlyDirtyReplication=true
-
-    bUseCylinderCollision=false
-    bCollideActors=true
-    bCollideWorld=false
-    bBlockActors=true
-    bBlockKarma=true
-
-    bBlockZeroExtentTraces=true
-    bBlockNonZeroExtentTraces=true
-    bBlockProjectiles=true
-    bProjTarget=true
-    bPathColliding=true
-    bWorldGeometry=true
-
     StaticMesh=StaticMesh'DH_Construction_stc.GER_Artillery_Radio'
 
-    RadioClass=Class'DHRadio'
+    RadioClass=Class'DHRadioHQ'
     RadioOffset=(Y=-10,Z=64)
 }

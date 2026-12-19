@@ -6,6 +6,7 @@
 // Volute Spring Suspension (HVSS), fitted with the 76mm M1 cannon.
 //==============================================================================
 
+// usagi: ignore[class-name-ends-in-digit]
 class DH_ShermanTank_M4A3E8 extends DH_ShermanTank_M4A376W;
 
 var StaticMesh LogsLeftStaticMesh;
@@ -93,7 +94,7 @@ simulated function DestroyAttachments()
 defaultproperties
 {
     Mesh=SkeletalMesh'DH_ShermanM4A3E8_anm.body_ext'
-    VehicleNameString="Sherman M4A3E8"
+    VehicleNameString="M4A3E8(76)W Sherman"
     ReinforcementCost=8
 
     LogsLeftStaticMesh=StaticMesh'DH_ShermanM4A3E8_stc.logs_L'
@@ -121,6 +122,7 @@ defaultproperties
     DamagedTrackAttachBone="body"
     DamagedTrackStaticMeshLeft=StaticMesh'DH_ShermanM4A3E8_stc.tracks_L'
     DamagedTrackStaticMeshRight=StaticMesh'DH_ShermanM4A3E8_stc.tracks_R'
+    TreadHitMaxHeight=17.0
 
     LeftTreadIndex=2
     RightTreadIndex=3

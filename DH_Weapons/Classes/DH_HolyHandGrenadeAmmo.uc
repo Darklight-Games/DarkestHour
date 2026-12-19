@@ -3,10 +3,12 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_Breda38DamType extends DHMediumCaliberDamageType
-    abstract;
+class DH_HolyHandGrenadeAmmo extends DHAmmunition;
 
 defaultproperties
 {
-    HUDIcon=Texture'InterfaceArt_tex.b792mm'
+    MaxAmmo=2
+    InitialAmount=1
+    //IconMaterial=Material'InterfaceArt_tex.F1nade_ammo'
+    IconCoords=(X1=445,Y1=75,X2=544,Y2=149)
 }

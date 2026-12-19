@@ -13,11 +13,11 @@ var localized string SizeLargeText;
 
 enum EMapSize
 {
-    SIZE_Any,           // 0-64 players
-    SIZE_ExtraSmall,    // 0-24 players
-    SIZE_Small,         // 0-48 players
-    SIZE_Medium,        // 24+ players
-    SIZE_Large,         // 48+ players
+    SIZE_Any, // 0-64 players
+    SIZE_ExtraSmall, // 0-24 players
+    SIZE_Small, // 0-48 players
+    SIZE_Medium, // 24+ players
+    SIZE_Large, // 48+ players
 };
 
 struct SMapInfo
@@ -29,8 +29,8 @@ struct SMapInfo
     var DH_LevelInfo.EAxisNation AxisNation;
 };
 
-var array<SMapInfo>         MapInfos;
-var HashTable_string_int    MapInfoIndexTable;
+var array<SMapInfo> MapInfos;
+var HashTable_string_int MapInfoIndexTable;
 
 function Initialize()
 {
@@ -52,6 +52,8 @@ static function string GetMapSizeString(EMapSize Size)
         case SIZE_Large:
             return default.SizeLargeText;
     }
+
+    return "";
 }
 
 static function string GetAlliedNationString(DH_LevelInfo.EAlliedNation AlliedNation)
@@ -68,7 +70,11 @@ static function string GetAlliedNationString(DH_LevelInfo.EAlliedNation AlliedNa
             return "USSR";
         case NATION_Poland:
             return "Poland";
+        case NATION_Czechoslovakia:
+            return "Czechoslovakia";
     }
+
+    return "";
 }
 
 static function string GetAxisNationString(DH_LevelInfo.EAxisNation AxisNation)
@@ -80,6 +86,8 @@ static function string GetAxisNationString(DH_LevelInfo.EAxisNation AxisNation)
         case NATION_Italy:
             return "Italy";
     }
+
+    return "";
 }
 
 static function GetMapSizePlayerCountRange(EMapSize Size, out int PlayersMin, out int PlayersMax)
@@ -94,7 +102,7 @@ static function GetMapSizePlayerCountRange(EMapSize Size, out int PlayersMin, ou
             PlayersMin = 0;
             PlayersMax = 48;
             break;
-        case Size_Medium:
+        case SIZE_Medium:
             PlayersMin = 24;
             PlayersMax = 100;
             break;
@@ -102,7 +110,6 @@ static function GetMapSizePlayerCountRange(EMapSize Size, out int PlayersMin, ou
             PlayersMin = 48;
             PlayersMax = 100;
             break;
-        case SIZE_Any:
         default:
             PlayersMin = 0;
             PlayersMax = 100;
@@ -143,7 +150,6 @@ static function string GetHumanReadableMapName(string MapName)
 {
     return Repl(Repl(Repl(MapName, "_", " "), ".rom", ""), "DH-", "");
 }
-
 
 defaultproperties
 {
@@ -340,10 +346,10 @@ defaultproperties
     MapInfos(184)=(Name="DH-Haunted_Moonbase_Survival",AlliedNation=NATION_USA,GameTypeClass=Class'DHGameType_Advance',Size=SIZE_Any)
     MapInfos(185)=(Name="DH-Haunted_Darkest_Wonderland",AlliedNation=NATION_USA,GameTypeClass=Class'DHGameType_Advance',Size=SIZE_Any)
     MapInfos(186)=(Name="DH-San_Celeste_Defence",AlliedNation=NATION_USA,AxisNation=NATION_Italy,GameTypeClass=Class'DHGameType_Defence',Size=SIZE_Small)
-    MapInfos(187)=(Name="DH-Hurtgen_Village_Push",AlliedNation=NATION_USA,AxisNation=NATION_Germany,GameTypeClass=Class'DHGameType_Push',Size=SIZE_Medium)
+    MapInfos(187)=(Name="DH-Hurtgen_Village_Advance",AlliedNation=NATION_USA,AxisNation=NATION_Germany,GameTypeClass=Class'DHGameType_Advance',Size=SIZE_Medium)
     MapInfos(188)=(Name="DH-Ginkel_Heath_Push",AlliedNation=NATION_Britain,AxisNation=NATION_Germany,GameTypeClass=Class'DHGameType_Push',Size=SIZE_Medium)
     MapInfos(189)=(Name="DH-Armored_St_Lambert_Domination",AlliedNation=NATION_Canada,AxisNation=NATION_Germany,GameTypeClass=Class'DHGameType_Domination',Size=SIZE_Any)
     MapInfos(190)=(Name="DH-Armored_St_Lambert_Advance",AlliedNation=NATION_Canada,AxisNation=NATION_Germany,GameTypeClass=Class'DHGameType_Advance',Size=SIZE_Any)
     MapInfos(191)=(Name="DH-Armored_Orel_Domination",AlliedNation=NATION_USSR,AxisNation=NATION_Germany,GameTypeClass=Class'DHGameType_Domination',Size=SIZE_Any)
-
+    MapInfos(192)=(Name="DH-Basovka_Push",AlliedNation=NATION_USSR,AxisNation=NATION_Germany,GameTypeClass=Class'DHGameType_Push',Size=SIZE_Small)
 }
