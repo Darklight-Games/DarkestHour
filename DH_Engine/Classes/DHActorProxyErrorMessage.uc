@@ -32,6 +32,7 @@ var localized string TooCloseToEnemyObjectiveMessage;
 var localized string MissingRequirementMessage;
 var localized string ExhaustedMessage;
 var localized string PlayerIsntCrouchedMessage;
+var localized string PlayerLeaningMessage;
 
 static function string GetStringFromType(DHActorProxy.EActorProxyErrorType Type)
 {
@@ -89,6 +90,8 @@ static function string GetStringFromType(DHActorProxy.EActorProxyErrorType Type)
             return default.ExhaustedMessage;
         case ERROR_PlayerIsntCrouched:
             return default.PlayerIsntCrouchedMessage;
+        case ERROR_Leaning:
+            return default.PlayerLeaningMessage;
         default:
             return "";
     }
@@ -182,4 +185,5 @@ defaultproperties
     ExhaustedMessage="There are no more {name} available"
     SocketOccupiedMessage="This socket is already occupied"
     PlayerIsntCrouchedMessage="You must be crouched to {verb} a {name}."
+    PlayerLeaningMessage="You cannot {verb} a {name} while leaning."
 }
