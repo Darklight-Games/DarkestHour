@@ -395,7 +395,6 @@ defaultproperties
     PerformanceWarningMenu="DH_Interface.DHPerformanceWarning"
 
     Begin Object Class=DHmoCheckBox Name=GameHudSimpleColours
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Simple HUD Colours"
         OnCreateComponent=GameHudSimpleColours.InternalOnCreateComponent
@@ -411,7 +410,6 @@ defaultproperties
     ch_SimpleColours=DHmoCheckBox'DH_Interface.GameHudSimpleColours'
 
     Begin Object Class=DHmoCheckBox Name=ShowChatMessages
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Show Chat Messages"
         OnCreateComponent=ShowChatMessages.InternalOnCreateComponent
@@ -427,7 +425,6 @@ defaultproperties
     ch_ShowChatMessages=DHmoCheckBox'DH_Interface.ShowChatMessages'
 
     Begin Object Class=DHmoCheckBox Name=GameHudShowDeathMessages
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Show Death Messages"
         OnCreateComponent=GameHudShowDeathMessages.InternalOnCreateComponent
@@ -443,7 +440,6 @@ defaultproperties
     ch_ShowDeathMessages=DHmoCheckBox'DH_Interface.GameHudShowDeathMessages'
 
     Begin Object Class=DHmoCheckBox Name=ShowCompass
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Show Compass"
         OnCreateComponent=ShowCompass.InternalOnCreateComponent
@@ -458,7 +454,6 @@ defaultproperties
     ch_ShowCompass=DHmoCheckBox'DH_Interface.ShowCompass'
 
     Begin Object Class=DHmoCheckBox Name=ShowMapFirstSpawn
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Show Map On Initial Spawn"
         OnCreateComponent=ShowMapFirstSpawn.InternalOnCreateComponent
@@ -473,7 +468,6 @@ defaultproperties
     ch_ShowMapFirstSpawn=DHmoCheckBox'DH_Interface.ShowMapFirstSpawn'
 
     Begin Object Class=DHmoCheckBox Name=UseNativeRoleNames
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Use Native Role Names"
         OnCreateComponent=UseNativeRoleNames.InternalOnCreateComponent
@@ -489,7 +483,6 @@ defaultproperties
     ch_UseNativeRoleNames=DHmoCheckBox'DH_Interface.UseNativeRoleNames'
 
     Begin Object Class=DHmoCheckBox Name=UseTechnicalAmmoNames
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Use Technical Ammo Names (Tanks/AT Guns)"
         OnCreateComponent=UseTechnicalAmmoNames.InternalOnCreateComponent
@@ -505,7 +498,6 @@ defaultproperties
     ch_UseTechnicalAmmoNames=DHmoCheckBox'DH_Interface.UseTechnicalAmmoNames'
 
     Begin Object Class=DHmoCheckBox Name=UseNativeItemNames
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Use Native Item Names"
         OnCreateComponent=UseNativeItemNames.InternalOnCreateComponent
@@ -645,7 +637,6 @@ defaultproperties
     nu_MsgOffset=DHmoNumericEdit'DH_Interface.GameHudMessageOffset'
 
     Begin Object Class=DHmoCheckBox Name=GameHudVisible
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Hide HUD"
         OnCreateComponent=GameHudVisible.InternalOnCreateComponent
@@ -660,7 +651,6 @@ defaultproperties
     ch_Visible=DHmoCheckBox'DH_Interface.GameHudVisible'
 
     Begin Object Class=DHmoCheckBox Name=GameHudShowWeaponInfo
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Show Weapon Info"
         OnCreateComponent=GameHudShowWeaponInfo.InternalOnCreateComponent
@@ -675,7 +665,6 @@ defaultproperties
     ch_Weapons=DHmoCheckBox'DH_Interface.GameHudShowWeaponInfo'
 
     Begin Object Class=DHmoCheckBox Name=GameHudShowPersonalInfo
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Show Personal Info"
         OnCreateComponent=GameHudShowPersonalInfo.InternalOnCreateComponent
