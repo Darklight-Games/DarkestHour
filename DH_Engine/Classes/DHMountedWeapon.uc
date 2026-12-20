@@ -39,7 +39,9 @@ var bool bIsEncumbering; // When true, player cannot run, go prone or switch wea
 
 var bool bHasDeployed;
 
+// Information that deployed MG receives.
 var bool bIsMGSightDestroyed;
+var bool bIsMGMounted;
 
 replication
 {
@@ -503,6 +505,8 @@ function ServerDeployEnd(Actor GroundActor, Vector Location, Rotator Rotation, i
     // Set the team, otherwise the team will default to the team defined in the vehicle class.
     Vehicle.SetTeamNum(Instigator.GetTeamNum());
 
+    Vehicle.SetIsWeaponMounted(bIsMGMounted);
+
     // Transfer saved vehicle state to the newly spawned vehicle.
     if (VehicleState != none)
     {
@@ -676,4 +680,5 @@ defaultproperties
     bCanDeployWhileCrawling=true
     bShouldAlignToGround=true
     bIsEncumbering=true
+    bIsMGMounted=true
 }

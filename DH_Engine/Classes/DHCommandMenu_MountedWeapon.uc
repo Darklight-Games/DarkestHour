@@ -39,24 +39,24 @@ var int TeammatesInRadiusCount;
 
 function bool MountWeapon(DHPawn Pawn, DHMountedGun Gun)
 {
-    if (Gun == none)
+    if (Gun == none || Pawn == none)
     {
         return false;
     }
 
-    Gun.ServerMountWeapon(Pawn);
+    Pawn.ServerMountWeapon(Gun);
 
     return true;
 }
 
 function bool UnmountWeapon(DHPawn Pawn, DHMountedGun Gun)
 {
-    if (Gun == none)
+    if (Gun == none || Pawn == none)
     {
         return false;
     }
 
-    Gun.ServerUnmountWeapon(Pawn);
+    Pawn.ServerUnmountWeapon(Gun);
 
     return true;
 }
@@ -366,7 +366,7 @@ function bool IsOptionDisabled(int OptionIndex)
         case UNMOUNT_OPTION_INDEX:
             return UnmountError != ERROR_None;
         case MOUNT_OPTION_INDEX:
-            return MountError != ERROR_NOne;
+            return MountError != ERROR_None;
         default:
             return false;
     }
