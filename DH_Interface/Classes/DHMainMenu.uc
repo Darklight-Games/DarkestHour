@@ -393,6 +393,13 @@ event Opened(GUIComponent Sender)
             SetKeyBindIfAvailable("Comma", "ToggleSelectedArtilleryTarget");
         }
 
+        if (SavedVersionObject == none || SavedVersionObject.Compare(Class'UVersion'.static.FromString("v12.3.0")) < 0)
+        {
+            Log("Configuration file is older than v12.3.0, assigning the smoke launcher ammo switch keybind");
+
+            SetKeyBindIfAvailable("M", "SwitchSmokeLauncherAmmo");
+        }
+
         SavedVersion = Class'DHBuildManifest'.default.Version.ToString();
         SaveConfig();
     }
