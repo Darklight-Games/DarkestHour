@@ -160,7 +160,6 @@ defaultproperties
     co_Voices=DHmoComboBox'DH_Interface.AudioPlayVoices'
 
     Begin Object Class=DHmoCheckBox Name=AudioReverseStereo
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Reverse Stereo"
         OnCreateComponent=AudioReverseStereo.InternalOnCreateComponent
@@ -176,7 +175,6 @@ defaultproperties
     ch_ReverseStereo=DHmoCheckBox'DH_Interface.AudioReverseStereo'
 
     Begin Object Class=DHmoCheckBox Name=AudioMessageBeep
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Message Beep"
         OnCreateComponent=AudioMessageBeep.InternalOnCreateComponent
@@ -192,7 +190,6 @@ defaultproperties
     ch_MessageBeep=DHmoCheckBox'DH_Interface.AudioMessageBeep'
 
     Begin Object Class=DHmoCheckBox Name=DisableGameMusic
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Disable Music During Gameplay"
         OnCreateComponent=DisableGameMusic.InternalOnCreateComponent
@@ -208,7 +205,6 @@ defaultproperties
     ch_DisableGameMusic=DHmoCheckBox'DH_Interface.DisableGameMusic'
 
     Begin Object Class=DHmoCheckBox Name=AudioLowDetail
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Low Sound Detail"
         OnCreateComponent=AudioLowDetail.InternalOnCreateComponent
@@ -224,7 +220,6 @@ defaultproperties
     ch_LowDetail=DHmoCheckBox'DH_Interface.AudioLowDetail'
 
     Begin Object Class=DHmoCheckBox Name=AudioDefaultDriver
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="System Driver"
         OnCreateComponent=AudioDefaultDriver.InternalOnCreateComponent
