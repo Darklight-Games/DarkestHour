@@ -1,0 +1,303 @@
+[LevelInfo0]
+Title="RO-Berezina"
+LocationName="Berezina"
+
+[LevelSummary]
+Title="RO-Berezina"
+Description="After-Hourz.com Development Team presents:|                      Barbarossa-Berezina|The men and machines of Panzer Group 2 are racing across Western Russia.  Minsk has fallen and hundreds of thousands of troops and vehicles have been destroyed, captured, and dispersed across forests, swamps and fields along 1,000 miles of front.  The Russian Army has turned to fight, once again, now digging in and preparing positions along the Berezina River.|||The Panzers drive on to the east of Minsk|along the road to Smolensk and eventually,|Moscow.  Can the broken infantry and armor|regiments of the 7th Mechanised Corps pull together a|solid defense?  Can they stop the Panzers|here, at the Berezina?|"
+
+[ROArtilleryTrigger0]
+Message="Press 'Use' to call Artillery Strike!"
+
+[ROArtilleryTrigger1]
+Message="Press 'use' to call Artillery Strike!"
+
+[ROArtilleryTrigger2]
+Message="Press 'Use' to call Artillery Strike!"
+
+[ROArtilleryTrigger3]
+Message="Press 'Use' to call Artillery Strike!"
+
+[ROArtilleryTrigger4]
+Message="Press 'Use' to call Artillery Strike!"
+
+[ROArtilleryTrigger5]
+Message="Press 'Use' to call Artillery Strike!"
+
+[ROArtilleryTrigger6]
+Message="Press 'Use' to call Artillery Strike!"
+
+[ROLevelInfo0]
+Axis.UnitName="18th Panzer Division"
+Allies.UnitName="RKKA 7th Mechanised Corps"
+AxisUnitDescription="Elements of the 18th Panzer Division, 47th Panzer Corps, 2nd Panzer Group"
+AlliesUnitDescription="Mixed units of the RKKA 1st Motorized Rifle Division, 7th Mechanised Corps, 20th Army."
+
+[ROMineVolume10]
+WarningMessage="WARNING!!!  You are behind enemy lines!!!"
+
+[ROMineVolume11]
+WarningMessage="WARNING!!!  You are behind enemy lines!!!"
+
+[ROMineVolume12]
+WarningMessage="WARNING!!!  You are behind enemy lines!!!"
+
+[ROMineVolume13]
+WarningMessage="WARNING!!!  You are behind enemy lines!!!"
+
+[ROMineVolume14]
+WarningMessage="WARNING!!!  You are behind enemy lines!!!"
+
+[ROMineVolume15]
+WarningMessage="WARNING!!!  You are behind enemy lines!!!"
+
+[ROMineVolume16]
+WarningMessage="WARNING!!!  You are behind enemy lines!!!"
+
+[ROMineVolume17]
+WarningMessage="WARNING!!!  You are behind enemy lines!!!"
+
+[ROMineVolume18]
+WarningMessage="WARNING!!!  You are behind enemy lines!!!"
+
+[ROMineVolume19]
+WarningMessage="WARNING!!!  You are behind enemy lines!!!"
+
+[ROMineVolume8]
+WarningMessage="WARNING!!!  You are behind enemy lines!!!"
+
+[ROMineVolume9]
+WarningMessage="WARNING!!!  You are behind enemy lines!!!"
+
+[ROObjTerritory0]
+objName="Crossroad"
+AttackerDescription="Secure Crossroad"
+DefenderDescription="Hold Crossroad"
+ObjectiveName="Crossroad"
+
+[ROObjTerritory1]
+objName="1st Line"
+AttackerDescription="Attack First Defense Line"
+DefenderDescription="Hold First Defense Line"
+
+[ROObjTerritory11]
+objName="Village C.P."
+AttackerDescription="Capture Berezinov Village"
+DefenderDescription="Defend Berezinov Village"
+
+[ROObjTerritory12]
+objName="West Bank"
+AttackerDescription="Capture West River Bank"
+DefenderDescription="Defend West River Bank"
+
+[ROObjTerritory3]
+objName="Outpost"
+AttackerDescription="Secure the Outpost"
+DefenderDescription="Hold the Outpost"
+ObjectiveName="Outpost"
+
+[ROObjTerritory4]
+objName="East Bank"
+AttackerDescription="Capture East River Bank"
+DefenderDescription="Defend East River Bank"
+
+[ROObjTerritory5]
+objName="Bridge"
+AttackerDescription="Capture North Bridge"
+DefenderDescription="Defend North Bridge"
+
+[ROObjTerritory6]
+objName="Farm #72"
+AttackerDescription="Capture Collective Farm #72"
+DefenderDescription="Defend Collective Farm #72"
+
+[ROObjTerritory7]
+objName="2nd Line"
+AttackerDescription="Clear 2nd Defense Line"
+DefenderDescription="Hold 2nd Defense Line"
+
+[ROObjTerritory9]
+objName="AT Guns"
+AttackerDescription="Capture Anti-Tank Guns"
+DefenderDescription="Save Anti-Tank Guns"
+
+[SnipingVolume1]
+LocationName="Outpost"
+
+[SnipingVolume4]
+LocationName="Farm - North"
+
+[Volume1]
+LocationName="Outpost Ridge"
+
+[Volume10]
+LocationName="Outpost Ridge - North"
+
+[Volume11]
+LocationName="1st Defense Line"
+
+[Volume13]
+LocationName="West Bank"
+
+[Volume14]
+LocationName="AT Guns"
+
+[Volume15]
+LocationName="West Valley - South"
+
+[Volume16]
+LocationName="First Defense Line Ridge"
+
+[Volume17]
+LocationName="West Valley - North"
+
+[Volume18]
+LocationName="North Road & Fields"
+
+[Volume19]
+LocationName="2nd Defense Line - North"
+
+[Volume2]
+LocationName="Village CP"
+
+[Volume20]
+LocationName="North Farm"
+
+[Volume21]
+LocationName="Village Stream - North"
+
+[Volume22]
+LocationName="Farm - South Wheat Field"
+
+[Volume23]
+LocationName="Village Stream - East"
+
+[Volume24]
+LocationName="East Bank - North"
+
+[Volume25]
+LocationName="South Pass"
+
+[Volume26]
+LocationName="Village Stream - South"
+
+[Volume27]
+LocationName="Farm Stream North"
+
+[Volume28]
+LocationName="Farm - Barn Area"
+
+[Volume29]
+LocationName="Farm - North Wheat Fields"
+
+[Volume30]
+LocationName="2nd Defense Line - South"
+
+[Volume31]
+LocationName="2nd Defense Line - Trench Works"
+
+[Volume32]
+LocationName="2nd Defense Line - Center"
+
+[Volume33]
+LocationName="Berezinov Village - West"
+
+[Volume34]
+LocationName="Village - South Wheat Fields"
+
+[Volume35]
+LocationName="Village - North Wheat Field"
+
+[Volume36]
+LocationName="Village - North East Wheat Field"
+
+[Volume38]
+LocationName="Berezinov Village - East"
+
+[Volume39]
+LocationName="Destroyed Forest North"
+
+[Volume40]
+LocationName="Destroyed Forest South"
+
+[Volume41]
+LocationName="South East Wheat Fields"
+
+[Volume42]
+LocationName="River Bridge"
+
+[Volume43]
+LocationName="East Bank - South"
+
+[Volume44]
+LocationName="River - South"
+
+[Volume45]
+LocationName="River - Center"
+
+[Volume46]
+LocationName="East Bank Trench Works"
+
+[Volume47]
+LocationName="Farm - Worker Houses"
+
+[Volume48]
+LocationName="Farm Stream West"
+
+[Volume49]
+LocationName="West Valley - Center"
+
+[Volume50]
+LocationName="2nd Defense Line - West Slope"
+
+[Volume51]
+LocationName="Village - Orchard/South Side"
+
+[Volume52]
+LocationName="Coward! Hiding Under the Bridge!"
+
+[Volume53]
+LocationName="River - North"
+
+[Volume6]
+LocationName="West Crossroad"
+
+[Volume7]
+LocationName="Farm 72"
+
+[Volume9]
+LocationName="North Bridge"
+
+[WaterVolume10]
+LocationName="Under Water, drowning like a fool!"
+
+[WaterVolume8]
+LocationName="Under Water, drowning like a fool!"
+
+[ZoneInfo1]
+LocationName="untititled"
+
+[ZoneInfo10]
+LocationName="untititled"
+
+[ZoneInfo11]
+LocationName="untititled"
+
+[ZoneInfo12]
+LocationName="untititled"
+
+[ZoneInfo13]
+LocationName="untititled"
+
+[ZoneInfo5]
+LocationName="untititled"
+
+[ZoneInfo6]
+LocationName="untititled"
+
+[ZoneInfo8]
+LocationName="untititled"
+
+[ZoneInfo9]
+LocationName="untititled"
+

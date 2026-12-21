@@ -1,0 +1,232 @@
+[LevelInfo0]
+Title="Leningrad - January 1942"
+
+[LevelSummary]
+Title="Leningrad - January 1942"
+Description="Operation Nordlicht||Leningrad: Along the Nevsky Prospect, January 1942||Hundreds of fires light up the night sky of Leningrad as German forces push deeper into the heart of the once-proud city. The people of Leningrad, starving, cold, and diseased have endured the German onslaught thus far. Thousands have died before them, and thousands more will die. This day alone, like so many days before it, will claim the lives of 4000 men, women, and children from starvation and exposure alone. They do not flee, because there is nowhere to flee to. They lack the strength to fight, and yet they will fight for Leningrad!"
+
+[ROLevelInfo0]
+Axis.UnitName="170th Infantry Division, Eleventh Army"
+Allies.UnitName="The People of Leningrad"
+AxisUnitDescription="For months your unit has been entrenched in vicious street fighting within the city of Leningrad. It seems that for every building captured another is overrun. Hitler has ordered the city to be taken, so that is what must be done. ||Objectives:||All 4 objecives must be taken along the Nevsky Prospect. Infantry and tanks will have to work in close unison to claw their way through the frozen barricades against stiff resistance. The enemy has nowhere to turn, this is why he fights so savagely. He will not surrender!"
+AlliesUnitDescription="Despite the shelling, starvation, disease, evacuations, and the unbearable cold you are still here. This is your city, your beloved Leningrad, all but a burning shell of her former glory. There is nowhere to run now, the Hitlerite invaders and the Finns have Leningrad in their grasp. Only one hope remains for Leningrad; Her people!||Objectives:||There are 4 objectives to be held. Each objective is located along the Nevsky Prospect, in the heart of Leningrad. They must be held at all cost!"
+
+[ROMineVolume1]
+WarningMessage="Warning: You are entering a spawn area! Leave immediately and attack the objective!"
+
+[ROMineVolume10]
+WarningMessage="Warning: You are entering a spawn area! Fall back and defend the objective!"
+
+[ROMineVolume11]
+WarningMessage="Warning: You are entering a spawn area! Leave immediately and attack the objective!"
+
+[ROMineVolume27]
+WarningMessage="Warning: You are entering a spawn area! Leave immediately and attack the objective!"
+
+[ROMineVolume3]
+WarningMessage="Warning: This area has not been cleared of mines!"
+
+[ROMineVolume5]
+WarningMessage="Warning: You are entering a spawn area! Fall back and defend the objective!"
+
+[ROMineVolume6]
+WarningMessage="Warning: You are entering a spawn area! Fall back and defend the objective!"
+
+[ROMineVolume8]
+WarningMessage="Warning: You are entering a spawn area! Fall back and defend the objective!"
+
+[ROMineVolume9]
+WarningMessage="Warning: You are entering a spawn area! Leave immediately and attack the objective!"
+
+[ROObjTerritory13]
+objName="Anti-Tank Position"
+AttackerDescription="Attack the Anti-Tank Position"
+DefenderDescription="Defend the Anti-Tank Position"
+LocationPrefix="Near "
+
+[ROObjTerritory14]
+objName="Searchlight Building"
+AttackerDescription="Capture the Searchlight Building"
+DefenderDescription="Hold the Searchlight Building"
+LocationPrefix="Near "
+
+[ROObjTerritory15]
+objName="Command Bunker"
+AttackerDescription="Capture the Command Bunker"
+DefenderDescription="Defend the Command Bunker"
+LocationPrefix="Near "
+
+[ROObjTerritory16]
+objName="Anichkov Bridge"
+AttackerDescription="Capture the Anichkov Bridge"
+DefenderDescription="Hold the Anichkov Bridge"
+LocationPrefix="Near "
+
+[Trigger1]
+Message="You are a traitor to the Motherland!"
+
+[Trigger10]
+Message="You are a traitor to the Motherland!"
+
+[Trigger21]
+Message="You are a traitor to the Motherland!"
+
+[Trigger22]
+Message="You are a traitor to the Motherland!"
+
+[Trigger23]
+Message="You are a traitor to the Motherland!"
+
+[Trigger24]
+Message="You are a traitor to the Motherland!"
+
+[Trigger25]
+Message="You are a traitor to the Motherland!"
+
+[Trigger7]
+Message="You are a traitor to the Motherland!"
+
+[Trigger8]
+Message="You are a traitor to the Motherland!"
+
+[Trigger9]
+Message="You are a traitor to the Motherland!"
+
+[Volume0]
+LocationName="Sewers"
+
+[Volume1]
+LocationName="Searchlight Building (2nd Floor)"
+
+[Volume13]
+LocationName="Command Bunker"
+
+[Volume19]
+LocationName="Fontanka Embankment"
+
+[Volume2]
+LocationName="Fontanka River"
+
+[Volume24]
+LocationName="Fontanka Embankment"
+
+[Volume26]
+LocationName="Fontanka Embankment"
+
+[Volume3]
+LocationName="Fontanka River"
+
+[Volume31]
+LocationName="Belosselsky-Belozersky Palace"
+
+[Volume32]
+LocationName="Initial German Spawn"
+
+[Volume33]
+LocationName="Searchlight Building (Basement)"
+
+[Volume34]
+LocationName="Searchlight Building (3rd Floor)"
+
+[Volume35]
+LocationName="Searchlight Building (4th Floor)"
+
+[Volume36]
+LocationName="Searchlight Building (5th Floor)"
+
+[Volume38]
+LocationName="Searchlight Building (Ground Floor)"
+
+[Volume39]
+LocationName="Building No. 45 Southside"
+
+[Volume4]
+LocationName="Sewers"
+
+[Volume40]
+LocationName="Building No. 49 Southside"
+
+[Volume41]
+LocationName="Ulitsa (Street) Rubinshteyna"
+
+[Volume42]
+LocationName="Building No. 68 Northside"
+
+[Volume43]
+LocationName="Sewers"
+
+[Volume44]
+LocationName="Anti-Tank Building (2nd Floor)"
+
+[Volume45]
+LocationName="Anti-Tank Building (3rd Floor)"
+
+[Volume46]
+LocationName="Anti-Tank Building (4th Floor)"
+
+[Volume48]
+LocationName="Building No. 78 Northside"
+
+[Volume49]
+LocationName="Building No. 74 Northside"
+
+[Volume5]
+LocationName="Anichkov Bridge"
+
+[Volume50]
+LocationName="Building No. 72 Northside"
+
+[Volume51]
+LocationName="Building No. 70 Northside"
+
+[Volume52]
+LocationName="Anti-Tank Building (Ground Floor)"
+
+[Volume53]
+LocationName="Anti-Tank Building (Basement)"
+
+[Volume54]
+LocationName="Sewers"
+
+[Volume55]
+LocationName="Sewers"
+
+[Volume56]
+LocationName="Nevsky Prospect"
+
+[Volume57]
+LocationName="Sewers"
+
+[Volume58]
+LocationName="Sewers"
+
+[Volume59]
+LocationName="Sewers"
+
+[Volume60]
+LocationName="Building No. 66 Northside"
+
+[Volume61]
+LocationName="Vladimirsky Prospect"
+
+[Volume63]
+LocationName="Nevsky Prospect"
+
+[Volume66]
+LocationName="Searchlight Building (Roof)"
+
+[Volume67]
+LocationName="Anti-Tank Position"
+
+[Volume68]
+LocationName="Fontanka Embankment"
+
+[Volume69]
+LocationName="Liteyny Prospect"
+
+[Volume70]
+LocationName="Anti-Tank Building (5th Floor)"
+
+[Volume71]
+LocationName="Searchlight Building"
+

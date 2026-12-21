@@ -1,0 +1,662 @@
+[BinocularsAttachment]
+MenuDescription="Issued to officers and NCOs. Use in-game to set artillery targets, as well as for spotting enemy movements."
+
+[BinocularsItem]
+ItemName="Binoculars"
+
+[DP28Attachment]
+MenuDescription="The DP27/28 was the standard-issue Soviet light MG throughout the war. Used a flat 47-round mag, firing at 500rpm with a good degree of accuracy. No barrel change."
+
+[DP28DamType]
+DeathString="%o was killed by %k's DP-28."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[DP28Pickup]
+TouchMessage="Pick Up: DP-28 MG"
+PickupMessage="You got the DP-28."
+
+[DP28VehDamType]
+DeathString="%o was killed by %k's DP-28."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[DP28Weapon]
+ItemName="DP28 Machine Gun"
+
+[F1GrenadeAttachment]
+MenuDescription="The F1 was a standard fragmentation grenade available throughout the war. Can be 'cooked'. Normally set with about a 5-second fuse."
+
+[F1GrenadeDamType]
+DeathString="%o was blown up by %k's F1 grenade."
+
+[F1GrenadePickup]
+TouchMessage="Pick Up: F1 Grenade"
+PickupMessage="You got the F1 Grenade."
+
+[F1GrenadeWeapon]
+ItemName="F1 Grenade"
+
+[G41Attachment]
+MenuDescription="Semi-automatic rifle, used a 10-round non detachable mag with good accuracy and stopping power."
+
+[G41BashDamType]
+DeathString="%o was smacked with %k's G41."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[G41DamType]
+DeathString="%o was killed by %k's G41."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[G41Pickup]
+TouchMessage="Pick Up: G41"
+PickupMessage="You got the G41."
+
+[G41VehDamType]
+DeathString="%o was killed by %k's G41."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[G41Weapon]
+ItemName="G41 Semi Auto Rifle"
+
+[G43Attachment]
+MenuDescription="Semi-automatic rifle, used a 10-round mag with good accuracy and stopping power. No bayonet attachment."
+
+[G43BashDamType]
+DeathString="%o was smacked with %k's G43."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[G43DamType]
+DeathString="%o was killed by %k's G43."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[G43Pickup]
+TouchMessage="Pick Up: G43"
+PickupMessage="You got the G43."
+
+[G43ScopedAttachment]
+MenuDescription="Semi-automatic rifle, used a 10-round mag with good accuracy and stopping power. Many fitted with a sniper scope as factory-standard."
+
+[G43ScopedDamType]
+DeathString="%o was sniped by %k's G43."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[G43ScopedPickup]
+TouchMessage="Pick Up: G43 Scoped"
+PickupMessage="You got the G43 Scoped."
+
+[G43ScopedVehDamType]
+DeathString="%o was sniped by %k's G43."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[G43ScopedWeapon]
+ItemName="G43 Semi Auto Rifle"
+
+[G43VehDamType]
+DeathString="%o was killed by %k's G43."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[G43Weapon]
+ItemName="G43 Semi Auto Rifle"
+
+[Kar98Attachment]
+MenuDescription="Mauser 98K: bolt-action rifle made by the million. Standard German rifle throughout the war, loved for its reliability and accuracy. 5-round mag/clip and bayonet attachment."
+
+[Kar98BashDamType]
+DeathString="%o was killed by %k's Kar98K."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[Kar98BayonetDamType]
+DeathString="%o was stabbed by %k's mounted bayonet."
+FemaleSuicide="%o turned the bayonet on herself."
+MaleSuicide="%o turned the bayonet on himself."
+
+[Kar98DamType]
+DeathString="%o was killed by %k's Kar98K."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[Kar98Pickup]
+TouchMessage="Pick Up: Kar98k"
+PickupMessage="You got the Kar98k."
+
+[Kar98ScopedAttachment]
+MenuDescription="Sniper version of the Mauser 98K. Bolt-action rifle with sniper scope fitted. Slow-firing, but very accurate. 5-round mag/clip."
+
+[Kar98ScopedBashDamType]
+DeathString="%o was killed by %k's scoped Kar98K."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[Kar98ScopedDamType]
+DeathString="%o was sniped by %k's scoped Kar98K."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[Kar98ScopedPickup]
+TouchMessage="Pick Up: Kar98k Scoped"
+PickupMessage="You got the Kar98k Scoped."
+
+[Kar98ScopedVehDamType]
+DeathString="%o was sniped by %k's scoped Kar98K."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[Kar98ScopedWeapon]
+ItemName="Kar98k Rifle"
+
+[Kar98VehDamType]
+DeathString="%o was killed by %k's Kar98K."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[Kar98Weapon]
+ItemName="Kar98k Rifle"
+
+[M38Attachment]
+MenuDescription="Mosin-Nagant M38: bolt-action rifle. Shortened version of the 91/30, with slightly reduced accuracy. 5-round mag/clip."
+
+[M38BashDamType]
+DeathString="%o was smacked with %k's M38."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[M38DamType]
+DeathString="%o was killed by %k's M38."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[M38Pickup]
+TouchMessage="Pick Up: M38"
+PickupMessage="You got the M38."
+
+[M38VehDamType]
+DeathString="%o was killed by %k's M38."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[M38Weapon]
+ItemName="M38 Rifle"
+
+[M44Attachment]
+MenuDescription="Mosin-Nagant M44: bolt-action rifle. Shortened version of the 91/30, with slightly reduced accuracy. 5-round mag/clip with permanent bayonet attachment."
+
+[M44BayonetDamType]
+DeathString="%o was stabbed by %k's mounted bayonet."
+FemaleSuicide="%o turned the bayonet on herself."
+MaleSuicide="%o turned the bayonet on himself."
+
+[M44DamType]
+DeathString="%o was killed by %k's M44."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[M44Pickup]
+TouchMessage="Pick Up: M44"
+PickupMessage="You got the M44."
+
+[M44VehDamType]
+DeathString="%o was killed by %k's M44."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[M44Weapon]
+ItemName="M44 Rifle"
+
+[MG34Attachment]
+MenuDescription="Maschinengewehr 34: pre-war German light MG that was the first 'general purpose' MG. Uses a 50-round drum mag, firing at almost 900 rpm. Can overheat - use barrel change."
+
+[MG34Pickup]
+TouchMessage="Pick Up: MG34"
+PickupMessage="You got the MG34."
+
+[MG34Weapon]
+ItemName="MG34 Machine Gun"
+
+[MG42Attachment]
+MenuDescription="Maschinengewehr 42: designed to replace the MG34. Renowned as the best MG of all time. Uses a 100-round belt, firing at 1,200 rpm. Overheats - use barrel change."
+
+[MG42Pickup]
+TouchMessage="Pick Up: MG42"
+PickupMessage="You got the MG42."
+
+[MG42Weapon]
+ItemName="MG42 Machine Gun"
+
+[MN9130Attachment]
+MenuDescription="Mosin-Nagant 91/30: bolt-action rifle. Pre-war design updated slightly and produced by the million. Reliable and accurate, using a 5-round mag/clip with bayonet attachment."
+
+[MN9130BashDamType]
+DeathString="%o was smacked with %k's MN 91/30."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[MN9130BayonetDamType]
+DeathString="%o was stabbed by %k's mounted bayonet."
+FemaleSuicide="%o turned the bayonet on herself."
+MaleSuicide="%o turned the bayonet on himself."
+
+[MN9130DamType]
+DeathString="%o was killed by %k's MN 91/30."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[MN9130Pickup]
+TouchMessage="Pick Up: MN 91/30"
+PickupMessage="You got the MN 91/30."
+
+[MN9130ScopedAttachment]
+MenuDescription="Mosin-Nagant 91/30: bolt-action rifle with sniper scope. A favourite of Russian snipers. Reliable and accurate, using a 5-round mag/clip."
+
+[MN9130ScopedBashDamType]
+DeathString="%o was smacked with %k's MN 91/30 scoped."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[MN9130ScopedDamType]
+DeathString="%o was sniped by %k's MN 91/30 scoped."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[MN9130ScopedPickup]
+TouchMessage="Pick Up: MN 91/30 sniper"
+PickupMessage="You got the MN 91/30 sniper."
+
+[MN9130ScopedVehDamType]
+DeathString="%o was sniped by %k's MN 91/30 scoped."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[MN9130ScopedWeapon]
+ItemName="MN9130 Scoped"
+
+[MN9130VehDamType]
+DeathString="%o was killed by %k's MN 91/30."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[MN9130Weapon]
+ItemName="MN9130 Rifle"
+
+[MP40Attachment]
+MenuDescription="MP40: standard German sub-machine gun, firing the light 9mm Parabellum round. 32-round box mag, firing at 500rpm. Accurate out to about 200 metres."
+
+[MP40BashDamType]
+DeathString="%o was smacked with %k's MP40."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[MP40DamType]
+DeathString="%o was killed by %k's MP40."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[MP40Pickup]
+TouchMessage="Pick Up: MP40 smg"
+PickupMessage="You got the MP40 smg."
+
+[MP40VehDamType]
+DeathString="%o was killed by %k's MP40."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[MP40Weapon]
+ItemName="MP40 SMG"
+
+[MP41Attachment]
+MenuDescription="MP41: German sub-machine gun, firing the light 9mm Parabellum round. 32-round box mag, firing at 500rpm. Accurate out to about 200 metres."
+
+[MP41BashDamType]
+DeathString="%o was smacked with %k's MP41."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[MP41DamType]
+DeathString="%o was killed by %k's MP41."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[MP41Pickup]
+TouchMessage="Pick Up: MP41 smg"
+PickupMessage="You got the MP41 smg."
+
+[MP41VehDamType]
+DeathString="%o was killed by %k's MP41."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[MP41Weapon]
+ItemName="MP41 SMG"
+
+[NebelGranate39Attachment]
+MenuDescription="Nebelhandgranate 39: basic German smoke grenade. The handle allows it to be thrown a good distance."
+
+[NebelGranate39DamType]
+DeathString="%o was burned up by %k's smoke grenade."
+
+[NebelGranate39Pickup]
+TouchMessage="Pick Up: German Nb.39 Smoke Grenade"
+PickupMessage="You got the German Nb.39 Smoke Grenade."
+
+[NebelGranate39Weapon]
+ItemName="Nb.39 Grenade"
+
+[P08LugerAttachment]
+MenuDescription="Parabellum 1908 Luger: famous automatic pistol, widely issued. Complex and only accurate to 50 metres at best, it used an 8-round box mag."
+
+[P08LugerBashDamType]
+DeathString="%o was smacked by %k's P08 Luger."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[P08LugerDamType]
+DeathString="%o was killed by %k's Luger."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[P08LugerPickup]
+TouchMessage="Pick Up: P08 Luger Pistol"
+PickupMessage="You got the P08 Luger."
+
+[P08LugerVehDamType]
+DeathString="%o was killed by %k's Luger."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[P08LugerWeapon]
+ItemName="P08 Luger Pistol"
+
+[P38Attachment]
+MenuDescription="Walther P38: automatic pistol designed to replace the Luger. Slightly more accurate. Used an 8-round box mag."
+
+[P38BashDamType]
+DeathString="%o was smacked by %k's P38."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[P38DamType]
+DeathString="%o was killed by %k's P-38."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[P38Pickup]
+TouchMessage="Pick Up: P38 Pistol"
+PickupMessage="You got the P38."
+
+[P38VehDamType]
+DeathString="%o was killed by %k's P-38."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[P38Weapon]
+ItemName="P38 Pistol"
+
+[PPD40Attachment]
+MenuDescription="PPD40: fore-runner of the PPSh sub-machine gun. Used the same 71-round drum mag, firing at 800 rpm. Only made in small numbers before the PPSh replaced it."
+
+[PPD40BashDamType]
+DeathString="%o was smacked with %k's PPD40."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[PPD40DamType]
+DeathString="%o was killed by %k's PPD40."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[PPD40Pickup]
+TouchMessage="Pick Up: PPD40 SMG"
+PickupMessage="You got the PPD40 SMG."
+
+[PPD40VehDamType]
+DeathString="%o was killed by %k's PPD40."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[PPD40Weapon]
+ItemName="PPD40 SMG"
+
+[PPS43Attachment]
+MenuDescription="PPS43 (and PPS42): very basic sub-machine gun produced in Leningrad during the siege. Used a 35-round box mag, firing at 700 rpm. Found in small numbers."
+
+[PPS43BashDamType]
+DeathString="%o was smacked with %k's PPS43."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[PPS43DamType]
+DeathString="%o was killed by %k's PPS43."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[PPS43Pickup]
+TouchMessage="Pick Up: PPS43 SMG"
+PickupMessage="You got the PPS43 SMG."
+
+[PPS43VehDamType]
+DeathString="%o was killed by %k's PPS43."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[PPS43Weapon]
+ItemName="PPS43 SMG"
+
+[PPSH41Attachment]
+MenuDescription="PPSh41: the classic Soviet sub-machine-gun. Widely used and loved, simple and robust. Used the 71-round drum mag, firing at 900 rpm."
+
+[PPSH41BashDamType]
+DeathString="%o was smacked with %k's PPSh41."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[PPSH41DamType]
+DeathString="%o was killed by %k's PPSh41."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[PPSH41Pickup]
+TouchMessage="Pick Up: PPSh41 SMG"
+PickupMessage="You got the PPSh41 SMG."
+
+[PPSH41VehDamType]
+DeathString="%o was killed by %k's PPSh41."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[PPSH41Weapon]
+ItemName="PPSh41 SMG"
+
+[PTRDAttachment]
+MenuDescription="PTRD: anti-tank rifle, firing a 14.5mm tungsten-cored round. Can penetrate the thinner armour on old tanks or sides/rear of newer models. Also lethal to people!"
+
+[PTRDDamType]
+DeathString="%o was killed by %k's PTRD."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[PTRDPickup]
+TouchMessage="Pick Up: PTRD AT Rifle"
+PickupMessage="You got the PTRD."
+
+[PTRDWeapon]
+ItemName="PTRD AT Rifle"
+
+[PanzerFaustAttachment]
+MenuDescription="Panzerfaust: single-use recoilless anti-tank weapon. Cheap and made in large numbers to combat Allied armour. Aim using the various sighting holes by distance."
+
+[PanzerFaustBashDamType]
+DeathString="%o was smacked with %k's Panzerfaust."
+FemaleSuicide="%o turned the rocket on herself."
+MaleSuicide="%o turned the rocket on himself."
+
+[PanzerFaustImpactDamType]
+DeathString="%o was killed by %k's Panzerfaust."
+FemaleSuicide="%o was careless with her Panzerfaust."
+MaleSuicide="%o was careless with his Panzerfaust."
+
+[PanzerFaustPickup]
+TouchMessage="Pick Up: Panzerfaust"
+PickupMessage="You got the Panzerfaust."
+
+[PanzerFaustWeapon]
+ItemName="Panzerfaust"
+
+[RDG1GrenadeAttachment]
+MenuDescription="RDG-1: basic Russian smoke grenade. The handle allows it to be thrown a good distance."
+
+[RDG1GrenadeDamType]
+DeathString="%o was burned up by %k's smoke grenade."
+
+[RDG1GrenadePickup]
+TouchMessage="Pick Up: Russian RDG-1 Smoke Grenade"
+PickupMessage="You got the Russian RDG-1 Smoke Grenade."
+
+[RDG1GrenadeWeapon]
+ItemName="RDG-1 Grenade"
+
+[ROMG34DamType]
+DeathString="%o was killed by %k's MG-34."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[ROMG34VehDamType]
+DeathString="%o was killed by %k's MG-34."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[ROPanzerFaustPickup]
+TouchMessage="Pick Up: Panzerfaust"
+PickupMessage="You got the Panzerfaust."
+
+[STG44Attachment]
+MenuDescription="Sturmgewehr 44/MP43: the world's first assault rifle. Prized and reliable, firing accurately in single-shot to 500 metres, or at 500 rpm in automatic mode."
+
+[STG44BashDamType]
+DeathString="%o was smacked by %k's STG44."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[STG44DamType]
+DeathString="%o was killed by %k's STG44."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[STG44Pickup]
+TouchMessage="Pick Up: STG44"
+PickupMessage="You got the STG44."
+
+[STG44VehDamType]
+DeathString="%o was killed by %k's STG44."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[STG44Weapon]
+ItemName="STG44"
+
+[SVT40Attachment]
+MenuDescription="SVT40: semi-automatic rifle. Accurate, but complicated, so not issued to all. Used the 10-round box mag, with bayonet attachment possible."
+
+[SVT40BashDamType]
+DeathString="%o was smacked with %k's SVT40."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[SVT40BayonetDamType]
+DeathString="%o was stabbed by %k's mounted bayonet."
+FemaleSuicide="%o turned the bayonet on herself."
+MaleSuicide="%o turned the bayonet on himself."
+
+[SVT40DamType]
+DeathString="%o was killed by %k's SVT-40."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[SVT40Pickup]
+TouchMessage="Pick Up: SVT40"
+PickupMessage="You got the SVT40."
+
+[SVT40ScopedAttachment]
+MenuDescription="SVT40: semi-automatic rifle with sniper scope. Being complex, issued to snipers who would look after it. Used the 10-round box mag."
+
+[SVT40ScopedDamType]
+DeathString="%o was sniped by %k's SVT-40."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[SVT40ScopedPickup]
+TouchMessage="Pick Up: SVT40 Scoped"
+PickupMessage="You got the SVT40 Scoped."
+
+[SVT40ScopedVehDamType]
+DeathString="%o was sniped by %k's SVT-40."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[SVT40ScopedWeapon]
+ItemName="SVT40 Semi-Auto Sniper Rifle"
+
+[SVT40VehDamType]
+DeathString="%o was killed by %k's SVT-40."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[SVT40Weapon]
+ItemName="SVT40 Semi Auto Rifle"
+
+[SatchelCharge10lb10sAttachment]
+MenuDescription="Satchel charge: 10 lb of explosives in a simple bag. Primed for use, with a 10-second fuse. Used primarily for demolitions, but can also destroy vehicles."
+
+[SatchelCharge10lb10sPickup]
+TouchMessage="Pick Up: 10 lb Satchel Charge"
+PickupMessage="You got the 10 lb Satchel Charge."
+
+[SatchelCharge10lb10sWeapon]
+ItemName="10 lb Satchel Charge"
+
+[StielGranateAttachment]
+MenuDescription="Stielhandgranate 39/43: basic German stick-grenade. Works on blast effect. The handle allows it to be thrown a good distance."
+
+[StielGranateDamType]
+DeathString="%o was blown up by %k's StG39 grenade."
+
+[StielGranatePickup]
+TouchMessage="Pick Up: German Stick Grenade"
+PickupMessage="You got the German Stick Grenade."
+
+[StielGranateWeapon]
+ItemName="StG39 Grenade"
+
+[TT33Attachment]
+MenuDescription="Tokarev TT33: automatic pistol. Standard issue in the Red Army. Used an 8-round box mag, with reasonable accuracy and good stopping power."
+
+[TT33BashDamType]
+DeathString="%o was smacked by %k's TT33."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[TT33DamType]
+DeathString="%o was killed by %k's TT33."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[TT33Pickup]
+TouchMessage="Pick Up: TT33 Pistol"
+PickupMessage="You got the TT33."
+
+[TT33VehDamType]
+DeathString="%o was killed by %k's TT33."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+
+[TT33Weapon]
+ItemName="TT33 Pistol"
+

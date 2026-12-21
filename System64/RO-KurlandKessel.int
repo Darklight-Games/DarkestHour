@@ -1,0 +1,110 @@
+[LevelInfo0]
+Title="Kurland Kessel"
+
+[LevelSummary]
+Title="Kurland Kessel"
+Description="1944 December, Were cut off from the rest of the German army and encircled. To the east and the south was the Soviet army, to the north and the west -- the Baltic Sea. The Latvians called it Kurzemes katls, the Kurland kettle; the Germans called it Festung Kurland, Fortress Kurland."
+
+[ROArtilleryTrigger0]
+Message="Use the radio to request artillery support from HQ."
+
+[ROArtilleryTrigger2]
+Message="Use the radio to request artillery support from HQ."
+
+[ROArtilleryTrigger3]
+Message="Use the radio to request artillery support from HQ."
+
+[ROArtilleryTrigger4]
+Message="Use the radio to request artillery support from HQ."
+
+[RODestroyableStaticMesh0]
+OnDestroyCriticalMessage="Wire has been breached!"
+
+[RODestroyableStaticMesh13]
+OnDestroyCriticalMessage="Wire has been breached!"
+
+[RODestroyableStaticMesh17]
+OnDestroyCriticalMessage="Wire has been breached!"
+
+[RODestroyableStaticMesh26]
+OnDestroyCriticalMessage="Wire has been breached!"
+
+[RODestroyableStaticMesh32]
+OnDestroyCriticalMessage="Wire has been breached!"
+
+[RODestroyableStaticMesh39]
+OnDestroyCriticalMessage="Wire has been breached!"
+
+[RODestroyableStaticMesh8]
+OnDestroyCriticalMessage="Wire has been breached!"
+
+[RODestroyableStaticMesh87]
+OnDestroyCriticalMessage="Wire has been breached!"
+
+[ROLevelInfo0]
+Axis.UnitName="11 Infantry Division"
+Allies.UnitName="166th Rifle Division"
+
+[ROMineVolume10]
+WarningMessage="Warning: Respawn Area !"
+
+[ROMineVolume13]
+WarningMessage="Warning: Respawn Area !"
+
+[ROMineVolume14]
+WarningMessage="Warning: Respawn Area !"
+
+[ROMineVolume16]
+WarningMessage="Warning: Respawn Area !"
+
+[ROMineVolume17]
+WarningMessage="Warning: Respawn Area !"
+
+[ROMineVolume18]
+WarningMessage="Warning: Respawn Area !"
+
+[ROMineVolume8]
+WarningMessage="Warning: Respawn Area !"
+
+[ROMineVolume9]
+WarningMessage="Warning: Respawn Area !"
+
+[ROObjTerritory0]
+objName="Frontline"
+AttackerDescription="Capture the Frontline"
+DefenderDescription="Defend the Frontline"
+
+[ROObjTerritory1]
+objName="Trench"
+AttackerDescription="Capture Trench"
+DefenderDescription="Defend Trench"
+
+[ROObjTerritory2]
+objName="CentralForest"
+AttackerDescription="Capture the Central Forest"
+DefenderDescription="Defend the Central Forest"
+
+[Volume0]
+LocationName="Wireline"
+
+[Volume3]
+LocationName="Frontline"
+
+[Volume4]
+LocationName="Frontline"
+
+[Volume5]
+LocationName="CentralForest"
+
+[Volume6]
+LocationName="CentralForest"
+
+[Volume7]
+LocationName="Trench"
+
+[Volume8]
+LocationName="Trench"
+
+[ZoneInfo1]
+LocationName="Kurland Kessel"
+

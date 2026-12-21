@@ -1,0 +1,218 @@
+[BA64ArmoredCar]
+VehiclePositionString="in a BA-64 armored car"
+VehicleNameString="BA-64"
+
+[BA64GunPawn]
+VehiclePositionString="in a BA64 Gun Position"
+VehicleNameString="BA64 Gun"
+
+[IS2CannonPawn]
+VehiclePositionString="in an IS2 cannon"
+VehicleNameString="IS2 Cannon"
+
+[IS2Tank]
+VehiclePositionString="in an IS2"
+VehicleNameString="IS2"
+
+[KV1CannonPawn]
+VehiclePositionString="in a KV1S cannon"
+VehicleNameString="KV1S Cannon"
+
+[KV1MountedMGPawn]
+VehiclePositionString="in a KV1S Mounted MG"
+VehicleNameString="KV1S Mounted MG"
+
+[KV1Tank]
+VehiclePositionString="in a KV1S"
+VehicleNameString="KV1S"
+
+[PantherCannonPawn]
+VehiclePositionString="in a Panther cannon"
+VehicleNameString="Panther Cannon"
+
+[PantherMountedMGPawn]
+VehiclePositionString="in a Panther Mounted MG"
+VehicleNameString="Panther Mounted MG"
+
+[PantherTank]
+VehiclePositionString="in a Panther"
+VehicleNameString="Panther"
+
+[PanzerIIICannon]
+ProjectileDescriptions=("AP","APCR")
+
+[PanzerIIICannonHE]
+ProjectileDescriptions=("AP","HE")
+
+[PanzerIIICannonPawn]
+VehiclePositionString="in a Panzer III cannon"
+VehicleNameString="Panzer III Cannon"
+
+[PanzerIIIMountedMGPawn]
+VehiclePositionString="in a Panzer III Mounted MG"
+VehicleNameString="Panzer III Mounted MG"
+
+[PanzerIIITank]
+VehiclePositionString="in a Panzer III"
+VehicleNameString="Panzer III"
+
+[PanzerIVF1CannonPawn]
+VehiclePositionString="in a Panzer IV F1 cannon"
+VehicleNameString="Panzer IV F1 Cannon"
+
+[PanzerIVF1Tank]
+VehiclePositionString="in a Panzer IV F1"
+VehicleNameString="Panzer IV F1"
+
+[PanzerIVF2CannonPawn]
+VehiclePositionString="in a Panzer IV cannon"
+VehicleNameString="Panzer IV Cannon"
+
+[PanzerIVF2MountedMGPawn]
+VehiclePositionString="in a Panzer IV Mounted MG"
+VehicleNameString="Panzer IV Mounted MG"
+
+[PanzerIVF2Tank]
+VehiclePositionString="in a Panzer IV"
+VehicleNameString="Panzer IV F2"
+
+[PanzerIVGCannonPawn]
+VehiclePositionString="in a Panzer IV G cannon"
+VehicleNameString="Panzer IV G Cannon"
+
+[PanzerIVGTank]
+VehiclePositionString="in a Panzer IV G"
+VehicleNameString="Panzer IV G"
+
+[PanzerIVHCannonPawn]
+VehiclePositionString="in a Panzer IV H cannon"
+VehicleNameString="Panzer IV H Cannon"
+
+[PanzerIVHTank]
+VehiclePositionString="in a Panzer IV H"
+VehicleNameString="Panzer IV H"
+
+[ROMountedTankMGPawn]
+HudName="MG"
+
+[ROTankCannonPawn]
+RangeText="Meters"
+HudName="Cmdr"
+
+[SU76CannonPawn]
+VehiclePositionString="in a SU76 cannon"
+VehicleNameString="SU76 Cannon"
+
+[SU76Destroyer]
+VehiclePositionString="in a SU76"
+VehicleNameString="SU76"
+
+[Sdkfz251GunPawn]
+VehiclePositionString="in a SDKFZ-251 Gun Position"
+VehicleNameString="SDKFZ-251 Gun"
+
+[Sdkfz251PassengerFive]
+VehiclePositionString="in a SDKFZ-251 transport"
+VehicleNameString="SDKFZ-251 passenger"
+
+[Sdkfz251PassengerFour]
+VehiclePositionString="in a SDKFZ-251 transport"
+VehicleNameString="SDKFZ-251 passenger"
+
+[Sdkfz251PassengerOne]
+VehiclePositionString="in a SDKFZ-251 transport"
+VehicleNameString="SDKFZ-251 passenger"
+
+[Sdkfz251PassengerSix]
+VehiclePositionString="in a SDKFZ-251 transport"
+VehicleNameString="SDKFZ-251 passenger"
+
+[Sdkfz251PassengerThree]
+VehiclePositionString="in a SDKFZ-251 transport"
+VehicleNameString="SDKFZ-251 passenger"
+
+[Sdkfz251PassengerTwo]
+VehiclePositionString="in a SDKFZ-251 transport"
+VehicleNameString="SDKFZ-251 passenger"
+
+[Sdkfz251Transport]
+VehiclePositionString="in a SDKFZ-251"
+VehicleNameString="SDKFZ-251"
+
+[Stug3CannonPawn]
+VehiclePositionString="in a Stug III cannon"
+VehicleNameString="Stug III Cannon"
+
+[Stug3Destroyer]
+VehiclePositionString="in a Stug III"
+VehicleNameString="Stug III"
+
+[T3476Tank]
+VehiclePositionString="in a T34/76"
+VehicleNameString="T34/76"
+
+[T3476TankCannonPawn]
+VehiclePositionString="in a T34 76 cannon"
+VehicleNameString="T34 76 Cannon"
+
+[T3485CannonPawn]
+VehiclePositionString="in a T34 cannon"
+VehicleNameString="T34 Cannon"
+
+[T3485MountedTankMGPawn]
+VehiclePositionString="in a T34 Mounted MG"
+VehicleNameString="T32 Mounted MG"
+
+[T3485Tank]
+VehiclePositionString="in a T34/85"
+VehicleNameString="T34/85"
+
+[T60CannonPawn]
+VehiclePositionString="in a T60 cannon"
+VehicleNameString="T60 Cannon"
+
+[T60CannonShellDamType]
+DeathString="%o was killed by %k's tank shell."
+FemaleSuicide="%o fired her shell prematurely."
+MaleSuicide="%o fired his shell prematurely."
+
+[T60Tank]
+VehiclePositionString="in a T60"
+VehicleNameString="T60"
+
+[TigerMountedMGPawn]
+VehiclePositionString="in a Tiger 1 Mounted MG"
+VehicleNameString="Tiger 1 Mounted MG"
+
+[TigerTank]
+VehiclePositionString="in a Tiger I"
+VehicleNameString="Tiger I"
+
+[TigerTankCannonPawn]
+VehiclePositionString="in a Tiger 1 cannon"
+VehicleNameString="Tiger 1 Cannon"
+
+[UniCarrierGunPawn]
+VehiclePositionString="in a Universal Carrier Gun Position"
+VehicleNameString="Universal Carrier Gun"
+
+[UniCarrierPassengerFour]
+VehiclePositionString="in a Universal Carrier transport"
+VehicleNameString="Universal Carrier passenger"
+
+[UniCarrierPassengerOne]
+VehiclePositionString="in a Universal Carrier transport"
+VehicleNameString="Universal Carrier passenger"
+
+[UniCarrierPassengerThree]
+VehiclePositionString="in a Universal Carrier transport"
+VehicleNameString="Universal Carrier passenger"
+
+[UniCarrierPassengerTwo]
+VehiclePositionString="in a Universal Carrier transport"
+VehicleNameString="Universal Carrier passenger"
+
+[UniCarrierTransport]
+VehiclePositionString="in a Universal Carrier"
+VehicleNameString="Universal Carrier"
+

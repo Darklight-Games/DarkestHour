@@ -1,0 +1,49 @@
+[AHZ_VehicleMessage]
+CannotRide="Cannot Ride This Vehicle"
+VehicleFull="All Rider Positions are Filled"
+
+[ATCannonMessage]
+GunManned="The Gun Is Fully Crewed"
+CannotUse="Cannot Use This Gun"
+NoExit="No Exit Location Can Not Be Found For This AT-Gun"
+
+[ATGun]
+TouchMessage="Use the "
+VehiclePositionString="using an AT-Gun"
+VehicleNameString="AT-Gun"
+
+[ATGunCannonPawn]
+HudName="Gunner"
+
+[BT7CannonPawn]
+VehiclePositionString="in a BT7 cannon"
+VehicleNameString="BT7 Cannon"
+
+[BT7PassengerFour]
+VehiclePositionString="on a BT-7 Tank"
+VehicleNameString="BT-7 Passenger"
+
+[BT7PassengerOne]
+VehiclePositionString="on a BT-7 Tank"
+VehicleNameString="BT-7 Passenger"
+
+[BT7PassengerThree]
+VehiclePositionString="on a BT-7 Tank"
+VehicleNameString="BT-7 Passenger"
+
+[BT7PassengerTwo]
+VehiclePositionString="on a BT-7 Tank"
+VehicleNameString="BT-7 Passenger"
+
+[BT7Tank]
+VehiclePositionString="in a BT7"
+VehicleNameString="BT7"
+
+[M1937ATGun]
+VehiclePositionString="Using a M-1937 AT-Gun"
+VehicleNameString="M-1937 AT-Gun"
+
+[M1937CannonPawn]
+VehiclePositionString="Using a M-1937 Gun"
+VehicleNameString="M-1937 AT-Gun"
+

@@ -1,0 +1,602 @@
+[ROGEAssaultGreatH]
+MyName="Assault Trooper"
+AltName="Stoßtruppe"
+Article="an "
+PluralName="Assault Troops"
+InfoText="Stoßtruppe - Difficulty: Easy||The Germans set up both basic infantry and engineers as Stoßtruppe, with the primary objective of equipping them to take on heavily-defended positions. The equipment allows them to lay down heavy fire when close to the enemy, although they are potentially vulnerable at medium range. This was one reason for the introduction of the StürmGewehr, with its mix of firepower and range.||Loadout: MP40, grenades"
+
+[ROGEAssaultH]
+MyName="Assault Trooper"
+AltName="Stoßtruppe"
+Article="an "
+PluralName="Assault Troops"
+InfoText="Stoßtruppe - Difficulty: Easy||The Germans set up both basic infantry and engineers as Stoßtruppe, with the primary objective of equipping them to take on heavily-defended positions. The equipment allows them to lay down heavy fire when close to the enemy, although they are potentially vulnerable at medium range. This was one reason for the introduction of the StürmGewehr, with its mix of firepower and range.||Loadout: MP40, grenades"
+
+[ROGEAssaultSS]
+MyName="SS Assault Troop"
+AltName="Stoßtruppe-SS"
+Article="an "
+PluralName="SS Assault Troops"
+InfoText="Stoßtruppe-SS - Difficulty: Easy||The Germans set up both basic infantry and engineers as Stoßtruppe, with the primary objective of equipping them to take on heavily-defended positions. The equipment allows them to lay down heavy fire when close to the enemy, although they are potentially vulnerable at medium range. This was one reason for the introduction of the StürmGewehr, with its mix of firepower and range.||Loadout: MP40, grenades"
+
+[ROGEAssaultSplinterH]
+MyName="Assault Trooper"
+AltName="Stoßtruppe"
+Article="an "
+PluralName="Assault Troops"
+InfoText="Stoßtruppe - Difficulty: Easy||The Germans set up both basic infantry and engineers as Stoßtruppe, with the primary objective of equipping them to take on heavily-defended positions. The equipment allows them to lay down heavy fire when close to the enemy, although they are potentially vulnerable at medium range. This was one reason for the introduction of the StürmGewehr, with its mix of firepower and range.||Loadout: MP40, grenades"
+
+[ROGEAssault_Fall_SS]
+MyName="SS Assault Troop"
+AltName="Stoßtruppe-SS"
+Article="an "
+PluralName="SS Assault Troops"
+InfoText="Stoßtruppe-SS - Difficulty: Easy||The Germans set up both basic infantry and engineers as Stoßtruppe, with the primary objective of equipping them to take on heavily-defended positions. The equipment allows them to lay down heavy fire when close to the enemy, although they are potentially vulnerable at medium range. This was one reason for the introduction of the StürmGewehr, with its mix of firepower and range.||Loadout: MP40, grenades"
+
+[ROGEAssault_Spring_SS]
+MyName="SS Assault Troop"
+AltName="Stoßtruppe-SS"
+Article="an "
+PluralName="SS Assault Troops"
+InfoText="Stoßtruppe-SS - Difficulty: Easy||The Germans set up both basic infantry and engineers as Stoßtruppe, with the primary objective of equipping them to take on heavily-defended positions. The equipment allows them to lay down heavy fire when close to the enemy, although they are potentially vulnerable at medium range. This was one reason for the introduction of the StürmGewehr, with its mix of firepower and range.||Loadout: MP40, grenades"
+
+[ROGECombatEngineerGreatH]
+MyName="Combat Engineer"
+AltName="Stürmpioniere"
+Article="a "
+PluralName="Combat Engineers"
+InfoText="Stürmpioniere - Difficulty: Advanced||Combat engineers were specialists, trained originally as infantry, followed by additional Engineering training. They provided direct support to the division, carrying out the following tasks on a regular basis: demolitions, assaults on heavily-fortified positions, laying mines and booby-traps, finding and lifting enemy mines, building of emergency bridges, and assault river crossings."
+
+[ROGECombatEngineerH]
+MyName="Combat Engineer"
+AltName="Stürmpioniere"
+Article="a "
+PluralName="Combat Engineers"
+InfoText="Stürmpioniere - Difficulty: Advanced||Combat engineers were specialists, trained originally as infantry, followed by additional Engineering training. They provided direct support to the division, carrying out the following tasks on a regular basis: demolitions, assaults on heavily-fortified positions, laying mines and booby-traps, finding and lifting enemy mines, building of emergency bridges, and assault river crossings."
+
+[ROGECombatEngineerSplinterH]
+MyName="Combat Engineer"
+AltName="Stürmpioniere"
+Article="a "
+PluralName="Combat Engineers"
+InfoText="Stürmpioniere - Difficulty: Advanced||Combat engineers were specialists, trained originally as infantry, followed by additional Engineering training. They provided direct support to the division, carrying out the following tasks on a regular basis: demolitions, assaults on heavily-fortified positions, laying mines and booby-traps, finding and lifting enemy mines, building of emergency bridges, and assault river crossings."
+
+[ROGEGreatPanzerGrenadier]
+MyName="Anti-tank soldier"
+AltName="PaK-Soldat"
+Article="an "
+PluralName="Anti-tank soldiers"
+InfoText="PaK-Soldat - Difficulty: Advanced||Mid war the German army introduced a powerful new anti-tank weapon. The Panzerfaust or 'Tank-Fist' used a shaped charge to penetrate the armor of enemy tanks. Armed with this weapon, the standard infantry soldier was now a serious threat to enemy armor."
+
+[ROGEGunnerGreatH]
+MyName="Machine-gunner"
+AltName="MG-Schütze"
+Article="a "
+PluralName="Machine-gunners"
+InfoText="MG-Schütze - Difficulty: Advanced||Armed with a light machine gun, the MG-Schütze provides the squad with its primary source of firepower.  The LMG can deliver insurmountable damage to the enemy, but careful use is required to avoid overheating or wasting ammunition.  Since the LMG is not a close combat weapon, the MG-Schütze also requires protection from his squad.  With intelligent use, a spotter, and sufficient ammo reserves, the MG-Schütze can keep the enemy at bay almost indefinitely.||Loadout: MG34, P38|* The MG-Schütze can bring the LMG into action more quickly than others as well as handle barrel changes; a leader spotting for him will increase his accuracy."
+
+[ROGEGunnerH]
+MyName="Machine-gunner"
+AltName="MG-Schütze"
+Article="a "
+PluralName="Machine-gunners"
+InfoText="MG-Schütze - Difficulty: Advanced||Armed with a light machine gun, the MG-Schütze provides the squad with its primary source of firepower.  The LMG can deliver insurmountable damage to the enemy, but careful use is required to avoid overheating or wasting ammunition.  Since the LMG is not a close combat weapon, the MG-Schütze also requires protection from his squad.  With intelligent use, a spotter, and sufficient ammo reserves, the MG-Schütze can keep the enemy at bay almost indefinitely.||Loadout: MG34, P38|* The MG-Schütze can bring the LMG into action more quickly than others as well as handle barrel changes; a leader spotting for him will increase his accuracy."
+
+[ROGEGunnerSS]
+MyName="Machine-gunner"
+AltName="MG-Schütze-SS"
+Article="a "
+PluralName="Machine-gunners"
+InfoText="MG-Schütze-SS - Difficulty: Advanced||Armed with a light machine gun, the MG-Schütze provides the squad with its primary source of firepower.  The LMG can deliver insurmountable damage to the enemy, but careful use is required to avoid overheating or wasting ammunition.  Since the LMG is not a close combat weapon, the MG-Schütze also requires protection from his squad.  With intelligent use, a spotter, and sufficient ammo reserves, the MG-Schütze can keep the enemy at bay almost indefinitely.||Loadout: MG34, P38|* The MG-Schütze can bring the LMG into action more quickly than others as well as handle barrel changes; a leader spotting for him will increase his accuracy."
+
+[ROGEGunnerSplinterH]
+MyName="Machine-gunner"
+AltName="MG-Schütze"
+Article="a "
+PluralName="Machine-gunners"
+InfoText="MG-Schütze - Difficulty: Advanced||Armed with a light machine gun, the MG-Schütze provides the squad with its primary source of firepower.  The LMG can deliver insurmountable damage to the enemy, but careful use is required to avoid overheating or wasting ammunition.  Since the LMG is not a close combat weapon, the MG-Schütze also requires protection from his squad.  With intelligent use, a spotter, and sufficient ammo reserves, the MG-Schütze can keep the enemy at bay almost indefinitely.||Loadout: MG34, P38|* The MG-Schütze can bring the LMG into action more quickly than others as well as handle barrel changes; a leader spotting for him will increase his accuracy."
+
+[ROGEGunner_Fall_SS]
+MyName="Machine-gunner"
+AltName="MG-Schütze-SS"
+Article="a "
+PluralName="Machine-gunners"
+InfoText="MG-Schütze-SS - Difficulty: Advanced||Armed with a light machine gun, the MG-Schütze provides the squad with its primary source of firepower.  The LMG can deliver insurmountable damage to the enemy, but careful use is required to avoid overheating or wasting ammunition.  Since the LMG is not a close combat weapon, the MG-Schütze also requires protection from his squad.  With intelligent use, a spotter, and sufficient ammo reserves, the MG-Schütze can keep the enemy at bay almost indefinitely.||Loadout: MG34, P38|* The MG-Schütze can bring the LMG into action more quickly than others as well as handle barrel changes; a leader spotting for him will increase his accuracy."
+
+[ROGEGunner_Spring_SS]
+MyName="Machine-gunner"
+AltName="MG-Schütze-SS"
+Article="a "
+PluralName="Machine-gunners"
+InfoText="MG-Schütze-SS - Difficulty: Advanced||Armed with a light machine gun, the MG-Schütze provides the squad with its primary source of firepower.  The LMG can deliver insurmountable damage to the enemy, but careful use is required to avoid overheating or wasting ammunition.  Since the LMG is not a close combat weapon, the MG-Schütze also requires protection from his squad.  With intelligent use, a spotter, and sufficient ammo reserves, the MG-Schütze can keep the enemy at bay almost indefinitely.||Loadout: MG34, P38|* The MG-Schütze can bring the LMG into action more quickly than others as well as handle barrel changes; a leader spotting for him will increase his accuracy."
+
+[ROGEPanzerGrenadierH]
+MyName="Anti-tank soldier"
+AltName="PaK-Soldat"
+Article="an "
+PluralName="Anti-tank soldiers"
+InfoText="PaK-Soldat - Difficulty: Advanced||Mid war the German army introduced a powerful new anti-tank weapon. The Panzerfaust or 'Tank-Fist' used a shaped charge to penetrate the armor of enemy tanks. Armed with this weapon, the standard infantry soldier was now a serious threat to enemy armor."
+
+[ROGERiflemanGreatH]
+MyName="Rifleman"
+AltName="Schütze"
+Article="a "
+PluralName="Riflemen"
+InfoText="Schütze - Difficulty: Medium||The Schütze is the main-stay of the German infantry platoon.  He is tasked with the vital role of taking and holding ground.  Using his standard issue rifle, he can effectively engage the enemy at moderate to long range.||Loadout: Kar98K, bayonet, grenades"
+
+[ROGERiflemanH]
+MyName="Rifleman"
+AltName="Schütze"
+Article="a "
+PluralName="Riflemen"
+InfoText="Schütze - Difficulty: Medium||The Schütze is the main-stay of the German infantry platoon.  He is tasked with the vital role of taking and holding ground.  Using his standard issue rifle, he can effectively engage the enemy at moderate to long range.||Loadout: Kar98K, bayonet, grenades"
+
+[ROGERiflemanSS]
+MyName="SS Rifleman"
+AltName="Schütze-SS"
+Article="a "
+PluralName="Riflemen"
+InfoText="Stoßtruppe-SS - Difficulty: Easy||Schütze - Difficulty: Medium||The Schütze is the main-stay of the German infantry platoon.  He is tasked with the vital role of taking and holding ground.  Using his standard issue rifle, he can effectively engage the enemy at moderate to long range.||Loadout: Kar98K, bayonet, grenades"
+
+[ROGERiflemanSplinterH]
+MyName="Rifleman"
+AltName="Schütze"
+Article="a "
+PluralName="Riflemen"
+InfoText="Schütze - Difficulty: Medium||The Schütze is the main-stay of the German infantry platoon.  He is tasked with the vital role of taking and holding ground.  Using his standard issue rifle, he can effectively engage the enemy at moderate to long range.||Loadout: Kar98K, bayonet, grenades"
+
+[ROGERifleman_Fall_SS]
+MyName="SS Rifleman"
+AltName="Schütze-SS"
+Article="a "
+PluralName="Riflemen"
+InfoText="Schütze - Difficulty: Medium||The Schütze is the main-stay of the German infantry platoon.  He is tasked with the vital role of taking and holding ground.  Using his standard issue rifle, he can effectively engage the enemy at moderate to long range.||Loadout: Kar98K, bayonet, grenades"
+
+[ROGERifleman_Spring_SS]
+MyName="SS Rifleman"
+AltName="Schütze-SS"
+Article="a "
+PluralName="Riflemen"
+InfoText="Schütze - Difficulty: Medium||The Schütze is the main-stay of the German infantry platoon.  He is tasked with the vital role of taking and holding ground.  Using his standard issue rifle, he can effectively engage the enemy at moderate to long range.||Loadout: Kar98K, bayonet, grenades"
+
+[ROGESemiAutoGreatH]
+MyName="Semi-Auto Rifleman"
+AltName="Schütze mit MK"
+Article="a "
+PluralName="Semi-Auto Riflemen"
+InfoText="Schütze mit MK - Difficulty: Easy||Some of the Schütze were issued with automatic rifles, as they became available. They had the same vital role of taking and holding ground. These were standard riflemen lucky enough to get their hands on the latest technology in rifles to engage the enemy at moderate to long range.||Loadout: G43, grenades."
+
+[ROGESemiAutoH]
+MyName="Semi-Auto Rifleman"
+AltName="Schütze mit MK"
+Article="a "
+PluralName="Semi-Auto Riflemen"
+InfoText="Schütze mit MK - Difficulty: Easy||Some of the Schütze were issued with automatic rifles, as they became available. They had the same vital role of taking and holding ground. These were standard riflemen lucky enough to get their hands on the latest technology in rifles to engage the enemy at moderate to long range.||Loadout: G43, grenades."
+
+[ROGESemiAutoSS]
+MyName="SS Semi-Auto Rifleman"
+AltName="Schütze-SS mit MK"
+Article="a "
+PluralName="Semi-Auto Riflemen"
+InfoText="Schütze mit MK - Difficulty: Easy||Some of the Schütze were issued with automatic rifles, as they became available. They had the same vital role of taking and holding ground. These were standard riflemen lucky enough to get their hands on the latest technology in rifles to engage the enemy at moderate to long range.||Loadout: G43, grenades."
+
+[ROGESemiAutoSplinterH]
+MyName="Semi-Auto Rifleman"
+AltName="Schütze mit MK"
+Article="a "
+PluralName="Semi-Auto Riflemen"
+InfoText="Schütze mit MK - Difficulty: Easy||Some of the Schütze were issued with automatic rifles, as they became available. They had the same vital role of taking and holding ground. These were standard riflemen lucky enough to get their hands on the latest technology in rifles to engage the enemy at moderate to long range.||Loadout: G43, grenades."
+
+[ROGESemiAuto_Fall_SS]
+MyName="SS Semi-Auto Rifleman"
+AltName="Schütze-SS mit MK"
+Article="a "
+PluralName="Semi-Auto Riflemen"
+InfoText="Schütze mit MK - Difficulty: Easy||Some of the Schütze were issued with automatic rifles, as they became available. They had the same vital role of taking and holding ground. These were standard riflemen lucky enough to get their hands on the latest technology in rifles to engage the enemy at moderate to long range.||Loadout: G43, grenades."
+
+[ROGESemiAuto_Spring_SS]
+MyName="SS Semi-Auto Rifleman"
+AltName="Schütze-SS mit MK"
+Article="a "
+PluralName="Semi-Auto Riflemen"
+InfoText="Schütze mit MK - Difficulty: Easy||Some of the Schütze were issued with automatic rifles, as they became available. They had the same vital role of taking and holding ground. These were standard riflemen lucky enough to get their hands on the latest technology in rifles to engage the enemy at moderate to long range.||Loadout: G43, grenades."
+
+[ROGESniperGreatH]
+MyName="Sniper"
+AltName="Scharfschütze"
+Article="a "
+PluralName="Snipers"
+InfoText="Scharfschütze - Difficulty: Medium||The Scharfschütze is a specialist in the area of marksmanship and camouflage.  He operated separately from the infantry platoon until 1944 - acting as a lone wolf until then so to speak.  Identifying and eliminating important enemy personnel is his job.  The Scharfschütze is effective at long range - especially when hidden, but he has little means to protect himself up close.  If spotted, it is best that he slip away quietly rather than face a direct confrontation.|| Loadout: Kar98K w/ scope, P38, grenades||* The Scharfschütze is more accurate with a scoped rifle than anyone else."
+
+[ROGESniperH]
+MyName="Sniper"
+AltName="Scharfschütze"
+Article="a "
+PluralName="Snipers"
+InfoText="Scharfschütze - Difficulty: Medium||The Scharfschütze is a specialist in the area of marksmanship and camouflage.  He operated separately from the infantry platoon until 1944 - acting as a lone wolf until then so to speak.  Identifying and eliminating important enemy personnel is his job.  The Scharfschütze is effective at long range - especially when hidden, but he has little means to protect himself up close.  If spotted, it is best that he slip away quietly rather than face a direct confrontation.|| Loadout: Kar98K w/ scope, P38, grenades||* The Scharfschütze is more accurate with a scoped rifle than anyone else."
+
+[ROGESniperSplinterH]
+MyName="Sniper"
+AltName="Scharfschütze"
+Article="a "
+PluralName="Snipers"
+InfoText="Scharfschütze - Difficulty: Medium||The Scharfschütze is a specialist in the area of marksmanship and camouflage.  He operated separately from the infantry platoon until 1944 - acting as a lone wolf until then so to speak.  Identifying and eliminating important enemy personnel is his job.  The Scharfschütze is effective at long range - especially when hidden, but he has little means to protect himself up close.  If spotted, it is best that he slip away quietly rather than face a direct confrontation.|| Loadout: Kar98K w/ scope, P38, grenades||* The Scharfschütze is more accurate with a scoped rifle than anyone else."
+
+[ROGESquadLeaderGreatH]
+MyName="Squad Leader"
+AltName="Gruppenführer"
+Article="a "
+PluralName="Squad Leaders"
+InfoText="Gruppenführer - Difficulty: Very Advanced||The Gruppenführer is the leader of the squad - an NCO by rank.  His job is to see to the completion of the squad's objectives by directing his men in combat and ensuring the LMG's firepower is put to good use.  Equipped for close quarters combat, the Gruppenführer is better off directing the squad's firepower at longer ranges than engaging himself.|| Loadout: MP40, grenades||* The Gruppenführer counts one and a half times when taking and holding objectives."
+
+[ROGESquadLeaderH]
+MyName="Squad Leader"
+AltName="Gruppenführer"
+Article="a "
+PluralName="Squad Leaders"
+InfoText="Gruppenführer - Difficulty: Very Advanced||The Gruppenführer is the leader of the squad - an NCO by rank.  His job is to see to the completion of the squad's objectives by directing his men in combat and ensuring the LMG's firepower is put to good use.  Equipped for close quarters combat, the Gruppenführer is better off directing the squad's firepower at longer ranges than engaging himself.|| Loadout: MP40, grenades||* The Gruppenführer counts one and a half times when taking and holding objectives."
+
+[ROGESquadLeaderSS]
+MyName="SS Squad Leader"
+AltName="Gruppenführer-SS"
+Article="a "
+PluralName="SS Squad Leaders"
+InfoText="Gruppenführer-SS - Difficulty: Very Advanced||The Gruppenführer is the leader of the squad - an NCO by rank.  His job is to see to the completion of the squad's objectives by directing his men in combat and ensuring the LMG's firepower is put to good use.  Equipped for close quarters combat, the Gruppenführer is better off directing the squad's firepower at longer ranges than engaging himself.|| Loadout: MP40, grenades||* The Gruppenführer counts one and a half times when taking and holding objectives."
+
+[ROGESquadLeaderSplinterH]
+MyName="Squad Leader"
+AltName="Gruppenführer"
+Article="a "
+PluralName="Squad Leaders"
+InfoText="Gruppenführer - Difficulty: Very Advanced||The Gruppenführer is the leader of the squad - an NCO by rank.  His job is to see to the completion of the squad's objectives by directing his men in combat and ensuring the LMG's firepower is put to good use.  Equipped for close quarters combat, the Gruppenführer is better off directing the squad's firepower at longer ranges than engaging himself.|| Loadout: MP40, grenades||* The Gruppenführer counts one and a half times when taking and holding objectives."
+
+[ROGESquadLeader_Fall_SS]
+MyName="SS Squad Leader"
+AltName="Gruppenführer-SS"
+Article="a "
+PluralName="SS Squad Leaders"
+InfoText="Gruppenführer-SS - Difficulty: Very Advanced||The Gruppenführer is the leader of the squad - an NCO by rank.  His job is to see to the completion of the squad's objectives by directing his men in combat and ensuring the LMG's firepower is put to good use.  Equipped for close quarters combat, the Gruppenführer is better off directing the squad's firepower at longer ranges than engaging himself.|| Loadout: MP40, grenades||* The Gruppenführer counts one and a half times when taking and holding objectives."
+
+[ROGESquadLeader_Spring_SS]
+MyName="SS Squad Leader"
+AltName="Gruppenführer-SS"
+Article="a "
+PluralName="SS Squad Leaders"
+InfoText="Gruppenführer-SS - Difficulty: Very Advanced||The Gruppenführer is the leader of the squad - an NCO by rank.  His job is to see to the completion of the squad's objectives by directing his men in combat and ensuring the LMG's firepower is put to good use.  Equipped for close quarters combat, the Gruppenführer is better off directing the squad's firepower at longer ranges than engaging himself.|| Loadout: MP40, grenades||* The Gruppenführer counts one and a half times when taking and holding objectives."
+
+[ROGETankCommanderH]
+MyName="Tank Commander"
+AltName="Panzerführer"
+Article="a "
+PluralName="Tank Commanders"
+InfoText="Panzerführer - Difficulty: Very Advanced||The Panzerführer is the tank commander, either an NCO or officer. His primary task was to spot targets for the gunner, as well as to direct the rest of the tank crew. He was usually the only crew member with any form of all-round view. He might, as a platoon commander, be required to lead a complete platoon of tanks, as well as direct his own. It was a complex job, made more complex in some tanks with the requirement for the commander to also man the main gun."
+
+[ROGETankerH]
+MyName="Tank Crewman"
+AltName="Panzerbesatzung"
+Article="a "
+PluralName="Tank Crewmen"
+InfoText="Panzerbesatzung - Difficulty: Advanced||The Panzerbesatzung (tank crew) consists of variations on gunner, loader, hull gunner/radio operator and the driver. Each is a specialized role, requiring specialized training. Each has a specific view sector out of the tank and is responsible for keeping watch in that direction, as well as performing their primary function."
+
+[ROSUAntiTankPJRKKA]
+MyName="Anti-tank soldier"
+AltName="PT-Soldat"
+Article="an "
+PluralName="Anti-tank soldiers"
+InfoText="PT-Soldat - Difficulty: Advanced||PT-Soldat were armed with special anti-tank rifles firing large caliber armor piercing rounds. While not very effective against the heavily armored areas of tanks, the anti-tank rifles could be used to exploit the more weakly armored areas of enemy vehicles."
+
+[ROSUAntiTankRKKF]
+MyName="Anti-tank soldier"
+AltName="PT-Soldat"
+Article="an "
+PluralName="Anti-tank soldiers"
+InfoText="PT-Soldat - Difficulty: Advanced||PT-Soldat were armed with special anti-tank rifles firing large caliber armor piercing rounds. while not very effective against the heavily armored areas of tanks, the anti-tank rifles could be used to exploit the more weakly armored areas of enemy vehicles."
+
+[ROSUAssaultFallNKVD]
+MyName="Assault Trooper"
+AltName="Avtomatchik"
+Article="an "
+PluralName="Assault Troops"
+InfoText="Avtomatchik - Difficulty: Easy||The Soviets created separate companies and platoons in every Rifle Division made up entirely of SMG-armed Avtomatchiks. The role of the Avtomatchick is to ambush the enemy, infiltrate his positions and assault them. The equipment allows them to lay down heavy fire suddenly when close to the enemy, although they are potentially vulnerable at medium range. The favored weapon was always the Pa-Pa-Shah, with its high rate of firepower and remarkable accuracy when emptying a whole magazine at the enemy.||Loadout: PPSh41, grenades"
+
+[ROSUAssaultGreatRKKA]
+MyName="Assault Trooper"
+AltName="Avtomatchik"
+Article="an "
+PluralName="Assault Troops"
+InfoText="Avtomatchik - Difficulty: Easy||The Soviets created separate companies and platoons in every Rifle Division made up entirely of SMG-armed Avtomatchiks. The role of the Avtomatchick is to ambush the enemy, infiltrate his positions and assault them. The equipment allows them to lay down heavy fire suddenly when close to the enemy, although they are potentially vulnerable at medium range. The favored weapon was always the Pa-Pa-Shah, with its high rate of firepower and remarkable accuracy when emptying a whole magazine at the enemy.||Loadout: PPSh41, grenades"
+
+[ROSUAssaultM35RKKA]
+MyName="Assault Trooper"
+AltName="Avtomatchik"
+Article="an "
+PluralName="Assault Troops"
+InfoText="Avtomatchik - Difficulty: Easy||The Soviets created separate companies and platoons in every Rifle Division made up entirely of SMG-armed Avtomatchiks. The role of the Avtomatchick is to ambush the enemy, infiltrate his positions and assault them. The equipment allows them to lay down heavy fire suddenly when close to the enemy, although they are potentially vulnerable at medium range. The favored weapon was always the Pa-Pa-Shah, with its high rate of firepower and remarkable accuracy when emptying a whole magazine at the enemy.||Loadout: PPSh41, grenades"
+
+[ROSUAssaultPJRKKA]
+MyName="Assault Trooper"
+AltName="Avtomatchik"
+Article="an "
+PluralName="Assault Troops"
+InfoText="Avtomatchik - Difficulty: Easy||The Soviets created separate companies and platoons in every Rifle Division made up entirely of SMG-armed Avtomatchiks. The role of the Avtomatchick is to ambush the enemy, infiltrate his positions and assault them. The equipment allows them to lay down heavy fire suddenly when close to the enemy, although they are potentially vulnerable at medium range. The favored weapon was always the Pa-Pa-Shah, with its high rate of firepower and remarkable accuracy when emptying a whole magazine at the enemy.||Loadout: PPSh41, grenades"
+
+[ROSUAssaultRKKF]
+MyName="Assault Trooper"
+AltName="Avtomatchik"
+Article="an "
+PluralName="Assault Troops"
+InfoText="Avtomatchik - Difficulty: Easy||The Soviets created separate companies and platoons in every Rifle Division made up entirely of SMG-armed Avtomatchiks. The role of the Avtomatchick is to ambush the enemy, infiltrate his positions and assault them. The equipment allows them to lay down heavy fire suddenly when close to the enemy, although they are potentially vulnerable at medium range. The favored weapon was always the Pa-Pa-Shah, with its high rate of firepower and remarkable accuracy when emptying a whole magazine at the enemy.||Loadout: PPSh41, grenades"
+
+[ROSUAssaultSpringNKVD]
+MyName="Assault Trooper"
+AltName="Avtomatchik"
+Article="an "
+PluralName="Assault Troops"
+InfoText="Avtomatchik - Difficulty: Easy||The Soviets created separate companies and platoons in every Rifle Division made up entirely of SMG-armed Avtomatchiks. The role of the Avtomatchick is to ambush the enemy, infiltrate his positions and assault them. The equipment allows them to lay down heavy fire suddenly when close to the enemy, although they are potentially vulnerable at medium range. The favored weapon was always the Pa-Pa-Shah, with its high rate of firepower and remarkable accuracy when emptying a whole magazine at the enemy.||Loadout: PPSh41, grenades"
+
+[ROSUCombatEngineerFallNKVD]
+MyName="Combat Engineer"
+AltName="Saper"
+Article="a "
+PluralName="Combat Engineers"
+InfoText="Saper - Difficulty: Advanced||Combat engineers were specialists, trained originally as infantry, followed by additional Engineering training. They provided direct support to the division, carrying out the following tasks on a regular basis: demolitions, assaults on heavily-fortified positions, laying mines and booby-traps, finding and lifting enemy mines, building of emergency bridges, and assault river crossings."
+
+[ROSUCombatEngineerGreatRKKA]
+MyName="Combat Engineer"
+AltName="Saper"
+Article="a "
+PluralName="Combat Engineers"
+InfoText="Saper - Difficulty: Advanced||Combat engineers were specialists, trained originally as infantry, followed by additional Engineering training. They provided direct support to the division, carrying out the following tasks on a regular basis: demolitions, assaults on heavily-fortified positions, laying mines and booby-traps, finding and lifting enemy mines, building of emergency bridges, and assault river crossings."
+
+[ROSUCombatEngineerM35RKKA]
+MyName="Combat Engineer"
+AltName="Saper"
+Article="a "
+PluralName="Combat Engineers"
+InfoText="Saper - Difficulty: Advanced||Combat engineers were specialists, trained originally as infantry, followed by additional Engineering training. They provided direct support to the division, carrying out the following tasks on a regular basis: demolitions, assaults on heavily-fortified positions, laying mines and booby-traps, finding and lifting enemy mines, building of emergency bridges, and assault river crossings."
+
+[ROSUCombatEngineerPJRKKA]
+MyName="Combat Engineer"
+AltName="Saper"
+Article="a "
+PluralName="Combat Engineers"
+InfoText="Saper - Difficulty: Advanced||Combat engineers were specialists, trained originally as infantry, followed by additional Engineering training. They provided direct support to the division, carrying out the following tasks on a regular basis: demolitions, assaults on heavily-fortified positions, laying mines and booby-traps, finding and lifting enemy mines, building of emergency bridges, and assault river crossings."
+
+[ROSUCombatEngineerRKKF]
+MyName="Combat Engineer"
+AltName="Saper"
+Article="a "
+PluralName="Combat Engineers"
+InfoText="Saper - Difficulty: Advanced||Combat engineers were specialists, trained originally as infantry, followed by additional Engineering training. They provided direct support to the division, carrying out the following tasks on a regular basis: demolitions, assaults on heavily-fortified positions, laying mines and booby-traps, finding and lifting enemy mines, building of emergency bridges, and assault river crossings."
+
+[ROSUCombatEngineerSpringNKVD]
+MyName="Combat Engineer"
+AltName="Saper"
+Article="a "
+PluralName="Combat Engineers"
+InfoText="Saper - Difficulty: Advanced||Combat engineers were specialists, trained originally as infantry, followed by additional Engineering training. They provided direct support to the division, carrying out the following tasks on a regular basis: demolitions, assaults on heavily-fortified positions, laying mines and booby-traps, finding and lifting enemy mines, building of emergency bridges, and assault river crossings."
+
+[ROSUGunnerFallNKVD]
+MyName="Machine-gunner"
+AltName="Pulemetchik"
+Article="a "
+PluralName="Machine-gunners"
+InfoText="Pulemetchik - Difficulty: Advanced||The Pulemetchik provides the main firepower for each squad, whether on attack or defense. The Soviet Light MGs do not have the same firepower as the Germans - but they do not overheat so readily and the ammo is simpler to carry in the standard drums. However, the Soviets added a couple of extra Light MGs into the platoon to combat the German firepower. The LMG is not a close-combat weapon, so the Pulemetchik needs protection by his squad, as well as a constant supply of ammo.||Loadout: Light MG, pistol, entrenching tool||The Pulemetchik can bring the LMG into action more quickly than others; a leader spotting for him will increase his efficiency."
+
+[ROSUGunnerGreatRKKA]
+MyName="Machine-gunner"
+AltName="Pulemetchik"
+Article="a "
+PluralName="Machine-gunners"
+InfoText="Pulemetchik - Difficulty: Advanced||The Pulemetchik provides the main firepower for each squad, whether on attack or defense. The Soviet Light MGs do not have the same firepower as the Germans - but they do not overheat so readily and the ammo is simpler to carry in the standard drums. However, the Soviets added a couple of extra Light MGs into the platoon to combat the German firepower. The LMG is not a close-combat weapon, so the Pulemetchik needs protection by his squad, as well as a constant supply of ammo.||Loadout: Light MG, pistol, entrenching tool||The Pulemetchik can bring the LMG into action more quickly than others; a leader spotting for him will increase his efficiency."
+
+[ROSUGunnerM35RKKA]
+MyName="Machine-gunner"
+AltName="Pulemetchik"
+Article="a "
+PluralName="Machine-gunners"
+InfoText="Pulemetchik - Difficulty: Advanced||The Pulemetchik provides the main firepower for each squad, whether on attack or defense. The Soviet Light MGs do not have the same firepower as the Germans - but they do not overheat so readily and the ammo is simpler to carry in the standard drums. However, the Soviets added a couple of extra Light MGs into the platoon to combat the German firepower. The LMG is not a close-combat weapon, so the Pulemetchik needs protection by his squad, as well as a constant supply of ammo.||Loadout: Light MG, pistol, entrenching tool||The Pulemetchik can bring the LMG into action more quickly than others; a leader spotting for him will increase his efficiency."
+
+[ROSUGunnerPJRKKA]
+MyName="Machine-gunner"
+AltName="Pulemetchik"
+Article="a "
+PluralName="Machine-gunners"
+InfoText="Pulemetchik - Difficulty: Advanced||The Pulemetchik provides the main firepower for each squad, whether on attack or defense. The Soviet Light MGs do not have the same firepower as the Germans - but they do not overheat so readily and the ammo is simpler to carry in the standard drums. However, the Soviets added a couple of extra Light MGs into the platoon to combat the German firepower. The LMG is not a close-combat weapon, so the Pulemetchik needs protection by his squad, as well as a constant supply of ammo.||Loadout: Light MG, pistol, entrenching tool||The Pulemetchik can bring the LMG into action more quickly than others; a leader spotting for him will increase his efficiency."
+
+[ROSUGunnerRKKF]
+MyName="Machine-gunner"
+AltName="Pulemetchik"
+Article="a "
+PluralName="Machine-gunners"
+InfoText="Pulemetchik - Difficulty: Advanced||The Pulemetchik provides the main firepower for each squad, whether on attack or defense. The Soviet Light MGs do not have the same firepower as the Germans - but they do not overheat so readily and the ammo is simpler to carry in the standard drums. However, the Soviets added a couple of extra Light MGs into the platoon to combat the German firepower. The LMG is not a close-combat weapon, so the Pulemetchik needs protection by his squad, as well as a constant supply of ammo.||Loadout: Light MG, pistol, entrenching tool||The Pulemetchik can bring the LMG into action more quickly than others; a leader spotting for him will increase his efficiency."
+
+[ROSUGunnerSpringNKVD]
+MyName="Machine-gunner"
+AltName="Pulemetchik"
+Article="a "
+PluralName="Machine-gunners"
+InfoText="Pulemetchik - Difficulty: Advanced||The Pulemetchik provides the main firepower for each squad, whether on attack or defense. The Soviet Light MGs do not have the same firepower as the Germans - but they do not overheat so readily and the ammo is simpler to carry in the standard drums. However, the Soviets added a couple of extra Light MGs into the platoon to combat the German firepower. The LMG is not a close-combat weapon, so the Pulemetchik needs protection by his squad, as well as a constant supply of ammo.||Loadout: Light MG, pistol, entrenching tool||The Pulemetchik can bring the LMG into action more quickly than others; a leader spotting for him will increase his efficiency."
+
+[ROSURiflemanFallNKVD]
+MyName="Rifleman"
+AltName="Strelok"
+Article="a "
+PluralName="Riflemen"
+InfoText="Strelok - Difficulty: Medium||The Soviet Strelok was the main-stay of the infantry platoon. His job is the key role of taking and holding ground. The standard rifle will reach out accurately a good distance, although longer ranges are best left to the Sniper. The Strelok is expected to close with the enemy, with rifle fire, grenade, bayonet and whatever other close-combat weapons come to hand and defeat him.||Loadout: MN 91/30, grenades"
+
+[ROSURiflemanGreatRKKA]
+MyName="Rifleman"
+AltName="Strelok"
+Article="a "
+PluralName="Riflemen"
+InfoText="Strelok - Difficulty: Medium||The Soviet Strelok was the main-stay of the infantry platoon. His job is the key role of taking and holding ground. The standard rifle will reach out accurately a good distance, although longer ranges are best left to the Sniper. The Strelok is expected to close with the enemy, with rifle fire, grenade, bayonet and whatever other close-combat weapons come to hand and defeat him.||Loadout: MN 91/30, grenades"
+
+[ROSURiflemanM35RKKA]
+MyName="Rifleman"
+AltName="Strelok"
+Article="a "
+PluralName="Riflemen"
+InfoText="Strelok - Difficulty: Medium||The Soviet Strelok was the main-stay of the infantry platoon. His job is the key role of taking and holding ground. The standard rifle will reach out accurately a good distance, although longer ranges are best left to the Sniper. The Strelok is expected to close with the enemy, with rifle fire, grenade, bayonet and whatever other close-combat weapons come to hand and defeat him.||Loadout: MN 91/30, grenades"
+
+[ROSURiflemanPJRKKA]
+MyName="Rifleman"
+AltName="Strelok"
+Article="a "
+PluralName="Riflemen"
+InfoText="Strelok - Difficulty: Medium||The Soviet Strelok was the main-stay of the infantry platoon. His job is the key role of taking and holding ground. The standard rifle will reach out accurately a good distance, although longer ranges are best left to the Sniper. The Strelok is expected to close with the enemy, with rifle fire, grenade, bayonet and whatever other close-combat weapons come to hand and defeat him.||Loadout: MN 91/30, grenades"
+
+[ROSURiflemanRKKF]
+MyName="Rifleman"
+AltName="Strelok"
+Article="a "
+PluralName="Riflemen"
+InfoText="Strelok - Difficulty: Medium||The Soviet Strelok was the main-stay of the infantry platoon. His job is the key role of taking and holding ground. The standard rifle will reach out accurately a good distance, although longer ranges are best left to the Sniper. The Strelok is expected to close with the enemy, with rifle fire, grenade, bayonet and whatever other close-combat weapons come to hand and defeat him.||Loadout: MN 91/30, grenades"
+
+[ROSURiflemanSpringNKVD]
+MyName="Rifleman"
+AltName="Strelok"
+Article="a "
+PluralName="Riflemen"
+InfoText="Strelok - Difficulty: Medium||The Soviet Strelok was the main-stay of the infantry platoon. His job is the key role of taking and holding ground. The standard rifle will reach out accurately a good distance, although longer ranges are best left to the Sniper. The Strelok is expected to close with the enemy, with rifle fire, grenade, bayonet and whatever other close-combat weapons come to hand and defeat him.||Loadout: MN 91/30, grenades"
+
+[ROSUSemiAutoFallNKVD]
+MyName="Semi-Auto Rifleman"
+AltName="Strelok-avto"
+Article="a "
+PluralName="Semi-Auto Riflemen"
+InfoText="Strelok-avto - Difficulty: Easy||The Soviets were the first to experiment with arming the riflemen with semi-automatic weapons before the war. They had the same key role of taking and holding ground. The SVT is nearly as accurate as the standard rifle and will reach out accurately a good distance, although longer ranges are best left to the Sniper. The Strelok is expected to close with the enemy, with rifle fire, grenade, bayonet and whatever other close-combat weapons come to hand and defeat him.||Loadout: SVT40, bayonet, grenades"
+
+[ROSUSemiAutoGreatRKKA]
+MyName="Semi-Auto Rifleman"
+AltName="Strelok-avto"
+Article="a "
+PluralName="Semi-Auto Riflemen"
+InfoText="Strelok-avto - Difficulty: Easy||The Soviets were the first to experiment with arming the riflemen with semi-automatic weapons before the war. They had the same key role of taking and holding ground. The SVT is nearly as accurate as the standard rifle and will reach out accurately a good distance, although longer ranges are best left to the Sniper. The Strelok is expected to close with the enemy, with rifle fire, grenade, bayonet and whatever other close-combat weapons come to hand and defeat him.||Loadout: SVT40, bayonet, grenades"
+
+[ROSUSemiAutoM35RKKA]
+MyName="Semi-Auto Rifleman"
+AltName="Strelok-avto"
+Article="a "
+PluralName="Semi-Auto Riflemen"
+InfoText="Strelok-avto - Difficulty: Easy||The Soviets were the first to experiment with arming the riflemen with semi-automatic weapons before the war. They had the same key role of taking and holding ground. The SVT is nearly as accurate as the standard rifle and will reach out accurately a good distance, although longer ranges are best left to the Sniper. The Strelok is expected to close with the enemy, with rifle fire, grenade, bayonet and whatever other close-combat weapons come to hand and defeat him.||Loadout: SVT40, bayonet, grenades"
+
+[ROSUSemiAutoPJRKKA]
+MyName="Semi-Auto Rifleman"
+AltName="Strelok-avto"
+Article="a "
+PluralName="Semi-Auto Riflemen"
+InfoText="Strelok-avto - Difficulty: Easy||The Soviets were the first to experiment with arming the riflemen with semi-automatic weapons before the war. They had the same key role of taking and holding ground. The SVT is nearly as accurate as the standard rifle and will reach out accurately a good distance, although longer ranges are best left to the Sniper. The Strelok is expected to close with the enemy, with rifle fire, grenade, bayonet and whatever other close-combat weapons come to hand and defeat him.||Loadout: SVT40, bayonet, grenades"
+
+[ROSUSemiAutoRKKF]
+MyName="Semi-Auto Rifleman"
+AltName="Strelok-avto"
+Article="a "
+PluralName="Semi-Auto Riflemen"
+InfoText="Strelok-avto - Difficulty: Easy||The Soviets were the first to experiment with arming the riflemen with semi-automatic weapons before the war. They had the same key role of taking and holding ground. The SVT is nearly as accurate as the standard rifle and will reach out accurately a good distance, although longer ranges are best left to the Sniper. The Strelok is expected to close with the enemy, with rifle fire, grenade, bayonet and whatever other close-combat weapons come to hand and defeat him.||Loadout: SVT40, bayonet, grenades"
+
+[ROSUSemiAutoSpringNKVD]
+MyName="Semi-Auto Rifleman"
+AltName="Strelok-avto"
+Article="a "
+PluralName="Semi-Auto Riflemen"
+InfoText="Strelok-avto - Difficulty: Easy||The Soviets were the first to experiment with arming the riflemen with semi-automatic weapons before the war. They had the same key role of taking and holding ground. The SVT is nearly as accurate as the standard rifle and will reach out accurately a good distance, although longer ranges are best left to the Sniper. The Strelok is expected to close with the enemy, with rifle fire, grenade, bayonet and whatever other close-combat weapons come to hand and defeat him.||Loadout: SVT40, bayonet, grenades"
+
+[ROSUSniperFallNKVD]
+MyName="Sniper"
+AltName="Sniper"
+Article="a "
+PluralName="Snipers"
+InfoText="Sniper - Difficulty: Medium||The Sniper operated with his unit. While a specialist in marksmanship and camouflage, he is expected to support the other members of the unit. His targets include enemy snipers, officers and machine-gunners. He is also tasked with designating targets with tracer rounds for the squad and supporting artillery. Finally, he is expected to add his fire to that of his unit and, ultimately, engage in close combat "with grenades, dagger and rifle butt", rather than leave his comrades unsupported.||Loadout: SVT40 w/ scope, TT33, grenades||The Sniper will be far more accurate with a scoped rifle than anyone else."
+
+[ROSUSniperGreatRKKA]
+MyName="Sniper"
+AltName="Sniper"
+Article="a "
+PluralName="Snipers"
+InfoText="Sniper - Difficulty: Medium||The Sniper operated with his unit. While a specialist in marksmanship and camouflage, he is expected to support the other members of the unit. His targets include enemy snipers, officers and machine-gunners. He is also tasked with designating targets with tracer rounds for the squad and supporting artillery. Finally, he is expected to add his fire to that of his unit and, ultimately, engage in close combat "with grenades, dagger and rifle butt", rather than leave his comrades unsupported.||Loadout: SVT40 w/ scope, TT33, grenades||The Sniper will be far more accurate with a scoped rifle than anyone else."
+
+[ROSUSniperM35RKKA]
+MyName="Sniper"
+AltName="Sniper"
+Article="a "
+PluralName="Snipers"
+InfoText="Sniper - Difficulty: Medium||The Sniper operated with his unit. While a specialist in marksmanship and camouflage, he is expected to support the other members of the unit. His targets include enemy snipers, officers and machine-gunners. He is also tasked with designating targets with tracer rounds for the squad and supporting artillery. Finally, he is expected to add his fire to that of his unit and, ultimately, engage in close combat "with grenades, dagger and rifle butt", rather than leave his comrades unsupported.||Loadout: SVT40 w/ scope, TT33, grenades||The Sniper will be far more accurate with a scoped rifle than anyone else."
+
+[ROSUSniperPJRKKA]
+MyName="Sniper"
+AltName="Sniper"
+Article="a "
+PluralName="Snipers"
+InfoText="Sniper - Difficulty: Medium||The Sniper operated with his unit. While a specialist in marksmanship and camouflage, he is expected to support the other members of the unit. His targets include enemy snipers, officers and machine-gunners. He is also tasked with designating targets with tracer rounds for the squad and supporting artillery. Finally, he is expected to add his fire to that of his unit and, ultimately, engage in close combat "with grenades, dagger and rifle butt", rather than leave his comrades unsupported.||Loadout: SVT40 w/ scope, TT33, grenades||The Sniper will be far more accurate with a scoped rifle than anyone else."
+
+[ROSUSniperRKKF]
+MyName="Sniper"
+AltName="Sniper"
+Article="a "
+PluralName="Snipers"
+InfoText="Sniper - Difficulty: Medium||The Sniper operated with his unit. While a specialist in marksmanship and camouflage, he is expected to support the other members of the unit. His targets include enemy snipers, officers and machine-gunners. He is also tasked with designating targets with tracer rounds for the squad and supporting artillery. Finally, he is expected to add his fire to that of his unit and, ultimately, engage in close combat "with grenades, dagger and rifle butt", rather than leave his comrades unsupported.||Loadout: SVT40 w/ scope, TT33, grenades||The Sniper will be far more accurate with a scoped rifle than anyone else."
+
+[ROSUSniperSpringNKVD]
+MyName="Sniper"
+AltName="Sniper"
+Article="a "
+PluralName="Snipers"
+InfoText="Sniper - Difficulty: Medium||The Sniper operated with his unit. While a specialist in marksmanship and camouflage, he is expected to support the other members of the unit. His targets include enemy snipers, officers and machine-gunners. He is also tasked with designating targets with tracer rounds for the squad and supporting artillery. Finally, he is expected to add his fire to that of his unit and, ultimately, engage in close combat "with grenades, dagger and rifle butt", rather than leave his comrades unsupported.||Loadout: SVT40 w/ scope, TT33, grenades||The Sniper will be far more accurate with a scoped rifle than anyone else."
+
+[ROSUSquadLeaderFallNKVD]
+MyName="Squad Leader"
+AltName="Komandir otdeleniya"
+Article="a "
+PluralName="Squad Leaders"
+InfoText="Komandir otdeleniya - Difficulty: Very Advanced||The Komandir otdeleniya [Ko] is the Squad Leader, an NCO by rank. His role is to direct the squad in combat and to see to the completion of the squad's objectives. He is equipped for close-range combat and will direct the fire of the squad at medium and long ranges, rather than join in. His weaponry is intended to provide last-minute close-range fire support to the squad. He is, of course, also expected to lead by example. In Soviet usage, he is also responsible for ammo resupply for the squad.||Loadout: PPSh41, grenades||* The Ko counts one and a half times when taking and holding objectives."
+
+[ROSUSquadLeaderGreatRKKA]
+MyName="Squad Leader"
+AltName="Komandir otdeleniya"
+Article="a "
+PluralName="Squad Leaders"
+InfoText="Komandir otdeleniya - Difficulty: Very Advanced||The Komandir otdeleniya [Ko] is the Squad Leader, an NCO by rank. His role is to direct the squad in combat and to see to the completion of the squad's objectives. He is equipped for close-range combat and will direct the fire of the squad at medium and long ranges, rather than join in. His weaponry is intended to provide last-minute close-range fire support to the squad. He is, of course, also expected to lead by example. In Soviet usage, he is also responsible for ammo resupply for the squad.||Loadout: PPSh41, grenades||* The Ko counts one and a half times when taking and holding objectives."
+
+[ROSUSquadLeaderM35RKKA]
+MyName="Squad Leader"
+AltName="Komandir otdeleniya"
+Article="a "
+PluralName="Squad Leaders"
+InfoText="Komandir otdeleniya - Difficulty: Very Advanced||The Komandir otdeleniya [Ko] is the Squad Leader, an NCO by rank. His role is to direct the squad in combat and to see to the completion of the squad's objectives. He is equipped for close-range combat and will direct the fire of the squad at medium and long ranges, rather than join in. His weaponry is intended to provide last-minute close-range fire support to the squad. He is, of course, also expected to lead by example. In Soviet usage, he is also responsible for ammo resupply for the squad.||Loadout: PPSh41, grenades||* The Ko counts one and a half times when taking and holding objectives."
+
+[ROSUSquadLeaderPJRKKA]
+MyName="Squad Leader"
+AltName="Komandir otdeleniya"
+Article="a "
+PluralName="Squad Leaders"
+InfoText="Komandir otdeleniya - Difficulty: Very Advanced||The Komandir otdeleniya [Ko] is the Squad Leader, an NCO by rank. His role is to direct the squad in combat and to see to the completion of the squad's objectives. He is equipped for close-range combat and will direct the fire of the squad at medium and long ranges, rather than join in. His weaponry is intended to provide last-minute close-range fire support to the squad. He is, of course, also expected to lead by example. In Soviet usage, he is also responsible for ammo resupply for the squad.||Loadout: PPSh41, grenades||* The Ko counts one and a half times when taking and holding objectives."
+
+[ROSUSquadLeaderRKKF]
+MyName="Squad Leader"
+AltName="Komandir otdeleniya"
+Article="a "
+PluralName="Squad Leaders"
+InfoText="Komandir otdeleniya - Difficulty: Very Advanced||The Komandir otdeleniya [Ko] is the Squad Leader, an NCO by rank. His role is to direct the squad in combat and to see to the completion of the squad's objectives. He is equipped for close-range combat and will direct the fire of the squad at medium and long ranges, rather than join in. His weaponry is intended to provide last-minute close-range fire support to the squad. He is, of course, also expected to lead by example. In Soviet usage, he is also responsible for ammo resupply for the squad.||Loadout: PPSh41, grenades||* The Ko counts one and a half times when taking and holding objectives."
+
+[ROSUSquadLeaderSpringNKVD]
+MyName="Squad Leader"
+AltName="Komandir otdeleniya"
+Article="a "
+PluralName="Squad Leaders"
+InfoText="Komandir otdeleniya - Difficulty: Very Advanced||The Komandir otdeleniya [Ko] is the Squad Leader, an NCO by rank. His role is to direct the squad in combat and to see to the completion of the squad's objectives. He is equipped for close-range combat and will direct the fire of the squad at medium and long ranges, rather than join in. His weaponry is intended to provide last-minute close-range fire support to the squad. He is, of course, also expected to lead by example. In Soviet usage, he is also responsible for ammo resupply for the squad.||Loadout: PPSh41, grenades||* The Ko counts one and a half times when taking and holding objectives."
+
+[ROSUTankCommanderRKKF]
+MyName="Tank Commander"
+AltName="Komandir tanka"
+Article="a "
+PluralName="Tank Commanders"
+InfoText="Komandir tanka - Difficulty: Very Advanced||The Komandir tanka is the tank commander, either an NCO or officer. His primary task was to spot targets for the gunner, as well as to direct the rest of the tank crew. He was usually the only crew member with any form of all-round view. He might, as a platoon commander, be required to lead a complete platoon of tanks, as well as direct his own. It was a complex job, made more complex in some tanks with the requirement for the commander to also man the main gun."
+
+[ROSUTankerRKKF]
+MyName="Tank Crewman"
+AltName="Ekipazh tanka"
+Article="a "
+PluralName="Tank Crewmen"
+InfoText="Ekipazh tanka - Difficulty: Advanced||The Ekipazh tanka (tank crew) consists of variations on gunner, loader, hull gunner/radio operator and the driver. Each is a specialized role, requiring specialized training. This was a major problem for the Soviets, so they picked those with most years school completed for the technical jobs. Each has a specific view sector out of the tank and is responsible for keeping watch in that direction, as well as performing their primary function."
+

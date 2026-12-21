@@ -137,3 +137,19 @@ System/openal.so
 System/redorchestra-bin
 DarkestHourDev/.usagi-build.toml
 .usagi-build.lock
+
+# System64
+System64/*.pdb
+System64/*.cache
+System64/MapVoteHistory.ini
+!/System64/*.int
+/System64/RedOrchestra.ini
+/System64/User.ini
+/System64/unrealed.ini
+/System64/UPlaylists.ini
+/System64/D3D9StageShaders.bin
+/System64/D3D9StageShaders.maps
+/System64/DynamicLoads.txt
+/System64/*.cache.write
+/System64/UccDepend.exe
+/EnginePatch/

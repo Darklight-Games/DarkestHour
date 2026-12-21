@@ -1,0 +1,130 @@
+[DP28Ammo]
+ItemName="DP28 Magazine"
+
+[DP28AmmoPickup]
+TouchMessage="Pick Up: DP28 magazines"
+PickupMessage="DP28 magazines added to inventory."
+
+[F1GrenadeAmmo]
+ItemName="F1 Grenade"
+
+[G41Ammo]
+ItemName="G41 Magazine"
+
+[G41AmmoPickup]
+TouchMessage="Pick Up: G41 mag pouch"
+PickupMessage="You picked up a G41 mag pouch."
+
+[G43Ammo]
+ItemName="G43 Magazine"
+
+[G43AmmoPickup]
+TouchMessage="Pick Up: G43 mag pouch"
+PickupMessage="You picked up a G43 mag pouch."
+
+[Kar792x57Ammo]
+ItemName="7.92x57mm clip"
+
+[Kar792x57AmmoPickup]
+TouchMessage="Pick Up: 7.92x57mm ammo pouch"
+PickupMessage="You picked up a 7.92x57mm ammo pouch."
+
+[MG100Rd792x57Ammo]
+ItemName="MG 100 Round 7.92x57 Belt"
+
+[MG100Rd792x57AmmoPickup]
+TouchMessage="Pick Up: 100 round 792x57mm ammo belt"
+PickupMessage="100 round 792x57mm belt added to inventory."
+
+[MG50Rd792x57DrumAmmo]
+ItemName="MG 50 Round 7.92x57mm Drum"
+
+[MG50Rd792x57DrumAmmoPickup]
+TouchMessage="Pick Up: 50 round 792x57mm ammo drums"
+PickupMessage="50 round 792x57mm drums added to inventory."
+
+[MN762x54RAmmo]
+ItemName="MN 7.62x54R clip"
+
+[MN762x54RAmmoPickup]
+TouchMessage="Pick Up: Mosin-Nagant ammo pouch"
+PickupMessage="You picked up a 7.62x54R ammo pouch."
+
+[MP32Rd9x19Ammo]
+ItemName="32rd 9mm Magazine"
+
+[MP32Rd9x19AmmoPickup]
+TouchMessage="Pick Up: 32 round 9mm mag pouch"
+PickupMessage="32 round 9x19mm mag pouch added to inventory."
+
+[NebelGranate39Ammo]
+ItemName="StielHandGrenate"
+
+[P08LugerAmmo]
+ItemName="P08 Luger Magazine"
+
+[P08LugerAmmoPickup]
+TouchMessage="Pick Up: P08 Luger mag pouch"
+PickupMessage="You picked up a P08 Luger mag pouch."
+
+[P38Ammo]
+ItemName="P38 Magazine"
+
+[P38AmmoPickup]
+TouchMessage="Pick Up: P38 mag pouch"
+PickupMessage="You picked up a P38 mag pouch."
+
+[PPS43Ammo]
+ItemName="PPS43 Magazine"
+
+[PPS43AmmoPickup]
+TouchMessage="Pick Up: PPS43 mag pouch"
+PickupMessage="You picked up a PPS43 mag puch."
+
+[PTRDAmmo]
+ItemName="14.5mm AP Rounds"
+
+[PTRDAmmoPickup]
+TouchMessage="Pick Up: 14.5mm PTRD ammo pouch"
+PickupMessage="You picked up a 14.5mm PTRD ammo pouch."
+
+[PanzerFaustAmmo]
+ItemName="Panzerfaust"
+
+[RDG1GrenadeAmmo]
+ItemName="StielHandGrenate"
+
+[SMG71Rd762x25Ammo]
+ItemName="71rd 7.62mm Magazine"
+
+[SMG71Rd762x25AmmoPickup]
+TouchMessage="Pick Up: 71 round 7.62x25mm drum pouch"
+PickupMessage="You picked up a 71 round 7.62x25mm drum pouch"
+
+[STG44Ammo]
+ItemName="STG44 Magazine"
+
+[STG44AmmoPickup]
+TouchMessage="Pick Up: STG44 mag pouch"
+PickupMessage="You picked up a STG44 mag pouch."
+
+[SVT40Ammo]
+ItemName="SVT40 Magazine"
+
+[SVT40AmmoPickup]
+TouchMessage="Pick Up: SVT-40 mag pouch"
+PickupMessage="You picked up a SVT-40 mag pouch."
+
+[SatchelCharge10lb10sAmmo]
+ItemName="Satchel Charge"
+
+[StielGranateAmmo]
+ItemName="StielHandGrenate"
+
+[TT33Ammo]
+ItemName="TT33 Magazine"
+
+[TT33AmmoPickup]
+TouchMessage="Pick Up: TT33 mag pouch"
+PickupMessage="You picked up a TT33 mag pouch."
+

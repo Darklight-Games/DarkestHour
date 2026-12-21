@@ -1,0 +1,179 @@
+[LevelInfo0]
+Title="Kryukovo: Moscow, 6th December 1941"
+
+[LevelSummary]
+Title="Kryukovo: Moscow, 6th December 1941"
+Description="As the German offensive on Moscow has stalled in the snows of the Russian winter, a battered German force digs in to resist the Soviet counter-attacks. The Germans have had time to prepare basic defensive positions and have some armour support. The Russians are well-equipped and pushing forward hard with their own armour and infantry across the shelled-out snowy terrain. The Germans have to dig in and resist the Soviet counter-attack or face annihilation in the biting cold outside Moscow."
+
+[ROLevelInfo0]
+Axis.UnitName="113th Schützen Regiment of 1st Panzer Division"
+Allies.UnitName="112th Tank Regiment Shock Troops"
+AxisUnitDescription="6th December 1941, just 4 days after the capturing of Kryukovo just 40km from Moscow. The Soviets are continously harassing our advance. Yesterday, they've crushed our bridgehead near Kryukovo and are advancing steadily. Not one step back! Stand and  hold your ground until reinforcements arrive!"
+AlliesUnitDescription="6th December 1941. We are continously harassing German lines with strong counter-attacks. On December 2nd 1941 Germans captured a little town named Kryukovo just 40kms from Moscow. Your mission is to crush their positions, take back Kryukovo and drive them back from our lands!"
+
+[ROMineVolume0]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume1]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume11]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume24]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume41]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume42]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume43]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume44]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume45]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume46]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume47]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume48]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume49]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume50]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume51]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume52]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume53]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume54]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume55]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume56]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume57]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume58]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume59]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume60]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume61]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume62]
+WarningMessage="Warning: you have entered a spawnarea!!! Return immediately!"
+
+[ROMineVolume63]
+WarningMessage="Warning: you have entered a spawnarea!!! Return immediately!"
+
+[ROMineVolume64]
+WarningMessage="Warning: you have entered a spawnarea!!! Return immediately!"
+
+[ROMineVolume65]
+WarningMessage="Warning: you have entered a spawnarea!!! Return immediately!"
+
+[ROMineVolume66]
+WarningMessage="Warning: you have entered a spawnarea!!! Return immediately!"
+
+[ROMineVolume68]
+WarningMessage="Warning: you have entered a spawnarea!!! Return immediately!"
+
+[ROMineVolume69]
+WarningMessage="Warning: you have entered a spawnarea!!! Return immediately!"
+
+[ROMineVolume70]
+WarningMessage="Warning: you have entered a spawnarea!!! Return immediately!"
+
+[ROMineVolume71]
+WarningMessage="Warning: you have entered a spawnarea!!! Return immediately!"
+
+[ROObjTerritory0]
+objName="Bridge"
+AttackerDescription="Capture the bridge!"
+DefenderDescription="Defend the bridge!"
+
+[ROObjTerritory1]
+objName="Foxholes"
+AttackerDescription="Crush the defences!"
+DefenderDescription="Defend the foxholes, not one step back!"
+
+[ROObjTerritory2]
+objName="Suburbs"
+AttackerDescription="Take back the city!"
+DefenderDescription="Defend the suburbs!"
+
+[ROObjTerritory3]
+objName="German Bridgehead"
+AttackerDescription="Crush the bridgehead at all costs!"
+DefenderDescription="Defend the bridgehead!"
+
+[ROObjTerritory4]
+objName="Ruins"
+AttackerDescription="Do not put one step back! Keep the ruins!"
+DefenderDescription="Capture the ruins!"
+
+[Volume10]
+LocationName="The ruins"
+
+[Volume11]
+LocationName="Kryukovo Road"
+
+[Volume14]
+LocationName="Kryukovo Suburbs"
+
+[Volume18]
+LocationName="Neutral Zone"
+
+[Volume19]
+LocationName="Kryukovo Entrance"
+
+[Volume2]
+LocationName="Kryukovo Bridge"
+
+[Volume20]
+LocationName="German Camp"
+
+[Volume21]
+LocationName="Near Library"
+
+[Volume25]
+LocationName="German Camp"
+
+[Volume3]
+LocationName="Soviet Assembly Point"
+
+[Volume4]
+LocationName="German Foxholes"
+
+[Volume5]
+LocationName="German Bridgehead"
+
+[Volume9]
+LocationName="German Bridgehead"
+

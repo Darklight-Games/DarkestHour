@@ -1,0 +1,360 @@
+[BDJSUSpotter]
+MyName="Artillery Observer"
+AltName="Navodchik"
+Article="a "
+PluralName="Navodchiks"
+InfoText="Navodchik - Difficulty: Very Advanced||The Forward Artillery Observer is a critical part of artillery. This class is equiped with binoculars and can call in artillery strikes using radios located around the map. This class is not offensive and does not counts as a person in objective zones and should not be used for taking ground."
+
+[BlockingVolume0]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume1]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume10]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume11]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume12]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume13]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume14]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume15]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume16]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume17]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume18]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume19]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume2]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume20]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume21]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume22]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume23]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume24]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume25]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume26]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume27]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume28]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume29]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume3]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume30]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume31]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume32]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume33]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume34]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume35]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume36]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume37]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume38]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume39]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume4]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume40]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume41]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume42]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume43]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume44]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume45]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume46]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume47]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume48]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume49]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume5]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume6]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume7]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume8]
+LocationName="Blocking Volume Forest"
+
+[BlockingVolume9]
+LocationName="Blocking Volume Forest"
+
+[LevelInfo0]
+Title="Black Day in July - Battle of Prokhorovka"
+
+[LevelSummary]
+Title="Black Day in July - Battle of Prokhorovka"
+Description="On the 12th day of July, 1943 the Battle of Prokhorovka would become the largest Tank Battle in all of human History. This pivotal battle in Operation Zitadelle and of the Battle of Kursk would be a huge turning point in the war and the begining of the end for The Third Reich.   "
+
+[ROArtilleryTrigger0]
+Message="Use Radio to Request Strike"
+
+[ROArtilleryTrigger1]
+Message="Use Radio to Request Strike"
+
+[ROArtilleryTrigger10]
+Message="Use Radio to Request Strike"
+
+[ROArtilleryTrigger11]
+Message="Use Radio to Request Strike"
+
+[ROArtilleryTrigger13]
+Message="Use Radio to Request Strike"
+
+[ROArtilleryTrigger14]
+Message="Use Radio to Request Strike"
+
+[ROArtilleryTrigger15]
+Message="Use Radio to Request Strike"
+
+[ROArtilleryTrigger16]
+Message="Use Radio to Request Strike"
+
+[ROArtilleryTrigger17]
+Message="Use Radio to Request Strike"
+
+[ROArtilleryTrigger2]
+Message="Use Radio to Request Strike"
+
+[ROArtilleryTrigger3]
+Message="Use Radio to Request Strike"
+
+[ROArtilleryTrigger4]
+Message="Use Radio to Request Strike"
+
+[ROArtilleryTrigger5]
+Message="Use Radio to Request Strike"
+
+[ROArtilleryTrigger6]
+Message="Use Radio to Request Strike"
+
+[ROArtilleryTrigger8]
+Message="Use Radio to Request Strike"
+
+[ROArtilleryTrigger9]
+Message="Use Radio to Request Strike"
+
+[ROLevelInfo0]
+Axis.UnitName="LSSAH"
+Allies.UnitName="5th Guards Tank Army"
+AxisUnitDescription="The German forces involved are primarily from two Waffen-SS divisions, all of which have already suffered losses during the preceding days."
+AlliesUnitDescription="The Soviet 5th Guards Tank army morning assault has failed now pushing them back into a defensive position."
+
+[ROMineVolume0]
+WarningMessage="WARNING - YOU HAVE ENTERED AN AXIS MINEFIELD"
+
+[ROMineVolume1]
+WarningMessage="WARNING - ENTERING ALLIED MINEFIELD"
+
+[ROMineVolume10]
+WarningMessage="WARNING - YOU HAVE ENTERED AN ALLIED MINEFIELD"
+
+[ROMineVolume11]
+WarningMessage="WARNING - YOU HAVE ENTERED A RIVER"
+LocationName="River"
+
+[ROMineVolume12]
+WarningMessage="WARNING - ENTERING AXIS FOWARD LINE"
+
+[ROMineVolume13]
+WarningMessage="WARNING - YOU HAVE ENTERED AN ALLIED MINEFIELD"
+
+[ROMineVolume2]
+WarningMessage="Tom owns these forests. Do not enter"
+
+[ROMineVolume3]
+WarningMessage="WARNING - YOU ARE LEAVING THE BATTLE"
+
+[ROMineVolume4]
+WarningMessage="WARNING - YOU ARE LEAVING THE BATTLE"
+
+[ROMineVolume5]
+WarningMessage="WARNING - YOU ARE LEAVING THE BATTLE"
+
+[ROMineVolume6]
+WarningMessage="WARNING - YOU ARE LEAVING THE BATTLE"
+
+[ROMineVolume7]
+WarningMessage="Tom owns these forests. Do not enter"
+
+[ROMineVolume8]
+WarningMessage="WARNING - ENTERING AXIS FOWARD LINE"
+
+[ROMineVolume9]
+WarningMessage="Tom owns these forests. Do not enter"
+
+[ROObjTerritory0]
+objName="South Flank"
+AttackerDescription="Attack the South Flank"
+DefenderDescription="Defend the South Flank"
+
+[ROObjTerritory1]
+objName="North Flank"
+AttackerDescription="Attack The North Flank"
+DefenderDescription="Defend The NorthFlank"
+
+[ROObjTerritory2]
+objName="Forward North Flank"
+AttackerDescription="Secure the Forward North Flank"
+DefenderDescription="Defend the Forward North flank"
+
+[ROObjTerritory3]
+objName="North Line"
+AttackerDescription="Break The North Line"
+DefenderDescription="Hold the North Line"
+
+[ROObjTerritory4]
+objName="South Line"
+AttackerDescription="Break The South Line"
+DefenderDescription="Hold the South Line"
+
+[ROObjTerritory8]
+objName="Forward South Flank"
+AttackerDescription="Secure the Forward South Flank"
+DefenderDescription="Defend the Forward South Flank"
+
+[Volume0]
+LocationName="Forward North Flank"
+
+[Volume1]
+LocationName="North Flank"
+
+[Volume10]
+LocationName="Highway"
+
+[Volume11]
+LocationName="North Field"
+
+[Volume12]
+LocationName="South Field"
+
+[Volume13]
+LocationName="5th Guard's Army Line"
+
+[Volume14]
+LocationName="South Observation Bunker"
+
+[Volume15]
+LocationName="Allied Forward Spawn"
+
+[Volume16]
+LocationName="Allied Forward Spawn"
+
+[Volume17]
+LocationName="Foward Command Bunker"
+
+[Volume18]
+LocationName="North Obeservation bunker"
+
+[Volume19]
+LocationName="Axis Forward Spawn"
+
+[Volume2]
+LocationName="Axis Forward Spawn"
+
+[Volume20]
+LocationName="Allied Forward Spawn"
+
+[Volume3]
+LocationName="Allied Rear Spawn"
+
+[Volume4]
+LocationName="Axis Rear Spawn"
+
+[Volume5]
+LocationName="Allied Forward Spawn"
+
+[Volume6]
+LocationName="Tom's Home"
+
+[Volume7]
+LocationName="Forward South Flank"
+
+[Volume8]
+LocationName="South Flank"
+
+[Volume9]
+LocationName="5th Guard's Army Line"
+
+[ZoneInfo0]
+LocationName="Mozzie's Home"
+
+[ZoneInfo2]
+LocationName="The Kursk"
+

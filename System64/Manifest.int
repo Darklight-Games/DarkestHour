@@ -1,0 +1,66 @@
+[Setup]
+LocalProduct="Red Orchestra"
+DefaultFolder="C:\RedOrchestra"
+ReadMe=Help\ReadMe.int.txt
+SetupWindowTitle=Red Orchestra Setup
+AutoplayWindowTitle="Red Orchestra Options"
+ProductURL=http://www.RedOrchestraGame.com/
+VersionURL=http://www.RedOrchestraGame.com/
+Developer="Tripwire Interactive LLC"
+DeveloperURL=http://www.tripwireinteractive.com/
+Logo=Help\ROInstallerLogo.bmp
+License=License.int
+
+[General]
+PlayLevelCommand="&Play this Red Orchestra level"
+OpenLinkCommand="&Open this Red Orchestra link"
+InstallModuleCommand="&Install this Red Orchestra module"
+EditLevelCommand="&Edit this Red Orchestra level"
+
+[UnrealGameContentGroup]
+Caption="Game Content"
+Description="Installation is required"
+
+[GameGroup]
+Caption="Red Orchestra Game"
+Description="Installation is required."
+
+[DirectXGroup]
+Caption="DirectX 9.0b"
+Description="Optional Microsoft DirectX 9.0b drivers for enhanced graphics, sound, and joystick support."
+
+[OpenALGroup]
+Caption="OpenAL"
+Description="Required for hardware accelerated 3D sound effects."
+
+[EditorGroup]
+Caption="Unreal Editor"
+Description="Unreal world editor, for creating your own 3D Unreal environments. For advanced users; installation is optional."
+
+[DesktopGroup]
+Caption="Desktop shortcut"
+Description="Create a desktop shortcut for playing Red Orchestra"
+
+[DesktopShortcut]
+Caption="Play Red Orchestra"
+
+[PlayShortcut]
+Caption="Play Red Orchestra"
+
+[SafeModeShortcut]
+Caption="Red Orchestra Safe Mode"
+
+[EditorShortcut]
+Caption="Red Orchestra Editor"
+
+[DocumentationShortcut]
+Caption="Release Notes"
+
+[ManualShortcut]
+Caption="Red Orchestra Manual"
+
+[WebShortcut]
+Caption="Red Orchestra Web Page"
+
+[UninstallShortcut]
+Caption="Uninstall Red Orchestra"

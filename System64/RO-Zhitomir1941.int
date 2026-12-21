@@ -1,0 +1,196 @@
+[LevelInfo0]
+Title="Zhitomir 1941"
+
+[LevelSummary]
+Title="Zhitomir 1941"
+Description="July 9th 1941, Operation Barbarossa is in it's third week. German forces are penetrating the center of Zhitomir. Stubborn Soviet restistance has slown down the German rage. Small Soviet infantry groups has dug in the city of Zhitomir and will defend the city at all cost. Soviets HQ is situated in a Warehouse. But they have set up several defenselines in appartments and streets. Axis forces are ready to crush the Soviets so there isn't anything like mercy left at this moment..... "
+
+[ROLevelInfo0]
+Axis.UnitName="62 Infantry Division "
+Allies.UnitName="12 Infantry division"
+AxisUnitDescription="62 Infantry division Army group south"
+AlliesUnitDescription="Remnants of the defeated army at the Stalin line"
+
+[ROMineVolume0]
+WarningMessage="Warning: you have entered a spawnzone!!!"
+
+[ROMineVolume1]
+WarningMessage="Warning: you have entered a spawnzone!!!"
+
+[ROMineVolume2]
+WarningMessage="Warning: you have entered a spawnzone!!!"
+LocationName="none"
+
+[ROMineVolume3]
+WarningMessage="Warning: you have entered a spawnzone!!!"
+
+[ROMineVolume4]
+WarningMessage="Warning: you have entered a spawnzone!!!"
+LocationName="Allied church spawn"
+
+[ROMineVolume6]
+WarningMessage="Warning: you have entered a spawnzone!!!"
+
+[ROMineVolume7]
+WarningMessage="Warning: you have entered a spawnzone!!!"
+
+[ROMineVolume8]
+WarningMessage="Warning: you have entered a spawnzone!!!"
+
+[ROObjTerritory1]
+objName="The Krasnaya apartments"
+AttackerDescription="Take The Krasnaya apartments"
+DefenderDescription="Hold The Krasnaya apartments"
+
+[ROObjTerritory2]
+objName="Church park"
+AttackerDescription="Capture the Church park"
+DefenderDescription="Hold the Church park"
+
+[ROObjTerritory6]
+objName="The Komsomol Apartments"
+AttackerDescription="Capture the Komsomol Apartments"
+DefenderDescription="Hold the Komsomol Apartments"
+
+[ROObjTerritory7]
+objName="The Warehouse area"
+AttackerDescription="Take The Warehousearea"
+DefenderDescription="Hold the The Warehousearea"
+
+[ROObjTerritory8]
+objName="The Basement"
+AttackerDescription="Capture the Basement building"
+DefenderDescription="Hold the Basement building"
+
+[Volume0]
+LocationName="Krasnaja capzone"
+
+[Volume1]
+LocationName="Basement defenseline"
+
+[Volume10]
+LocationName="Kirov Prospekt"
+
+[Volume11]
+LocationName="Peremoga prospekt"
+
+[Volume12]
+LocationName="Peremoga prospekt eastside"
+
+[Volume13]
+LocationName="Warehouse capzone"
+
+[Volume14]
+LocationName="Krasnaja 1st floor"
+
+[Volume15]
+LocationName="Krasnaja 2 nd floor"
+
+[Volume16]
+LocationName="Krasnaja ground level"
+
+[Volume17]
+LocationName="Komsomol ground level"
+
+[Volume18]
+LocationName="Komsomol 1 st floor"
+
+[Volume19]
+LocationName="Komsomol 2 nd floor"
+
+[Volume2]
+LocationName="Cerkov"
+
+[Volume20]
+LocationName="Sniping room"
+
+[Volume22]
+LocationName="Barrelroom area"
+
+[Volume23]
+LocationName="Basement capzone"
+
+[Volume25]
+LocationName="Warehouse hallway "
+
+[Volume26]
+LocationName="1917 Park field"
+
+[Volume27]
+LocationName="Warehouse radioroom"
+
+[Volume28]
+LocationName="Main block"
+
+[Volume3]
+LocationName="Komsomol capzone"
+
+[Volume30]
+LocationName="Krasnaja back entrance"
+
+[Volume32]
+LocationName="Warehouse long hallway"
+
+[Volume36]
+LocationName="1917 Park entrance"
+
+[Volume37]
+LocationName="Warehouse capzone"
+
+[Volume38]
+LocationName="Cerkov parki"
+
+[Volume39]
+LocationName="Kiev Prospekt"
+
+[Volume4]
+LocationName="Cerkov prospekt"
+
+[Volume40]
+LocationName="Alley to Kiev Prospekt"
+
+[Volume41]
+LocationName="Axis 1st spawn"
+
+[Volume42]
+LocationName="Warehouse yard exit area"
+
+[Volume43]
+LocationName="Warehouse Alley exit"
+
+[Volume44]
+LocationName="Alley towards Warehouse"
+
+[Volume45]
+LocationName="Peremoga prospekt near Warehouse alley"
+
+[Volume46]
+LocationName="Hotel Church side"
+
+[Volume47]
+LocationName="Hotel Lobby"
+
+[Volume48]
+LocationName="Cerkov str. Commisar house"
+
+[Volume49]
+LocationName="Hotel hallway to Warehouse"
+
+[Volume50]
+LocationName="Cerkov str. Ruines house"
+
+[Volume52]
+LocationName="Basement side entrance"
+
+[Volume53]
+LocationName="Communist Workers building"
+
+[Volume54]
+LocationName="Church park apparment"
+
+[Volume8]
+LocationName="Church park"
+
+[Volume9]
+LocationName="Krasnaja frontside"
+

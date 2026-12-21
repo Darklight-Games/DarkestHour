@@ -1,0 +1,39 @@
+[ROAntiTankProjectileDamType]
+DeathString="%o was killed by %k's Panzerfaust."
+FemaleSuicide="%o was careless with her Panzerfaust."
+MaleSuicide="%o was careless with his Panzerfaust."
+
+[ROGrenShrapnelDamType]
+DeathString="%o was killed by %k's shrapnel."
+FemaleSuicide="%o was killed by his own shrapnel."
+MaleSuicide="%o was killed by his own shrapnel."
+
+[ROPassengerPawn]
+HudName="Rider"
+VehicleNameString="passenger"
+
+[RORocketImpactDamage]
+DeathString="%o was killed by %k's Rocket."
+FemaleSuicide="%o was careless with her Rocket."
+MaleSuicide="%o was careless with his Rocket."
+
+[ROSMineDamType]
+DeathString="%o was blown up by a S-Mine."
+FemaleSuicide="%o was blown up by a S-Mine."
+MaleSuicide="%o was blown up by a S-Mine."
+
+[ROSMineShrapnelDamType]
+DeathString="%o couldn't evade the S-Mine's shrapnel."
+FemaleSuicide="%o couldn't evade the S-Mine's shrapnel."
+MaleSuicide="%o couldn't evade the S-Mine's shrapnel."
+
+[ROTankShellImpactDamage]
+DeathString="%o was killed by %k's tank shell."
+FemaleSuicide="%o fired her shell prematurely."
+MaleSuicide="%o fired his shell prematurely."
+
+[ROVehMountedMGDamType]
+DeathString="%o was killed by %k's mounted MG."
+FemaleSuicide="%o turned the gun on herself."
+MaleSuicide="%o turned the gun on himself."
+

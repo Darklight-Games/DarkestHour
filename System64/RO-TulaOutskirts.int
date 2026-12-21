@@ -1,0 +1,84 @@
+[LevelInfo0]
+Title="RO-TulaOutskirts"
+
+[LevelSummary]
+Title="RO-TulaOutskirts"
+Description="Guderian reached the outskirts of Tula on October 26, 1941. The German plan initially called for an instant capture of Tula and for a pincer move around Moscow. However, the first attempt to capture the city failed, as German panzers were stopped by the 50th Army and civilian volunteers in a desperate fight. Guderian's army had to stop within sight of the city on October 29, 1941.  For its actions Tula was named a Hero City."
+
+[ROLevelInfo0]
+AxisUnitDescription="Elements of the 3rd and 4th Army.  The Weather and fuel supplies have prevented  armour reaching the front and an all out infantry attack must be staged to capture the railway line and thus completely encircling the town of Tula. |Objectives| Crossing an exposed valley the axis must secure 3 dug in bunkers which will allow reinforcements to  move up.  After this its a  hard fight through the woods clearing the way  ending with the capture of the local HQ."
+AlliesUnitDescription="Members of the Tula Infantry Division.  Tasked with protecting  aTula from a German offensive this important  industrial town forms part of the defensive line of Moscow.  The allied forces must prevent the axis from capturing the last railway line into Tula a vital lifeline !|Objectives| The Axis have to approach from an exposed valley and this is the best chance of holding off the attack.  If they manage to break the lines defending the HQ will be a difficult task."
+
+[ROMineVolume1]
+WarningMessage="Deserters Will be shot"
+
+[ROMineVolume2]
+WarningMessage="Deserters Will be shot"
+
+[ROMineVolume5]
+WarningMessage="Deserters WILL be shot!"
+
+[ROMineVolume6]
+WarningMessage="Deserters WILL be shot!"
+
+[ROMineVolume8]
+WarningMessage="Deserters WILL be shot!"
+
+[ROObjTerritory0]
+objName="2nd Line"
+AttackerDescription="Break through the 2nd line"
+DefenderDescription="Hold the line!"
+
+[ROObjTerritory2]
+objName="Bunker 3"
+AttackerDescription="Clear the 3rd Bunker"
+DefenderDescription="Defend the 3rd outpost"
+
+[ROObjTerritory3]
+objName="Bunker 1"
+AttackerDescription="Clear the 1st bunker"
+DefenderDescription="Defend the 1st outpost"
+
+[ROObjTerritory4]
+objName="Bunker 2"
+AttackerDescription="Clear the 2nd bunker"
+DefenderDescription="Defend the 2nd outpost"
+
+[ROObjTerritory5]
+objName="Headquarters"
+AttackerDescription="Secure the Enemy Headquarters"
+DefenderDescription="Defend the Headquarters"
+
+[Volume0]
+LocationName="Headquarters"
+
+[Volume1]
+LocationName="Tula"
+
+[Volume14]
+LocationName="Valley"
+
+[Volume15]
+LocationName="Near bunkers"
+
+[Volume16]
+LocationName="Headquarters approach"
+
+[Volume17]
+LocationName="Near Headquarters"
+
+[Volume18]
+LocationName="2nd Line of defense"
+
+[Volume3]
+LocationName="Axis spawn forest"
+
+[Volume4]
+LocationName="Bunker 3"
+
+[Volume5]
+LocationName="Bunker 1"
+
+[Volume6]
+LocationName="Bunker 2"
+

@@ -1,0 +1,88 @@
+[LevelInfo0]
+Title="RO-Mannikkala"
+
+[LevelSummary]
+Title="RO-Mannikkala"
+Description="On 9 June1944 red army launched a massive attack against Finnish defenders in The Karelian Isthmus. The purpose of the attack was to break the Finnish defenses and to force Finland to surrender without conditions. The red army succeeded to break the Finnish main defense line and a second line called vt-line. After the capture of the city of Vyborg only one line of defense remained in Karelia: the poorly fortified vkt-line. However, it proved to be much harder to break. The battle centered around the towns of Tali and Ihantala where some 70000 Soviet and 30000 Finnish soldiers fought. On 11 July 1944 the red army ceased the attack. The Finnish troops had managed to hold the last vkt-line. This map is set to the first day of fighting in Tali-Ihantala area in 25 June 1944. The Soviet forces must capture the small crossroad village of Mannikkala southeast of Tali before the assault to Tali can begin."
+
+[ROArtilleryTrigger0]
+Message="Use the radio to request artillery from HQ"
+
+[ROArtilleryTrigger1]
+Message="Use the radio to request artillery from HQ"
+
+[ROArtilleryTrigger2]
+Message="Use the radio to request artillery from HQ"
+
+[RODestroyableStaticMesh10]
+OnDestroyCriticalMessage="Barricade has been blown!"
+
+[RODestroyableStaticMesh11]
+OnDestroyCriticalMessage="Barricade has been blown!"
+
+[RODestroyableStaticMesh12]
+OnDestroyCriticalMessage="Barricade has been blown!"
+
+[RODestroyableStaticMesh13]
+OnDestroyCriticalMessage="Barricade has been blown!"
+
+[RODestroyableStaticMesh14]
+OnDestroyCriticalMessage="Barricade has been blown!"
+
+[RODestroyableStaticMesh15]
+OnDestroyCriticalMessage="Barricade has been blown!"
+
+[RODestroyableStaticMesh16]
+OnDestroyCriticalMessage="Barricade has been blown!"
+
+[RODestroyableStaticMesh4]
+OnDestroyCriticalMessage="Barricade has been blown!"
+
+[RODestroyableStaticMesh5]
+OnDestroyCriticalMessage="Barricade has been blown!"
+
+[RODestroyableStaticMesh6]
+OnDestroyCriticalMessage="Barricade has been blown!"
+
+[RODestroyableStaticMesh7]
+OnDestroyCriticalMessage="Barricade has been blown!"
+
+[RODestroyableStaticMesh8]
+OnDestroyCriticalMessage="Barricade has been blown!"
+
+[RODestroyableStaticMesh9]
+OnDestroyCriticalMessage="Barricade has been blown!"
+
+[ROLevelInfo1]
+Axis.UnitName="Element of 6th division "Laatikainen" of 4th army corps."
+Allies.UnitName="Element of the 22 army"
+AxisUnitDescription="Hold the defense line against soviet assault. If either west or east part of the line is lost, try to recapture it with a counterattack. If the whole line is captured, fall back to the village of Mannikkala and hold it at all costs. We have some Stug III assault guns coming from Tali to reinforce us. They should prove effective against soviet armor."
+AlliesUnitDescription="Capture the Finnish defense line set into the forest. The line is weakly fortified, but the terrain is favorable for the defenders. Also, the Finns have set barricades that our engineers have to blow up before our tanks can proceed. After the defense line has been captured, move on to take the village of Mannikkala. We have received reports suggesting that the defenders of this area are being reinforced by Stug III assault guns, so be wary for an ambush."
+
+[ROMineVolume10]
+WarningMessage="Warning: you have entered a minefield!!! Return immediately!!!"
+
+[ROMineVolume13]
+WarningMessage="Warning: you have entered a minefield!!! Return immediately!!!"
+
+[ROMineVolume14]
+WarningMessage="Warning: you have entered a minefield!!! Return immediately!!!"
+
+[ROMineVolume15]
+WarningMessage="Warning: you have entered a minefield!!! Return immediately!!!"
+
+[ROObjTerritory0]
+objName="east position"
+AttackerDescription="Capture the east position"
+DefenderDescription="Defend the east position"
+
+[ROObjTerritory1]
+objName="Mannikkala village"
+AttackerDescription="Capture the village of Mannikkala "
+DefenderDescription="Defend the village of Mannikkala "
+
+[ROObjTerritory2]
+objName="west position"
+AttackerDescription="Capture the west position"
+DefenderDescription="Defend the west position"
+

@@ -1,0 +1,10 @@
+[Moz_T3476CannonPawn_Camo]
+VehiclePositionString="in a PzKpfw T-34 Turret"
+
+[Moz_T3476Tank_Camo]
+VehiclePositionString="in a PzKpfw T-34"
+VehicleNameString="PzKpfw T-34"
+
+[Moz_T3485MountedTankMGPawn_camo]
+VehiclePositionString="in a PzKpfw T-34 Mounted MG"
+

@@ -1,0 +1,165 @@
+[LevelInfo0]
+Title="Barashka: Hungary, 25th January 1945"
+
+[LevelSummary]
+Title="Barashka: Hungary, 25th January 1945"
+Description="In January 1945, the Soviets had Budapest surrounded and were driving west. The Germans sent forces to relieve the city. This is a meeting engagement between German and Soviet armoured forces, as the German SS Panzer Divisions attempt to push forward to relieve the trapped defenders of Budapest.||Both sides move forward rapidly with the aim of seizing the key river crossings near the village of Barashka. The first is a railway bridge, the other a little road bridge extending from a small peninsula in the river. Both sides have support from heavy tanks and artillery, as well as small numbers of infantry."
+
+[ROArtilleryTrigger0]
+Message="Use the radio to request artillery support from HQ"
+
+[ROArtilleryTrigger1]
+Message="Use the radio to request artillery support from HQ"
+
+[ROArtilleryTrigger2]
+Message="Use the radio to request artillery support from HQ"
+
+[ROArtilleryTrigger3]
+Message="Use the radio to request artillery support from HQ"
+
+[ROArtilleryTrigger4]
+Message="Use the radio to request artillery support from HQ"
+
+[ROArtilleryTrigger5]
+Message="Use the radio to request artillery support from HQ"
+
+[ROLevelInfo0]
+Axis.UnitName="5.SS.Panzer Division 'Wiking'"
+Allies.UnitName="135 Tank Brigade of 23 Tank Corps"
+AxisUnitDescription="The 5.SS.Panzer Regiment, with support from some panzergrenadiers of the 'Westland' Regiment. These are battle-hardened troops, mostly volunteers, sent to relieve the Hungarian capital of Budapest and halt the Soviet offensive.||Objectives:||Start by taking the South Bank of the river and then the two river crossings. Be careful that the Soviets do not cross the river and get behind you. With the crossings taken, push on and take the North Bank. You have Tigers in support, as well as artillery."
+AlliesUnitDescription="A tank brigade, with soldiers of the Motorised Rifle Battalion assisting. The unit is fresh and well-trained, with good equipment, although many of the soldiers are inexperienced. However, 23rd Tank Corps has a long and successful history to live up to.||Objectives:||Consolidate the North Bank of the Buda river, before moving on to take the two river crossings. You have IS-2s from a Heavy Tank Battalion supporting, so make use of their firepower, as well as the available artillery, to hold the Germans back. Finally, cross the river and take the South Bank."
+
+[ROMineVolume0]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume1]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume10]
+WarningMessage="Warning: you are leaving the combat area! Return immediately!"
+
+[ROMineVolume11]
+WarningMessage="Warning: you are leaving the combat area! Return immediately!"
+
+[ROMineVolume12]
+WarningMessage="Warning: you are leaving the combat area! Return immediately!"
+
+[ROMineVolume13]
+WarningMessage="Warning: you are leaving the combat area! Return immediately!"
+
+[ROMineVolume14]
+WarningMessage="Warning: you are leaving the combat area! Return immediately!"
+
+[ROMineVolume15]
+WarningMessage="Warning: you are leaving the combat area! Return immediately!"
+
+[ROMineVolume16]
+WarningMessage="Warning: you are leaving the combat area! Return immediately!"
+
+[ROMineVolume17]
+WarningMessage="Warning: you are leaving the combat area! Return immediately!"
+
+[ROMineVolume18]
+WarningMessage="Warning: you are leaving the combat area! Return immediately!"
+
+[ROMineVolume19]
+WarningMessage="Warning: you are leaving the combat area! Return immediately!"
+
+[ROMineVolume2]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume3]
+WarningMessage="Warning: you have entered a minefield! Return immediately!"
+
+[ROMineVolume4]
+WarningMessage="Warning: you are leaving the combat area! Return immediately!"
+
+[ROMineVolume5]
+WarningMessage="Warning: you are leaving the combat area! Return immediately!"
+
+[ROMineVolume6]
+WarningMessage="Warning: you are leaving the combat area! Return immediately!"
+
+[ROMineVolume7]
+WarningMessage="Warning: you are leaving the combat area! Return immediately!"
+
+[ROMineVolume8]
+WarningMessage="Warning: you are leaving the combat area! Return immediately!"
+
+[ROMineVolume9]
+WarningMessage="Warning: you are leaving the combat area! Return immediately!"
+
+[ROObjTerritory0]
+objName="The North Bank"
+AttackerDescription="Take the North Bank"
+DefenderDescription="Hold the North Bank"
+
+[ROObjTerritory2]
+objName="The Penninsula"
+AttackerDescription="Secure the Penninsula"
+DefenderDescription="Keep the the Penninsula secured"
+
+[ROObjTerritory3]
+objName="The South Bank"
+AttackerDescription="Take the South Bank"
+DefenderDescription="Hold the South Bank"
+
+[ROObjTerritory4]
+objName="The Bridge"
+AttackerDescription="Secure the Rail Bridge"
+DefenderDescription="Keep the  the Bridge secured"
+
+[Volume0]
+LocationName="The South River bank"
+
+[Volume1]
+LocationName="The North River bank"
+
+[Volume13]
+LocationName="The Southwest Hill"
+
+[Volume14]
+LocationName="The Southeast Hill"
+
+[Volume15]
+LocationName="The South Bank"
+
+[Volume16]
+LocationName="The River Ice Plane"
+
+[Volume17]
+LocationName="The Northwest Hill"
+
+[Volume18]
+LocationName="The Northeast Hill"
+
+[Volume19]
+LocationName="The North Bank"
+
+[Volume20]
+LocationName="The Railroad Bridge"
+
+[Volume21]
+LocationName="Under the Railroad Bridge"
+
+[Volume22]
+LocationName="Under the Penninsula Bridge"
+
+[Volume23]
+LocationName="The Penninsula Bridge"
+
+[Volume24]
+LocationName="The Penninsula"
+
+[Volume25]
+LocationName="The Penninsula"
+
+[Volume4]
+LocationName="The South Inland"
+
+[Volume5]
+LocationName="The North Inland"
+
+[ZoneInfo1]
+LocationName="Barashka"
+

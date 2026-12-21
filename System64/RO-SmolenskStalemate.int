@@ -1,0 +1,62 @@
+[LevelInfo0]
+Title="Smolensk Stalemate"
+
+[LevelSummary]
+Title="Smolensk Stalemate"
+Description="The Smolensk offensive started on 7 August 1943 at 06:30 am (with a preliminary bombardment starting at 04:40 am) with a breakthrough towards Roslavl. Three armies were committed to this offensive: the 5th Army, the 10th Guards Army and the 33rd Army. However, the attack quickly encountered heavy opposition and stalled. German troops attempted numerous counterattacks from their well-prepared defense positions, supported by tanks, assault guns, and the fire of heavy guns and mortars."
+
+[ROArtilleryTrigger1]
+Message="Use the radio to request artillery support from HQ."
+
+[ROArtilleryTrigger7]
+Message="Use the radio to request artillery support from HQ."
+
+[ROLevelInfo0]
+AxisUnitDescription="The axis forces were trying to hold on to the Smolensk region near Moscow at all costs. They had 40% of their units tied at Smolensk at the cost of possibly loosing southern regions to the soviets. Now it's time to attack and recapture Smolensk!"
+AlliesUnitDescription="Even though the axis are suffering heavy casualties, they are preparing for an assault to capture the villages and our main point of defence which is the ridge. Repel the axis counterattack at all costs!"
+
+[ROObjTerritory5]
+objName="The Farm"
+AttackerDescription="Capture the farm!"
+DefenderDescription="Defend the farm!"
+
+[ROObjTerritory7]
+objName="The Ridge"
+AttackerDescription="Capture the ridge!"
+DefenderDescription="Defend the ridge!"
+
+[ROObjTerritory8]
+objName="The Village"
+AttackerDescription="Capture the village!"
+DefenderDescription="Defend the village!"
+
+[Volume1]
+LocationName="Cow field"
+
+[Volume13]
+LocationName="Near Farm"
+
+[Volume14]
+LocationName="Barn - Cow field"
+
+[Volume15]
+LocationName="Ridge West Flank"
+
+[Volume16]
+LocationName="Village"
+
+[Volume2]
+LocationName="Ridge East Flank"
+
+[Volume3]
+LocationName="Village - Manor"
+
+[Volume4]
+LocationName="1st German Spawn"
+
+[Volume5]
+LocationName="Farm "
+
+[Volume9]
+LocationName="Ridge Center"
+
