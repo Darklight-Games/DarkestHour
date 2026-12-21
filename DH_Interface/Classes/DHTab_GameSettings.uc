@@ -647,7 +647,6 @@ defaultproperties
         Caption="No Gore"
         Hint="No dismemberment, decapition, or blood effects"
         CaptionWidth=0.959
-        ComponentJustification=TXTA_Left
         IniOption="@Internal"
         OnChange=InternalOnChange
         OnLoadINI=InternalOnLoadINI
@@ -658,7 +657,6 @@ defaultproperties
         Caption="Spawn with bayonet attached"
         Hint="Useful if you always want to have your bayonet attached and don't like having to attach it each spawn"
         CaptionWidth=0.959
-        ComponentJustification=TXTA_Left
         IniOption="@Internal"
         OnChange=InternalOnChange
         OnLoadINI=InternalOnLoadINI
@@ -681,7 +679,6 @@ defaultproperties
         Caption="Incremental Throttle - Tanks"
         Hint="Uses a throttle for tanks, useful for long drives"
         CaptionWidth=0.959
-        ComponentJustification=TXTA_Left
         IniOption="@Internal"
         OnChange=InternalOnChange
         OnLoadINI=InternalOnLoadINI
@@ -692,7 +689,6 @@ defaultproperties
         Caption="Incognito Mode"
         Hint="Do not display my Patron or Developer status on the scoreboard"
         CaptionWidth=0.959
-        ComponentJustification=TXTA_Left
         IniOption="@Internal"
         OnChange=InternalOnChange
         OnLoadINI=InternalOnLoadINI
@@ -703,7 +699,6 @@ defaultproperties
         Caption="Incremental Throttle - Other Vehicles"
         Hint="Uses a throttle for non-tank vehicles, not recommended"
         CaptionWidth=0.959
-        ComponentJustification=TXTA_Left
         IniOption="@Internal"
         OnChange=InternalOnChange
         OnLoadINI=InternalOnLoadINI
@@ -714,7 +709,6 @@ defaultproperties
         Caption="Manual Tank Shell Reloading"
         Hint="Rounds will not reload until you click after firing, useful if you decide you want to change round types after firing"
         CaptionWidth=0.959
-        ComponentJustification=TXTA_Left
         IniOption="@Internal"
         OnChange=InternalOnChange
         OnLoadINI=InternalOnLoadINI
@@ -725,7 +719,6 @@ defaultproperties
         Caption="Lock tank when entering it"
         Hint="Automatically lock a tank (or other armored vehicle) when you spawn into it, or if you enter an empty tank. This stops other players from using tank crew positions."
         CaptionWidth=0.959
-        ComponentJustification=TXTA_Left
         IniOption="@Internal"
         OnChange=InternalOnChange
         OnLoadINI=InternalOnLoadINI
@@ -766,7 +759,6 @@ defaultproperties
         Caption="Dynamic Netspeed"
         Hint="Will lower NetSpeed to 6000 or until 40 ping is achieved, useful for those who want better ping vs stable NetSpeed"
         CaptionWidth=0.959
-        ComponentJustification=TXTA_Left
         IniOption="@Internal"
         OnChange=InternalOnChange
         OnLoadINI=InternalOnLoadINI

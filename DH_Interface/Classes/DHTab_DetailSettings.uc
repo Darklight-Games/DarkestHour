@@ -1487,7 +1487,6 @@ defaultproperties
     co_GlobalDetails=DHmoComboBox'DH_Interface.GlobalDetails'
 
     Begin Object Class=DHmoCheckBox Name=VideoFullScreen
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Full Screen"
         OnCreateComponent=VideoFullScreen.InternalOnCreateComponent
@@ -1546,7 +1545,6 @@ defaultproperties
     sl_Contrast=moSlider'DH_Interface.ContrastSlider'
 
     Begin Object Class=DHmoCheckBox Name=UseVSyncCheckBox
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="VSync (Not Recommended)"
         Hint="VSync is used to reduce screen tearing at the high cost of input lag (GPU settings can override many graphic settings such as this)"
@@ -1800,7 +1798,6 @@ defaultproperties
     co_ScopeDetail=DHmoComboBox'DH_Interface.ScopeDetail'
 
     Begin Object Class=DHmoCheckBox Name=DetailForceFSAASS
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Force FSAA Screenshots"
         OnCreateComponent=DetailForceFSAASS.InternalOnCreateComponent
@@ -1813,7 +1810,6 @@ defaultproperties
     ch_ForceFSAAScreenshotSupport=DHmoCheckBox'DH_Interface.DetailForceFSAASS'
 
     Begin Object Class=DHmoCheckBox Name=MotionBlur
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Blur Effects"
         OnCreateComponent=MotionBlur.InternalOnCreateComponent
@@ -1826,7 +1822,6 @@ defaultproperties
     ch_MotionBlur=DHmoCheckBox'DH_Interface.MotionBlur'
 
     Begin Object Class=DHmoCheckBox Name=HDRCheckbox
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="HDR Bloom"
         OnCreateComponent=HDRCheckbox.InternalOnCreateComponent
@@ -1839,7 +1834,6 @@ defaultproperties
     ch_HDR=DHmoCheckBox'DH_Interface.HDRCheckbox'
 
     Begin Object Class=DHmoCheckBox Name=DetailDecals
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Decals"
         OnCreateComponent=DetailDecals.InternalOnCreateComponent
@@ -1852,7 +1846,6 @@ defaultproperties
     ch_Decals=DHmoCheckBox'DH_Interface.DetailDecals'
 
     Begin Object Class=DHmoCheckBox Name=DetailDynamicLighting
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Dynamic Lighting"
         OnCreateComponent=DetailDynamicLighting.InternalOnCreateComponent
@@ -1865,7 +1858,6 @@ defaultproperties
     ch_DynLight=DHmoCheckBox'DH_Interface.DetailDynamicLighting'
 
     Begin Object Class=DHmoCheckBox Name=DetailDetailTextures
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Detail Textures"
         OnCreateComponent=DetailDetailTextures.InternalOnCreateComponent
@@ -1878,7 +1870,6 @@ defaultproperties
     ch_Textures=DHmoCheckBox'DH_Interface.DetailDetailTextures'
 
     Begin Object Class=DHmoCheckBox Name=DetailCoronas
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Coronas"
         OnCreateComponent=DetailCoronas.InternalOnCreateComponent
@@ -1891,7 +1882,6 @@ defaultproperties
     ch_Coronas=DHmoCheckBox'DH_Interface.DetailCoronas'
 
     Begin Object Class=DHmoCheckBox Name=DetailTrilinear
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Trilinear Filtering"
         OnCreateComponent=DetailTrilinear.InternalOnCreateComponent
@@ -1904,7 +1894,6 @@ defaultproperties
     ch_Trilinear=DHmoCheckBox'DH_Interface.DetailTrilinear'
 
     Begin Object Class=DHmoCheckBox Name=DetailProjectors
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Projectors"
         OnCreateComponent=DetailProjectors.InternalOnCreateComponent
@@ -1917,7 +1906,6 @@ defaultproperties
     ch_Projectors=DHmoCheckBox'DH_Interface.DetailProjectors'
 
     Begin Object Class=DHmoCheckBox Name=WeatherEffects
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Weather Effects"
         OnCreateComponent=WeatherEffects.InternalOnCreateComponent
@@ -1930,7 +1918,6 @@ defaultproperties
     ch_Weather=DHmoCheckBox'DH_Interface.WeatherEffects'
 
     Begin Object Class=DHmoCheckBox Name=DetailDecoLayers
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Ground Details"
         OnCreateComponent=DetailDecoLayers.InternalOnCreateComponent
@@ -1943,7 +1930,6 @@ defaultproperties
     ch_DecoLayers=DHmoCheckBox'DH_Interface.DetailDecoLayers'
 
     Begin Object Class=DHmoCheckBox Name=DynamicFogRatioCH
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Dynamic View Distance"
         Hint="Keeps FPS as high as possible by adjusting the view distance automatically based on performance"
