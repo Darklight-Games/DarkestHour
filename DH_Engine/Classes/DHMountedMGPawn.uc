@@ -332,7 +332,7 @@ simulated function SetIsZoomed(bool bNewIsZoomed)
 
 simulated function ToggleZoom()
 {
-    if (IsReloading() || !IsOnIronSights() || IsInState('ViewTransition'))
+    if (IsReloading() || !IsOnIronSights() || IsInState('ViewTransition') || IsChangingBarrels())
     {
         return;
     }
@@ -943,9 +943,9 @@ exec function BreakMGBarrel()
 
     MG = DHMountedMG(Gun);
 
-    if (MG != none)
+    if (MG != none && Role == ROLE_Authority && MG.BarrelBundle != none)
     {
-        MG.BarrelCondition = BC_Failed;
+        MG.BarrelBundle.BreakBarrel();
     }
 }
 
