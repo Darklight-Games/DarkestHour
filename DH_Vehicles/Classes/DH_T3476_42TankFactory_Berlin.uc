@@ -3,10 +3,10 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_T3476_M42CannonPawn_Late extends DH_T3476_M42CannonPawn;
+class DH_T3476_42TankFactory_Berlin extends DH_T3476_42TankFactory;
 
 defaultproperties
 {
-    //Gun Class
-    GunClass=Class'DH_T3476_M42Cannon_Late'
+    VehicleClass=Class'DH_T3476_42TankBerlin'
+    Skins(0)=Texture'DH_T34_76_M42_tex.T34M42_EXT_BERLIN'
 }

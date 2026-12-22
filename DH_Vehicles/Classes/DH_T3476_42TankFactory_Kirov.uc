@@ -3,9 +3,10 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_T3476_M42MountedMGPawn extends DH_T3476MountedMGPawn;
+class DH_T3476_42TankFactory_Kirov extends DH_T3476_42TankFactory;
 
 defaultproperties
 {
-    GunClass=Class'DH_T3476_M42MountedMG'
+    VehicleClass=Class'DH_T3476_42TankKirov'
+    Skins(0)=Texture'DH_T34_76_M42_tex.T34M42_EXT_RED_BANNER_KIROV'
 }

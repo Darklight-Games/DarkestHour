@@ -3,10 +3,9 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_T3476_M42TankFactory_Staliner extends DH_T3476_M42TankFactory;
+class DH_T3476_42MountedMG extends DH_T3476MountedMG;
 
 defaultproperties
 {
-    VehicleClass=Class'DH_T3476_M42Tank_Staliner'
-    Skins(0)=Texture'DH_T34_76_M42_tex.T34M42_EXT_RED_BANNER_STALINER'
+    Mesh=SkeletalMesh'DH_T34M42_anm.T34M42_MG_EXT' // different UV
 }

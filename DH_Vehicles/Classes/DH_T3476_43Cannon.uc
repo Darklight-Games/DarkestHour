@@ -7,16 +7,24 @@ class DH_T3476_43Cannon extends DHVehicleCannon;
 
 defaultproperties
 {
-    FireAttachBone="com_attachment"
-
     // Turret mesh
-    // Mesh=SkeletalMesh'DH_T34_2_anm.T34m43_turret_ext'
-    // Skins(0)=Texture'DH_T34_2_tex.T3476_M42_green'
-    //Skins(1)=Texture'allies_vehicles_tex.T3476_int'
+    Mesh=SkeletalMesh'DH_T34M43_anm.T34M43_TURRET_EXT'
+    Skins(0)=Texture'DH_T34_76_M43_tex.T34M43_EXT'
+    Skins(1)=Texture'DH_T34_76_M43_tex.T34M43_INT'
     bUseHighDetailOverlayIndex=false
 
-    //HighDetailOverlay=Shader'allies_vehicles_tex.t3476_int_s'
-    CollisionStaticMeshes(0)=(CollisionStaticMesh=StaticMesh'DH_Soviet_vehicles_stc.T34m43_Turret_Coll')
+    // Collision Attachments
+    CollisionStaticMeshes(0)=(CollisionStaticMesh=StaticMesh'DH_T34M43_stc.T34M43_TURRET_COLLISION')
+    CollisionStaticMeshes(1)=(CollisionStaticMesh=StaticMesh'DH_T34M43_stc.T34M43_COM_HATCH_F_COLLISION',AttachBone="com_hatch_f")
+    CollisionStaticMeshes(2)=(CollisionStaticMesh=StaticMesh'DH_T34M43_stc.T34M43_COM_HATCH_R_COLLISION',AttachBone="com_hatch_r")
+    CollisionStaticMeshes(3)=(CollisionStaticMesh=StaticMesh'DH_T34M42_stc.T34M42_MANTLET_COLLISION',AttachBone="gun_pitch")
+
+    bUseTankTurretRotation=true
+    YawBone="GUN_YAW"
+    PitchBone="GUN_PITCH"
+    ShootAnim="SHOOT"
+    ShootAnimBoneName="BARREL"
+    GunnerAttachmentBone="GUN_YAW"
 
     // Turret armor (model 1942)
     FrontArmorFactor=5.3
@@ -35,29 +43,31 @@ defaultproperties
     // Turret movement
     ManualRotationsPerSecond=0.029
     PoweredRotationsPerSecond=0.0833 // 30 degrees/sec
-    CustomPitchUpLimit=5461 // +30/-5 degrees
+    CustomPitchUpLimit=4550 // +25/-5 degrees
     CustomPitchDownLimit=64626
 
     // Cannon ammo
     PrimaryProjectileClass=Class'DH_T3476CannonShell'
     SecondaryProjectileClass=Class'DH_T3476CannonShellHE'
-    ProjectileDescriptions(0)="APBC"
+    TertiaryProjectileClass=Class'DH_T3476CannonShellAPCR'
 
     nProjectileDescriptions(0)="BR-350B" // standard mid-late war APBC shell
     nProjectileDescriptions(1)="OF-350"
+    nProjectileDescriptions(2)="BR-350P"
 
+    ProjectileDescriptions(0)="APBC"
+    ProjectileDescriptions(1)="HE"
+    ProjectileDescriptions(2)="APCR"
 
     InitialPrimaryAmmo=25
     InitialSecondaryAmmo=25
+    InitialTertiaryAmmo=4
+
     MaxPrimaryAmmo=27
     MaxSecondaryAmmo=50
-    SecondarySpread=0.002
-
-    TertiaryProjectileClass=Class'DH_T3476CannonShellAPCR'
-    InitialTertiaryAmmo=4
     MaxTertiaryAmmo=6
-    nProjectileDescriptions(2)="BR-350P"
-    ProjectileDescriptions(2)="APCR"
+
+    SecondarySpread=0.002
 
     // Coaxial MG ammo
     AltFireProjectileClass=Class'DH_DP27Bullet'
@@ -69,9 +79,10 @@ defaultproperties
     HudAltAmmoIcon=Texture'InterfaceArt_tex.dp27_ammo'
 
     // Weapon fire
-    WeaponFireOffset=0.0
+    WeaponFireOffset=0
     AddedPitch=230
-    AltFireOffset=(X=-125.0,Y=14.75,Z=-3.25)
+    AltFireAttachmentBone="MG_MUZZLE"
+    AltFireOffset=(X=-8.0,Y=0.0,Z=0.0)
 
     // Sounds
     CannonFireSound(0)=Sound'Vehicle_Weapons.T34_76.76mm_fire01'

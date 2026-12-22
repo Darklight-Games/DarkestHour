@@ -7,29 +7,37 @@ class DH_T3476_43CannonPawn extends DHSovietCannonPawn;
 
 defaultproperties
 {
+    //Gun Class
     GunClass=Class'DH_T3476_43Cannon'
-    // DriverPositions(0)=(ViewLocation=(X=20.0,Y=-11.5,Z=8.5),ViewFOV=30.0,PositionMesh=SkeletalMesh'DH_T34_2_anm.T34m43_turret_int',DriverTransitionAnim="stand_idlehip_binoc",bDrawOverlays=true)
-    // DriverPositions(1)=(ViewLocation=(X=13.5,Y=0.5,Z=16.0),ViewFOV=75.0,PositionMesh=SkeletalMesh'DH_T34_2_anm.T34m43_turret_int',DriverTransitionAnim="stand_idlehip_binoc",TransitionUpAnim=com_open,ViewPitchUpLimit=2731,ViewPitchDownLimit=64080,ViewPositiveYawLimit=65536,ViewNegativeYawLimit=-65536,bDrawOverlays=true)
-    //
-    // DriverPositions(2)=(PositionMesh=SkeletalMesh'DH_T34_2_anm.T34m43_turret_int',DriverTransitionAnim="stand_idlehip_binoc",TransitionDownAnim=com_close,ViewPitchUpLimit=5000,ViewPitchDownLimit=62000,ViewPositiveYawLimit=6000,ViewNegativeYawLimit=-10000,bExposed=true)
-    // DriverPositions(3)=(ViewFOV=12.0,PositionMesh=SkeletalMesh'DH_T34_2_anm.T34m43_turret_int',DriverTransitionAnim="stand_idleiron_binoc",ViewPitchUpLimit=5000,ViewPitchDownLimit=62000,ViewPositiveYawLimit=6000,ViewNegativeYawLimit=-10000,bDrawOverlays=true,bExposed=true)
 
+    //Driver's positions and anims
+
+    // gunsight
+    DriverPositions(0)=(PositionMesh=SkeletalMesh'DH_T34M43_anm.T34M43_TURRET_INT',ViewFOV=30.0,bDrawOverlays=true)
+    // periscope
+    DriverPositions(1)=(PositionMesh=SkeletalMesh'DH_T34M43_anm.T34M43_TURRET_INT',ViewFOV=75.0,DriverTransitionAnim="T34M43_COM_HATCH_CLOSE",TransitionUpAnim="com_hatch_open",ViewPitchUpLimit=2731,ViewPitchDownLimit=64080,ViewPositiveYawLimit=65536,ViewNegativeYawLimit=-65536,bDrawOverlays=true)
+    // exposed
+    DriverPositions(2)=(PositionMesh=SkeletalMesh'DH_T34M43_anm.T34M43_TURRET_INT',DriverTransitionAnim="T34M43_COM_HATCH_OPEN",TransitionDownAnim="com_hatch_close",ViewPitchUpLimit=5000,ViewPitchDownLimit=62000,ViewPositiveYawLimit=6000,ViewNegativeYawLimit=-10000,bExposed=true)
+    // binocs
+    DriverPositions(3)=(PositionMesh=SkeletalMesh'DH_T34M43_anm.T34M43_TURRET_INT',ViewFOV=21.25,DriverTransitionAnim="T34M43_COM_BINOCS",ViewPitchUpLimit=5000,ViewPitchDownLimit=62000,ViewPositiveYawLimit=6000,ViewNegativeYawLimit=-10000,bDrawOverlays=true,bExposed=true)
+
+
+    GunsightPositions=1
     PeriscopePositionIndex=1
+    PeriscopeCameraBone="CAMERA_PERISCOPE"
     UnbuttonedPositionIndex=2
     BinocPositionIndex=3
-    DrivePos=(X=2.0,Y=3.0,Z=4.0)
-    DriveRot=(Pitch=0)
+    DrivePos=(Z=58)
+    DriveRot=(Yaw=16384)
+    PlayerCameraBone="CAMERA_COM"
 
-    //commented out because this should have mkIV periscope like on t34-85 (its visible in the cupola)
-    //PeriscopeOverlay=Texture'DH_VehicleOptics_tex.MG_sight' //emulating the PT4-7 periscope 2.5x 26' FOV
-    //PeriscopeSize=0.76
-
-    DriveAnim="VIS2_com_idle_close" //"VT3485_com_idle_close"
+    DriveAnim="T34M43_COM_IDLE_CLOSE"
     bLockCameraDuringTransition=false
 
     //Gunsight
+    CameraBone="GUNSIGHT_CAMERA"
     GunsightOverlay=Texture'DH_VehicleOptics_tex.T3476_sight_background' // edited RO sight to make edges solid black to avoid graphical smears on sides of sight
-    CannonScopeCenter=Texture'Vehicle_Optic.T3476_sight_mover'
+    CannonScopeCenter=Texture'DH_VehicleOptics_tex.T3476_sight_mover'
     GunsightSize=0.5 // 15 degrees visible FOV at 2.5x magnification (TMFD-7 sight)
     DestroyedGunsightOverlay=Texture'DH_VehicleOpticsDestroyed_tex.PZ4_sight_destroyed' // matches size of gunsight
 

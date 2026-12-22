@@ -3,7 +3,7 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_T3476_M42Cannon_Late extends DH_T3476_M42Cannon;
+class DH_T3476_42Cannon_Late extends DH_T3476_42Cannon;
 
 defaultproperties
 {

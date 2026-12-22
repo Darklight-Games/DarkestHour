@@ -3,7 +3,7 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_T3476_M42Tank_Late extends DH_T3476_M42Tank;
+class DH_T3476_42TankLate extends DH_T3476_42Tank;
 
 defaultproperties
 {
@@ -11,7 +11,7 @@ defaultproperties
 VehicleNameString="T-34-76 Mod.1942 Late"
 
 // Vehicle weapon
-PassengerWeapons(0)=(WeaponPawnClass=Class'DH_T3476_M42CannonPawn_Late')
+PassengerWeapons(0)=(WeaponPawnClass=Class'DH_T3476_42CannonPawn_Late')
 
 // Skin
 Skins(0)=Texture'DH_T34_76_M42_tex.T34M42_EXT_LATE'

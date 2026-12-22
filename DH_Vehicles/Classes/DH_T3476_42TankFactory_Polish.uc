@@ -3,10 +3,10 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_T3476_M42TankFactory_Polish extends DH_T3476_M42TankFactory;
+class DH_T3476_42TankFactory_Polish extends DH_T3476_42TankFactory;
 
 defaultproperties
 {
-    VehicleClass=Class'DH_T3476_M42Tank_Polish'
+    VehicleClass=Class'DH_T3476_42TankPolish'
     Skins(0)=Texture'DH_T34_76_M42_tex.T34M42_EXT_POL'
 }

@@ -3,10 +3,10 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DH_T3476_M42Tank_Staliner extends DH_T3476_M42Tank_Late;
+class DH_T3476_43TankFactory_Berlin extends DH_T3476_43TankFactory;
 
 defaultproperties
 {
-    Skins(0)=Texture'DH_T34_76_M42_tex.T34M42_EXT_RED_BANNER_STALINER'
-    CannonSkins(0)=Texture'DH_T34_76_M42_tex.T34M42_EXT_RED_BANNER_STALINER'
+    VehicleClass=Class'DH_T3476_43TankBerlin'
+    Skins(0)=Texture'DH_T34_76_M43_tex.T34M43_EXT_BERLIN'
 }
