@@ -143,6 +143,7 @@ System64/*.pdb
 System64/*.cache
 System64/MapVoteHistory.ini
 !/System64/*.int
+/System64/GLCache/*
 /System64/RedOrchestra.ini
 /System64/User.ini
 /System64/unrealed.ini
