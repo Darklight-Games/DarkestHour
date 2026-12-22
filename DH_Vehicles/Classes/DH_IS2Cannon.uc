@@ -9,7 +9,7 @@ defaultproperties
 {
     // Turret mesh
     Mesh=SkeletalMesh'DH_IS2_anm.IS2-turret_ext'
-    Skins(0)=Texture'allies_vehicles_tex.IS2_ext'
+    Skins(0)=Texture'DH_VehiclesSOV_tex.IS2_ext'
     Skins(1)=Texture'allies_vehicles_tex.IS2_int'
     HighDetailOverlay=Shader'allies_vehicles_tex.IS2_int_s'
     bUseHighDetailOverlayIndex=true

@@ -16,7 +16,7 @@ defaultproperties
     GunnerAttachmentBone="com_attachment"
 
     Mesh=SkeletalMesh'DH_KV_anm.KV1S_turret_ext'
-    Skins(0)=Texture'allies_vehicles_tex.KV1_ext'
+    Skins(0)=Texture'DH_VehiclesSOV_tex.KV1_ext'
     Skins(1)=Texture'allies_vehicles_tex.kv1_int'
     HighDetailOverlay=Shader'allies_vehicles_tex.kv1_int_s'
     CollisionStaticMeshes(0)=(CollisionStaticMesh=StaticMesh'DH_Soviet_vehicles_stc.KV1S_turret_collision')

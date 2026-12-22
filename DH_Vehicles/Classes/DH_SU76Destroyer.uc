@@ -15,7 +15,7 @@ defaultproperties
 
     // Hull mesh
     Mesh=Mesh'DH_SU76_anm.SU76_body_ext'
-    Skins(0)=Texture'allies_vehicles_tex.SU76_ext'
+    Skins(0)=Texture'DH_VehiclesSOV_tex.SU76_ext'
     Skins(1)=Texture'allies_vehicles_tex.SU76_treads'
     Skins(2)=Texture'allies_vehicles_tex.SU76_treads'
     Skins(3)=Texture'allies_vehicles_tex.SU76_int'

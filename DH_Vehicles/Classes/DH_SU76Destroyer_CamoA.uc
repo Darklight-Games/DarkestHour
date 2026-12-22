@@ -9,4 +9,5 @@ defaultproperties
 {
     Skins(0)=Texture'DH_VehiclesSOV_tex.SU76_stripe_ext'
     CannonSkins(0)=Texture'DH_VehiclesSOV_tex.SU76_stripe_ext'
+    bUsesCodedDestroyedSkins=true
 }

@@ -9,7 +9,7 @@ defaultproperties
 {
     // Cannon mesh
     Mesh=Mesh'DH_SU76_anm.SU76_turret_ext'
-    skins(0)=Texture'allies_vehicles_tex.SU76_ext'
+    skins(0)=Texture'DH_VehiclesSOV_tex.SU76_ext'
     skins(1)=Texture'allies_vehicles_tex.SU76_int'
     HighDetailOverlay=Material'allies_vehicles_tex.SU76_int_s'
     bUseHighDetailOverlayIndex=true

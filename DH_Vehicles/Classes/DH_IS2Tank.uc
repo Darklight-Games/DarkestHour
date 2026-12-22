@@ -14,7 +14,7 @@ defaultproperties
 
     // Hull mesh
     Mesh=SkeletalMesh'DH_IS2_anm.IS2-body_ext'
-    Skins(0)=Texture'allies_vehicles_tex.IS2_ext'
+    Skins(0)=Texture'DH_VehiclesSOV_tex.IS2_ext'
     Skins(1)=Texture'allies_vehicles_tex.IS2_treads'
     Skins(2)=Texture'allies_vehicles_tex.IS2_treads'
     Skins(3)=Texture'allies_vehicles_tex.IS2_int'

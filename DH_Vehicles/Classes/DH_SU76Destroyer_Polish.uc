@@ -8,5 +8,6 @@ class DH_SU76Destroyer_Polish extends DH_SU76Destroyer;
 defaultproperties
 {
     Skins(0)=Texture'DH_VehiclesPOL_tex.SU76_ext_Polish'
+    CannonSkins(0)=Texture'DH_VehiclesPOL_tex.SU76_ext_Polish'
     bUsesCodedDestroyedSkins=true
 }
