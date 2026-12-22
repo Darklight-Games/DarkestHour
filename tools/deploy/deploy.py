@@ -50,12 +50,14 @@ def git(*args: str) -> str:
     return result.stdout.strip()
 
 
-def check_clean():
-    """Refuse to deploy a working tree with uncommitted changes."""
+def check_clean(allow_dirty: bool):
+    """Refuse to deploy uncommitted changes (unless allowed) or files with the wrong line endings."""
     status = git('status', '--porcelain')
     if status:
         print(status)
-        fail('The repository has uncommitted changes. Deploy cancelled.')
+        if not allow_dirty:
+            fail('The repository has uncommitted changes. Deploy cancelled.')
+        print('WARNING: Deploying with uncommitted changes.')
 
     # Steam ships files exactly as they are on disk, and git doesn't rewrite existing files when
     # .gitattributes changes, so check that pinned line endings are really there.
@@ -71,7 +73,7 @@ def check_clean():
 
 def get_build_description() -> str:
     """Describe the commit being deployed, such as 'v12.1-3-g1a2b3c4 (master)'."""
-    description = git('describe', '--tags', '--always')
+    description = git('describe', '--tags', '--always', '--dirty')
     branch = git('rev-parse', '--abbrev-ref', 'HEAD')
     if branch != 'HEAD':
         description += f' ({branch})'
@@ -163,6 +165,7 @@ def main():
     parser.add_argument('--preview', action='store_true', help='Write each depot\'s file list to build/output without uploading')
     parser.add_argument('--branch', default='', help='Beta branch to set the build live on (it must already exist on Steam)')
     parser.add_argument('--skip-build', action='store_true', help='Upload what is already built')
+    parser.add_argument('--allow-dirty', action='store_true', help='Deploy even if the repository has uncommitted changes')
     args = parser.parse_args()
 
     interactive = not args.non_interactive and sys.stdin.isatty()
@@ -171,7 +174,7 @@ def main():
     if args.branch.lower() == 'default':
         fail('The default branch can only be set live in the Steamworks web UI.')
 
-    check_clean()
+    check_clean(args.allow_dirty)
     description = get_build_description()
     print(f'Build description: {description}')
 
