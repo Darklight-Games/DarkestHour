@@ -4759,6 +4759,9 @@ simulated function int NumPassengers()
     return Num;
 }
 
+// Sets vehicle weapon mounted/dismounted - implement in subclasses.
+simulated function SetIsWeaponMounted(bool bNewIsWeaponMounted);
+
 // Returns pawn's base vehicle. The pawn can either be driving the vehicle
 // (has DrivenVehicle set), or be the vehicle/vehicle weapon pawn itself.
 simulated static function DHVehicle GetDrivenVehicleBase(Pawn P)

@@ -99,9 +99,6 @@ replication
 
     reliable if (bNetDirty && Role == ROLE_Authority && !IsInState('Rotating'))
         NextRotationTime;
-
-    reliable if (Role < ROLE_Authority)
-        ServerMountWeapon, ServerUnmountWeapon;
 }
 
 // Disabled as nothing in Tick is relevant to an AT gun (to be on the safe side, MinBrakeFriction is set very high in default properties, so gun won't slide down a hill)
@@ -113,11 +110,6 @@ simulated function Tick(float DeltaTime)
 function ServerMountWeapon(DHPawn Instigator)
 {
     MountWeapon(Instigator);
-}
-
-function ServerUnmountWeapon(DHPawn Instigator)
-{
-    DismountWeapon(Instigator);
 }
 
 // Returns true when the weapon has been mounted.
@@ -135,7 +127,7 @@ function bool MountWeapon(DHPawn Instigator)
     }
 
     // Remove the player's wepaon that's being mounted.
-    Instigator.DeleteInventory(Instigator.Weapon);
+    Instigator.Weapon.Destroy();
 
     // Mark the weapon as mounted.
     SetIsWeaponMounted(true);
@@ -1066,6 +1058,8 @@ function PickUpMountedWeapon(DHPawn Pawn)
     }
 
     MountedWeapon.SetVehicleState(GetVehicleState());
+
+    MountedWeapon.bIsMGMounted = IsWeaponMounted();
 
     // Transfer the barrel bundles to the weapon.
     for (i = 0; i < WeaponPawns.Length; ++i)

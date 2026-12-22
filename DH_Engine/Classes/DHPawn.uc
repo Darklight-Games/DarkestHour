@@ -174,7 +174,7 @@ replication
 
     // Functions a client can call on the server
     reliable if (Role < ROLE_Authority)
-        ServerGiveWeapon, ServerPickUpMountedWeapon;
+        ServerGiveWeapon, ServerPickUpMountedWeapon, ServerUnmountWeapon, ServerMountWeapon;
 
     // Functions the server can call on the client that owns this actor
     reliable if (Role == ROLE_Authority)
@@ -7571,6 +7571,26 @@ function EnterMountedGunRotation(DHMountedGun Gun)
     WeaponClass = class<DHWeapon>(DynamicLoadObject("DH_Weapons.DH_ATGunRotateWeapon", Class'Class'));
 
     ServerGiveWeapon("DH_Weapons.DH_ATGunRotateWeapon", WeaponClass, false);
+}
+
+function ServerUnmountWeapon(DHMountedGun Gun)
+{
+    if (Gun == none)
+    {
+        return;
+    }
+
+    Gun.DismountWeapon(self);
+}
+
+function ServerMountWeapon(DHMountedGun Gun)
+{
+    if (Gun == none)
+    {
+        return;
+    }
+
+    Gun.MountWeapon(self);
 }
 
 function ServerPickUpMountedWeapon(DHMountedGun Gun)
