@@ -646,8 +646,9 @@ simulated state ChangingBarrels extends Busy
     }
 
 Begin:
-    Sleep(GetAnimDuration(BarrelChangeAnimation) - ForceAimTweenSeconds);
+    Sleep(0.5 * (GetAnimDuration(BarrelChangeAnimation) - ForceAimTweenSeconds));
     PerformBarrelChange();
+    Sleep(0.5 * (GetAnimDuration(BarrelChangeAnimation) - ForceAimTweenSeconds));
     StopForceAim(ForceAimTweenSeconds, INTERP_Deceleration);
     Sleep(ForceAimTweenSeconds);
     GotoState('');

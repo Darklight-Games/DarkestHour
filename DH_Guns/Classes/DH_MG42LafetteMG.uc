@@ -72,4 +72,5 @@ defaultproperties
     BarrelCount=2
     BarrelClass=Class'DH_MG42Barrel'
     BarrelChangeAnimation="BARREL_CHANGE"
+    BarrelSteamBone="Barrel"
 }
