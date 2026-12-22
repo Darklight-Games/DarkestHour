@@ -37,6 +37,6 @@ RUN git config --global --add safe.directory '*' && git config --global core.che
 
 # Git LFS lets git status compare the LFS-tracked files with the repository. Smudging is
 # skipped so the container never downloads LFS content (our LFS bandwidth is metered).
-RUN apt-get install -y git-lfs && git lfs install --skip-smudge
+RUN apt-get update && apt-get install -y git-lfs && git lfs install --skip-smudge
 
 ENTRYPOINT ["python3", "-u", "/RedOrchestra/tools/deploy/deploy.py"]
