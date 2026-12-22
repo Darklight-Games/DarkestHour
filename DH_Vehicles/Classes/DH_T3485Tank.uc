@@ -2,9 +2,8 @@
 // Darkest Hour: Europe '44-'45
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
-// TODO
-// Figure out driver controlled smoke system (or maybe it was controlled by commander?)
-// Add spawn icon
+// TODO 
+// Figure out driver controlled smoke system
 // Add hatch sounds
 
 class DH_T3485Tank extends DH_T3476Tank;
@@ -25,10 +24,12 @@ defaultproperties
     Skins(1)=Texture'DH_T34_tex.T34_TRACK'
     Skins(2)=Texture'DH_T34_tex.T34_TRACK'
     Skins(3)=Texture'DH_T34_85_tex.T34_85_INT'
+
+    // interface
     DestroyedVehicleMesh=StaticMesh'DH_T34_85_stc.T34_85_DESTROYED'
     VehicleHudTurret=TexRotator'DH_T34_85_tex.T3485_turret_rot'
     VehicleHudTurretLook=TexRotator'DH_T34_85_tex.T3485_turret_look'
-    SpawnOverlay(0)=Material'DH_InterfaceArt_tex.T34_85'
+    SpawnOverlay(0)=Material'DH_T34_85_tex.T34_85_PROFILE_ICON'
 
     // Driver
     UnbuttonedPositionIndex=1
@@ -49,7 +50,7 @@ defaultproperties
     RandomAttachmentGroups(2)=(Options=((Probability=0.7,Attachment=(AttachBone="body",StaticMesh=StaticMesh'DH_T34_stc.T34_FUEL_TANK_LATE_L',Offset=(X=-104,Y=-75.3,Z=88.5),SkinIndexMap=((VehicleSkinIndex=0,AttachmentSkinIndex=0))))))
     RandomAttachmentGroups(3)=(Options=((Probability=0.7,Attachment=(AttachBone="body",StaticMesh=StaticMesh'DH_T34_stc.T34_FUEL_TANK_LATE_R',Offset=(X=-104,Y=75.3,Z=88.5),SkinIndexMap=((VehicleSkinIndex=0,AttachmentSkinIndex=0))))))
     RandomAttachmentGroups(4)=(Options=((Probability=0.85,Attachment=(bAttachToWeapon=true,AttachBone="gun_yaw",StaticMesh=StaticMesh'DH_T34_stc.T34_TARP'))))
-
+    
     // Damage
     // pros: diesel fuel; 5 men crew
     // cons: fuel tanks in crew compartment

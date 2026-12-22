@@ -21,11 +21,9 @@ defaultproperties
     UnbuttonedPositionIndex=3
     BinocPositionIndex=4
 
-    GunsightOverlay=Texture'Vehicle_Optic.IS2_sight'
-    CannonScopeCenter=Texture'Vehicle_Optic.T3476_sight_mover'
-    GunsightSize=0.711 // 16 degrees visible FOV at 4x magnification (TSh-17 sight) // TODO: our model 1943 IS-2 may have had 10T/17 sight with 15 degs FOV & 2.5x mag?
-    ScopeCenterPositionX=0.075
-    ScopeCenterScaleX=2.0
+    GunsightOverlay=Texture'DH_VehicleOptics_tex.IS2_sight'
+    CannonScopeCenter=Texture'DH_VehicleOptics_tex.T3476_sight_mover'
+    GunsightSize=0.711 // 16 degrees visible FOV at 4x magnification (TSh-17 sight) // TODO: our model 1943 IS-2 may have had 10T/17 sight with 15 degs FOV & 2.5x mag? < Note: that's true. 1943 IS-2 should use different sight than 1944 IS-2 with 2.5x mag.
     DestroyedGunsightOverlay=Texture'DH_VehicleOpticsDestroyed_tex.PZ4_sight_destroyed' // matches size of gunsight
     AmmoShellTexture=Texture'InterfaceArt_tex.IS2shell'
     AmmoShellReloadTexture=Texture'InterfaceArt_tex.IS2shell_reload'

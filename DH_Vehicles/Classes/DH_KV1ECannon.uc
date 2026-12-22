@@ -16,6 +16,13 @@ simulated function InitializeVehicleBase()
 defaultproperties
 {
     // Turret mesh
+
+    YawBone="TURRET"
+    PitchBone="GUN"
+    ShootAnim="SHOOT"
+    ShootAnimBoneName="BARREL"
+    GunnerAttachmentBone="com_attachment"
+
     bUseHighDetailOverlayIndex=false
     HighDetailOverlayIndex=-1
     HighDetailOverlay=none

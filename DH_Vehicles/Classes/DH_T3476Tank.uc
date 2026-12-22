@@ -3,10 +3,7 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 // TODO
-// Fix sight reticle
-// Add periscope reticle
 // Make new riders animations
-// Add spawn icon
 // Add hatch sounds
 
 class DH_T3476Tank extends DHArmoredVehicle;
@@ -30,6 +27,12 @@ defaultproperties
     Skins(4)=Texture'DH_T34_76_tex.T3476_INT'
     DestroyedVehicleMesh=StaticMesh'DH_T34_76_stc.T3476_DESTROYED'
     DestroyedMeshSkins(0)=Combiner'DH_T34_76_tex.T3476_ext_dest'
+
+    //Interface 
+    VehicleHudImage=Texture'DH_T34_76_tex.T3476_body'
+    VehicleHudTurret=TexRotator'DH_T34_76_tex.T3476_turret_rot'
+    VehicleHudTurretLook=TexRotator'DH_T34_76_tex.T3476_turret_look'
+    SpawnOverlay(0)=Material'DH_T34_76_tex.T3476_PROFILE_ICON'
 
     // Destroyed Treads
     DamagedTrackStaticMeshLeft=StaticMesh'DH_T34_stc.T34_TRACK_DAMAGED_L'
@@ -57,13 +60,7 @@ defaultproperties
     RandomAttachmentGroups(0)=(Options=((Probability=0.6,Attachment=(AttachBone="body",StaticMesh=StaticMesh'DH_T34_76_stc.T3476_FUEL_TANKS',SkinIndexMap=((VehicleSkinIndex=0,AttachmentSkinIndex=0))))))
     RandomAttachmentGroups(1)=(Options=((Probability=0.9,Attachment=(AttachBone="body",StaticMesh=StaticMesh'DH_T34_stc.T34_TOWING_CABLES',Offset=(Z=52.3)))))
     RandomAttachmentGroups(2)=(Options=((Probability=0.8,Attachment=(AttachBone="body",StaticMesh=StaticMesh'DH_T34_stc.T34_TARP',Offset=(X=5,Y=68.5,Z=80),Rotation=(Pitch=7826,Yaw=-16926,Roll=-728)))))
-
-    //Interface
-    VehicleHudImage=Texture'DH_T34_76_tex.T3476_body'
-    VehicleHudTurret=TexRotator'DH_T34_76_tex.T3476_turret_rot'
-    VehicleHudTurretLook=TexRotator'DH_T34_76_tex.T3476_turret_look'
-    SpawnOverlay(0)=Material'DH_InterfaceArt_tex.T34_76'
-
+    
     // Riders
     PassengerPawns(0)=(AttachBone="Body",DrivePos=(X=-70,Y=-50.0,Z=104.5),DriveRot=(Yaw=-16384),DriveAnim="VHalftrack_Rider1_idle")
     PassengerPawns(1)=(AttachBone="body",DrivePos=(X=-100.0,Y=-25.0,Z=158),DriveAnim="crouch_idle_binoc") // kneeling, as can't sit in usual position due to fuel drum
@@ -109,9 +106,9 @@ defaultproperties
     VehHitpoints(2)=(PointRadius=25.0,PointBone="Body",PointOffset=(X=13.0,Y=25.0,Z=-5.0),DamageMultiplier=5.0,HitPointType=HP_AmmoStore)
     TreadHitMaxHeight=5.0
     DamagedEffectScale=0.9
-    DamagedEffectOffset=(X=-105.0,Y=0.0,Z=40.0) // adjusted from original
+    DamagedEffectOffset=(X=-105.0,Y=0.0,Z=100.0) // adjusted from original
     FireAttachBone="Body"
-    FireEffectOffset=(X=127.0,Y=-18.0,Z=25.0)
+    FireEffectOffset=(X=127.0,Y=-18.0,Z=58.0)
 
     // Exit positions
     ExitPositions(0)=(X=215.0,Y=-14.0,Z=50.0)  // driver

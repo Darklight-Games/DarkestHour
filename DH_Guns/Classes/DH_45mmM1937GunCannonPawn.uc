@@ -58,8 +58,7 @@ defaultproperties
     //Gunsight
     GunsightOverlay=Texture'DH_VehicleOptics_tex.Soviet.45mmATGun_sight_background' // TODO: not sure this AHZ overlay is correct; it could be the telescopic sight used in tanks with the 45mm gun?
     GunsightSize=0.441 // 15 degrees visible FOV at 2.5x magnification (PP-1 sight)
-    CannonScopeCenter=Texture'Vehicle_Optic.T3476_sight_mover'
-    ScopeCenterPositionX=0.035
+    CannonScopeCenter=Texture'DH_VehicleOptics_tex.T3476_sight_mover'
     ScopeCenterScaleX=2.2
     ScopeCenterScaleY=2.0
     DestroyedGunsightOverlay=Texture'DH_VehicleOpticsDestroyed_tex.German.PZ4_sight_destroyed' // matches size of gunsight

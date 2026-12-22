@@ -5,13 +5,11 @@
 // TODO
 // Winter textures
 // Hull/Turret inerior (mesh+textures)
-// Driver/Commander/Turret animations
-// Turret exterior mesh
-// Interface spawn image
-// interface top hull/turret images
-// Sight/periscope pictures
+// Driver animations
+// New sight picture
 // Destroyed static
-// somehow figure out 6 o'clock gun limits. Should be -2 degree max due to barrel being too close to the engine deck
+// Somehow figure out 6 o'clock gun limits. Should be -2 degree max due to barrel being too close to the engine deck
+// Add hatch sounds
 
 class DH_T3476_L11Tank extends DH_T3476Tank;
 
@@ -37,7 +35,7 @@ defaultproperties
     VehicleHudImage=Texture'DH_T34_76_L11_tex.T3476_L11_BODY'
     VehicleHudTurret=TexRotator'DH_T34_76_L11_tex.T3476_L11_TURRET_rot'
     VehicleHudTurretLook=TexRotator'DH_T34_76_L11_tex.T3476_L11_TURRET_look'
-    // SpawnOverlay(0)=Material'DH_InterfaceArt_tex.T34_76_L11'
+    SpawnOverlay(0)=Material'DH_T34_76_L11_tex.T3476_L11_PROFILE_ICON'
 
     // Driver
     DriverPositions(0)=(ViewFOV=85.0,PositionMesh=SkeletalMesh'DH_T34_85_anm.T34_85_BODY_INT',TransitionUpAnim="driver_hatch_open",DriverTransitionAnim="T34_DRIVER_HATCH_CLOSE",ViewPitchUpLimit=0,ViewPitchDownLimit=65535,ViewPositiveYawLimit=0,ViewNegativeYawLimit=0,bDrawOverlays=true)

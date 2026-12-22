@@ -8,6 +8,13 @@ class DH_KV1sCannon extends DH_T3476Cannon; // different turret but shares much 
 defaultproperties
 {
     // Turret mesh
+
+    YawBone="TURRET"
+    PitchBone="GUN"
+    ShootAnim="SHOOT"
+    ShootAnimBoneName="BARREL"
+    GunnerAttachmentBone="com_attachment"
+
     Mesh=SkeletalMesh'DH_KV_anm.KV1S_turret_ext'
     Skins(0)=Texture'allies_vehicles_tex.KV1_ext'
     Skins(1)=Texture'allies_vehicles_tex.kv1_int'

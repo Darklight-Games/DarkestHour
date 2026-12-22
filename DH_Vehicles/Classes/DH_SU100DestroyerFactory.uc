@@ -12,5 +12,5 @@ defaultproperties
     Skins(0)=Texture'DH_SU100_tex.SU100_EXT'
     Skins(1)=Texture'DH_T34_tex.T34_TRACK'
     Skins(2)=Texture'DH_T34_tex.T34_TRACK'
-    Skins(3)=Texture'allies_vehicles_tex.T3476_int'
+    Skins(3)=Texture'DH_SU100_tex.SU100_INT'
 }

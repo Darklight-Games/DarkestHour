@@ -5,12 +5,6 @@
 // TODO
 // Make new 100mm HE shell class and assign to SU-100 cannon
 // Make new sight reticle
-// Add more skins
-// Add destroyed skins
-// Add destroyed mesh
-// Add interior mesh
-// Add interior textures
-// Add GUI pictures
 // Add hatch sounds
 
 class DH_SU100Destroyer extends DHArmoredVehicle;
@@ -30,10 +24,8 @@ defaultproperties
     Skins(0)=Texture'DH_SU100_tex.SU100_EXT'
     Skins(1)=Texture'DH_T34_tex.T34_TRACK'
     Skins(2)=Texture'DH_T34_tex.T34_TRACK'
-    // Skins(3)=Texture'allies_vehicles_tex.T3476_int'
-    DestroyedVehicleMesh=StaticMesh'allies_vehicles_stc.T3476_Destroyed'
-    // DestroyedMeshSkins(0)=Combiner'DH_VehiclesSOV_tex.T3476_ext_dest'
-    // DestroyedMeshSkins(1)=Combiner'DH_VehiclesSOV_tex.T3476_treads_dest'
+    Skins(3)=Texture'DH_SU100_tex.SU100_INT'
+    DestroyedVehicleMesh=StaticMesh'DH_SU100_stc.SU100_DESTROYED'
 
     // Destroyed Treads
     DamagedTrackStaticMeshLeft=StaticMesh'DH_T34_stc.T34_TRACK_DAMAGED_L'
@@ -46,8 +38,8 @@ defaultproperties
     // Driver
     InitialPositionIndex=0
     UnbuttonedPositionIndex=1
-    DriverPositions(0)=(ViewFOV=85.0,PositionMesh=SkeletalMesh'DH_SU100_anm.SU100_BODY_EXT',TransitionUpAnim="driver_hatch_open",DriverTransitionAnim="SU_DRIVER_HATCH_CLOSE",ViewPitchUpLimit=0,ViewPitchDownLimit=65535,ViewPositiveYawLimit=0,ViewNegativeYawLimit=0,bDrawOverlays=true)
-    DriverPositions(1)=(ViewFOV=85.0,PositionMesh=SkeletalMesh'DH_SU100_anm.SU100_BODY_EXT',TransitionDownAnim="driver_hatch_close",DriverTransitionAnim="SU_DRIVER_HATCH_OPEN",ViewPitchUpLimit=5500,ViewPitchDownLimit=63500,ViewPositiveYawLimit=11000,ViewNegativeYawLimit=-12500,bExposed=true)
+    DriverPositions(0)=(ViewFOV=85.0,PositionMesh=SkeletalMesh'DH_SU100_anm.SU100_BODY_INT',TransitionUpAnim="driver_hatch_open",DriverTransitionAnim="SU_DRIVER_HATCH_CLOSE",ViewPitchUpLimit=0,ViewPitchDownLimit=65535,ViewPositiveYawLimit=0,ViewNegativeYawLimit=0,bDrawOverlays=true)
+    DriverPositions(1)=(ViewFOV=85.0,PositionMesh=SkeletalMesh'DH_SU100_anm.SU100_BODY_INT',TransitionDownAnim="driver_hatch_close",DriverTransitionAnim="SU_DRIVER_HATCH_OPEN",ViewPitchUpLimit=5500,ViewPitchDownLimit=63500,ViewPositiveYawLimit=11000,ViewNegativeYawLimit=-12500,bExposed=true)
     DrivePos=(X=98,Y=-36,Z=62)
     DriveRot=(Yaw=16384)
     DriveAnim="SU_DRIVER_CLOSE_IDLE"
@@ -55,12 +47,14 @@ defaultproperties
     bLockCameraDuringTransition=true
 
     // Collision Attachments
-    CollisionAttachments(0)=(StaticMesh=StaticMesh'DH_T34_stc.T34_DRIVER_HATCH_COLLISION',AttachBone="driver_hatch")
-
+    CollisionAttachments(0)=(StaticMesh=StaticMesh'DH_SU100_stc.SU100_DRIVER_HATCH_COLLISION',AttachBone="driver_hatch")
+    
     // Attachments
-    // RandomAttachmentGroups(0)=(Options=((Probability=0.6,Attachment=(AttachBone="body",StaticMesh=StaticMesh'DH_T34_76_stc.T3476_FUEL_TANKS',SkinIndexMap=((VehicleSkinIndex=0,AttachmentSkinIndex=0))))))
-    // RandomAttachmentGroups(1)=(Options=((Probability=0.9,Attachment=(AttachBone="body",StaticMesh=StaticMesh'DH_T34_stc.T34_TOWING_CABLES',Offset=(Z=52.3)))))
-    // RandomAttachmentGroups(2)=(Options=((Probability=0.8,Attachment=(AttachBone="body",StaticMesh=StaticMesh'DH_T34_stc.T34_TARP',Offset=(X=5,Y=68.5,Z=79.6),Rotation=(Pitch=7826,Yaw=-16380)))))
+    RandomAttachmentGroups(0)=(Options=((Probability=0.6,Attachment=(AttachBone="BODY",StaticMesh=StaticMesh'DH_T34_stc.T34_SPARE_TRACK',Offset=(X=156.2,Z=58),Rotation=(Pitch=-7256)))))
+    RandomAttachmentGroups(1)=(Options=((Probability=0.65,Attachment=(AttachBone="BODY",StaticMesh=StaticMesh'DH_T34_stc.SU_TOWING_CABLES',Offset=(Z=52.3)))))
+    RandomAttachmentGroups(2)=(Options=((Probability=0.7,Attachment=(AttachBone="BODY",StaticMesh=StaticMesh'DH_T34_stc.T34_FUEL_TANK_LATE_L',Offset=(X=-104,Y=-75.3,Z=88.5),SkinIndexMap=((VehicleSkinIndex=0,AttachmentSkinIndex=0))))))
+    RandomAttachmentGroups(3)=(Options=((Probability=0.7,Attachment=(AttachBone="BODY",StaticMesh=StaticMesh'DH_T34_stc.T34_FUEL_TANK_LATE_R',Offset=(X=-104,Y=75.3,Z=88.5),SkinIndexMap=((VehicleSkinIndex=0,AttachmentSkinIndex=0))))))
+    RandomAttachmentGroups(4)=(Options=((Probability=0.55,Attachment=(AttachBone="BODY",StaticMesh=StaticMesh'DH_T34_stc.T34_TARP',Offset=(X=11,Y=-73.5,Z=85),Rotation=(Pitch=11526,Yaw=15526,Roll=-1128)))))
 
     //Interface
     VehicleHudImage=Texture'DH_SU100_tex.SU100_BODY_ICON'
@@ -69,10 +63,10 @@ defaultproperties
     SpawnOverlay(0)=Material'DH_SU100_tex.SU100_PROFILE_ICON'
 
     // Riders
-    PassengerPawns(0)=(AttachBone="Body",DrivePos=(X=-59.0,Y=-50.0,Z=53.0),DriveRot=(Yaw=-16384),DriveAnim="VHalftrack_Rider1_idle")
-    PassengerPawns(1)=(AttachBone="body",DrivePos=(X=-100.0,Y=-25.0,Z=105.5),DriveAnim="crouch_idle_binoc") // kneeling, as can't sit in usual position due to fuel drum
-    PassengerPawns(2)=(AttachBone="Body",DrivePos=(X=-135.0,Y=35.0,Z=51.0),DriveRot=(Yaw=-32768),DriveAnim="VHalftrack_Rider5_idle")
-    PassengerPawns(3)=(AttachBone="Body",DrivePos=(X=-59.0,Y=50.0,Z=54.0),DriveRot=(Yaw=16384),DriveAnim="VHalftrack_Rider6_idle")
+    PassengerPawns(0)=(AttachBone="BODY",DrivePos=(X=-59.0,Y=-50.0,Z=53.0),DriveRot=(Yaw=-16384),DriveAnim="VHalftrack_Rider1_idle")
+    PassengerPawns(1)=(AttachBone="BODY",DrivePos=(X=-100.0,Y=-25.0,Z=105.5),DriveAnim="crouch_idle_binoc") // kneeling, as can't sit in usual position due to fuel drum
+    PassengerPawns(2)=(AttachBone="BODY",DrivePos=(X=-135.0,Y=35.0,Z=51.0),DriveRot=(Yaw=-32768),DriveAnim="VHalftrack_Rider5_idle")
+    PassengerPawns(3)=(AttachBone="BODY",DrivePos=(X=-59.0,Y=50.0,Z=54.0),DriveRot=(Yaw=16384),DriveAnim="VHalftrack_Rider6_idle")
 
     // Hull armor
     FrontArmor(1)=(Thickness=7.5,Slope=50.0,MaxRelativeHeight=90.7,LocationName="upper")
@@ -108,22 +102,21 @@ defaultproperties
     DisintegrationHealth=-1200.0 //diesel
     AmmoIgnitionProbability=0.8 // 0.75 default
     VehHitpoints(0)=(PointRadius=40.0,PointOffset=(X=-90.0,Y=0.0,Z=0.0)) // engine
-    VehHitpoints(1)=(PointRadius=25.0,PointBone="Body",PointOffset=(X=13.0,Y=-25.0,Z=-5.0),DamageMultiplier=5.0,HitPointType=HP_AmmoStore)
-    VehHitpoints(2)=(PointRadius=25.0,PointBone="Body",PointOffset=(X=13.0,Y=25.0,Z=-5.0),DamageMultiplier=5.0,HitPointType=HP_AmmoStore)
+    VehHitpoints(1)=(PointRadius=25.0,PointBone="BODY",PointOffset=(X=13.0,Y=-25.0,Z=-5.0),DamageMultiplier=5.0,HitPointType=HP_AmmoStore)
+    VehHitpoints(2)=(PointRadius=25.0,PointBone="BODY",PointOffset=(X=13.0,Y=25.0,Z=-5.0),DamageMultiplier=5.0,HitPointType=HP_AmmoStore)
     TreadHitMaxHeight=5.0
     DamagedEffectScale=0.9
-    DamagedEffectOffset=(X=-105.0,Y=0.0,Z=40.0) // adjusted from original
-    FireAttachBone="Body"
-    FireEffectOffset=(X=127.0,Y=-18.0,Z=25.0)
+    DamagedEffectOffset=(X=-105.0,Y=-20.0,Z=80.0) // adjusted from original
+    FireAttachBone="BODY"
+    FireEffectOffset=(X=127.0,Y=-18.0,Z=58.0)
 
     // Exit positions
     ExitPositions(0)=(X=215.0,Y=-14.0,Z=50.0)  // driver
     ExitPositions(1)=(X=25.0,Y=-5.0,Z=200.0)   // commander
-    ExitPositions(2)=(X=215.0,Y=41.0,Z=50.0)   // hull MG
-    ExitPositions(3)=(X=-43.0,Y=-125.0,Z=75.0) // riders
-    ExitPositions(4)=(X=-220.0,Y=-35.0,Z=75.0)
-    ExitPositions(5)=(X=-220.0,Y=37.0,Z=75.0)
-    ExitPositions(6)=(X=-43.0,Y=125.0,Z=75.0)
+    ExitPositions(2)=(X=-43.0,Y=-125.0,Z=75.0) // riders
+    ExitPositions(3)=(X=-220.0,Y=-35.0,Z=75.0)
+    ExitPositions(4)=(X=-220.0,Y=37.0,Z=75.0)
+    ExitPositions(5)=(X=-43.0,Y=125.0,Z=75.0)
 
     // Sounds
     SoundPitch=32 // half normal pitch = 1 octave lower

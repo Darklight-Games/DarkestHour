@@ -10,16 +10,20 @@ defaultproperties
     // Turret mesh
     Mesh=SkeletalMesh'DH_SU100_anm.SU100_TURRET_EXT'
     Skins(0)=Texture'DH_SU100_tex.SU100_EXT'
-    // Skins(1)=Texture'DH_T34_85_tex.T34_85_INT'
+    Skins(1)=Texture'DH_SU100_tex.SU100_INT'
+    FireAttachBone="TURRET"
+    FireEffectOffset=(X=-100.0,Y=-20.0,Z=-10.0)
 
     // Collision Attachments
-    CollisionStaticMeshes(1)=(CollisionStaticMesh=StaticMesh'DH_T34_85_stc.T34_85_COM_HATCH_COLLISION',AttachBone="com_hatch")
-    CollisionStaticMeshes(0)=(CollisionStaticMesh=StaticMesh'DH_SU100_stc.SU100_MANTLET_COLLISION',AttachBone="gun_pitch")
-
+    CollisionStaticMeshes(0)=(CollisionStaticMesh=StaticMesh'DH_SU100_stc.SU100_MANTLET_COLLISION',AttachBone="gun_yaw")
+    CollisionStaticMeshes(1)=(CollisionStaticMesh=StaticMesh'DH_SU100_stc.SU100_BARREL_COLLISION',AttachBone="barrel")
+    CollisionStaticMeshes(2)=(CollisionStaticMesh=StaticMesh'DH_SU100_stc.SU100_COM_HATCH_COLLISION',AttachBone="com_hatch")
+    
     AnimationDrivers(0)=(Channel=2,BoneName="GUN_COVER",AnimationName="PITCH_DRIVER",AnimationFrameCount=14,RotationType=ROTATION_Pitch)
 
     // Armor
-    GunMantletArmorFactor=1.0
+    GunMantletArmorFactor=7.5
+    GunMantletSlope=35.000000
 
     // Turret movement
     bHasTurret=false

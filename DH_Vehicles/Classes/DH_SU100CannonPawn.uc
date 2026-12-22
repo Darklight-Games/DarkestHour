@@ -16,13 +16,13 @@ defaultproperties
     PlayerCameraBone="CAMERA_COM"
 
     // gunsight
-    DriverPositions(0)=(PositionMesh=SkeletalMesh'DH_SU100_anm.SU100_TURRET_EXT',ViewFOV=21.25,bDrawOverlays=true)
+    DriverPositions(0)=(PositionMesh=SkeletalMesh'DH_SU100_anm.SU100_TURRET_INT',ViewFOV=21.25,bDrawOverlays=true)
     // periscope
-    DriverPositions(1)=(PositionMesh=SkeletalMesh'DH_SU100_anm.SU100_TURRET_EXT',ViewFOV=75.0,DriverTransitionAnim="T34_85_COM_HATCH_CLOSE",TransitionUpAnim="com_hatch_open",ViewPitchUpLimit=2731,ViewPitchDownLimit=64080,ViewPositiveYawLimit=65536,ViewNegativeYawLimit=-65536,bDrawOverlays=true)
+    DriverPositions(1)=(PositionMesh=SkeletalMesh'DH_SU100_anm.SU100_TURRET_INT',ViewFOV=75.0,DriverTransitionAnim="T34_85_COM_HATCH_CLOSE",TransitionUpAnim="com_hatch_open",ViewPitchUpLimit=2731,ViewPitchDownLimit=64080,ViewPositiveYawLimit=65536,ViewNegativeYawLimit=-65536,bDrawOverlays=true)
     // exposed
-    DriverPositions(2)=(PositionMesh=SkeletalMesh'DH_SU100_anm.SU100_TURRET_EXT',DriverTransitionAnim="T34_85_COM_HATCH_OPEN",TransitionDownAnim="com_hatch_close",ViewPitchUpLimit=5000,ViewPitchDownLimit=62000,ViewPositiveYawLimit=6000,ViewNegativeYawLimit=-10000,bExposed=true)
+    DriverPositions(2)=(PositionMesh=SkeletalMesh'DH_SU100_anm.SU100_TURRET_INT',DriverTransitionAnim="T34_85_COM_HATCH_OPEN",TransitionDownAnim="com_hatch_close",ViewPitchUpLimit=5000,ViewPitchDownLimit=62000,ViewPositiveYawLimit=6000,ViewNegativeYawLimit=-10000,bExposed=true)
     // binocs
-    DriverPositions(3)=(PositionMesh=SkeletalMesh'DH_SU100_anm.SU100_TURRET_EXT',ViewFOV=21.25,DriverTransitionAnim="T34_85_COM_BINOCS",ViewPitchUpLimit=5000,ViewPitchDownLimit=62000,ViewPositiveYawLimit=6000,ViewNegativeYawLimit=-10000,bDrawOverlays=true,bExposed=true)
+    DriverPositions(3)=(PositionMesh=SkeletalMesh'DH_SU100_anm.SU100_TURRET_INT',ViewFOV=21.25,DriverTransitionAnim="T34_85_COM_BINOCS",ViewPitchUpLimit=5000,ViewPitchDownLimit=62000,ViewPositiveYawLimit=6000,ViewNegativeYawLimit=-10000,bDrawOverlays=true,bExposed=true)
 
     GunsightPositions=1
     PeriscopePositionIndex=1

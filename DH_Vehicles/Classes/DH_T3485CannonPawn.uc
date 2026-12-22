@@ -30,11 +30,11 @@ defaultproperties
     //PeriscopeSize=0.5
 
 
-    GunsightOverlay=Texture'Vehicle_Optic.t3485_sight'
+    GunsightOverlay=Texture'DH_VehicleOptics_tex.t3485_sight'
     GunsightSize=0.753 // 16 degrees visible FOV at 4x magnification (TSh-16 sight)
     // OverlayCorrectionY=-2.5 // raises sight slightly so tip of reticle arrowhead is right on the aim point
-    CannonScopeCenter=Texture'Vehicle_Optic.T3476_sight_mover'
-    ScopeCenterPositionX=0.075
+    CannonScopeCenter=Texture'DH_VehicleOptics_tex.T3476_sight_mover'
+    // ScopeCenterPositionX=0.075
     ScopeCenterScaleX=2.0
     ScopeCenterScaleY=1.0
     DestroyedGunsightOverlay=Texture'DH_VehicleOpticsDestroyed_tex.PZ4_sight_destroyed' // matches size of gunsight

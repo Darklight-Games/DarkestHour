@@ -3,7 +3,6 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 // TODO
-// Add spawn icon
 // Add hatch sounds
 
 class DH_T3476_M42Tank extends DH_T3476Tank;
@@ -30,7 +29,7 @@ defaultproperties
     VehicleHudImage=Texture'DH_T34_76_M42_tex.T34M42_body'
     VehicleHudTurret=TexRotator'DH_T34_76_M42_tex.T34M42_turret_rot'
     VehicleHudTurretLook=TexRotator'DH_T34_76_M42_tex.T34M42_turret_look'
-    // SpawnOverlay(0)=Material'DH_InterfaceArt_tex.T34_85'
+    SpawnOverlay(0)=Material'DH_T34_76_M42_tex.T34M42_PROFILE_ICON'
 
     // Driver
     DriverPositions(0)=(ViewFOV=85.0,PositionMesh=SkeletalMesh'DH_T34M42_anm.T34M42_BODY_INT',TransitionUpAnim="driver_hatch_open",DriverTransitionAnim="T34_DRIVER_HATCH_CLOSE",ViewPitchUpLimit=0,ViewPitchDownLimit=65535,ViewPositiveYawLimit=0,ViewNegativeYawLimit=0,bDrawOverlays=true)
