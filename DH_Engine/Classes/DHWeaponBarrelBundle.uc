@@ -407,6 +407,20 @@ simulated function DisplayDebug(Canvas Canvas, out float YL, out float YPos)
     }
 }
 
+// Make all active barrels failed. Used in debug exec.
+function BreakActiveBarrels()
+{
+    local int i;
+    local int BarrelIndex;
+
+    for (i = 0; i < ActiveBarrelIndices.Length; ++i)
+    {
+        BarrelIndex = ActiveBarrelIndices[i];
+        Barrels[BarrelIndex].Condition = BC_Failed;
+        ForceUpdateBarrelStatus(i);
+    }
+}
+
 defaultproperties
 {
     RemoteRole=ROLE_None
