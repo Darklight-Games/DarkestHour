@@ -11,5 +11,4 @@ defaultproperties
     Mesh=SkeletalMesh'DH_Cannone4732_anm.cannone4732_body_nowheels'
     DestroyedVehicleMesh=StaticMesh'DH_Cannone4732_stc.cannone4732_destroyed_nowheels'
     VehicleHudImage=Texture'DH_Cannone4732_tex.cannone4732_body_nowheels_icon'
-    RotationsPerSecond=0.05 // Rotates slower than the wheeled version
 }

@@ -36,28 +36,24 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
     }
 }
 
-function InternalOnChange(GUIComponent Sender)
-{
-    super.InternalOnChange(Sender);
-
-    switch (Sender)
-    {
-        case nu_AudioChannels:
-            NumberOfChannels = nu_AudioChannels.GetValue();
-            PlayerOwner().ConsoleCommand("set ini:Engine.Engine.AudioDevice Channels" @ NumberOfChannels);
-            // PlayerOwner().ConsoleCommand("SetMusicVolume"@fMusic);
-            break;
-    }
-}
-
 function SaveSettings()
 {
-    if (NumberOfChannels != nu_AudioChannels.GetValue())
-    {
-        PlayerOwner().ConsoleCommand("set ini:Engine.Engine.AudioDevice Channels" @ NumberOfChannels);
-    }
+    local int Channels;
 
     super.SaveSettings();
+
+    Channels = nu_AudioChannels.GetValue();
+
+    if (Channels == NumberOfChannels)
+    {
+        return;
+    }
+
+    NumberOfChannels = Channels;
+
+    // The audio device only reads the channel count when it is initialized, so it needs to be restarted.
+    PlayerOwner().ConsoleCommand("set ini:Engine.Engine.AudioDevice Channels" @ NumberOfChannels);
+    PlayerOwner().ConsoleCommand("SOUND_REBOOT");
 }
 
 defaultproperties
@@ -164,7 +160,6 @@ defaultproperties
     co_Voices=DHmoComboBox'DH_Interface.AudioPlayVoices'
 
     Begin Object Class=DHmoCheckBox Name=AudioReverseStereo
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Reverse Stereo"
         OnCreateComponent=AudioReverseStereo.InternalOnCreateComponent
@@ -180,7 +175,6 @@ defaultproperties
     ch_ReverseStereo=DHmoCheckBox'DH_Interface.AudioReverseStereo'
 
     Begin Object Class=DHmoCheckBox Name=AudioMessageBeep
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Message Beep"
         OnCreateComponent=AudioMessageBeep.InternalOnCreateComponent
@@ -196,7 +190,6 @@ defaultproperties
     ch_MessageBeep=DHmoCheckBox'DH_Interface.AudioMessageBeep'
 
     Begin Object Class=DHmoCheckBox Name=DisableGameMusic
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Disable Music During Gameplay"
         OnCreateComponent=DisableGameMusic.InternalOnCreateComponent
@@ -212,7 +205,6 @@ defaultproperties
     ch_DisableGameMusic=DHmoCheckBox'DH_Interface.DisableGameMusic'
 
     Begin Object Class=DHmoCheckBox Name=AudioLowDetail
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Low Sound Detail"
         OnCreateComponent=AudioLowDetail.InternalOnCreateComponent
@@ -228,7 +220,6 @@ defaultproperties
     ch_LowDetail=DHmoCheckBox'DH_Interface.AudioLowDetail'
 
     Begin Object Class=DHmoCheckBox Name=AudioDefaultDriver
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="System Driver"
         OnCreateComponent=AudioDefaultDriver.InternalOnCreateComponent

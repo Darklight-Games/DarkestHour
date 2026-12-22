@@ -8,7 +8,6 @@ class DH_MaterialTriggerReplicationInfo extends ReplicationInfo;
 var Material MaterialToTrigger;
 var string MaterialName;
 var int ClientTriggerCount;
-var int ClientUnTriggerCount;
 var int TriggerCount;
 
 var struct TTriggerData
@@ -21,7 +20,7 @@ var struct TTriggerData
 replication
 {
     // Variables the server will replicate to all clients
-    reliable if (Role == ROLE_Authority)
+    reliable if (bNetDirty && Role == ROLE_Authority)
         TriggerCount, LastTriggerings, MaterialName;
 }
 

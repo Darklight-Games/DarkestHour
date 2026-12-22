@@ -10,7 +10,6 @@ class DHBullet_ArmorPiercing extends DHAntiVehicleProjectile
 const MIN_PENETRATE_VELOCITY = 163;
 
 var class<DHHitEffect> ImpactEffect; // effect to spawn when bullets hits something other than a vehicle (handles sound & visual effect)
-var class<ROBulletWhiz> WhizSoundEffect;
 var int WhizType;
 var float VehiclePenetrateSoundVolume;
 var float VehicleDeflectSoundVolume;
@@ -532,7 +531,6 @@ defaultproperties
 {
     RoundType=RT_APBULLET
     WhizType=1
-    WhizSoundEffect=Class'DHBulletWhiz'
     ImpactEffect=Class'DHBulletHitEffectLarge'
 
     ShellHitWaterEffectClass=Class'DHBulletHitWaterEffectLarge'

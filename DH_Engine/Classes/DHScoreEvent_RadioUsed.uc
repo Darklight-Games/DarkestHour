@@ -3,14 +3,16 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 
-class DHBulletWhizUFO extends ROBulletWhiz;
+class DHScoreEvent_RadioUsed extends DHScoreEvent;
 
-simulated function PostBeginPlay()
+static function DHScoreEvent_RadioUsed Create()
 {
-    PlayOwnedSound(WhizSound, SLOT_None, 30.0, false, 500.0, 1.0, true);
+    return new Class'DHScoreEvent_RadioUsed';
 }
 
 defaultproperties
 {
-    WhizSound=Sound'DH_UFO_snd.UFO.Graze'
+    HumanReadableName="Radio Used"
+    CategoryClass=Class'DHScoreCategory_Support'
+    Value=100
 }

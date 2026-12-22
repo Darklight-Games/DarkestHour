@@ -21,6 +21,10 @@ var bool bIsUpdatingGameDetails; // When true, we are in the process of updating
 
 var localized string NoneText;
 
+const DEFAULT_DECAL_INDEX = 2;
+
+var float DecalStayScales[6]; // The decal stay scale of each option in the decal combo box.
+
 function SetupPositions()
 {
     super.SetupPositions();
@@ -108,6 +112,7 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
     local PlayerController PC;
     local string TempStr;
     local bool bPlayerShadows, bBlobShadows;
+    local int i;
 
     PC = PlayerOwner();
 
@@ -234,33 +239,24 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
     switch (Sender)
     {
         case co_Decal:
-            switch (Class'LevelInfo'.default.DecalStayScale)
+            // Find the option matching the configured scale, falling back to the default option.
+            for (i = 0; i < arraycount(DecalStayScales); ++i)
             {
-                case 0.0:
-                    iDecal = 0;
+                if (Class'LevelInfo'.default.DecalStayScale == DecalStayScales[i])
+                {
                     break;
-                case 1.0:
-                    iDecal = 1;
-                    break;
-                case 2.0:
-                    iDecal = 2;
-                    break;
-                case 4.0:
-                    iDecal = 3;
-                    break;
-                case 8.0:
-                    iDecal = 4;
-                    break;
-                case 16.0:
-                    iDecal = 5;
-                    break;
-                default:
-                    iDecal = 2;
-                    break;
+                }
             }
 
+            if (i == arraycount(DecalStayScales))
+            {
+                i = DEFAULT_DECAL_INDEX;
+            }
+
+            // iDecal holds the decal stay scale rather than the option index, just like it does when changed and saved.
+            iDecal = DecalStayScales[i];
             iDecalD = iDecal;
-            co_Decal.SilentSetIndex(iDecal);
+            co_Decal.SilentSetIndex(i);
             break;
 
         case co_RenderDevice:
@@ -274,6 +270,28 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
 
             break;
     }
+}
+
+// Resets the DH-specific display options, which the parent class does not know about.
+function ResetClicked()
+{
+    local DHPlayer DHP;
+
+    Class'DHPlayer'.static.ResetConfig("CorpseStayTime");
+    Class'DHPlayer'.static.ResetConfig("bDynamicFogRatio");
+    Class'DHPlayer'.static.ResetConfig("MinDesiredFPS");
+
+    // Resetting the config doesn't affect existing instances, so update the player's immediately.
+    DHP = DHPlayer(PlayerOwner());
+
+    if (DHP != none)
+    {
+        DHP.CorpseStayTime = Class'DHPlayer'.default.CorpseStayTime;
+        DHP.bDynamicFogRatio = Class'DHPlayer'.default.bDynamicFogRatio;
+        DHP.MinDesiredFPS = Class'DHPlayer'.default.MinDesiredFPS;
+    }
+
+    super.ResetClicked();
 }
 
 function InternalOnChange(GUIComponent Sender)
@@ -293,6 +311,10 @@ function InternalOnChange(GUIComponent Sender)
             case sl_Gamma:
             case sl_Brightness:
             case ch_FullScreen:
+            case ch_UseVSync:
+            case ch_DynamicFogRatio:
+            case nu_MinDesiredFPS:
+            case sl_CorpseStayTime:
                 break;
             default:
                 co_GlobalDetails.SilentSetIndex(MAX_DETAIL_OPTIONS - 1);
@@ -340,27 +362,13 @@ function InternalOnChange(GUIComponent Sender)
             break;
 
         case co_Decal:
-            switch (co_Decal.GetIndex())
+            i = co_Decal.GetIndex();
+
+            if (i >= 0 && i < arraycount(DecalStayScales))
             {
-                case 0:
-                    iDecal = 0.0;
-                    break;
-                case 1:
-                    iDecal = 1.0;
-                    break;
-                case 2:
-                    iDecal = 2.0;
-                    break;
-                case 3:
-                    iDecal = 4.0;
-                    break;
-                case 4:
-                    iDecal = 8.0;
-                    break;
-                case 5:
-                    iDecal = 16.0;
-                    break;
+                iDecal = DecalStayScales[i];
             }
+
             break;
 
         case sl_CorpseStayTime:
@@ -832,6 +840,13 @@ function bool RenderDeviceClick(byte Btn)
 defaultproperties
 {
     PerformanceWarningMenu="DH_Interface.DHPerformanceWarning"
+
+    DecalStayScales(0)=0.0
+    DecalStayScales(1)=1.0
+    DecalStayScales(2)=2.0
+    DecalStayScales(3)=4.0
+    DecalStayScales(4)=8.0
+    DecalStayScales(5)=16.0
     DisplayPromptMenu="DH_Interface.DHVideoChangePrompt"
 
     RelaunchQuestion="The graphics mode has been successfully changed.  However, it will not take effect until the next time the game is started.  Would you like to restart the game right now?"
@@ -965,7 +980,6 @@ defaultproperties
     co_GlobalDetails=DHmoComboBox'DH_Interface.GlobalDetails'
 
     Begin Object Class=DHmoCheckBox Name=VideoFullScreen
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Full Screen"
         OnCreateComponent=VideoFullScreen.InternalOnCreateComponent
@@ -1024,7 +1038,6 @@ defaultproperties
     sl_Contrast=moSlider'DH_Interface.ContrastSlider'
 
     Begin Object Class=DHmoCheckBox Name=UseVSyncCheckBox
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="VSync (Not Recommended)"
         Hint="VSync is used to reduce screen tearing at the high cost of input lag (GPU settings can override many graphic settings such as this)"
@@ -1168,7 +1181,6 @@ defaultproperties
     co_ScopeDetail=DHmoComboBox'DH_Interface.ScopeDetail'
 
     Begin Object Class=DHmoCheckBox Name=DetailForceFSAASS
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Force FSAA Screenshots"
         OnCreateComponent=DetailForceFSAASS.InternalOnCreateComponent
@@ -1181,7 +1193,6 @@ defaultproperties
     ch_ForceFSAAScreenshotSupport=DHmoCheckBox'DH_Interface.DetailForceFSAASS'
 
     Begin Object Class=DHmoCheckBox Name=MotionBlur
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Blur Effects"
         OnCreateComponent=MotionBlur.InternalOnCreateComponent
@@ -1194,7 +1205,6 @@ defaultproperties
     ch_MotionBlur=DHmoCheckBox'DH_Interface.MotionBlur'
 
     Begin Object Class=DHmoCheckBox Name=HDRCheckbox
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="HDR Bloom"
         OnCreateComponent=HDRCheckbox.InternalOnCreateComponent
@@ -1207,7 +1217,6 @@ defaultproperties
     ch_HDR=DHmoCheckBox'DH_Interface.HDRCheckbox'
 
     Begin Object Class=DHmoCheckBox Name=DetailDecals
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Decals"
         OnCreateComponent=DetailDecals.InternalOnCreateComponent
@@ -1220,7 +1229,6 @@ defaultproperties
     ch_Decals=DHmoCheckBox'DH_Interface.DetailDecals'
 
     Begin Object Class=DHmoCheckBox Name=DetailDynamicLighting
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Dynamic Lighting"
         OnCreateComponent=DetailDynamicLighting.InternalOnCreateComponent
@@ -1233,7 +1241,6 @@ defaultproperties
     ch_DynLight=DHmoCheckBox'DH_Interface.DetailDynamicLighting'
 
     Begin Object Class=DHmoCheckBox Name=DetailDetailTextures
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Detail Textures"
         OnCreateComponent=DetailDetailTextures.InternalOnCreateComponent
@@ -1246,7 +1253,6 @@ defaultproperties
     ch_Textures=DHmoCheckBox'DH_Interface.DetailDetailTextures'
 
     Begin Object Class=DHmoCheckBox Name=DetailCoronas
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Coronas"
         OnCreateComponent=DetailCoronas.InternalOnCreateComponent
@@ -1259,7 +1265,6 @@ defaultproperties
     ch_Coronas=DHmoCheckBox'DH_Interface.DetailCoronas'
 
     Begin Object Class=DHmoCheckBox Name=DetailTrilinear
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Trilinear Filtering"
         OnCreateComponent=DetailTrilinear.InternalOnCreateComponent
@@ -1272,7 +1277,6 @@ defaultproperties
     ch_Trilinear=DHmoCheckBox'DH_Interface.DetailTrilinear'
 
     Begin Object Class=DHmoCheckBox Name=DetailProjectors
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Projectors"
         OnCreateComponent=DetailProjectors.InternalOnCreateComponent
@@ -1285,7 +1289,6 @@ defaultproperties
     ch_Projectors=DHmoCheckBox'DH_Interface.DetailProjectors'
 
     Begin Object Class=DHmoCheckBox Name=WeatherEffects
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Weather Effects"
         OnCreateComponent=WeatherEffects.InternalOnCreateComponent
@@ -1298,7 +1301,6 @@ defaultproperties
     ch_Weather=DHmoCheckBox'DH_Interface.WeatherEffects'
 
     Begin Object Class=DHmoCheckBox Name=DetailDecoLayers
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Ground Details"
         OnCreateComponent=DetailDecoLayers.InternalOnCreateComponent
@@ -1311,7 +1313,6 @@ defaultproperties
     ch_DecoLayers=DHmoCheckBox'DH_Interface.DetailDecoLayers'
 
     Begin Object Class=DHmoCheckBox Name=DynamicFogRatioCH
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Dynamic View Distance"
         Hint="Keeps FPS as high as possible by adjusting the view distance automatically based on performance"

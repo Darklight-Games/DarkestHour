@@ -52,7 +52,7 @@ var() config bool bUseIdleKickingThreshold; // If enabled, will change idle kick
 var array<float> ReinforcementMessagePercentages;
 var int TeamReinforcementMessageIndices[2];
 var int OriginalReinforcementIntervals[2];
-var int SpawnsAtRoundStart[2]; // Number of spawns for each team at start of round (used for reinforcement warning calc)
+var int SpawnsAtRoundStart[2]; // Number of spawns for each team at start of round (used for reinforcement warnings and choosing the winner)
 var byte bDidSendEnemyTeamWeakMessage[2]; // Flag as to whether or not the "enemy team is weak" has been sent for each team.
 
 const SERVERTICKRATE_UPDATETIME = 15.0; // The duration we use to calculate the average tick the server is running
@@ -353,9 +353,6 @@ function PostBeginPlay()
     {
         GRI.OverheadOffset = 0;
     }
-
-    GRI.AxisNationID = int(DHLevelInfo.AxisNation);
-    GRI.AlliedNationID = int(DHLevelInfo.AlliedNation);
 
     // Find the location of the map bounds
     foreach AllActors(Class'ROMapBoundsNE', NE)
@@ -1039,14 +1036,7 @@ function ScoreATReload(Controller Loader, Controller Gunner)
 // Give radio operator points for teaming up with artillery officer to call in arty
 function ScoreRadioUsed(Controller Radioman)
 {
-    local int RadioUsedAward;
-
-    if (DHPlayerReplicationInfo(Radioman.PlayerReplicationInfo) != none
-        && DHPlayerReplicationInfo(Radioman.PlayerReplicationInfo).RoleInfo != none)
-    {
-        RadioUsedAward = 5;
-        ScoreEvent(Radioman.PlayerReplicationInfo, RadioUsedAward, "Radioman_used");
-    }
+    SendScoreEvent(Radioman, Class'DHScoreEvent_RadioUsed'.static.Create());
 }
 
 // Give player two points for resupplying a mortar operator
@@ -2050,7 +2040,7 @@ function Killed(Controller Killer, Controller Killed, Pawn KilledPawn, class<Dam
     local Controller P;
     local float FFPenalty;
     local int i;
-    local bool bHasAPlayerAlive, bInformedKillerOfWeaponLock;
+    local bool bHasAPlayerAlive, bInformedKillerOfWeaponLock, bIsFriendlyFire;
     local array<DHGameReplicationInfo.MapMarker> FireSupportMapMarkers;
 
     if (Killed == none)
@@ -2078,6 +2068,13 @@ function Killed(Controller Killer, Controller Killed, Pawn KilledPawn, class<Dam
 
         DHKilled = DHPlayer(Killed);
         DHKiller = DHPlayer(Killer);
+
+        bIsFriendlyFire = bTeamGame
+            && Killer != none
+            && Killer != Killed
+            && Killer.PlayerReplicationInfo != none
+            && Killed.PlayerReplicationInfo != none
+            && Killer.PlayerReplicationInfo.Team == Killed.PlayerReplicationInfo.Team;
 
         if (DHKiller != none && IsArtilleryKill(DHKiller, DamageType) && Killer.GetTeamNum() != Killed.GetTeamNum())
         {
@@ -2131,11 +2128,7 @@ function Killed(Controller Killer, Controller Killed, Pawn KilledPawn, class<Dam
                 {
                     DHKiller.WeaponLockViolations++;
 
-                    // If friendly fire
-                    if (bTeamGame
-                        && Killer.PlayerReplicationInfo != none
-                        && Killed.PlayerReplicationInfo != none
-                        && Killer.PlayerReplicationInfo.Team == Killed.PlayerReplicationInfo.Team)
+                    if (bIsFriendlyFire)
                     {
                         DHKiller.LockWeapons(
                             Min(
@@ -2160,7 +2153,8 @@ function Killed(Controller Killer, Controller Killed, Pawn KilledPawn, class<Dam
                     }
                 }
 
-                if (DHPawn(KilledPawn) != none && DHPawn(KilledPawn).SpawnPoint != none)
+                // Friendly fire kills don't count towards the spawn point's spawn kill penalty.
+                if (!bIsFriendlyFire && DHPawn(KilledPawn).SpawnPoint != none)
                 {
                     DHPawn(KilledPawn).SpawnPoint.OnSpawnKill(KilledPawn, Killer);
                 }
@@ -2185,11 +2179,7 @@ function Killed(Controller Killer, Controller Killed, Pawn KilledPawn, class<Dam
         }
         else
         {
-            // Friendly fire
-            if (bTeamGame
-                && Killer.PlayerReplicationInfo != none
-                && Killed.PlayerReplicationInfo != none
-                && Killer.PlayerReplicationInfo.Team == Killed.PlayerReplicationInfo.Team)
+            if (bIsFriendlyFire)
             {
                 // Allow server admins an option of reducing damage from different types of friendly fire
                 if (DamageType != none)
@@ -2742,6 +2732,10 @@ state RoundInPlay
             GRI.SpawnsRemaining[AXIS_TEAM_INDEX] = LevelInfo.Axis.SpawnLimit;
         }
 
+        // The setup phase manager replaces these when it sets the reinforcements at the end of the phase.
+        SpawnsAtRoundStart[ALLIES_TEAM_INDEX] = GRI.SpawnsRemaining[ALLIES_TEAM_INDEX];
+        SpawnsAtRoundStart[AXIS_TEAM_INDEX] = GRI.SpawnsRemaining[AXIS_TEAM_INDEX];
+
         // Set ReinforcementsComing
         if (!SpawnLimitReached(AXIS_TEAM_INDEX))
         {
@@ -2855,14 +2849,18 @@ state RoundInPlay
 
         if (NumObj > 0)
         {
-            // Add attrition rates from the AttritionRateCurve to the already established specific objective attrition rates (look above in this function)
+            // Add attrition rates from the AttritionRateCurve to the already established specific objective attrition rates (look above in this function).
+            // The curve's input is the share of all groups that the enemy holds more of, from 0 to 1.
+            // Note that "groups" also include single objectives that are not part of any group.
             AttRateAxis += InterpCurveEval(
                 DHLevelInfo.AttritionRateCurve,
-                Max(0, (OwnedGroupsCount[ALLIES_TEAM_INDEX] - OwnedGroupsCount[AXIS_TEAM_INDEX])) / GroupsCount
+                float(Max(0, OwnedGroupsCount[ALLIES_TEAM_INDEX] - OwnedGroupsCount[AXIS_TEAM_INDEX]))
+                    / float(GroupsCount)
                 );
             AttRateAllies += InterpCurveEval(
                 DHLevelInfo.AttritionRateCurve,
-                Max(0, (OwnedGroupsCount[AXIS_TEAM_INDEX] - OwnedGroupsCount[ALLIES_TEAM_INDEX])) / GroupsCount
+                float(Max(0, OwnedGroupsCount[AXIS_TEAM_INDEX] - OwnedGroupsCount[ALLIES_TEAM_INDEX]))
+                    / float(GroupsCount)
                 );
 
             // Update the calculated attrition rate.
@@ -3090,27 +3088,10 @@ state RoundInPlay
             // Combine attrition values and set GRI
             GRI.AttritionRate[i] = CalculatedAttritionRate[i];
 
-            // Apply time-based attrition (to stop rounds from lasting ages)
-            if (bIsAttritionEnabled)
-            {
-                // If we are supposed to omit defender AND the level has a defender AND this is not the defending side, the apply attrition
-                if (GRI.GameType.default.bOmitTimeAttritionForDefender
-                    && LevelInfo.DefendingSide != SIDE_None
-                    && LevelInfo.DefendingSide != i)
-                {
-                    GRI.AttritionRate[i] += InterpCurveEval(
-                        GRI.GameType.default.ElapsedTimeAttritionCurve,
-                        float(GRI.ElapsedTime - GRI.RoundStartTime)
-                        );
-                }
-                else
-                {
-                    GRI.AttritionRate[i] += InterpCurveEval(
-                        GRI.GameType.default.ElapsedTimeAttritionCurve,
-                        float(GRI.ElapsedTime - GRI.RoundStartTime)
-                        );
-                }
-            }
+            GRI.AttritionRate[i] += InterpCurveEval(
+                GRI.GameType.default.ElapsedTimeAttritionCurve,
+                float(GRI.ElapsedTime - GRI.RoundStartTime)
+                );
 
             // Convert from tickets-per-minute to tickets-per-second.
             GRI.AttritionRate[i] /= 60;
@@ -3688,28 +3669,52 @@ exec function SetReinforcements(int Team, int Amount)
     HandleReinforcementChangeMessages(Team);
 }
 
-// Function to allow for capturing a currently active objective (for the supplied team), can also specify the ObjName and if it should be neutralized instead
+// Captures the first active objective that the supplied team is able to capture, preferring neutral objectives.
+// Team: The team index of the capturing team.
+// ObjName: If specified, only objectives with this name are considered.
+// bNeutralizeInstead: If true, an objective that cannot be captured is neutralized instead.
 exec function CaptureObj(int Team, optional string ObjName, optional bool bNeutralizeInstead)
 {
-    local int i;
+    local int i, Pass;
+    local DHObjective Obj;
 
-    for (i = 0; i < arraycount(DHObjectives); ++i)
+    // The first pass only considers neutral objectives and the second pass considers all of them.
+    for (Pass = 0; Pass < 2; ++Pass)
     {
-        if (DHObjectives[i] != none
-            && DHObjectives[i].bActive
-            && DHObjectives[i].ObjState != Team
-            && (ObjName == "" || DHObjectives[i].ObjName ~= ObjName))
+        for (i = 0; i < arraycount(DHObjectives); ++i)
         {
-            if (DHObjectives[i].HasRequiredObjectives(GRI, Team))
+            Obj = DHObjectives[i];
+
+            if (Obj == none
+                || !Obj.bActive
+                || Obj.ObjState == Team
+                || (Pass == 0 && !Obj.IsNeutral())
+                || (ObjName != "" && !(Obj.ObjName ~= ObjName)))
             {
-                DHObjectives[i].ObjectiveCompleted(none, Team);
-            }
-            else if (bNeutralizeInstead)
-            {
-                DHObjectives[i].ObjectiveNeutralized(Team);
+                continue;
             }
 
-            break;
+            if (Obj.HasRequiredObjectives(GRI, Team))
+            {
+                Obj.ObjectiveCompleted(none, Team);
+                return;
+            }
+
+            if (bNeutralizeInstead && !Obj.IsNeutral())
+            {
+                Obj.ObjectiveNeutralized(Team);
+                return;
+            }
+
+            // Tell the user why a named objective was not captured, so the command doesn't appear to do nothing.
+            if (ObjName != "")
+            {
+                Level.Game.Broadcast(
+                    self,
+                    "Cannot capture" @ Obj.ObjName @ "because the team does not hold its required objectives"
+                    );
+                return;
+            }
         }
     }
 }
@@ -3822,6 +3827,48 @@ exec function KillBots(int num)
     }
 
     bKillBots = false;
+}
+
+// Puts every bot that is not in a squad into one, creating new squads when no existing squad can be joined.
+// One slot is left open in each squad so that a player can still join it.
+function BotsFillSquads()
+{
+    local Controller C;
+    local DHPlayerReplicationInfo PRI;
+    local int TeamIndex, SquadIndex;
+
+    if (SquadReplicationInfo == none)
+    {
+        return;
+    }
+
+    for (C = Level.ControllerList; C != none; C = C.NextController)
+    {
+        PRI = DHPlayerReplicationInfo(C.PlayerReplicationInfo);
+
+        if (DHBot(C) == none || PRI == none || PRI.Team == none || PRI.IsInSquad())
+        {
+            continue;
+        }
+
+        TeamIndex = PRI.Team.TeamIndex;
+
+        for (SquadIndex = 0; SquadIndex < SquadReplicationInfo.GetTeamSquadLimit(TeamIndex); ++SquadIndex)
+        {
+            if (SquadReplicationInfo.IsSquadJoinable(TeamIndex, SquadIndex)
+                && SquadReplicationInfo.GetMemberCount(TeamIndex, SquadIndex)
+                    < SquadReplicationInfo.GetTeamSquadSize(TeamIndex) - 1
+                && SquadReplicationInfo.JoinSquad(PRI, TeamIndex, SquadIndex, true, true))
+            {
+                break;
+            }
+        }
+
+        if (!PRI.IsInSquad() && SquadReplicationInfo.CreateSquad(PRI) == -1)
+        {
+            Log("BotsFillSquads: Unable to find or create a squad for" @ PRI.PlayerName);
+        }
+    }
 }
 
 // This function will initiate a reset game with swap teams
@@ -4241,7 +4288,6 @@ function UpdateObjectiveSpawns()
 
                 // Setup the properties of the new spawn point.
                 SpawnPoint.SetTeamIndex(Team);
-                SpawnPoint.Objective = Obj;
                 SpawnPoint.InfantryLocationHintTag = Obj.SpawnPointHintTags[Team];
                 SpawnPoint.VehicleLocationHintTag = Obj.VehicleSpawnPointHintTags[Team];
                 SpawnPoint.BuildLocationHintsArrays();
@@ -4532,6 +4578,7 @@ function ChooseWinner()
     local Controller C;
     local int i, Num[2], NumReq[2], AxisScore, AlliedScore;
     local float AxisReinforcementsPercent, AlliedReinforcementsPercent;
+    local bool bCanCompareReinforcements;
 
     // Setup some GRI stuff
 
@@ -4551,13 +4598,28 @@ function ChooseWinner()
         return;
     }
 
-    AxisReinforcementsPercent = (float(GRI.SpawnsRemaining[AXIS_TEAM_INDEX]) / LevelInfo.Axis.SpawnLimit) * 100;
-    AlliedReinforcementsPercent = (float(GRI.SpawnsRemaining[ALLIES_TEAM_INDEX]) / LevelInfo.Allies.SpawnLimit) * 100;
+    // Reinforcements can only be compared when both teams have a limited number of them. Otherwise both percentages stay
+    // at 0, so the reinforcements check at the end is skipped as well.
+    bCanCompareReinforcements = GRI.SpawnsRemaining[AXIS_TEAM_INDEX] >= 0
+        && GRI.SpawnsRemaining[ALLIES_TEAM_INDEX] >= 0
+        && SpawnsAtRoundStart[AXIS_TEAM_INDEX] > 0
+        && SpawnsAtRoundStart[ALLIES_TEAM_INDEX] > 0;
+
+    if (bCanCompareReinforcements)
+    {
+        AxisReinforcementsPercent = (float(GRI.SpawnsRemaining[AXIS_TEAM_INDEX])
+                / SpawnsAtRoundStart[AXIS_TEAM_INDEX])
+            * 100;
+        AlliedReinforcementsPercent = (float(GRI.SpawnsRemaining[ALLIES_TEAM_INDEX])
+                / SpawnsAtRoundStart[ALLIES_TEAM_INDEX])
+            * 100;
+    }
 
     // If gametype has time changes at zero reinf OR round ends at zero reinf
     // Highest reinforcements percent wins, if equal then draw
-    if (DHLevelInfo.GameTypeClass.default.bTimeCanChangeAtZeroReinf
-        || DHLevelInfo.GameTypeClass.default.bRoundEndsAtZeroReinf)
+    if (bCanCompareReinforcements
+        && (DHLevelInfo.GameTypeClass.default.bTimeCanChangeAtZeroReinf
+            || DHLevelInfo.GameTypeClass.default.bRoundEndsAtZeroReinf))
     {
         // The winner is the one with higher reinforcements (no concern over objective counts)
         if (AxisReinforcementsPercent > AlliedReinforcementsPercent)

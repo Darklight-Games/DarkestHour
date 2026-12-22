@@ -32,8 +32,6 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
             Profile("Settings_" $ PanelCaption[i]);
         }
     }
-
-    tp_Game = UT2K4Tab_GameSettings(c_Tabs.BorrowPanel(PanelCaption[3]));
 }
 
 // From deprecated ROSettingsPage class

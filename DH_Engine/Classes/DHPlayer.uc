@@ -6,9 +6,7 @@
 class DHPlayer extends ROPlayer
     dependson(DHSquadReplicationInfo);
 
-const MORTAR_TARGET_TIME_INTERVAL = 5;
 const SPAWN_KILL_RESPAWN_TIME = 2;
-const DEATH_PENALTY_FACTOR = 10;
 const SIGNALS_MAX = 4;
 
 enum EMapMode
@@ -121,7 +119,6 @@ var bool bDidMantle; // is the mantle complete?
 var bool bDidCrouchCheck;
 var bool bWaitingToMantle;
 var bool bLockJump;
-var bool bMantleDebug;
 var int MantleLoopCount;
 
 // Spawning
@@ -250,10 +247,10 @@ replication
         ServerSquadLock, ServerSignal, ServerSquadSpawnRallyPoint, ServerSquadDestroyRallyPoint,
         ServerSquadSwapRallyPoints, ServerSetPatronTier, ServerSquadLeaderVolunteer, ServerForgiveLastFFKiller,
         ServerSendSquadMergeRequest, ServerAcceptSquadMergeRequest, ServerDenySquadMergeRequest,
-        ServerSendSquadPromotionRequest, ServerAcceptSquadPromotionRequest, ServerDenySquadPromotionRequest,
-        ServerSquadVolunteerToAssist, ServerSetIncognitoMode, ServerPunishLastFFKiller, ServerRequestArtillery,
-        ServerCancelArtillery, /*ServerVote,*/ ServerDoLog, ServerLeaveBody, ServerPossessBody, ServerDebugObstacles,
-        ServerLockWeapons, // these ones in debug mode only
+        ServerSendSquadPromotionRequest, ServerAdminSquadPromote, ServerAcceptSquadPromotionRequest,
+        ServerDenySquadPromotionRequest, ServerSquadVolunteerToAssist, ServerSetIncognitoMode, ServerPunishLastFFKiller,
+        ServerRequestArtillery, ServerCancelArtillery, /*ServerVote,*/ ServerDoLog, ServerLeaveBody, ServerPossessBody,
+        ServerDebugObstacles, ServerLockWeapons, ServerBotsFillSquads, // these ones in debug mode only
         ServerTeamSurrenderRequest, ServerParadropPlayer, ServerParadropSquad, ServerParadropTeam, ServerNotifyRoles,
         ServerSaveArtilleryTarget, ServerSaveArtillerySupportSquadIndex, ServerSetAutomaticVehicleAlerts,
         ServerSetClientGUID, ServerListClientGUIDs, ServerPlaceAdminSpawn, ServerDestroyAdminSpawn,
@@ -526,6 +523,9 @@ event ClientReset()
             A.Reset();
         }
     }
+
+    // Clear personal map markers (e.g., artillery hits), since their expiry times are relative to the previous round.
+    PersonalMapMarkers.Length = 0;
 
     // Reset camera stuff
     bBehindView = false;
@@ -1911,20 +1911,6 @@ state Mantling
 
     function BeginState()
     {
-        if (bMantleDebug)
-        {
-            if (Role == ROLE_Authority)
-            {
-                ClientMessage("SERVER ENTER Controller Mantling state");
-                Log("SERVER ENTER Controller Mantling state");
-            }
-            else
-            {
-                ClientMessage("CLIENT ENTER Controller Mantling state");
-                Log("CLIENT ENTER Controller Mantling state");
-            }
-        }
-
         // If the client has failed the mantle check conditions but server has not, this should force it to bypass the start conditions & resync with the server
         if (Role < ROLE_Authority && !DHPawn(Pawn).bIsMantling)
         {
@@ -1946,20 +1932,6 @@ state Mantling
     {
         local DHPawn P;
 
-        if (bMantleDebug)
-        {
-            if (Role == ROLE_Authority)
-            {
-                ClientMessage("SERVER EXIT Controller Mantling state");
-                Log("SERVER EXIT Controller Mantling state");
-            }
-            else
-            {
-                ClientMessage("CLIENT EXIT Controller Mantling state");
-                Log("CLIENT EXIT Controller Mantling state");
-            }
-        }
-
         bDidMantle = false;
         bDidCrouchCheck = false;
         bLockJump = false;
@@ -1970,18 +1942,18 @@ state Mantling
         {
             P.CancelMantle();
         }
-
-        if (bMantleDebug)
-        {
-            ClientMessage("------------- End Mantle Debug -------------");
-            Log("------------- End Mantle Debug -------------");
-        }
     }
 }
 
 state PlayerDriving
 {
     ignores SeePlayer, HearNoise, Bump;
+
+    // Emptied out to stop a spectate request that arrives after the player has spawned into a vehicle from changing their view,
+    // matching what ROPlayer does in state PlayerWalking.
+    function ServerViewNextPlayer();
+    function ServerNextViewPoint();
+    function ServerChangeSpecMode();
 
     // Modified to ignore bDisableThrottle & bWantsToThrottle, which relate to waiting for crew & are now effectively deprecated
     function ProcessDrive(float InForward, float InStrafe, float InUp, bool InJump)
@@ -2178,10 +2150,11 @@ state PlayerSwimming
 
             if (Pawn.Velocity.Z > 0.0)
             {
-                if (Pawn.bUpAndOut && Pawn.CheckWaterJump(HitNormal)) // check for water jump
+                // Check for water jump, but only if what's in front is too steep to walk up (HitNormal is the reversed surface normal).
+                if (Pawn.bUpAndOut && Pawn.CheckWaterJump(HitNormal) && -HitNormal.Z < 0.7)
                 {
-                    // TODO: Fix jump out of water issue
-                    Pawn.Velocity.Z = FMax(Pawn.JumpZ, 420.0) + 2.0 * Pawn.CollisionRadius; // set here so physics uses this for remainder of tick
+                    // Use a normal jump height to climb out of the water, as the original 466 launched the player twice as high.
+                    Pawn.Velocity.Z = Pawn.JumpZ; // set here so physics uses this for remainder of tick
                     GotoState(Pawn.LandMovementState);
                 }
                 else if (Pawn.Velocity.Z > 160.0 || !Pawn.TouchingWaterVolume())
@@ -3643,6 +3616,18 @@ function Vector GetObjectiveLocation(int Index)
     return vect(0.0, 0.0, 0.0);
 }
 
+// Overriden to reset FOV only if we can throw weapon.
+exec function ThrowWeapon()
+{
+    if (Pawn == none || !Pawn.CanThrowWeapon() || (DHVehicle(Pawn) != none) || (DHVehicleWeaponPawn(Pawn) != none))
+    {
+        return;
+    }
+
+    ResetFOV();
+    ServerThrowWeapon();
+}
+
 // Modified to not have player automatically switch to best weapon when player requests to drop weapon
 function ServerThrowWeapon()
 {
@@ -4141,6 +4126,23 @@ function ServerDebugObstacles(optional int Option)
     if (IsDebugModeAllowed() && DarkestHourGame(Level.Game) != none)
     {
         DarkestHourGame(Level.Game).ObstacleManager.DebugObstacles(Option);
+    }
+}
+
+// Debug exec to put every bot into a squad, creating squads as needed.
+exec function BotsFillSquads()
+{
+    if (IsDebugModeAllowed())
+    {
+        ServerBotsFillSquads();
+    }
+}
+
+function ServerBotsFillSquads()
+{
+    if (IsDebugModeAllowed() && DarkestHourGame(Level.Game) != none)
+    {
+        DarkestHourGame(Level.Game).BotsFillSquads();
     }
 }
 
@@ -6384,8 +6386,29 @@ function ServerSendSquadPromotionRequest(DHPlayerReplicationInfo Recipient)
     {
         Result = SquadReplicationInfo.SendSquadPromotionRequest(PRI, Recipient, GetTeamNum(), PRI.SquadIndex);
 
-        ClientSendSquadPromotionRequestResult(Result);
+        // A bot accepts immediately, so there is nothing to report.
+        if (Result != SPPR_Accepted)
+        {
+            ClientSendSquadPromotionRequestResult(Result);
+        }
     }
+}
+
+// Admin command to immediately make a player the leader of their squad, without
+// sending a promotion request.
+function ServerAdminSquadPromote(DHPlayerReplicationInfo NewSquadLeader)
+{
+    if (SquadReplicationInfo == none || !IsLoggedInAsAdmin() || NewSquadLeader == none || NewSquadLeader.Team == none)
+    {
+        return;
+    }
+
+    SquadReplicationInfo.ChangeSquadLeader(
+        DHPlayerReplicationInfo(PlayerReplicationInfo),
+        NewSquadLeader.Team.TeamIndex,
+        NewSquadLeader.SquadIndex,
+        NewSquadLeader
+        );
 }
 
 function ServerSignal(class<DHSignal> SignalClass, Vector Location, optional Object OptionalObject)
@@ -7214,12 +7237,42 @@ function bool PlayersToSpectate()
     return false;
 }
 
+// Modified to ignore the request if the player has a pawn. A request sent while
+// waiting to spawn can arrive after the player has spawned, and would otherwise
+// switch their view to another player.
+function ServerChangeSpecMode()
+{
+    if (Pawn != none)
+    {
+        return;
+    }
+
+    super.ServerChangeSpecMode();
+}
+
+// Modified to ignore the request if the player has a pawn (see ServerChangeSpecMode).
+function ServerNextViewPoint()
+{
+    if (Pawn != none)
+    {
+        return;
+    }
+
+    super.ServerNextViewPoint();
+}
+
 // Modified to eliminate a bug where the user could spectate controllers that
-// didn't have pawns.
+// didn't have pawns, and to ignore the request if the player has a pawn (see
+// ServerChangeSpecMode).
 function ServerViewNextPlayer()
 {
     local Controller C, NewTarget;
     local bool bFound, bRealSpec, bWasSpec;
+
+    if (Pawn != none)
+    {
+        return;
+    }
 
     bRealSpec = PlayerReplicationInfo.bOnlySpectator;
     bWasSpec = !bBehindView && ViewTarget != Pawn && ViewTarget != self;
@@ -7761,7 +7814,11 @@ function ServerSendSquadMergeRequest(int RecipientSquadIndex)
     {
         Result = SquadReplicationInfo.SendSquadMergeRequest(self, GetTeamNum(), GetSquadIndex(), RecipientSquadIndex);
 
-        ClientSendSquadMergeRequestResult(Result);
+        // A bot accepts immediately, so there is nothing to report.
+        if (Result != RESULT_Accepted)
+        {
+            ClientSendSquadMergeRequestResult(Result);
+        }
     }
 }
 

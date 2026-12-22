@@ -89,15 +89,12 @@ var Vector MantleEndPoint; // player's final location after mantle
 var bool bCanMantle; // used for HUD icon display
 var bool bSetMantleEyeHeight; // for lowering eye height during mantle
 var bool bIsMantling; // fairly straightforward
-var bool bMantleSetPitch; // to prevent climbing/bob until view pitch is level
 var bool bCrouchMantle; // whether a climb ends in a crouch or not, for tight spaces
 var bool bMantleAnimRun; // has the anim been started on the server/remote clients yet?
 var bool bCancelledMantle; // whether a mantle has ended naturally or been aborted
-var bool bMantleDebug; // show debug output while mantling
 var float MantleHeight; // how high we're climbing
 var float StartMantleTime; // used for smoothing out pitch at mantle start
 var int MantleYaw; // for locking rotation during climb
-var Vector RootLocation;
 var Vector RootDelta;
 var Vector NewAcceleration; // acceleration which is checked by PlayerMove in the Mantling state within DHPlayer
 var bool bEndMantleBob; // initiates the pre mantle head bob up motion
@@ -113,7 +110,6 @@ var float ParachuteFallSpeed; // constant descent speed while parachuting
 // Burning player
 var bool bOnFire; // whether Pawn is on fire or not
 var bool bBurnFXOn; // whether Fire FX are enabled or not
-var bool bCharred; // for switching in a charred overlay after the fire goes out
 var class<Emitter> FlameEffect; // the fire sprite emitter class
 var Emitter FlameFX; // spawned instance of the above
 var Material BurningOverlayMaterial; // overlay for when player is on fire
@@ -378,6 +374,11 @@ simulated function Tick(float DeltaTime)
 
     super.Tick(DeltaTime);
 
+    if (Physics == PHYS_Swimming)
+    {
+        KeepAboveFloorWhileSwimming();
+    }
+
     // Clamp descent speed while parachuting. This must run on all machines, otherwise simulated proxies
     // accelerate under gravity between server updates and visibly snap back up when corrected.
     if (bIsParachuting && Physics == PHYS_Falling && Health > 0)
@@ -457,11 +458,6 @@ function PossessedBy(Controller C)
     if (Controller != none)
     {
         OldController = Controller; // OldController records our controller so it can be used even after this pawn gets unpossessed, e.g. when dead
-
-        if (Controller.IsA('DHPlayer'))
-        {
-            bMantleDebug = DHPlayer(Controller).bMantleDebug;
-        }
     }
 
     // Pass current stamina to net client
@@ -606,6 +602,9 @@ simulated event AnimEnd(int Channel)
     {
         if (WeaponState == GS_Ready)
         {
+            // Freeze any anim still playing (e.g. a looping reload interrupted by going prone), otherwise it keeps
+            // playing its sound notifies while blended out. This stops it straight away, without another loop.
+            FreezeAnimAt(0.0, 1);
             AnimBlendToAlpha(1, 0.0, 0.12);
             WeaponState = GS_None;
         }
@@ -1856,7 +1855,7 @@ function TossMortarVehicleAmmo(DHMortarVehicle V)
 
 function bool ResupplyMortarVehicleWeapon(DHMortarVehicle V)
 {
-    if (V != none || DHMortarVehicleWeaponPawn(V.WeaponPawns[0]) != none)
+    if (V != none && DHMortarVehicleWeaponPawn(V.WeaponPawns[0]) != none)
     {
         return V.WeaponPawns[0].ResupplyAmmo();
     }
@@ -1907,6 +1906,8 @@ simulated function SetWeaponAttachment(ROWeaponAttachment NewAtt)
 {
     WeaponAttachment = NewAtt;
 
+    UpdateSwimAnims();
+
     if (WeaponAttachment != none)
     {
         if (!bInitializedWeaponAttachment)
@@ -1926,6 +1927,34 @@ simulated function SetWeaponAttachment(ROWeaponAttachment NewAtt)
         {
             WeaponAttachment.Hide(true);
         }
+    }
+}
+
+// Matches the swimming anims to the current weapon attachment, as the native swimming code only plays the pawn's own
+// SwimAnims & IdleSwimAnim. Otherwise the player is always shown holding a grenade while swimming, whatever weapon they carry.
+simulated function UpdateSwimAnims()
+{
+    local int i;
+
+    for (i = 0; i < ArrayCount(SwimAnims); ++i)
+    {
+        if (WeaponAttachment != none && WeaponAttachment.PA_WalkAnims[i] != '')
+        {
+            SwimAnims[i] = WeaponAttachment.PA_WalkAnims[i];
+        }
+        else
+        {
+            SwimAnims[i] = default.SwimAnims[i];
+        }
+    }
+
+    if (WeaponAttachment != none && WeaponAttachment.PA_IdleWeaponAnim != '')
+    {
+        IdleSwimAnim = WeaponAttachment.PA_IdleWeaponAnim;
+    }
+    else
+    {
+        IdleSwimAnim = default.IdleSwimAnim;
     }
 }
 
@@ -4248,20 +4277,6 @@ simulated function PlayMantle()
             PlayAnim(Anim, MANTLE_ANIM_RATE, 0.1, 0);
         }
     }
-
-    if (bMantleDebug)
-    {
-        if (Role == ROLE_Authority)
-        {
-            ClientMessage("SERVER playing mantling anim:" @ Anim);
-            Log("SERVER playing mantling anim:" @ Anim);
-        }
-        else
-        {
-            ClientMessage("CLIENT playing mantling anim:" @ Anim);
-            Log("CLIENT playing mantling anim:" @ Anim);
-        }
-    }
 }
 
 simulated function PlayEndMantle() // TODO: perhaps ought to play these anims on a dedicated server to put player's hit boxes in correct position? (server hit boxes must match client)
@@ -4342,7 +4357,10 @@ simulated event SetAnimAction(name NewAction)
 {
     local name UsedAction;
 
-    if (!bWaitForAnim)
+    // These actions only affect the upper body, so they must not be dropped while waiting for a full body animation
+    // (e.g. landing or a stance change). Otherwise a looping reload animation never ends, or a dropped weapon's upper
+    // body anims (e.g. a reload) keep playing with empty hands.
+    if (!bWaitForAnim || NewAction == 'DoLoopingReload' || NewAction == 'DoReloadEnd' || NewAction == 'TossedWeapon')
     {
         // Since you can't call SetAnimAction for the same action twice in a row (it won't get replicated)
         // For animations that need to happen twice in a row (such as working the bolt of a rifle) we alternate animaction names for these actions so they replicate properly
@@ -4383,6 +4401,12 @@ simulated event SetAnimAction(name NewAction)
         else if (UsedAction == 'TossedWeapon')
         {
             SetWeaponAttachment(none);
+
+            // There is no longer a weapon in the player's hands, so stop any upper body weapon anim (e.g. a reload).
+            // Freezing it, rather than letting it finish, stops it playing any more sound notifies while it blends out.
+            FreezeAnimAt(0.0, 1);
+            AnimBlendToAlpha(1, 0.0, 0.12);
+            WeaponState = GS_None;
         }
         else if (UsedAction == 'DoStandardReload')
         {
@@ -4650,12 +4674,6 @@ simulated function bool CanMantle(optional bool bActualMantle, optional bool bFo
         return false;
     }
 
-    if (bMantleDebug && bForceTest)
-    {
-        ClientMessage("Client mantle test is being forced");
-        Log("Client mantle test is being forced");
-    }
-
     // The extent size and trace height are set to detect anything above MAXSTEPHEIGHT (35uu) and below shoulder height (94uu)
     // A player's "location" is 57.45 uu above "ground"
     Extent.X = CollisionRadius;
@@ -4744,12 +4762,6 @@ simulated function bool CanMantle(optional bool bActualMantle, optional bool bFo
     // Calculations for the actual mantle action - only run when server initiates an actual mantle
     if (bActualMantle)
     {
-        if (bMantleDebug && IsLocallyControlled())
-        {
-            ClientMessage("------------- Start Mantle Debug -------------");
-            Log("------------- Start Mantle Debug -------------");
-        }
-
         // Stop any movement before the climb to prevent any overshoot
         Velocity = vect(0.0, 0.0, 0.0);
         Acceleration = vect(0.0, 0.0, 0.0);
@@ -4774,20 +4786,6 @@ simulated function bool CanMantle(optional bool bActualMantle, optional bool bFo
         }
 
         MantleHeight = (HitLoc.Z + 58.0) - Location.Z;
-
-        if (bMantleDebug)
-        {
-            if (Role == ROLE_Authority)
-            {
-                ClientMessage("SERVER MantleHeight (approx): " @ MantleHeight);
-                Log("SERVER MantleHeight (approx): " @ MantleHeight);
-            }
-            else
-            {
-                ClientMessage("CLIENT MantleHeight (approx): " @ MantleHeight);
-                Log("CLIENT MantleHeight (approx): " @ MantleHeight);
-            }
-        }
 
         bIsMantling = true;
         StartMantleTime = Level.TimeSeconds;
@@ -4934,20 +4932,6 @@ function PostMantle()
     }
 
     bMantleAnimRun = false;
-
-    if (bMantleDebug)
-    {
-        if (Role == ROLE_Authority)
-        {
-            ClientMessage("SERVER running PostMantle");
-            Log("SERVER running PostMantle");
-        }
-        else
-        {
-            ClientMessage("CLIENT running PostMantle");
-            Log("CLIENT running PostMantle");
-        }
-    }
 }
 
 // Make sure we ended up vaguely near where we were supposed to
@@ -4967,25 +4951,6 @@ function TestMantleSuccess()
         || Location.Z > MantleEndPoint.Z + 15.0
         || VSize(Location - MantleEndPoint) > CollisionRadius * 2.5)
     {
-        if (bMantleDebug)
-        {
-            if (Location.Z < MantleEndPoint.Z - 10.0)
-            {
-                ClientMessage("We've finished too low");
-                Log("We've finished too low");
-            }
-            else if (Location.Z > MantleEndPoint.Z + 15.0)
-            {
-                ClientMessage("We've finished too high");
-                Log("We've finished too high");
-            }
-            else if (VSize(Location - MantleEndPoint) > CollisionRadius * 2.5)
-            {
-                ClientMessage("We've finished too far away");
-                Log("We've finished too far away");
-            }
-        }
-
         SetLocation(MantleEndPoint);
         Velocity = vect(0.0, 0.0, 0.0);
         NewAcceleration = vect(0.0, 0.0, 0.0);
@@ -5029,12 +4994,6 @@ simulated function CancelMantle()
         PostMantle();
         PlayEndMantle();
     }
-
-    if (bMantleDebug)
-    {
-        ClientMessage("Mantle was cancelled");
-        Log("Mantle was cancelled");
-    }
 }
 
 // Called only when we have desync between client and server
@@ -5047,22 +5006,10 @@ simulated function ClientMantleFail()
 
 simulated state Mantling
 {
+    simulated function bool AllowSprint();
+
     simulated function Timer()
     {
-        if (bMantleDebug)
-        {
-            if (Role == ROLE_Authority)
-            {
-                ClientMessage("SERVER running mantling timer");
-                Log("SERVER running mantling timer");
-            }
-            else
-            {
-                ClientMessage("CLIENT running mantling timer");
-                Log("CLIENT running mantling timer");
-            }
-        }
-
         if (Physics == PHYS_Flying || Physics == PHYS_RootMotion)
         {
             if (Role == ROLE_Authority)
@@ -5121,8 +5068,6 @@ simulated state Mantling
             }
         }
     }
-
-    simulated function bool WeaponAllowSprint();
 }
 
 simulated function MantleLowerWeapon()
@@ -6716,6 +6661,27 @@ function SetMovementPhysics()
         {
             SetPhysics(PHYS_Walking);
         }
+    }
+}
+
+// Pushes a swimming player back up if they have started to sink into the floor.
+// The native swimming physics lets a player slowly sink into terrain while moving along it, and once they are below
+// its surface it no longer blocks them (terrain only collides from above), so they could then swim straight through it.
+simulated function KeepAboveFloorWhileSwimming()
+{
+    local Vector HitLocation, HitNormal;
+    local float Penetration;
+
+    if (Trace(HitLocation, HitNormal, Location - vect(0.0, 0.0, 1.0) * CollisionHeight, Location, false) == none)
+    {
+        return;
+    }
+
+    Penetration = HitLocation.Z - (Location.Z - CollisionHeight);
+
+    if (Penetration > 0.0)
+    {
+        Move(vect(0.0, 0.0, 1.0) * Penetration);
     }
 }
 

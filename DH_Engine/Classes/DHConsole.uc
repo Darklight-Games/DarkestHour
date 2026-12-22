@@ -239,6 +239,26 @@ event ConnectFailure(string FailCode, string URL)
     ViewportOwner.Actor.ProgressCommand("menu:" $ Class'GameEngine'.default.DisconnectMenuClass, FailCode, Error);
 }
 
+// Returns true if the player can use the speech menu (i.e., they are alive and not spectating).
+function bool CanUseSpeechMenu()
+{
+    return ViewportOwner != none
+        && ViewportOwner.Actor != none
+        && ViewportOwner.Actor.Pawn != none
+        && ViewportOwner.Actor.Pawn.Health > 0;
+}
+
+// Opens the speech menu, but only if the player can use it.
+exec function SpeechMenuToggle()
+{
+    if (!CanUseSpeechMenu())
+    {
+        return;
+    }
+
+    super.SpeechMenuToggle();
+}
+
 // Modified for DHObjectives and to give squad leaders access to order commands.
 state SpeechMenuVisible
 {
@@ -729,6 +749,13 @@ state SpeechMenuVisible
         local float XL, YL;
         local int SelLeft, i;
         local float XMax, YMax;
+
+        // Close the menu if the player died or started spectating while it was open.
+        if (!CanUseSpeechMenu())
+        {
+            GotoState('');
+            return;
+        }
 
         C.Font = Class'DHHud'.static.GetConsoleFont(C);
 

@@ -12,7 +12,6 @@ defaultproperties
     ShellDiameter=9.5
     bOrientToVelocity=true // so grenade doesn't spin & faces the way it's travelling, as was stablised by trailing crude 'minute chute'
     LifeSpan=10.0          // used in case the grenade fails to detonate on impact (will lie around for a bit for effect, then disappear)
-    PickupClass=Class'DH_RPG43GrenadePickup'
 
     // Impact fuze
     bExplodesOnHittingWater=false

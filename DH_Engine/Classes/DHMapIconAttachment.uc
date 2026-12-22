@@ -209,6 +209,9 @@ final function SetVisibilityIndex(EVisibleFor VisibleFor)
         UpdateQuantized2DPose();
         OldQuantized2DPose = Quantized2DPose;
     }
+
+    // Send the new visibility now, without waiting for the next net update.
+    NetUpdateTime = Level.TimeSeconds - 1.0;
 }
 
 final simulated function byte GetVisibilityIndex()
@@ -368,6 +371,9 @@ defaultproperties
     DrawType=DT_None
     bAlwaysRelevant=true
     bReplicateMovement=false
+
+    NetUpdateFrequency=2.0
+    bOnlyDirtyReplication=true
 
     TeamIndex=NEUTRAL_TEAM_INDEX
     VisibilityIndex=NEUTRAL_TEAM_INDEX

@@ -4,6 +4,37 @@
 //==============================================================================
 class DHCinematicPlayer extends CinematicPlayer;
 
+// Cancels a pending connection (e.g., pressing ESC on the connecting screen)
+// and returns the player to the main menu, restoring any menus (e.g., the
+// server browser) that were open when the connection began.
+exec function ShowMenu()
+{
+    local GUIController GC;
+
+    if (Player != none)
+    {
+        GC = GUIController(Player.GUIController);
+    }
+
+    if (GC != none)
+    {
+        GC.OpenMenu(GC.GetMainMenuClass());
+        GC.PerformRestore();
+    }
+
+    // On the entry level, cancel any pending connection without reloading the
+    // level. Reloading respawns this controller (restarting the menu music)
+    // and closes any non-persistent menus that were just restored.
+    if (Level.IsPendingConnection() || Level.IsEntry())
+    {
+        ConsoleCommand("CANCEL");
+    }
+    else
+    {
+        ConsoleCommand("DISCONNECT");
+    }
+}
+
 auto state PlayerWaiting
 {
     function bool IsSpectating();

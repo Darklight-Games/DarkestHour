@@ -7,7 +7,6 @@ class DHMetricsRound extends JSONSerializable;
 
 var DateTime StartedAt;
 var DateTime EndedAt;
-var array<DHMetricsRound> Rounds;
 var array<DHMetricsFrag> Frags;
 var array<DHMetricsVehicleFrag> VehicleFrags;
 var array<DHMetricsCapture> Captures;

@@ -100,7 +100,7 @@ simulated state Building
             // for the owning client.
             if (!Instigator.IsLocallyControlled())
             {
-                Weapon.PlayOwnedSound(
+                Instigator.PlayOwnedSound(
                     FireSounds[Rand(FireSounds.Length)], SLOT_None, FireVolume,, SOUND_RADIUS,, false
                     );
             }

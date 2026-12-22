@@ -10,9 +10,9 @@ var array<sound> FirePingSounds; // an array of the last round firing sound with
 // Modified to play firing sound including a clip eject ping when firing last round
 function ServerPlayFiring()
 {
-    if (DH_M1GarandWeapon(Weapon) != none && DH_M1GarandWeapon(Weapon).WasLastRound())
+    if (Instigator != none && DH_M1GarandWeapon(Weapon) != none && DH_M1GarandWeapon(Weapon).WasLastRound())
     {
-        Weapon.PlayOwnedSound(FirePingSounds[Rand(FirePingSounds.Length)], SLOT_None, FireVolume,,,, false);
+        Instigator.PlayOwnedSound(FirePingSounds[Rand(FirePingSounds.Length)], SLOT_None, FireVolume,,,, false);
     }
     else
     {

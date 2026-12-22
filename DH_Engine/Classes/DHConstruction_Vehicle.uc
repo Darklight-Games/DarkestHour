@@ -384,7 +384,7 @@ static function bool IsEntryAvailable(DHActorProxy.Context Context, int Index)
         return true;
     }
 
-    // Otherwise, the entry is available if the current season is in the list.
+    // Otherwise, the entry is available only if it passes all of the filters.
     for (i = 0; i < default.VehicleClasses[Index].SeasonFilters.Length; ++i)
     {
         switch (default.VehicleClasses[Index].SeasonFilters[i].Operation)
@@ -416,11 +416,10 @@ static function bool IsEntryAvailable(DHActorProxy.Context Context, int Index)
                 }
                 break;
         }
-
-        return true;
     }
 
-    return false;
+    // All filters passed.
+    return true;
 }
 
 static function RuntimeData CreateProxyRuntimeData(DHConstructionProxy CP)
@@ -459,7 +458,6 @@ static function bool ShouldShowOnMenu(DHActorProxy.Context Context)
 defaultproperties
 {
     StaticMesh=StaticMesh'DH_Construction_stc.barricade_wire_02'
-    bDestroyOnConstruction=false
     BrokenLifespan=0.0
     ConstructionVerb="emplace"
     GroupClass=Class'DHConstructionGroup_Guns'

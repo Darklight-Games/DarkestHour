@@ -14,7 +14,7 @@ var automated moCheckBox ch_UseNativeItemNames;
 var bool bSimpleColours;
 var bool bShowChatMessages;
 var bool bShowDeathMessages;
-var bool bUseTechnicalAmmoNames, bUseTechnicalAmmoNamesD;
+var bool bUseTechnicalAmmoNames;
 var bool bUseNativeItemNames, bUseNativeItemNamesD;
 
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
@@ -101,7 +101,7 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
             break;
 
         case ch_UseNativeItemNames:
-            if (H != none)
+            if (DHP != none)
             {
                 bUseNativeItemNames = DHP.bUseNativeItemNames;
             }
@@ -109,6 +109,7 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
             {
                 bUseNativeItemNames = Class'DHPlayer'.default.bUseNativeItemNames;
             }
+            bUseNativeItemNamesD = bUseNativeItemNames;
             ch_UseNativeItemNames.SetComponentValue(bUseNativeItemNames, true);
             break;
         case ch_ShowCompass:
@@ -123,11 +124,27 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
             ch_ShowCompass.SetComponentValue(bShowCompass, true);
             break;
         case sl_Opacity:
-            fOpacity = (PlayerOwner().myHUD.HudOpacity / 255) * 100;
+            if (PlayerOwner().myHUD != none)
+            {
+                fOpacity = (PlayerOwner().myHUD.HudOpacity / 255) * 100;
+            }
+            else
+            {
+                fOpacity = (Class'DHHud'.default.HudOpacity / 255) * 100;
+            }
+
             sl_Opacity.SetValue(fOpacity);
             break;
         case sl_Scale:
-            fScale = PlayerOwner().myHUD.HudScale * 100;
+            if (PlayerOwner().myHUD != none)
+            {
+                fScale = PlayerOwner().myHUD.HudScale * 100;
+            }
+            else
+            {
+                fScale = Class'DHHud'.default.HudScale * 100;
+            }
+
             sl_Scale.SetValue(fScale);
             break;
         case co_Hints:
@@ -276,13 +293,6 @@ function SaveSettings()
             bSave = true;
         }
 
-        if (PC != none && PC.bUseNativeItemNames != bUseNativeItemNames)
-        {
-            PC.bUseNativeItemNames = bUseNativeItemNames;
-            PC.ConsoleCommand("set DH_Engine.DHPlayer bUseNativeItemNames" @ string(bUseNativeItemNames));
-            bSave = true;
-        }
-
         if (bSave)
         {
             H.SaveConfig();
@@ -296,6 +306,51 @@ function SaveSettings()
         Class'DHHud'.default.bUseTechnicalAmmoNames = bUseTechnicalAmmoNames;
         Class'DHHud'.static.StaticSaveConfig();
     }
+}
+
+// Resets the DH-specific HUD options, which the parent class does not know about.
+function ResetClicked()
+{
+    local DHPlayer PC;
+    local DHHud H;
+    local ROHud ROH;
+
+    Class'DHHud'.static.ResetConfig("bSimpleColours");
+    Class'DHHud'.static.ResetConfig("bShowDeathMessages");
+    Class'DHHud'.static.ResetConfig("bUseTechnicalAmmoNames");
+    Class'ROHud'.static.ResetConfig("bShowCompass");
+    Class'DHPlayer'.static.ResetConfig("bUseNativeRoleNames");
+    Class'DHPlayer'.static.ResetConfig("bUseNativeItemNames");
+    Class'DHPlayer'.static.ResetConfig("bShowHints");
+
+    // Resetting the config doesn't affect existing instances, which the options are loaded from, so update them here.
+    PC = DHPlayer(PlayerOwner());
+
+    if (PC != none)
+    {
+        PC.bUseNativeRoleNames = Class'DHPlayer'.default.bUseNativeRoleNames;
+        PC.bUseNativeItemNames = Class'DHPlayer'.default.bUseNativeItemNames;
+        PC.bShowHints = Class'DHPlayer'.default.bShowHints;
+        PC.UpdateHintManagement(PC.bShowHints);
+
+        H = DHHud(PC.myHUD);
+    }
+
+    if (H != none)
+    {
+        H.bSimpleColours = Class'DHHud'.default.bSimpleColours;
+        H.bShowDeathMessages = Class'DHHud'.default.bShowDeathMessages;
+        H.bUseTechnicalAmmoNames = Class'DHHud'.default.bUseTechnicalAmmoNames;
+    }
+
+    ROH = ROHud(PlayerOwner().myHUD);
+
+    if (ROH != none)
+    {
+        ROH.bShowCompass = Class'ROHud'.default.bShowCompass;
+    }
+
+    super.ResetClicked();
 }
 
 function InternalOnChange(GUIComponent Sender)
@@ -340,7 +395,6 @@ defaultproperties
     PerformanceWarningMenu="DH_Interface.DHPerformanceWarning"
 
     Begin Object Class=DHmoCheckBox Name=GameHudSimpleColours
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Simple HUD Colours"
         OnCreateComponent=GameHudSimpleColours.InternalOnCreateComponent
@@ -356,7 +410,6 @@ defaultproperties
     ch_SimpleColours=DHmoCheckBox'DH_Interface.GameHudSimpleColours'
 
     Begin Object Class=DHmoCheckBox Name=ShowChatMessages
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Show Chat Messages"
         OnCreateComponent=ShowChatMessages.InternalOnCreateComponent
@@ -372,7 +425,6 @@ defaultproperties
     ch_ShowChatMessages=DHmoCheckBox'DH_Interface.ShowChatMessages'
 
     Begin Object Class=DHmoCheckBox Name=GameHudShowDeathMessages
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Show Death Messages"
         OnCreateComponent=GameHudShowDeathMessages.InternalOnCreateComponent
@@ -388,7 +440,6 @@ defaultproperties
     ch_ShowDeathMessages=DHmoCheckBox'DH_Interface.GameHudShowDeathMessages'
 
     Begin Object Class=DHmoCheckBox Name=ShowCompass
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Show Compass"
         OnCreateComponent=ShowCompass.InternalOnCreateComponent
@@ -403,7 +454,6 @@ defaultproperties
     ch_ShowCompass=DHmoCheckBox'DH_Interface.ShowCompass'
 
     Begin Object Class=DHmoCheckBox Name=ShowMapFirstSpawn
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Show Map On Initial Spawn"
         OnCreateComponent=ShowMapFirstSpawn.InternalOnCreateComponent
@@ -418,7 +468,6 @@ defaultproperties
     ch_ShowMapFirstSpawn=DHmoCheckBox'DH_Interface.ShowMapFirstSpawn'
 
     Begin Object Class=DHmoCheckBox Name=UseNativeRoleNames
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Use Native Role Names"
         OnCreateComponent=UseNativeRoleNames.InternalOnCreateComponent
@@ -434,7 +483,6 @@ defaultproperties
     ch_UseNativeRoleNames=DHmoCheckBox'DH_Interface.UseNativeRoleNames'
 
     Begin Object Class=DHmoCheckBox Name=UseTechnicalAmmoNames
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Use Technical Ammo Names (Tanks/AT Guns)"
         OnCreateComponent=UseTechnicalAmmoNames.InternalOnCreateComponent
@@ -450,7 +498,6 @@ defaultproperties
     ch_UseTechnicalAmmoNames=DHmoCheckBox'DH_Interface.UseTechnicalAmmoNames'
 
     Begin Object Class=DHmoCheckBox Name=UseNativeItemNames
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Use Native Item Names"
         OnCreateComponent=UseNativeItemNames.InternalOnCreateComponent
@@ -590,7 +637,6 @@ defaultproperties
     nu_MsgOffset=DHmoNumericEdit'DH_Interface.GameHudMessageOffset'
 
     Begin Object Class=DHmoCheckBox Name=GameHudVisible
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Hide HUD"
         OnCreateComponent=GameHudVisible.InternalOnCreateComponent
@@ -605,7 +651,6 @@ defaultproperties
     ch_Visible=DHmoCheckBox'DH_Interface.GameHudVisible'
 
     Begin Object Class=DHmoCheckBox Name=GameHudShowWeaponInfo
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Show Weapon Info"
         OnCreateComponent=GameHudShowWeaponInfo.InternalOnCreateComponent
@@ -620,7 +665,6 @@ defaultproperties
     ch_Weapons=DHmoCheckBox'DH_Interface.GameHudShowWeaponInfo'
 
     Begin Object Class=DHmoCheckBox Name=GameHudShowPersonalInfo
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Show Personal Info"
         OnCreateComponent=GameHudShowPersonalInfo.InternalOnCreateComponent

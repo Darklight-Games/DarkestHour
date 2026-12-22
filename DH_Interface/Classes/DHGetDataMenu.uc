@@ -41,7 +41,7 @@ defaultproperties
     Begin Object Class=GUILabel Name=DialogText
         TextAlign=TXTA_Center
         TextColor=(B=255,G=255,R=255)
-        TextFont="DHMenuFont"
+        TextFont="DHMenuFontDS"
         FontScale=FNS_Large
         WinTop=0.319479
         WinHeight=0.09375

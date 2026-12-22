@@ -178,8 +178,14 @@ function bool ResupplyAmmo()
 }
 
 // Modified to handle autocannon's multiple mag types
+// If the ammo type being loaded still has rounds in its mag (one set aside when switching ammo type), that mag is loaded again instead of a spare.
 function ConsumeMag()
 {
+    if (HasAmmo(GetAmmoIndex()))
+    {
+        return;
+    }
+
     if (ProjectileClass == PrimaryProjectileClass || !bMultipleRoundTypes)
     {
         NumPrimaryMags--;
@@ -192,6 +198,17 @@ function ConsumeMag()
     {
         NumTertiaryMags--;
     }
+}
+
+// Modified so a mag that was set aside when switching ammo type keeps its remaining rounds when it's loaded again, instead of being refilled.
+function FinishMagReload()
+{
+    if (HasAmmo(GetAmmoIndex()))
+    {
+        return;
+    }
+
+    super.FinishMagReload();
 }
 
 simulated function int PrimaryAmmoCount()
@@ -217,16 +234,17 @@ simulated function int PrimaryAmmoCount()
 }
 
 // Modified to include an autocannon's multiple mag types
+// An ammo type can also be reloaded if it has no spare mags but still has rounds in a mag that was set aside when switching ammo type.
 simulated function bool HasAmmoToReload(byte AmmoIndex)
 {
     switch (AmmoIndex)
     {
         case 0:
-            return NumPrimaryMags > 0;
+            return NumPrimaryMags > 0 || HasAmmo(AmmoIndex);
         case 1:
-            return NumSecondaryMags > 0;
+            return NumSecondaryMags > 0 || HasAmmo(AmmoIndex);
         case 2:
-            return NumTertiaryMags > 0;
+            return NumTertiaryMags > 0 || HasAmmo(AmmoIndex);
         default:
             return super.HasAmmoToReload(AmmoIndex); // coaxial MG or smoke launcher
     }

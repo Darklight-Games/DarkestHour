@@ -195,7 +195,11 @@ state FireLoop
         if (Weapon != none)
         {
             Weapon.AnimStopLooping();
-            Weapon.PlayOwnedSound(FireEndSound, SLOT_None, FireVolume,, AmbientFireSoundRadius);
+
+            if (Instigator != none)
+            {
+                Instigator.PlayOwnedSound(FireEndSound, SLOT_None, FireVolume,, AmbientFireSoundRadius);
+            }
             Weapon.StopFire(ThisModeNum);
 
             if (!Weapon.IsInState('LoweringWeapon') && Weapon.IsA('ROWeapon'))

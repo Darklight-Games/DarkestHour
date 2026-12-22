@@ -8,7 +8,6 @@ class DH_HetzerMountedMG extends DH_StuH42MountedMG;
 var name IdleAnim;
 var int GunReloadChannel;
 var name GunReloadAnim;
-var name GunReloadRootBone;
 var name DriverReloadAnim;
 
 var bool bNetIsReloading;
@@ -135,7 +134,6 @@ defaultproperties
     bLimitYaw=false
     GunnerAttachmentBone="ROOT"
     GunReloadAnim="RELOAD"
-    GunReloadRootBone="YAW"
     IdleAnim="IDLE"
     GunReloadChannel=2
     DriverReloadAnim="HETZER_MG_RELOAD"

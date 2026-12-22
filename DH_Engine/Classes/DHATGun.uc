@@ -22,7 +22,6 @@ enum ERotateError
 
 var DHPawn RotateControllerPawn;
 var DHRotatingActor RotatingActor;
-var Actor OldBase;
 
 var ROSoundAttachment RotateSoundAttachment;
 var Sound RotateSound;
@@ -34,7 +33,6 @@ var int NextRotationTime;
 var int PlayersNeededToRotate;
 var int RotateCooldown;
 var float RotateControlRadiusInMeters;
-var float RotationsPerSecond;
 
 var string SentinelString;
 var Rotator OldRotator;
@@ -792,7 +790,6 @@ defaultproperties
 
     // Rotation
     PlayersNeededToRotate=1
-    RotationsPerSecond=0.1
     bFixedRotationDir=false
     RotateCooldown=5
     RotateControlRadiusInMeters=5
@@ -803,7 +800,6 @@ defaultproperties
     bUpdateSimulatedPosition=true
     bReplicateMovement=true
     bSkipActorPropertyReplication=false
-    OldBase=none
     RotationProjectionTexture = Material'DH_Construction_tex.rotation_projector'
 
     // Karma properties

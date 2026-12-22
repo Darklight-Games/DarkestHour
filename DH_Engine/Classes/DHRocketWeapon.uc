@@ -208,8 +208,9 @@ simulated function NotifyOwnerJumped()
     super.NotifyOwnerJumped();
 }
 
-// New function to spawn any RocketAttachment actor (note this may get called by a reload animation notify, so the timing is spot on, e.g. PIAT)
-simulated event SpawnRocketAttachment()
+// Spawns any RocketAttachment actor. Called by animation notifies so the timing is spot on, e.g. PIAT.
+// usagi:ignore[unused-function]
+simulated function SpawnRocketAttachment()
 {
     local Vector ProjectileLocation;
 

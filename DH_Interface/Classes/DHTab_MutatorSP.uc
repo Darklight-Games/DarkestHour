@@ -66,6 +66,8 @@ defaultproperties
         OnPreDraw=DescriptionBackground.InternalPreDraw
     End Object
     sb_Description=DHGUISectionBackground'DH_Interface.DescriptionBackground'
+    Begin Object Class=GUIContextMenu Name=RCMenu
+    End Object
     Begin Object Class=GUIListBox Name=IAMutatorAvailList
         SelectedStyleName="DHListSelectionStyle"
         bVisibleWhenEmpty=true
@@ -78,9 +80,7 @@ defaultproperties
         WinWidth=0.378955
         WinHeight=0.501446
         TabOrder=0
-        Begin Object Class=GUIContextMenu Name=RCMenu
-        End Object
-        ContextMenu=GUIContextMenu'GUI2K4.RCMenu'
+        ContextMenu=RCMenu
         OnChange=UT2K4Tab_MutatorBase.ListChange
     End Object
     lb_Avail=GUIListBox'DH_Interface.IAMutatorAvailList'
@@ -95,7 +95,7 @@ defaultproperties
         WinWidth=0.378955
         WinHeight=0.501446
         TabOrder=5
-        ContextMenu=GUIContextMenu'GUI2K4.RCMenu'
+        ContextMenu=RCMenu
         OnChange=UT2K4Tab_MutatorBase.ListChange
     End Object
     lb_Active=GUIListBox'DH_Interface.IAMutatorSelectedList'

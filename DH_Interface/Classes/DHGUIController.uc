@@ -5,9 +5,6 @@
 
 class DHGUIController extends UT2K4GUIController;
 
-// Holds the name of all styles to use
-var array<string> RODefaultStyleNames;
-
 event InitializeController()
 {
     super.InitializeController();
@@ -18,6 +15,19 @@ event InitializeController()
     RegisterStyle(Class'ROSTY_CaptionLabel');
 
     LastGameType = "DH_Engine.DarkestHourGame";
+}
+
+// Stops tooltips from expiring while the mouse is still over their component.
+// Tooltip instances copy their settings from the template in each component's defaultproperties, so changing the class default is not enough.
+// Instead, every existing tooltip object is updated, which covers both the templates and the instances.
+function DisableToolTipExpiration()
+{
+    local GUIToolTip ToolTip;
+
+    foreach AllObjects(Class'GUIToolTip', ToolTip)
+    {
+        ToolTip.ExpirationSeconds = 0.0;
+    }
 }
 
 function bool ShouldSkipResetInput()
@@ -110,6 +120,8 @@ protected event PushMenu(int Index, GUIPage NewMenu, optional string Param1, opt
     NewMenu.HandleParameters(Param1, Param2);
 
     bForceMouseCheck = true;
+
+    DisableToolTipExpiration();
 
     NewMenu.OnOpen();
 }
@@ -338,6 +350,12 @@ defaultproperties
     Begin Object class=DHSmallFontDS Name=fntDHSmallFontDS
     End Object
     FontStack(18)=fntDHSmallFontDS
+    Begin Object class=DHLargeFontDS Name=fntDHLargeFontDS
+    End Object
+    FontStack(19)=fntDHLargeFontDS
+    Begin Object class=DHMenuFontDS Name=fntDHMenuFontDS
+    End Object
+    FontStack(20)=fntDHMenuFontDS
     MouseCursors(0)=Texture'DH_GUI_Tex.DHPointer'
     MouseCursors(1)=Texture'InterfaceArt_tex.ResizeAll'
     MouseCursors(2)=Texture'InterfaceArt_tex.ResizeSWNE'

@@ -28,7 +28,8 @@ simulated function BringUp(optional Weapon PrevWeapon)
     BredaHideSpillBulletBones();
 }
 
-// This hides the two rounds that will spill out of the gun when the
+// This hides the two rounds that will spill out of the gun when the mag is opened. Called by animation notifies.
+// usagi:ignore[unused-function]
 simulated function HideProxySpillBullets()
 {
     local int i, j, k;
@@ -57,7 +58,9 @@ simulated function SpawnSpillBullets()
     }
 }
 
-simulated event BredaMagazineOpened()
+// Called by animation notifies when the magazine is opened.
+// usagi:ignore[unused-function]
+simulated function BredaMagazineOpened()
 {
     // Show the spill bullets.
     BredaShowSpillBulletBones();
@@ -77,7 +80,9 @@ simulated event BredaMagazineOpened()
     UpdateAmmoBelt();
 }
 
-simulated event BredaClipInserted()
+// Called by animation notifies when the clip is inserted.
+// usagi:ignore[unused-function]
+simulated function BredaClipInserted()
 {
     local float Theta;
 
@@ -101,7 +106,9 @@ simulated event BredaShowSpillBulletBones()
     }
 }
 
-simulated event BredaHideSpillBulletBones()
+// Called by animation notifies to hide the spilled bullet bones.
+// usagi:ignore[unused-function]
+simulated function BredaHideSpillBulletBones()
 {
     local int i;
 

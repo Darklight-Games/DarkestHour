@@ -7,17 +7,6 @@ pushd "%~dp0" >nul || (
     exit /b 1
 )
 
-rem Make sure that the git repository is clean.
-set "GIT_CHANGES="
-for /f "delims=" %%A in ('git status --porcelain 2^>nul') do set "GIT_CHANGES=1"
-if defined GIT_CHANGES (
-    git status
-    echo.
-    echo Git repository has uncommitted changes. Deploy cancelled.
-    popd >nul
-    exit /b 1
-)
-
 rem Resolve the repository root two levels above this script.
 for %%I in ("%~dp0..\..") do set "REPO_ROOT=%%~fI"
 if not exist "%REPO_ROOT%" (
@@ -40,8 +29,9 @@ if not defined IMAGE_ID (
     exit /b 1
 )
 
-rem Run the container with the repository mounted.
-docker run --volume "%REPO_ROOT%":/RedOrchestra:z -it %IMAGE_ID%
+rem Run deploy.py in the container, passing on this script's arguments. The Steam login is kept
+rem in a named volume, so it is only entered once.
+docker run --rm -it --env STEAM_USERNAME --volume dh-deploy-steam:/root/.local/share/Steam/config --volume "%REPO_ROOT%":/RedOrchestra:z %IMAGE_ID% %*
 set "EXIT_CODE=%ERRORLEVEL%"
 
 popd >nul

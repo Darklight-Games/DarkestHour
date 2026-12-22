@@ -70,7 +70,6 @@ var automated GUIImage i_GivenItems[5];
 var automated DHGUIListBox lb_Vehicles;
 var DHGUIList li_Vehicles;
 var automated DHGUIListBox lb_PrimaryWeapons;
-var DHGUIList li_PrimaryWeapons;
 var automated GUIImage i_Arrows;
 
 var automated array<GUIButton> b_MenuOptions;
@@ -93,7 +92,6 @@ var byte CurrentTeam;
 var ELoadoutMode LoadoutMode;
 
 var int SpawnPointIndex;
-var byte SpawnVehicleIndex;
 
 var bool bButtonsEnabled;
 
@@ -1996,7 +1994,7 @@ defaultproperties
         WinLeft=0.05
         TextAlign=TXTA_Center
         TextColor=(R=255,G=255,B=255,A=255)
-        TextFont="DHMenuFont"
+        TextFont="DHMenuFontDS"
     End Object
     l_Axis=AxisLabelObject
 
@@ -2029,7 +2027,7 @@ defaultproperties
         WinLeft=0.45
         TextAlign=TXTA_Center
         TextColor=(R=255,G=255,B=255,A=255)
-        TextFont="DHMenuFont"
+        TextFont="DHMenuFontDS"
     End Object
     l_Allies=AlliesLabelObject
 
@@ -2074,7 +2072,7 @@ defaultproperties
         WinHeight=0.05
         WinLeft=0.0575
         WinTop=0.07
-        TextFont="DHMenuFont"
+        TextFont="DHMenuFontDS"
     End Object
     l_Reinforcements=ReinforcementsLabelObject
 
@@ -2097,7 +2095,7 @@ defaultproperties
         WinHeight=0.05
         WinLeft=0.12
         WinTop=0.07
-        TextFont="DHMenuFont"
+        TextFont="DHMenuFontDS"
     End Object
     l_SizeAdvantage=SizeAdvantageLabelObject
 
@@ -2121,7 +2119,7 @@ defaultproperties
         WinLeft=0.2
         WinTop=0.07
         Hint="Time Remaining"
-        TextFont="DHMenuFont"
+        TextFont="DHMenuFontDS"
     End Object
     l_RoundTime=RoundTimeLabelObject
 
@@ -2547,7 +2545,7 @@ defaultproperties
         WinLeft=0.125
         TextAlign=TXTA_Center
         TextColor=(R=255,G=255,B=255,A=255)
-        TextFont="DHMenuFont"
+        TextFont="DHMenuFontDS"
     End Object
     l_MaxVehicles=MaxVehiclesLabelObject
 
@@ -2572,7 +2570,7 @@ defaultproperties
         TextAlign=TXTA_Center
         VertAlign=TXTA_Center
         TextColor=(R=255,G=255,B=255,A=255)
-        TextFont="DHMenuFont"
+        TextFont="DHMenuFontDS"
     End Object
     l_Status=StatusLabelObject
 

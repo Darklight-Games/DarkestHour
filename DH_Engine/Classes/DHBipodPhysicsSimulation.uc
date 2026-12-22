@@ -48,11 +48,6 @@ function Initialize(DHBipodPhysicsSettings NewSettings)
     Settings = NewSettings;
 }
 
-function Impulse(float ImpulseAngularAcceleration)
-{
-    InstantaneousAngularAcceleration += ImpulseAngularAcceleration;
-}
-
 function LockBipod(Weapon Weapon, float LockAngle, float DurationSeconds)
 {
     if (bIsLocked || bIsLocking)

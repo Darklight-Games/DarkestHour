@@ -25,7 +25,7 @@ var bool bIsOn;
 replication
 {
     // Variables the server will replicate to all clients
-    reliable if (ROLE == ROLE_Authority)
+    reliable if (bNetDirty && Role == ROLE_Authority)
         ScriptTexture;
 }
 

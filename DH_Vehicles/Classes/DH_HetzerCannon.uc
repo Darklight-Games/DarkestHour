@@ -34,9 +34,9 @@ defaultproperties
 
     SecondarySpread=0.001270
     TertiarySpread=0.003570
-    CannonFireSound(0)=SoundGroup'Vehicle_Weapons.75mm_L_fire01'
-    CannonFireSound(1)=SoundGroup'Vehicle_Weapons.75mm_L_fire02'
-    CannonFireSound(2)=SoundGroup'Vehicle_Weapons.75mm_L_fire03'
+    CannonFireSound(0)=SoundGroup'Vehicle_Weapons.StugIIIG.75mm_L_fire01'
+    CannonFireSound(1)=SoundGroup'Vehicle_Weapons.StugIIIG.75mm_L_fire02'
+    CannonFireSound(2)=SoundGroup'Vehicle_Weapons.StugIIIG.75mm_L_fire03'
     ManualRotationsPerSecond=0.025000
     RangeSettings(1)=100
     RangeSettings(2)=200

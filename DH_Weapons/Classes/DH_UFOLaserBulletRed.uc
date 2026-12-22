@@ -15,8 +15,6 @@ defaultproperties
     SpeedFudgeScale=1.0
     TracerHue=0
 
-    WhizSoundEffect=Class'DHBulletWhizUFO'
-
     DHPenetrationTable(0)=31.9  // 100
     DHPenetrationTable(1)=31.4  // 250
     DHPenetrationTable(2)=21.8  // 500

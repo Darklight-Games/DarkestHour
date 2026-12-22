@@ -17,7 +17,6 @@ var automated GUIMultiOptionListBox lb_Mutators;
 var GUIMultiOptionList li_Mutators;
 
 var int FilterIndex;
-var BrowserFilters FM;
 
 var UT2K4_FilterListPage FLP;
 

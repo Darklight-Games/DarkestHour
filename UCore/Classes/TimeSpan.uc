@@ -36,6 +36,7 @@ static function TimeSpan FromSeconds(int TotalSeconds)
 {
     local TimeSpan TS;
 
+    TS = new Class'TimeSpan';
     TS._TotalSeconds = TotalSeconds;
 
     Decompose(TotalSeconds, TS._Hours, TS._Minutes, TS._Seconds);

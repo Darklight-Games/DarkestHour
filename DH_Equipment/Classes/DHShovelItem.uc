@@ -27,7 +27,9 @@ simulated function Fire(float F)
     }
 }
 
-simulated event DigDone()
+// Called by animation notifies when the dig animation is done.
+// usagi:ignore[unused-function]
+simulated function DigDone()
 {
     local DHShovelBuildFireMode FM;
 

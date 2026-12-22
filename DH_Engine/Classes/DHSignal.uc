@@ -7,7 +7,6 @@ class DHSignal extends Object
     abstract;
 
 var localized string SignalName;
-var Material MenuIconMaterial;
 var Material WorldIconMaterial;
 var float DurationSeconds;
 var Color MyColor;

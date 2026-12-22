@@ -41,7 +41,6 @@ defaultproperties
     IronBringUp="Rest_2_Hip"
     IronPutDown="Hip_2_Rest"
     BipodHipIdle="Hip_Idle"
-    BipodHipToDeploy="Hip_2_Bipod"
 
     MaxNumPrimaryMags=2
     InitialNumPrimaryMags=2

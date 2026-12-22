@@ -130,7 +130,6 @@ var float HeavyEngineDamageThreshold; // proportion of remaining engine health b
 var bool bCanCrash; // vehicle can be damaged by static geometry during impacts (damages the engine)
 var bool bWheelsAreDamaged; // if wheels are damaged, the vehicle is slowed down
 var float EngineDamageFromGrenadeModifier; // if engine can be damaged, by grenades (can't check bAPC & bTreaded, because there might be a vehile with engine exposed)
-var float DamagedWheelSpeedFactor; // the max speed the vehicle can go if wheels are damaged (1.0 is no change)
 var float ImpactWorldDamageMult; // multiplier for world geometry impact damage when vehicle bCanCrash
 var float DirectHEImpactDamageMult; // damage multiplier for direct HE impact (direct hits with HE rounds) defaults: 1.0
 var array<Material> DestroyedMeshSkins; // option to skin destroyed vehicle static mesh to match camo variant (avoiding need for multiple destroyed meshes)
@@ -222,7 +221,6 @@ var StaticMesh SupplyAttachmentStaticMesh;
 
 // TODO: These should just be on the attachment class, probably,
 // as there's no reason to have them on the vehicle class.
-var() int SupplyDropInterval; // the amount of seconds that must elapse between supply drops
 var() int SupplyDropCountMax; // How many supplies this vehicle can drop at a time.
 var() int SupplyLoadCountMax; // How many supplies this vehicle can load at a time.
 
@@ -260,16 +258,6 @@ struct SExitPosition
 };
 
 var array<SExitPosition> AbsoluteExitPositions;
-
-// Steering Animations
-var bool bUseSteeringAnimation;
-var struct SSteeringAnimation
-{
-    var int Channel;
-    var name Bone;
-    var name Sequence; // 0.0 = full left, 0.5 = center, 1.0 = full right
-    var int FrameCount;
-} SteeringAnimation;
 
 // Debugging
 var bool bDebuggingText;
@@ -789,11 +777,6 @@ simulated function Tick(float DeltaTime)
         }
     }
 
-    if (bUseSteeringAnimation && IsLocallyControlled())
-    {
-        UpdateSteeringAnimation();
-    }
-
     super.Tick(DeltaTime);
 
     // Disable Tick if vehicle isn't moving & has no driver
@@ -858,25 +841,6 @@ simulated function UpdateDustColor()
             Dust[i].SetDirtColor(DustColor);
         }
     }
-}
-
-simulated function InitializeSteeringAnimation()
-{
-    AnimBlendParams(SteeringAnimation.Channel, 1.0, 0.0,, SteeringAnimation.Bone);
-}
-
-simulated function float GetSteeringAnimationTime()
-{
-    local float F;
-
-    F = (Steering + 1.0) / 2.0;
-
-    return F * (SteeringAnimation.FrameCount - 1);
-}
-
-simulated function UpdateSteeringAnimation()
-{
-    FreezeAnimAt(GetSteeringAnimationTime(), SteeringAnimation.Channel);
 }
 
 // Modified to remove RO stuff about bDriverAlreadyEntered, bDisableThrottle & CheckForCrew, as DH doesn't wait for crew anyway - so just set bDriverAlreadyEntered in KDriverEnter()
@@ -2712,6 +2676,8 @@ function DamageEngine(
     }
 }
 
+// NOTE: The function uses same parameter to input search radius and output result.
+//       This is a dangerous behaviour that can cause bugs if not used carefully.
 function bool IsTreadInRadius(Vector Location, out float Radius, out int TrackNum)
 {
     local int i;
@@ -4537,10 +4503,39 @@ simulated function bool IsDisabled()
     return false;
 }
 
-// New function to get the location of the Engine VehHitPoint
+// Get location of the engine hitpoint (vehicle location is returned if engine is not set)
 function Vector GetEngineLocation()
 {
-    return GetBoneCoords(VehHitPoints[0].PointBone).Origin;
+    local Coords EngineCoords;
+    local int HPIndex, i;
+
+    if (VehHitPoints.Length < 1)
+    {
+        Warn("Attemped to get engine location but vehicle has no hitpoints configured");
+        return Location;
+    }
+
+    // Assume that engine is at index 0 by default to speed things up
+    if (VehHitPoints[HPIndex].HitPointType != HP_Engine)
+    {
+        for (i = 1; i < VehHitPoints.Length; ++i)
+        {
+            if (VehHitPoints[i].HitPointType == HP_Engine)
+            {
+                HPIndex = i;
+                break;
+            }
+        }
+
+        if (HPIndex == 0)
+        {
+            Warn("Attempted to get engine location but vehicle is missing the engine hitpoint");
+            return Location;
+        }
+    }
+
+    EngineCoords = GetBoneCoords(VehHitPoints[HPIndex].PointBone);
+    return EngineCoords.Origin + (VehHitPoints[HPIndex].PointOffset >> Rotator(EngineCoords.XAxis));
 }
 
 // New helper function to check whether vehicle is burning
@@ -4935,7 +4930,6 @@ defaultproperties
     // Supply
     SupplyDropCountMax=250
     SupplyLoadCountMax=250
-    SupplyDropInterval=5
     TouchingSupplyCount=-1
     SupplyDropSound=Sound'Inf_Weapons_Foley.AmmoPickup'
     SupplyDropSoundRadius=10.0
@@ -4962,7 +4956,6 @@ defaultproperties
     bCanCrash=true
     SatchelResistance=1.0
     DirectHEImpactDamageMult=1.0
-    DamagedWheelSpeedFactor=0.35
     ImpactDamageThreshold=33.0
     ImpactDamageMult=0.001
     ImpactWorldDamageMult=0.001
@@ -4996,8 +4989,8 @@ defaultproperties
     // Sounds
     MaxPitchSpeed=150.0
     RumbleSoundVolumeModifier=2.5
-    DamagedStartUpSound=Sound'DH_AlliedVehicleSounds.engine_start_damaged'
-    DamagedShutDownSound=Sound'DH_AlliedVehicleSounds.engine_stop_damaged'
+    DamagedStartUpSound=Sound'DH_AlliedVehicleSounds.Damaged.engine_start_damaged'
+    DamagedShutDownSound=Sound'DH_AlliedVehicleSounds.Damaged.engine_stop_damaged'
     VehicleBurningSound=Sound'Amb_Destruction.Krasnyi_Fire_House02'
     DestroyedBurningSound=Sound'Amb_Destruction.Kessel_Fire_Small_Barrel'
     RumbleSoundBone="body"

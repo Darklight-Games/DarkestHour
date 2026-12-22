@@ -22,7 +22,6 @@ var name SingleReloadAnim; // looping anim for inserting a single round
 var name StripperReloadAnim; // stripper clip reload animation
 var name PostReloadAnim; // one-off anim when reloading ends
 var byte NumRoundsToLoad; // how many rounds to be loaded to fill the weapon
-var byte NumSingles; // how many singles we have in reserve to be reloaded.
 
 // TODO: for refactoring this, when we try to do a reload,
 // check if the magazine is empty enough for a full stripper clip to be

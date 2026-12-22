@@ -5,7 +5,6 @@
 
 class DHIAMultiColumnRulesPanel extends IAMultiColumnRulesPanel;
 
-var GUIController LocalController;
 var automated GUISectionBackground sb_Background;
 
 delegate OnDifficultyChanged(int Index, int Tag);
@@ -178,7 +177,6 @@ function AddRule(PlayInfo.PlayInfoData NewRule, int Index)
 
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
 {
-    LocalController = MyController;
     super.InitComponent(MyController, MyOwner);
     RemoveComponent(b_Symbols);
     sb_Background.ManageComponent(ch_Advanced);

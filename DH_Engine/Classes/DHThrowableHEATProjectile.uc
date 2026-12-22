@@ -14,7 +14,6 @@ class DHThrowableHEATProjectile extends DHCannonShellHEAT;
 var float MinImpactSpeedToExplode; // minimum impact speed at which grenade must hit a surface to explode on contact
 var float MaxImpactAOIToExplode; // maximum angle, in degrees, at which grenade must hit a surface to explode on contact
 var float MaxVerticalAOIForTopArmor; // max impact angle from vertical (in degrees, relative to vehicle) that registers as a hit on relatively thin top armor
-var class<WeaponPickup> PickupClass; // pickup class if grenade is thrown but does not explode & lies on ground
 
 var bool bIsStickGrenade; // if true then the grenade's spin, when thrown, will be tumbling end over end
 

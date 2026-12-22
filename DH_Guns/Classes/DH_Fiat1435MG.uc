@@ -46,7 +46,7 @@ var int BeltChannel;
 var name BeltBone;
 var name BeltIdleAnimation;
 var name BeltFireLoopAnimation;
-var name BeltFireEndAnimation;
+var name BeltFireEndAnimation; // usagi:ignore[variable-set-but-never-read] (we may use this later)
 
 // Clip Animation
 var name ClipBone;
@@ -90,7 +90,7 @@ var() float ReloadCameraTweenTime; // The time that the camera will tween back t
 
 replication
 {
-    reliable if (Role == ROLE_Authority)
+    reliable if (bNetDirty && Role == ROLE_Authority)
         RangeIndex;
 }
 
@@ -411,7 +411,6 @@ simulated function UpdateClip()
 
 simulated function UpdateClipDriver(int Ammo)
 {
-    const CLIP_PER_MAG = 10;
     const CLIP_DRIVER_FRAMES = 11;
 
     local float ClipFrame;

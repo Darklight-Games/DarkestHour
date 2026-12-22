@@ -13,3 +13,13 @@
 
 # Shell scripts should use LF endings.
 *.sh text eol=lf
+
+# Windows text files, including everything shipped to players, use CRLF in every checkout. Builds
+# then ship the same bytes whichever OS they are uploaded from; when they differed, Steam rewrote
+# these files in everyone's install on each switch. Batch files also need CRLF for labels to work.
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.ini text eol=crlf
+/Web/** text=auto eol=crlf
+/bdk-default.json text eol=crlf
+/System/EditorSelectionFix/README.txt text eol=crlf

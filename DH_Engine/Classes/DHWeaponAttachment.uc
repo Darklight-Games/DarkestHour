@@ -6,9 +6,6 @@
 class DHWeaponAttachment extends ROWeaponAttachment
     abstract;
 
-var name PA_MortarDeployAnim;
-var name WA_MortarDeployAnim;
-
 var name PA_AssistedReloadAnim;
 var name PA_ProneAssistedReloadAnim;
 var name PA_CrouchReloadAnim;
