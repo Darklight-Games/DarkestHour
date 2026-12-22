@@ -47,6 +47,7 @@
 	}
 
 	"FileExclusion" "*.gitignore"
+	"FileExclusion" "*.bak"
 	// Developer-only files.
 	"FileExclusion" "DarkestHourDev/System/DarkestHourDev.ini"
 	"FileExclusion" "DarkestHourDev/System/DarkestHourDevUser.ini"
@@ -66,6 +67,7 @@
 	"FileExclusion" "DarkestHourDev/localization.yml"
 	"FileExclusion" "DarkestHourDev/usagi.toml"
 	"FileExclusion" "DarkestHourDev/.usagi-build.toml"
+	"FileExclusion" "DarkestHourDev/.usagi-cache"
 	"FileExclusion" "DarkestHourDev/.make"
 	"FileExclusion" "DarkestHourDev/NOTES.txt"
 	"FileExclusion" "DarkestHourDev/bdk-default.json"

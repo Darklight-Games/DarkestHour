@@ -81,8 +81,15 @@
 		"DepotPath" "."
 		"Recursive" "0"
 	}
+	"FileMapping"
+	{
+		"LocalPath" "System64/*"
+		"DepotPath" "System64"
+		"Recursive" "1"
+	}
 
 	"FileExclusion" "*.gitignore"
+	"FileExclusion" "*.bak"
 	// Developer-only files.
 	"FileExclusion" "DarkestHourDev/System/DarkestHourDev.ini"
 	"FileExclusion" "DarkestHourDev/System/DarkestHourDevUser.ini"
@@ -102,12 +109,28 @@
 	"FileExclusion" "DarkestHourDev/localization.yml"
 	"FileExclusion" "DarkestHourDev/usagi.toml"
 	"FileExclusion" "DarkestHourDev/.usagi-build.toml"
+	"FileExclusion" "DarkestHourDev/.usagi-cache"
 	"FileExclusion" "DarkestHourDev/.make"
 	"FileExclusion" "DarkestHourDev/NOTES.txt"
 	"FileExclusion" "DarkestHourDev/bdk-default.json"
 	// deploy.py ships these from the staging folder, with DarkestHourDev renamed inside them.
 	"FileExclusion" "DarkestHourDev/System/Default.ini"
 	"FileExclusion" "DarkestHourDev/System/DefUser.ini"
+	// Files in System64 that git ignores.
+	"FileExclusion" "System64/*.pdb"
+	"FileExclusion" "System64/*.log"
+	"FileExclusion" "System64/*.ucl"
+	"FileExclusion" "System64/*.cache"
+	"FileExclusion" "System64/*.cache.write"
+	"FileExclusion" "System64/D3D9StageShaders.*"
+	"FileExclusion" "System64/DynamicLoads.txt"
+	"FileExclusion" "System64/MapVoteHistory.ini"
+	"FileExclusion" "System64/RedOrchestra.ini"
+	"FileExclusion" "System64/UPlaylists.ini"
+	"FileExclusion" "System64/User.ini"
+	"FileExclusion" "System64/unrealed.ini"
+	"FileExclusion" "System64/UccDepend.exe"
+	"FileExclusion" "System64/steam_appid.txt"
 
 	// Files that belong to other depots.
 	"FileExclusion" "DarkestHourDev/Animations"
