@@ -407,7 +407,8 @@ simulated function DisplayDebug(Canvas Canvas, out float YL, out float YPos)
     }
 }
 
-function BreakBarrel()
+// Make all active barrels failed. Used in debug exec.
+function BreakActiveBarrels()
 {
     local int i;
     local int BarrelIndex;

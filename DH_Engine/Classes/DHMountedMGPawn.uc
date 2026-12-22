@@ -112,6 +112,8 @@ simulated state ViewTransition
 
         CameraTransitionController.SetCurrentCameraBone(GetCameraBoneForPosition(DriverPositionIndex));
     }
+
+    simulated function bool CanToggleZoom();
 }
 
 private simulated function SetDriverPositionIndexTarget(int NewDriverPositionIndexTarget)
@@ -332,12 +334,17 @@ simulated function SetIsZoomed(bool bNewIsZoomed)
 
 simulated function ToggleZoom()
 {
-    if (IsReloading() || !IsOnIronSights() || IsInState('ViewTransition') || IsChangingBarrels())
+    if (!CanToggleZoom())
     {
         return;
     }
 
     SetIsZoomed(!bIsZoomed);
+}
+
+simulated function bool CanToggleZoom()
+{
+    return !IsReloading() && IsOnIronSights() && !IsChangingBarrels();
 }
 
 simulated function ROIronSights()
@@ -943,9 +950,9 @@ exec function BreakMGBarrel()
 
     MG = DHMountedMG(Gun);
 
-    if (MG != none && Role == ROLE_Authority && MG.BarrelBundle != none)
+    if (Role == ROLE_Authority && MG != none && MG.BarrelBundle != none)
     {
-        MG.BarrelBundle.BreakBarrel();
+        MG.BarrelBundle.BreakActiveBarrels();
     }
 }
 
