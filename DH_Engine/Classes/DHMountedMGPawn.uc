@@ -948,45 +948,23 @@ exec function BreakMGBarrel()
         return;
     }
 
-    MG = DHMountedMG(Gun);
-
-    if (MG == none)
-    {
-        return;
-    }
-
-    // Client request.
     if (Role < ROLE_Authority)
     {
         ServerBreakMGBarrel();
-        return;
     }
-
-    // Check it only on server as barrelbundle exists only there.
-    if (MG.BarrelBundle == none)
+    else
     {
-        return;
-    }
+        MG = DHMountedMG(Gun);
 
-    MG.BarrelBundle.BreakActiveBarrels();
+        if (MG != none && MG.BarrelBundle != none)
+        {
+            MG.BarrelBundle.BreakActiveBarrels();
+        }
+    }
 }
 
 function ServerBreakMGBarrel()
 {
-    local DHMountedMG MG;
-
-    if (Level.NetMode != NM_Standalone && !Class'DH_LevelInfo'.static.DHDebugMode())
-    {
-        return;
-    }
-
-    MG = DHMountedMG(Gun);
-
-    if (MG == none || MG.BarrelBundle == none)
-    {
-        return;
-    }
-
     BreakMGBarrel();
 }
 

@@ -647,6 +647,8 @@ simulated state ChangingBarrels extends Busy
 
 Begin:
     Sleep(0.5 * (GetAnimDuration(BarrelChangeAnimation) - ForceAimTweenSeconds));
+    // Change barrels in the middle of anim so steam emitter turns off on time and it doesn't look
+    // like that you have changed barrels but it is still turned on for a few seconds until state ends.
     PerformBarrelChange();
     Sleep(0.5 * (GetAnimDuration(BarrelChangeAnimation) - ForceAimTweenSeconds));
     StopForceAim(ForceAimTweenSeconds, INTERP_Deceleration);

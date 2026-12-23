@@ -417,7 +417,12 @@ function BreakActiveBarrels()
     {
         BarrelIndex = ActiveBarrelIndices[i];
         Barrels[BarrelIndex].Condition = BC_Failed;
-        Barrels[BarrelIndex].Temperature = BarrelClass.default.FailureTemperature;
+
+        if (BarrelClass != none)
+        {
+            Barrels[BarrelIndex].Temperature = BarrelClass.default.FailureTemperature;
+        }
+
         ForceUpdateBarrelStatus(i);
     }
 }
