@@ -3617,9 +3617,15 @@ function Vector GetObjectiveLocation(int Index)
 }
 
 // Overriden to reset FOV only if we can throw weapon.
+// Pawn.CanThrowWeapon() can't be used here because it reads Level.Game, which doesn't exist on net clients.
+// The server makes that check in ServerThrowWeapon().
 exec function ThrowWeapon()
 {
-    if (Pawn == none || !Pawn.CanThrowWeapon() || (DHVehicle(Pawn) != none) || (DHVehicleWeaponPawn(Pawn) != none))
+    if (Pawn == none
+        || Pawn.Weapon == none
+        || !Pawn.Weapon.CanThrow()
+        || (DHVehicle(Pawn) != none)
+        || (DHVehicleWeaponPawn(Pawn) != none))
     {
         return;
     }
