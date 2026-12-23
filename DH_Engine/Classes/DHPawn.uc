@@ -5561,6 +5561,12 @@ simulated function StartBurnFX()
 {
     local int i;
 
+    // A destroyed pawn must not start a new flame, as nothing would clean it up.
+    if (bDeleteMe)
+    {
+        return;
+    }
+
     if (FlameFX == none)
     {
         FlameFX = Spawn(FlameEffect);

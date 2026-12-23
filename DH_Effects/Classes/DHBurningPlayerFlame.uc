@@ -5,6 +5,29 @@
 
 class DHBurningPlayerFlame extends Emitter;
 
+// Shuts down the flame if the burning pawn is gone. The engine doesn't clear references to destroyed actors inside
+// particle emitters, so a flame that outlives its pawn would crash the game by using freed memory.
+simulated function Tick(float DeltaTime)
+{
+    local int i;
+
+    if (Base != none && !Base.bDeleteMe)
+    {
+        return;
+    }
+
+    for (i = 0; i < Emitters.Length; ++i)
+    {
+        if (Emitters[i] != none)
+        {
+            Emitters[i].SkeletalMeshActor = none;
+        }
+    }
+
+    Kill();
+    Disable('Tick');
+}
+
 simulated function PlayerDied()
 {
     Emitters[0].StartLocationOffset.Z = 3;
