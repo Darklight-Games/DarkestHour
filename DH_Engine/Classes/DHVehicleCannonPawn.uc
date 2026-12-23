@@ -742,15 +742,17 @@ simulated function bool HasSpottingScope()
 // and so net client autocannon always goes to state 'EnteringVehicle' even for a single position cannon, which makes certain pending ammo settings are correct
 simulated function ClientKDriverEnter(PlayerController PC)
 {
+    local DHPlayer DHP;
+
     super.ClientKDriverEnter(PC);
 
-    if (HasSpottingScope())
+    DHP = DHPlayer(PC);
+
+    if (DHP != none && HasSpottingScope())
     {
-        if (DHPlayer(PC) != none)
-        {
-            // Queue the hint for spotting scopes
-            DHPlayer(PC).QueueHint(49, false);
-        }
+        // Queue the hints for spotting scopes and sound ranging.
+        DHP.QueueHint(49, false);
+        DHP.QueueHint(69, false);
     }
 
     if (Cannon != none)
