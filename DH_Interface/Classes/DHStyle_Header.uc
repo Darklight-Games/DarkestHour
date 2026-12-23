@@ -8,9 +8,9 @@ class DHStyle_Header extends ROSTY_Header;
 defaultproperties
 {
     KeyName="DHHeader"
-    FontNames(0)="DHSmallFont"
-    FontNames(1)="DHSmallFont"
-    FontNames(2)="DHSmallFont"
+    FontNames(0)="DHSmallFontDS"
+    FontNames(1)="DHSmallFontDS"
+    FontNames(2)="DHSmallFontDS"
     FontNames(3)="DHSmallFont"
     FontNames(4)="DHSmallFont"
     Images(0)=Texture'DH_GUI_Tex.DHSectionHeader'

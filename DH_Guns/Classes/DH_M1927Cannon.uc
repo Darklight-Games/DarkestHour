@@ -58,9 +58,9 @@ defaultproperties
     AddedPitch=0
 
     // Sounds
-    CannonFireSound(0)=Sound'Vehicle_Weapons.76mm_fire01'
-    CannonFireSound(1)=Sound'Vehicle_Weapons.76mm_fire02'
-    CannonFireSound(2)=Sound'Vehicle_Weapons.76mm_fire03'
+    CannonFireSound(0)=Sound'Vehicle_Weapons.SU_76.76mm_fire01'
+    CannonFireSound(1)=Sound'Vehicle_Weapons.SU_76.76mm_fire02'
+    CannonFireSound(2)=Sound'Vehicle_Weapons.SU_76.76mm_fire03'
     ReloadStages(0)=(Sound=Sound'Vehicle_reloads.SU_76_Reload_01',Duration=2)
     ReloadStages(1)=(Sound=Sound'Vehicle_reloads.SU_76_Reload_02',Duration=2)
     ReloadStages(2)=(Sound=Sound'Vehicle_reloads.SU_76_Reload_03',Duration=1)

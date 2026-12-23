@@ -4935,8 +4935,8 @@ defaultproperties
     // Sounds
     MaxPitchSpeed=150.0
     RumbleSoundVolumeModifier=2.5
-    DamagedStartUpSound=Sound'DH_AlliedVehicleSounds.engine_start_damaged'
-    DamagedShutDownSound=Sound'DH_AlliedVehicleSounds.engine_stop_damaged'
+    DamagedStartUpSound=Sound'DH_AlliedVehicleSounds.Damaged.engine_start_damaged'
+    DamagedShutDownSound=Sound'DH_AlliedVehicleSounds.Damaged.engine_stop_damaged'
     VehicleBurningSound=Sound'Amb_Destruction.Krasnyi_Fire_House02'
     DestroyedBurningSound=Sound'Amb_Destruction.Kessel_Fire_Small_Barrel'
     RumbleSoundBone="body"

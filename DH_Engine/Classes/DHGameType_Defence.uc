@@ -17,7 +17,6 @@ defaultproperties
     bUseReinforcementWarning=true
     bSquadSpecialRolesOnly=true
     bHasTemporarySpawnVehicles=true
-    bOmitTimeAttritionForDefender=true
     bTimeCanChangeAtZeroReinf=true
     bKeepSpawningWithoutReinf=false
     OutOfReinfRoundTime=200

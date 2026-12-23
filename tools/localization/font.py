@@ -1,8 +1,6 @@
 import copy
 import glob
 import os
-import platform
-import subprocess
 import sys
 from collections import OrderedDict
 from collections.abc import Iterable
@@ -21,12 +19,10 @@ def read_font_unicode_ranges(font_path: str) -> UnicodeRanges:
     font_number = -1
     if font_path.endswith('.ttc'):
         font_number = 0
-    with TTFont(font_path, fontNumber=font_number) as ttf:
-        from itertools import chain
-        x = chain.from_iterable(x.cmap.keys() for x in ttf['cmap'].tables)
-        for ordinal in x:
-            font_unicode_ranges.add_ordinal(ordinal)
-    print(f'Font "{font_path}" supports {len(list(font_unicode_ranges.iter_ordinals()))} characters')
+    with TTFont(font_path, fontNumber=font_number, lazy=True) as ttf:
+        font_unicode_ranges.add_ordinals({ordinal for table in ttf['cmap'].tables for ordinal in table.cmap})
+    character_count = sum(end - start + 1 for start, end in font_unicode_ranges.get_ranges())
+    print(f'Font "{font_path}" supports {character_count} characters')
     return font_unicode_ranges
 
 
@@ -35,8 +31,7 @@ def get_language_extension(language_code: str):
     return iso639_to_language_extension.get(part3, part3)
 
 class FontPackage:
-    def __init__(self, mod: str, package_name: str):
-        self.mod = mod
+    def __init__(self, package_name: str):
         self.package_name = package_name
         self.font_factories: dict[str, TrueTypeFactory] = {}
 
@@ -124,7 +119,7 @@ def get_font_styles_from_weight(weight: int) -> list[str]:
     weight_min = 100
     weight_max = 950
     weight = max(weight_min, min(weight, weight_max))
-    for key, styles in reversed(font_weight_to_styles):
+    for key, styles in font_weight_to_styles:
         if weight <= key:
             return styles
     return ['Normal', 'Regular']
@@ -143,34 +138,8 @@ def get_font_style_closest(installed_fonts, styles: Iterable[str], fontname: str
     return installed_fonts[fontname][font_style_list[0][1]]
 
 
-def get_font_paths() -> list[str]:
-    font_paths = set()
-    match platform.system():
-        case 'Linux':
-            import shutil
-            if shutil.which('fc-list') is None:
-                raise RuntimeError('fc-list is not installed')
-            fc_list_output = subprocess.run(['fc-list', '--format=%{file}\n'], capture_output=True, text=True, check=False).stdout
-            font_paths |= {x for x in fc_list_output.split('\n') if x}
-        case 'Windows':
-            from os import walk
-            font_directories = [
-                Path(r'C:\Windows\Fonts').resolve(),
-                Path(fr'{os.getenv("LOCALAPPDATA")}\Microsoft\Windows\Fonts').resolve(),
-            ]
-            font_extensions = ['.ttf', '.otf', '.ttc', '.ttz', '.woff', '.woff2']
-            for font_directory in font_directories:
-                for (dirpath, dirnames, filenames) in walk(font_directory):
-                    for filename in filenames:
-                        if any(filename.endswith(ext) for ext in font_extensions):
-                            font_paths.add(dirpath.replace('\\\\', '\\') + '\\' + filename)
-        case _:
-            raise RuntimeError(f'Unhandled platform: {platform.system()}')
-    return list(font_paths)
-            
-
-# Get the list of all installed Fonts.
-def get_installed_fonts() -> dict[str, dict[str, str]]:
+# Get the fonts in the font files directory, by family and then style.
+def get_installed_fonts(font_files_directory: Path) -> dict[str, dict[str, str]]:
     def get_font(font: TTFont, font_path: str):
         x = lambda x: font['name'].getDebugName(x)
         if x(16) is None:
@@ -181,7 +150,7 @@ def get_installed_fonts() -> dict[str, dict[str, str]]:
             return None
 
     ttf_fonts = []
-    font_paths = get_font_paths()
+    font_paths = sorted(str(path) for path in font_files_directory.iterdir() if path.is_file())
 
     for font_path in font_paths:
         # Ensure that we even have permission to read the font file.
@@ -219,6 +188,7 @@ def write_fonts_class_file(
         font_style_items, 
         class_name: str,
         unrealscript_fonts_path: Path,
+        exec_lines: list[str],
         ):
     lines = []
     lines += [
@@ -234,7 +204,10 @@ def write_fonts_class_file(
         f'class {class_name} extends Object',
         '    abstract;',
         '',
-        'struct FontStyleItem {',
+        *exec_lines,
+        '',
+        'struct FontStyleItem',
+        '{',
         '    var int FontIndex;',
         '    var int Resolution;',
         '};',
@@ -250,10 +223,14 @@ def write_fonts_class_file(
     lines.append('')
 
     lines += [
-        'static function Font GetFontByIndex(int i) {',
-        '    if (default.Fonts[i] == none) {',
+        'static function Font GetFontByIndex(int i)',
+        '{',
+        '    if (default.Fonts[i] == none)',
+        '    {',
         '        default.Fonts[i] = Font(DynamicLoadObject(default.FontNames[i], Class\'Font\'));',
-        '        if (default.Fonts[i] == none) {',
+        '',
+        '        if (default.Fonts[i] == none)',
+        '        {',
         '            Warn("Could not dynamically load" @ default.FontNames[i]);',
         '        }',
         '    }',
@@ -262,7 +239,7 @@ def write_fonts_class_file(
         '',
         'static function int GetEffectiveResolution(int ResX, int ResY)',
         '{',
-        '    const BASELINE_ASPECT_RATIO = 1.7777777777777777777777777777778;    // 16:9 aspect ratio',
+        '    const BASELINE_ASPECT_RATIO = 1.7777777777777777777777777777778; // 16:9 aspect ratio',
         '    return ResY * FMax(1.0, ((float(ResX) / float(ResY)) / BASELINE_ASPECT_RATIO));',
         '}',
         '',
@@ -272,21 +249,27 @@ def write_fonts_class_file(
     for font_style_name in font_style_items:
         items_array_name = f'{font_style_name}Items'
         lines += [
-            f'static function Font Get{font_style_name}ByIndex(int i) {{',
+            f'static function Font Get{font_style_name}ByIndex(int i)',
+            '{',
             f'    return GetFontByIndex(default.{items_array_name}[i].FontIndex);',
-            '}}',
+            '}',
             '',
             '// Load a font by the nearest target resolution',
-            f'static function Font Get{font_style_name}ByResolution(int ResX, int ResY) {{',
+            f'static function Font Get{font_style_name}ByResolution(int ResX, int ResY)',
+            '{',
             '    local int i;',
+            '',
             '    ResY = GetEffectiveResolution(ResX, ResY);',
-            f'    for (i = 0; i < arraycount(default.{items_array_name}); i++) {{',
-            f'        if (ResY >= default.{items_array_name}[i].Resolution) {{',
+            '',
+            f'    for (i = 0; i < arraycount(default.{items_array_name}); i++)',
+            '    {',
+            f'        if (ResY >= default.{items_array_name}[i].Resolution)',
+            '        {',
             f'            return Get{font_style_name}ByIndex(i);',
-            '        }}',
-            '    }}',
+            '        }',
+            '    }',
             f'    return Get{font_style_name}ByIndex(arraycount(default.{items_array_name}) - 1);',
-            '}}',
+            '}',
             '',
         ]
 
@@ -309,32 +292,45 @@ def write_fonts_class_file(
         file.writelines(line + '\n' for line in lines)
 
 
-def write_font_package_generation_script(path: Path, font_packages: Iterable[FontPackage]):
-    lines = []
+def get_exec_lines(font_package: FontPackage) -> list[str]:
+    return [font_factory.get_exec_line() for font_factory in font_package.font_factories.values()]
 
-    for font_package in font_packages:
-        for font_factory in font_package.font_factories.values():
-            font_factory.write_characters_to_disk()
-            command_string = font_factory.get_command_string()
-            if len(command_string) > 256:
-                lines.append('; WARNING: The following line exceeds 256 characters and will not be fully parsed!')
-            lines.append(command_string)
-        
-        lines.append('')
-        lines.append(f'OBJ SAVEPACKAGE PACKAGE={font_package.package_name} FILE="..\\{font_package.mod}\\Textures\\{font_package.package_name}.utx"')
-        lines.append('')
-    
-    lines += [
-            '',
-            '; Execute this with the following command:',
-            f'; EXEC "{path.resolve()}"'
+
+def write_characters_files(root_path: Path, font_package: FontPackage):
+    characters_directory = root_path / font_package.package_name / 'Chars'
+    characters_directory.mkdir(parents=True, exist_ok=True)
+
+    # Remove the files of fonts that are no longer used.
+    file_names = {font_factory.characters_file_name for font_factory in font_package.font_factories.values()}
+    for path in characters_directory.glob('*.txt'):
+        if path.name not in file_names:
+            path.unlink()
+
+    # Each font file's characters are the same for every size, so each file is written once.
+    for font_factory in font_package.font_factories.values():
+        with open(characters_directory / font_factory.characters_file_name, 'wb') as file:
+            file.write(font_factory.get_characters_file_contents())
+
+
+def write_font_package_class_file(root_path: Path, font_package: FontPackage):
+    # The class only exists to hold the lines that make the package's fonts.
+    class_name = font_package.package_name
+    path = root_path / font_package.package_name / 'Classes' / f'{class_name}.uc'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lines = [
+        '//==============================================================================',
+        '// This file was automatically generated by the localization tool.',
+        '// Do not edit this file directly.',
+        '// To regenerate this file, run ./tools/localization/generate_fonts.bat',
+        '//==============================================================================',
+        '',
+        f'class {class_name} extends Object',
+        '    abstract;',
+        '',
+        *get_exec_lines(font_package),
     ]
-
-    for line in lines:
-        print(line)
-
     with open(path, 'w') as file:
-        file.write('\n'.join(lines))
+        file.writelines(line + '\n' for line in lines)
 
 
 def generate(args):
@@ -374,9 +370,10 @@ def generate(args):
     font_style_items: dict[str, list[FontStyleItem]] = {}
     font_packages: dict[str, FontPackage] = {}
 
-    # Add the initial font package.
-    font_package = FontPackage(mod, config.package_name)
-    font_packages[config.package_name] = font_package
+    # The base fonts are made in the package of the fonts class.
+    base_package_name = config.unrealscript.fonts_package_name
+    font_package = FontPackage(base_package_name)
+    font_packages[base_package_name] = font_package
 
     for font_style_name, style in config.font_styles.items():
         # Merge the default font style with the language's font style.
@@ -390,7 +387,7 @@ def generate(args):
         # Add fonts for each size.
         for size, resolution in zip(sizes, resolutions):            
             font = TrueTypeFont(
-                package=config.package_name,
+                package=base_package_name,
                 fontname=style.font,
                 height=size,
                 anti_alias=style.anti_alias if style.anti_alias is not None else False,
@@ -449,7 +446,7 @@ def generate(args):
         
         language_font_names: list[tuple[int, str]] = []
 
-        font_package = FontPackage(mod, package_name)
+        font_package = FontPackage(package_name)
 
         # Create language font substitution mappings.
         for font_index, (font_name, font) in enumerate(fonts.items()):
@@ -483,6 +480,42 @@ def generate(args):
         font_packages[package_name] = font_package
 
     #======================================
+    # CHARACTERS
+    #======================================
+
+    # Keep a cache of evaluated unicode ranges for each font, since this is a very intensive operation.
+    font_unicode_ranges_cache: dict[str, UnicodeRanges] = dict()
+    # These are the same files that `usagi build` draws the fonts from (`build.fonts`).
+    installed_fonts = get_installed_fonts(font_directory / 'Fonts')
+
+    # Refine the unicode ranges based on what the font actually supports.
+    for font_package in font_packages.values():
+        for font_factory in font_package.font_factories.values():
+            font = font_factory.font
+            styles = get_font_styles_from_weight(font.style)
+
+            # Ensure that the font is available.
+            if font.fontname not in installed_fonts:
+                raise RuntimeError(f'Font family "{font.fontname}" is not in {font_directory / "Fonts"}')
+
+            # Get the path to the font that is closest to matching the requested styles.
+            font_path = get_font_style_closest(installed_fonts, styles, font.fontname)
+            if font_path is None:
+                raise RuntimeError(f'Could not find {styles} styles for font "{font.fontname}"')
+
+            # Load the font and get the supported unicode ranges.
+            if font_path not in font_unicode_ranges_cache:
+                font_unicode_ranges_cache[font_path] = read_font_unicode_ranges(font_path)
+
+            font_unicode_ranges = font_unicode_ranges_cache[font_path]
+
+            # Intersect the font's unicode ranges with the package's unicode ranges.
+            font_factory.unicode_ranges = font_unicode_ranges.intersect(font_factory.unicode_ranges)
+            font_factory.characters_file_name = f'{Path(font_path).stem}.txt'
+
+        write_characters_files(root_path, font_package)
+
+    #======================================
     # UNREALSCRIPT
     #======================================
 
@@ -493,58 +526,22 @@ def generate(args):
         gui_font_path = unrealscript_gui_font_path / f'{font_style_name}.uc'
         write_font_style_class_file(gui_font_path, font_style_name, config.unrealscript.fonts_class_name)
 
-    # Write the fonts class.
-    unrealscript_fonts_path = Path(root_path) / config.unrealscript.fonts_package_name / 'Classes' / f'{config.unrealscript.fonts_class_name}.uc'
+    # Write the fonts class, which also makes the base fonts.
+    unrealscript_fonts_path = Path(root_path) / base_package_name / 'Classes' / f'{config.unrealscript.fonts_class_name}.uc'
 
     write_fonts_class_file(
-        config.package_name,
+        base_package_name,
         fonts,
         font_style_items, 
         config.unrealscript.fonts_class_name, 
-        unrealscript_fonts_path
+        unrealscript_fonts_path,
+        get_exec_lines(font_packages[base_package_name]),
         )
-    
-    if not args.slim:
-        #======================================
-        # FONT PACKAGE GENERATION
-        #======================================
 
-        # Keep a cache of evaluated unicode ranges for each font, since this is a very intensive operation.
-        font_unicode_ranges_cache: dict[str, UnicodeRanges] = dict()
-        installed_fonts = get_installed_fonts()
-
-        # Refine the unicode ranges based on what the font actually supports.
-        for font_package in font_packages.values():
-            for font_factory in font_package.font_factories.values():
-                font = font_factory.font
-                styles = get_font_styles_from_weight(font.style)
-
-                # Ensure that the font is installed.
-                if font.fontname not in installed_fonts:
-                    raise RuntimeError(f'Font family "{font.fontname}" is not installed')
-
-                # Get the path to the font that is closest to matching the requested styles.
-                font_path = get_font_style_closest(installed_fonts, styles, font.fontname)
-                if font_path is None:
-                    raise RuntimeError(f'Could not find {styles} styles for installed font "{font.fontname}"')
-
-                # Load the font and get the supported unicode ranges.
-                if font_path not in font_unicode_ranges_cache:
-                    font_unicode_ranges_cache[font_path] = read_font_unicode_ranges(font_path)
-                
-                font_unicode_ranges = font_unicode_ranges_cache[font_path]
-
-                # Intersect the font's unicode ranges with the system's supported unicode ranges.
-                font_factory.unicode_ranges = font_unicode_ranges.intersect(font_factory.unicode_ranges)
-        
-        #======================================
-        # PACKAGE GENERATION SCRIPT
-        #======================================
-        package_generation_script_path = font_directory / 'ImportFonts.exec.txt'
-        write_font_package_generation_script(
-            package_generation_script_path,
-            font_packages.values()
-            )
+    # Write the classes that make the fonts of the other packages.
+    for package_name, font_package in font_packages.items():
+        if package_name != base_package_name:
+            write_font_package_class_file(root_path, font_package)
 
 
 if __name__ == '__main__':
@@ -559,7 +556,6 @@ if __name__ == '__main__':
     generate_font_scripts_parser.add_argument('root_path', help='The path of the game root directory.')
     generate_font_scripts_parser.add_argument('-m', '--mod', help='The name of the mod to generate font scripts for.', required=True)
     generate_font_scripts_parser.add_argument('-l', '--language_code', help='The language to generate font scripts for (ISO 639-1 codes)', required=False)
-    generate_font_scripts_parser.add_argument('-s', '--slim', help='Only generate the UnrealScript and localization files')
     generate_font_scripts_parser.set_defaults(func=generate)
 
     args = argparse.parse_args()

@@ -1,4 +1,3 @@
-import tempfile
 from enum import Enum
 from typing import Optional
 
@@ -59,83 +58,53 @@ class TrueTypeFont:
 
 
 class TrueTypeFactory:
-    
+
     def __init__(self, font: TrueTypeFont, unicode_ranges: UnicodeRanges):
         self.font = font
         self.unicode_ranges = unicode_ranges
-    
-    def write_characters_to_disk(self):
-        contents = ''
-        for codepoint in self.unicode_ranges.iter_ordinals():
-            contents += chr(codepoint)
-        self.path = tempfile.mkdtemp()
-        fd, name = tempfile.mkstemp(dir=self.path)
-        from pathlib import Path
-        self.wildcard = Path(name).name
-        with open(fd, 'wb') as fp:
-            fp.write(b'\xff\xfe')  # Byte-order-mark.
-            fp.write(contents.encode('utf-16-le'))
+        # The name of the file in the package's `Chars` folder that holds the characters to draw.
+        self.characters_file_name: str | None = None
 
-    def get_command_string(self, should_write_package: bool = True) -> str:
-        command_string = f'NEW TRUETYPEFONTFACTORY ' \
-                f'FONTNAME="{self.font.fontname}" ' \
-                f'NAME={self.font.name} ' \
-                f'PATH="{self.path}" ' \
-                f'WILDCARD="{self.wildcard}" ' \
-                f'COMPRESSION={self.font.compression.value} ' \
-        
-        if self.font.style != 400:
-            command_string += f'STYLE={self.font.style} '
-        
-        if self.font.height != 16:
-            command_string += f'HEIGHT={self.font.height} '
-        
-        if self.font.u_size != 256:
-            command_string += f'USIZE={self.font.u_size} '
-        
-        if self.font.v_size != 256:
-            command_string += f'VSIZE={self.font.v_size} '
-        
-        if self.font.extend_box_bottom != 0:
-            command_string += f'EXTENDBOXBOTTOM={self.font.extend_box_bottom} '
+    def get_characters_file_contents(self) -> bytes:
+        # The engine's characters are 16 bits wide, so characters past the Basic Multilingual Plane are left out.
+        contents = ''.join(chr(codepoint) for codepoint in self.unicode_ranges.iter_ordinals() if codepoint < 0x10000)
+        return b'\xff\xfe' + contents.encode('utf-16-le')  # Byte-order-mark, then the characters.
 
-        if self.font.extend_box_top != 0:
-            command_string += f'EXTENDBOXTOP={self.font.extend_box_top} '
-        
-        if self.font.extend_box_left != 0:
-            command_string += f'EXTENDBOXLEFT={self.font.extend_box_left} '
+    def get_exec_line(self) -> str:
+        parts = [
+            '#exec NEW TrueTypeFontFactory',
+            f'Name={self.font.name}',
+            f'FontName="{self.font.fontname}"',
+            f'Compression={self.font.compression.value}',
+            # usagi's own property: text is drawn at its size, so mipmaps are a third more data that's barely sampled.
+            'Mipmaps=0',
+        ]
 
-        if self.font.extend_box_right != 0:
-            command_string += f'EXTENDBOXRIGHT={self.font.extend_box_right} '
+        if self.characters_file_name is not None:
+            parts += ['Path=Chars', f'Wildcard={self.characters_file_name}']
 
-        if should_write_package and self.font.package is not None:
-            command_string += f'PACKAGE={self.font.package} '
-        
+        # Only the properties that differ from the factory's defaults are written.
+        optional_parts = [
+            ('Style', self.font.style, 400),
+            ('Height', self.font.height, 16),
+            ('USize', self.font.u_size, 256),
+            ('VSize', self.font.v_size, 256),
+            ('ExtendBoxBottom', self.font.extend_box_bottom, 0),
+            ('ExtendBoxTop', self.font.extend_box_top, 0),
+            ('ExtendBoxLeft', self.font.extend_box_left, 0),
+            ('ExtendBoxRight', self.font.extend_box_right, 0),
+            ('Kerning', self.font.kerning, 0),
+            ('DropShadowX', self.font.drop_shadow_x, 0),
+            ('DropShadowY', self.font.drop_shadow_y, 0),
+            ('AntiAlias', int(self.font.anti_alias), 0),
+            ('Italic', int(self.font.italic), 0),
+            ('XPad', self.font.x_pad, 1),
+            ('YPad', self.font.y_pad, 1),
+        ]
+
+        parts += [f'{name}={value}' for name, value, default in optional_parts if value != default]
+
         if self.font.group is not None:
-            command_string += f'GROUP={self.font.group} '
-        
-        if self.font.kerning != 0:
-            command_string += f'KERNING={self.font.kerning} '
-        
-        if self.font.drop_shadow_x != 0:
-            command_string += f'DROPSHADOWX={self.font.drop_shadow_x} '
-    
-        if self.font.drop_shadow_y != 0:
-            command_string += f'DROPSHADOWY={self.font.drop_shadow_y} '
-        
-        if self.font.anti_alias:
-            command_string += f'ANTIALIAS={int(self.font.anti_alias)} '
-        
-        if self.font.italic:
-            command_string += f'ITALIC={int(self.font.italic)} '
-        
-        if self.font.x_pad != 1:
-            command_string += f'XPAD={self.font.x_pad}'
-        
-        if self.font.y_pad != 1:
-            command_string += f'YPAD={self.font.y_pad}'
-        
-        return command_string
-        
-            #  f'UNDERLINE={self.underline} ' \
-            #  f'GAMMA={self.gamma} ' \
+            parts.append(f'Group={self.font.group}')
+
+        return ' '.join(parts)

@@ -7,8 +7,8 @@ class DH_BritishSergeantHampshires extends DHCWSergeantRoles;
 
 defaultproperties
 {
-    RolePawns(0)=(PawnClass=Class'DH_BritishSergeantHampshiresPawn')
-    RolePawns(1)=(PawnClass=Class'DH_BritishVestSergeantHampshiresPawn')
+    RolePawns(0)=(PawnClass=Class'DH_BritishSergeantHampshiresPawn',Weight=2.0)
+    RolePawns(1)=(PawnClass=Class'DH_BritishVestSergeantHampshiresPawn',Weight=1.0)
     Headgear(0)=Class'DH_BritishInfantryBeretHampshires'
     Headgear(1)=Class'DH_BritishTurtleHelmetNet'
     HeadgearProbabilities(0)=0.5

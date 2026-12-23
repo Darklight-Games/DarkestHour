@@ -743,6 +743,18 @@ state SpeechMenuVisible
         GotoState('');
     }
 
+    // Overridden to display digits instead of localized key names, since the
+    // number row is labelled with symbols on some keyboard layouts (e.g., AZERTY).
+    function string NumberToString(int Num)
+    {
+        if (bSpeechMenuUseLetters)
+        {
+            return super.NumberToString(Num);
+        }
+
+        return string(Num);
+    }
+
     // Overridden to change the font, since it's hard-coded in the parent class.
     function PostRender(Canvas C)
     {

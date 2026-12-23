@@ -269,7 +269,7 @@ simulated event WeaponTick(float DeltaTime)
         BipodPhysicsSimulation.PhysicsTick(self, DeltaTime);
     }
 
-    if (bBarrelFailed && bHasSpareBarrel && Instigator != none && !IsBusy())
+    if (bBarrelFailed && Instigator != none && AllowBarrelChange())
     {
         Instigator.ReceiveLocalizedMessage(
             Class'DHBarrelChangeControlsMessage', 0, Instigator.PlayerReplicationInfo, none, self

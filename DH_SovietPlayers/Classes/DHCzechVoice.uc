@@ -36,7 +36,7 @@ defaultproperties
     AlertSound(6)=SoundGroup'DH_voice_cz_Infantry.covering_fire'
     AlertSound(7)=SoundGroup'DH_voice_cz_Infantry.friendly_fire'
     AlertSound(8)=SoundGroup'DH_voice_cz_Infantry.under_attack_at'
-    AlertSound(9)=SoundGroup'DH_voice_cz_Infantry.retreat'
+    AlertSound(9)=SoundGroup'DH_voice_cz_Infantry.alerts.retreat'
     //VehicleDirectionSound(0)=SoundGroup'DH_voice_cz_vehicle.go_to_objective' //add veh sounds
     //VehicleDirectionSound(1)=SoundGroup'DH_voice_cz_vehicle.forward'
     //VehicleDirectionSound(2)=SoundGroup'DH_voice_cz_vehicle.Stop'
@@ -69,7 +69,7 @@ defaultproperties
     OrderSound(2)=SoundGroup'DH_voice_cz_Infantry.hold_this_position'
     OrderSound(3)=SoundGroup'DH_voice_cz_Infantry.follow_me'
     OrderSound(4)=SoundGroup'DH_voice_cz_Infantry.Attack'
-    OrderSound(5)=SoundGroup'DH_voice_cz_Infantry.retreat'
+    OrderSound(5)=SoundGroup'DH_voice_cz_Infantry.commander.retreat'
     OrderSound(6)=SoundGroup'DH_voice_cz_Infantry.Attack' //was fire at will
     OrderSound(7)=SoundGroup'DH_voice_cz_Infantry.cease_fire'
 

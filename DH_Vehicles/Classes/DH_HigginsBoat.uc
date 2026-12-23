@@ -374,7 +374,7 @@ defaultproperties
     ExitPositions(7)=(X=45.0,Y=38.0,Z=100.0)
 
     // Sounds
-    IdleSound=Sound'DH_AlliedVehicleSounds.HigginsIdle01'
+    IdleSound=Sound'DH_AlliedVehicleSounds.higgins.HigginsIdle01'
     StartUpSound=Sound'DH_AlliedVehicleSounds.HigginsStart01'
     ShutDownSound=Sound'DH_AlliedVehicleSounds.HigginsStop01'
     EngineSound=SoundGroup'DH_AlliedVehicleSounds.HigginsEngine_loop'

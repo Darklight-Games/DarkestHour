@@ -119,7 +119,6 @@ var bool bDidMantle; // is the mantle complete?
 var bool bDidCrouchCheck;
 var bool bWaitingToMantle;
 var bool bLockJump;
-var bool bMantleDebug;
 var int MantleLoopCount;
 
 // Spawning
@@ -1916,20 +1915,6 @@ state Mantling
 
     function BeginState()
     {
-        if (bMantleDebug)
-        {
-            if (Role == ROLE_Authority)
-            {
-                ClientMessage("SERVER ENTER Controller Mantling state");
-                Log("SERVER ENTER Controller Mantling state");
-            }
-            else
-            {
-                ClientMessage("CLIENT ENTER Controller Mantling state");
-                Log("CLIENT ENTER Controller Mantling state");
-            }
-        }
-
         // If the client has failed the mantle check conditions but server has not, this should force it to bypass the start conditions & resync with the server
         if (Role < ROLE_Authority && !DHPawn(Pawn).bIsMantling)
         {
@@ -1951,20 +1936,6 @@ state Mantling
     {
         local DHPawn P;
 
-        if (bMantleDebug)
-        {
-            if (Role == ROLE_Authority)
-            {
-                ClientMessage("SERVER EXIT Controller Mantling state");
-                Log("SERVER EXIT Controller Mantling state");
-            }
-            else
-            {
-                ClientMessage("CLIENT EXIT Controller Mantling state");
-                Log("CLIENT EXIT Controller Mantling state");
-            }
-        }
-
         bDidMantle = false;
         bDidCrouchCheck = false;
         bLockJump = false;
@@ -1974,12 +1945,6 @@ state Mantling
         if (P != none && P.bIsMantling)
         {
             P.CancelMantle();
-        }
-
-        if (bMantleDebug)
-        {
-            ClientMessage("------------- End Mantle Debug -------------");
-            Log("------------- End Mantle Debug -------------");
         }
     }
 }
@@ -2189,10 +2154,11 @@ state PlayerSwimming
 
             if (Pawn.Velocity.Z > 0.0)
             {
-                if (Pawn.bUpAndOut && Pawn.CheckWaterJump(HitNormal)) // check for water jump
+                // Check for water jump, but only if what's in front is too steep to walk up (HitNormal is the reversed surface normal).
+                if (Pawn.bUpAndOut && Pawn.CheckWaterJump(HitNormal) && -HitNormal.Z < 0.7)
                 {
-                    // TODO: Fix jump out of water issue
-                    Pawn.Velocity.Z = FMax(Pawn.JumpZ, 420.0) + 2.0 * Pawn.CollisionRadius; // set here so physics uses this for remainder of tick
+                    // Use a normal jump height to climb out of the water, as the original 466 launched the player twice as high.
+                    Pawn.Velocity.Z = Pawn.JumpZ; // set here so physics uses this for remainder of tick
                     GotoState(Pawn.LandMovementState);
                 }
                 else if (Pawn.Velocity.Z > 160.0 || !Pawn.TouchingWaterVolume())
@@ -3652,6 +3618,18 @@ function Vector GetObjectiveLocation(int Index)
     }
 
     return vect(0.0, 0.0, 0.0);
+}
+
+// Overriden to reset FOV only if we can throw weapon.
+exec function ThrowWeapon()
+{
+    if (Pawn == none || !Pawn.CanThrowWeapon() || (DHVehicle(Pawn) != none) || (DHVehicleWeaponPawn(Pawn) != none))
+    {
+        return;
+    }
+
+    ResetFOV();
+    ServerThrowWeapon();
 }
 
 // Modified to not have player automatically switch to best weapon when player requests to drop weapon

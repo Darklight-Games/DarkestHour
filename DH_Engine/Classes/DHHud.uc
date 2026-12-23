@@ -343,7 +343,7 @@ function UpdatePrecacheMaterials()
     Level.AddPrecacheMaterial(Texture'InterfaceArt2_tex.sniperkill');
     Level.AddPrecacheMaterial(Texture'InterfaceArt_tex.artkill');
     Level.AddPrecacheMaterial(Texture'InterfaceArt_tex.mine');
-    Level.AddPrecacheMaterial(Texture'InterfaceArt_tex.satchel');
+    Level.AddPrecacheMaterial(Texture'InterfaceArt_tex.deathicons.satchel');
     Level.AddPrecacheMaterial(Texture'InterfaceArt_tex.germgrenade');
     Level.AddPrecacheMaterial(Texture'InterfaceArt_tex.rusgrenade');
     Level.AddPrecacheMaterial(Texture'DH_InterfaceArt_tex.usgrenade');
@@ -747,6 +747,8 @@ event PostRender(Canvas Canvas)
             {
                 if (PlayerOwner.ProgressTimeOut > Level.TimeSeconds)
                 {
+                    // LoadProgressFont() uses this instead of ProgressFontName, which can't show every language.
+                    ProgressFontFont = GetConsoleFont(Canvas);
                     DisplayProgressMessages(Canvas);
                 }
                 else if (MOTDState == 1)
@@ -6353,6 +6355,19 @@ simulated function DrawWeaponName(Canvas C)
     }
 
     LastWeaponName = CurWeaponName;
+}
+
+// Modified to calculate the hint duration based on the length of the text.
+// RO uses a fixed 10 second hint lifetime which fades too quickly on long messages.
+simulated function ShowHint(string title, string text)
+{
+    const HINT_SPEED_CHARACTERS_PER_SECOND = 15;
+
+    super.ShowHint(title, text);
+
+    // Use the computed title and text (with input substitutions) instead of the raw text.
+    HintLifetime = FMax(HintLifetime, float(Len(HintTitle) + Len(HintText)) / HINT_SPEED_CHARACTERS_PER_SECOND);
+    HintRemainingTime = HintLifetime + HintFadeTime * 2;
 }
 
 defaultproperties

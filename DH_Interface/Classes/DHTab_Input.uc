@@ -302,7 +302,6 @@ defaultproperties
     i_BG3=DHGUISectionBackground'DH_Interface.InputBK3'
 
     Begin Object Class=DHmoCheckBox Name=InputAutoSlope
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Auto Slope"
         OnCreateComponent=InputAutoSlope.InternalOnCreateComponent
@@ -318,7 +317,6 @@ defaultproperties
     ch_AutoSlope=DHmoCheckBox'DH_Interface.InputAutoSlope'
 
     Begin Object Class=DHmoCheckBox Name=InputInvertMouse
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Invert Mouse"
         OnCreateComponent=InputInvertMouse.InternalOnCreateComponent
@@ -334,7 +332,6 @@ defaultproperties
     ch_InvertMouse=DHmoCheckBox'DH_Interface.InputInvertMouse'
 
     Begin Object Class=DHmoCheckBox Name=InputMouseSmoothing
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Mouse Smoothing"
         OnCreateComponent=InputMouseSmoothing.InternalOnCreateComponent
@@ -350,7 +347,6 @@ defaultproperties
     ch_MouseSmoothing=DHmoCheckBox'DH_Interface.InputMouseSmoothing'
 
     Begin Object Class=DHmoCheckBox Name=InputUseJoystick
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Enable Joystick"
         OnCreateComponent=InputUseJoystick.InternalOnCreateComponent
@@ -366,7 +362,6 @@ defaultproperties
     ch_Joystick=DHmoCheckBox'DH_Interface.InputUseJoystick'
 
     Begin Object Class=DHmoCheckBox Name=KeepMovingWhileTyping
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Keep Moving With Chat Open"
         OnCreateComponent=KeepMovingWhileTyping.InternalOnCreateComponent
@@ -383,7 +378,6 @@ defaultproperties
     ch_KeepMovingWhileTyping=DHmoCheckBox'DH_Interface.DHTab_Input.KeepMovingWhileTyping'
 
     Begin Object Class=DHmoCheckBox Name=InputMouseLag
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.9
         Caption="Reduce Mouse Lag"
         OnCreateComponent=InputMouseLag.InternalOnCreateComponent

@@ -7,8 +7,8 @@ class DH_Ardennes_WSSTanker extends DHGETankCrewmanRoles;
 
 defaultproperties
 {
-    RolePawns(0)=(PawnClass=Class'DH_GermanTankCrewAutumnSSPawn')
-    RolePawns(1)=(PawnClass=Class'DH_GermanTankCrewAutumnSSPawnB')
+    RolePawns(0)=(PawnClass=Class'DH_GermanTankCrewAutumnSSPawn',Weight=1.0)
+    RolePawns(1)=(PawnClass=Class'DH_GermanTankCrewAutumnSSPawnB',Weight=1.0)
     SleeveTexture=Texture'DHGermanCharactersTex.Dot44Sleeve'
     Headgear(0)=Class'DH_WSSHatPanzerA'
     Headgear(1)=Class'DH_WSSHatPanzerB'

@@ -63,4 +63,5 @@ event Tick(float DeltaTime)
 defaultproperties
 {
     PlayerControllerClassName="DH_Engine.DHCinematicPlayer"
+    HUDType="DH_Engine.DHMainMenuHud"
 }
