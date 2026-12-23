@@ -110,6 +110,7 @@ simulated state Deploying
     simulated function bool WeaponAllowProneChange();
     simulated function bool WeaponCanSwitch();
     function DropFrom(vector StartLocation);
+    simulated function bool ShouldUpdateProxyError();
 
 Begin:
     PlayAnim(DeployAnimation);
@@ -419,16 +420,6 @@ exec simulated function Deploy()
     {
         GotoState('Deploying');
     }
-}
-
-simulated function bool CanConfirmPlacement()
-{
-    if (!IsInState('Idle'))
-    {
-        return false;
-    }
-
-    return super.CanConfirmPlacement();
 }
 
 function bool CanSpawnVehicle(Actor GroundActor, Vector Location, Rotator Rotation)

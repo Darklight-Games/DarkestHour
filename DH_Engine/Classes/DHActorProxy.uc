@@ -361,6 +361,14 @@ function ActorProxyError GetContextError(Context Context)
 function UpdateError(optional bool bForceUpdate)
 {
     local ActorProxyError ProvisionalPositionError, NewProxyError;
+    local DHActorProxyWeapon W;
+
+    W = DHActorProxyWeapon(Instigator.Weapon);
+
+    if (W != none && !W.ShouldUpdateProxyError())
+    {
+        return;
+    }
 
     // An error may be thrown when determining the location, so store it here.
     ProvisionalPositionError = SetProvisionalLocationAndRotation();

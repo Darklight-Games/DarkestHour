@@ -13,6 +13,7 @@ function DHActorProxy.ActorProxyError GetContextError(Context Context);
 function ActorProxyError GetPawnError()
 {
     local DHPawn P;
+    local DHMountedWeapon MW;
     local ActorProxyError E;
 
     P = DHPawn(Instigator);
@@ -22,14 +23,27 @@ function ActorProxyError GetPawnError()
         return E;
     }
 
+    MW = DHMountedWeapon(P.Weapon);
+
+    if (MW == none)
+    {
+        return E;
+    }
+
+    if (!MW.IsInState('Idle'))
+    {
+        E.Type = ERROR_PlayerBusy;
+        return E;
+    }
+
     if (P.bLeanLeft || P.bLeanRight) // Do not allow player to deploy mmg/mortar while he is leaning
     {
         E.Type = ERROR_Leaning;
         return E;
     }
 
-    // TODO: have this be dependent on the mounted weapon itself.
-    if (!P.bIsCrouched) // Do not allow player to deploy the stationary weapon if he isn't crouched
+    // Do not allow player to deploy the stationary weapon if he isn't crouched and weapon is encumbering.
+    if (!P.bIsCrouched && MW.bIsEncumbering)
     {
         E.Type = ERROR_PlayerIsntCrouched;
         return E;
