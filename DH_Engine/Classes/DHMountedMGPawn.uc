@@ -67,7 +67,7 @@ replication
 {
     // Functions a client can call on the server.
     reliable if (Role < ROLE_Authority)
-        ServerAttemptReload, ServerAttemptBarrelChange;
+        ServerAttemptReload, ServerAttemptBarrelChange, ServerBreakMGBarrel;
 
     // Functions the server can call on the client that owns this actor.
     reliable if (Role == ROLE_Authority)
@@ -948,12 +948,24 @@ exec function BreakMGBarrel()
         return;
     }
 
-    MG = DHMountedMG(Gun);
-
-    if (Role == ROLE_Authority && MG != none && MG.BarrelBundle != none)
+    if (Role < ROLE_Authority)
     {
-        MG.BarrelBundle.BreakActiveBarrels();
+        ServerBreakMGBarrel();
     }
+    else
+    {
+        MG = DHMountedMG(Gun);
+
+        if (MG != none && MG.BarrelBundle != none)
+        {
+            MG.BarrelBundle.BreakActiveBarrels();
+        }
+    }
+}
+
+function ServerBreakMGBarrel()
+{
+    BreakMGBarrel();
 }
 
 simulated function bool CanSwitchToVehiclePosition(byte F);
