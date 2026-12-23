@@ -130,7 +130,6 @@
 	"FileExclusion" "System64/User.ini"
 	"FileExclusion" "System64/unrealed.ini"
 	"FileExclusion" "System64/UccDepend.exe"
-	"FileExclusion" "System64/steam_appid.txt"
 
 	// Files that belong to other depots.
 	"FileExclusion" "DarkestHourDev/Animations"
