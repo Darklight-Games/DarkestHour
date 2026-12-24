@@ -5764,6 +5764,11 @@ function Color GetPortraitChannelColor(PlayerReplicationInfo PRI, DHVoiceChatRoo
         return Class'DHColor'.default.SquadColor;
     }
 
+    if (VCR != none && (VCR.IsAxisCommandChannel() || VCR.IsAlliesCommandChannel()))
+    {
+        return Class'DHColor'.default.CommandColor;
+    }
+
     if (VCR != none && VCR.IsPrivateChannel()) // Displayed as "Local"
     {
         return Class'UColor'.default.White;
