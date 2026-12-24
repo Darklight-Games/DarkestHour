@@ -245,6 +245,19 @@ function bool AdminLoginSilent(PlayerController P, string UserName, string Passw
     return false;
 }
 
+// Modified to log out silent admins too, as the parent class only clears bAdmin.
+function bool AdminLogout(PlayerController P)
+{
+    if (!super.AdminLogout(P))
+    {
+        return false;
+    }
+
+    P.PlayerReplicationInfo.bSilentAdmin = false;
+
+    return true;
+}
+
 // New function to provide a standard identifying prefix for an AdminName passed by the admin menu mutator when doing an automatic admin login from menu system
 // Just to avoid using literals for both the prefix string value its length in two classes in separate packages
 // Effectively acting like a string constant, but in UT2004 constants can't be accessed from other classes & the admin menu needs access to this
