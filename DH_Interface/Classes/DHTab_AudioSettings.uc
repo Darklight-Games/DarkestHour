@@ -5,55 +5,27 @@
 
 class DHTab_AudioSettings extends ROTab_AudioSettings;
 
-var automated moNumericEdit nu_AudioChannels;
-
-var int NumberOfChannels;
-
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
 {
     super.InitComponent(MyController, MyOwner);
 
-    i_BG1.ManageComponent(nu_AudioChannels);
-
     i_BG3.UnmanageComponent(co_Quality);
     i_BG3.UnmanageComponent(co_LANQuality);
 
+    i_BG1.UnmanageComponent(ch_DisableGameMusic);
+    i_BG3.UnmanageComponent(ed_Active);
+    i_BG3.UnmanageComponent(ed_ChatPassword);
+
     RemoveComponent(co_Quality);
     RemoveComponent(co_LANQuality);
-}
+    RemoveComponent(ch_DisableGameMusic);
+    RemoveComponent(ed_Active);
+    RemoveComponent(ed_ChatPassword);
 
-function InternalOnLoadINI(GUIComponent Sender, string s)
-{
-    switch (Sender)
-    {
-        case nu_AudioChannels:
-            NumberOfChannels = int(PlayerOwner().ConsoleCommand("get ini:Engine.Engine.AudioDevice Channels"));
-            nu_AudioChannels.SetComponentValue(NumberOfChannels, true);
-            break;
-
-        default:
-            super.InternalOnLoadINI(Sender, s); // no need to call the Super if the passed GUIComponent is the option above
-    }
-}
-
-function SaveSettings()
-{
-    local int Channels;
-
-    super.SaveSettings();
-
-    Channels = nu_AudioChannels.GetValue();
-
-    if (Channels == NumberOfChannels)
-    {
-        return;
-    }
-
-    NumberOfChannels = Channels;
-
-    // The audio device only reads the channel count when it is initialized, so it needs to be restarted.
-    PlayerOwner().ConsoleCommand("set ini:Engine.Engine.AudioDevice Channels" @ NumberOfChannels);
-    PlayerOwner().ConsoleCommand("SOUND_REBOOT");
+    // These can no longer be changed here, so clear any values that were saved before the options were removed.
+    bDisableGameMusic = false;
+    sActive = "";
+    sPwd = "";
 }
 
 defaultproperties
@@ -189,21 +161,6 @@ defaultproperties
     End Object
     ch_MessageBeep=DHmoCheckBox'DH_Interface.AudioMessageBeep'
 
-    Begin Object Class=DHmoCheckBox Name=DisableGameMusic
-        CaptionWidth=0.94
-        Caption="Disable Music During Gameplay"
-        OnCreateComponent=DisableGameMusic.InternalOnCreateComponent
-        IniOption="@Internal"
-        IniDefault="false"
-        WinTop=0.235052
-        WinLeft=0.018164
-        WinWidth=0.45
-        TabOrder=10
-        OnChange=DHTab_AudioSettings.InternalOnChange
-        OnLoadINI=DHTab_AudioSettings.InternalOnLoadINI
-    End Object
-    ch_DisableGameMusic=DHmoCheckBox'DH_Interface.DisableGameMusic'
-
     Begin Object Class=DHmoCheckBox Name=AudioLowDetail
         CaptionWidth=0.94
         Caption="Low Sound Detail"
@@ -292,34 +249,6 @@ defaultproperties
     End Object
     ch_Dampen=DHmoCheckBox'DH_Interface.Dampen'
 
-    Begin Object Class=DHmoEditBox Name=DefaultActiveChannelEditBox
-        CaptionWidth=0.6
-        Caption="Default Channel Name"
-        OnCreateComponent=DefaultActiveChannelEditBox.InternalOnCreateComponent
-        IniOption="@Internal"
-        WinTop=0.757277
-        WinLeft=0.032569
-        WinWidth=0.420403
-        TabOrder=25
-        OnChange=DHTab_AudioSettings.InternalOnChange
-        OnLoadINI=DHTab_AudioSettings.InternalOnLoadINI
-    End Object
-    ed_Active=DHmoEditBox'DH_Interface.DefaultActiveChannelEditBox'
-
-    Begin Object Class=DHmoEditBox Name=ChatPasswordEdit
-        CaptionWidth=0.6
-        Caption="Chat Password"
-        OnCreateComponent=ChatPasswordEdit.InternalOnCreateComponent
-        IniOption="@Internal"
-        WinTop=0.332828
-        WinLeft=0.032569
-        WinWidth=0.420403
-        TabOrder=26
-        OnChange=DHTab_AudioSettings.InternalOnChange
-        OnLoadINI=DHTab_AudioSettings.InternalOnLoadINI
-    End Object
-    ed_ChatPassword=DHmoEditBox'DH_Interface.ChatPasswordEdit'
-
     Begin Object Class=DHmoComboBox Name=VoiceQuality
         bReadOnly=true
         CaptionWidth=0.6
@@ -349,24 +278,4 @@ defaultproperties
         OnLoadINI=DHTab_AudioSettings.InternalOnLoadINI
     End Object
     co_LANQuality=DHmoComboBox'DH_Interface.VoiceQualityLAN'
-
-    Begin Object class=DHmoNumericEdit Name=AudioChannelsNum
-        WinWidth=0.381250
-        WinLeft=0.550781
-        WinTop=0.196875
-        Caption="Max Audio Channels"
-        CaptionWidth=0.7
-        OnCreateComponent=AudioChannelsNum.InternalOnCreateComponent
-        MinValue=16
-        MaxValue=128
-        Step=16
-        ComponentJustification=TXTA_Left
-        Hint="Number of sound channels the game can use at once"
-        OnLoadINI=DHTab_AudioSettings.InternalOnLoadINI
-        OnChange=DHTab_AudioSettings.InternalOnChange
-        INIOption="@Internal"
-        bAutoSizeCaption=true
-        TabOrder=29
-    End Object
-    nu_AudioChannels=AudioChannelsNum
 }
