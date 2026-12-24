@@ -10,10 +10,13 @@ defaultproperties
     ProjectileClass=Class'DH_M1A1CarbineBullet'
     AmmoClass=Class'DH_M1CarbineAmmo'
     Spread=75.0
-    RecoilRate=0.06
-    MaxVerticalRecoilAngle=525  //keep in mind the first shot gets 0.8 coefficient
-    MaxHorizontalRecoilAngle=130
-    RecoilCurve=(Points=((InVal=0.0,OutVal=0.8),(InVal=3.0,OutVal=1.3),(InVal=12.0,OutVal=1.1),(InVal=10000000000.0,OutVal=1.0)))
+
+    // Recoil
+    // As the M1 carbine, but the folding wire stock shifts on the shoulder, mostly adding horizontal wander.
+    RecoilRate=0.05
+    MaxVerticalRecoilAngle=460
+    MaxHorizontalRecoilAngle=170
+    RecoilCurve=(Points=((InVal=0.0,OutVal=0.6),(InVal=2.0,OutVal=0.8),(InVal=6.0,OutVal=1.4),(InVal=12.0,OutVal=1.4),(InVal=10000000000.0,OutVal=1.0)))
     RecoilFallOffFactor=18.0
 
     FireSounds(0)=SoundGroup'DH_WeaponSounds.CarbineFire01'
