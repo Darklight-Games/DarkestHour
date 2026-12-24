@@ -429,7 +429,7 @@ function DragArtilleryLine()
 
         return;
     }
-    MinHalfLength = Class'DHUnits'.static.MetersToUnreal(Class'DHCommandMenu_FireSupport'.default.MinLineMeters * 0.5);
+    MinHalfLength = Class'DHUnits'.static.MetersToUnreal(Class'DHArtilleryMission'.default.MinLineMeters * 0.5);
 
     if (VSize(HalfLine) < MinHalfLength)
     {
@@ -447,12 +447,19 @@ function DragArtilleryLine()
         HalfLine = -HalfLine;
     }
 
-    // A new line's barrage advances away from the player, and a line being dragged keeps its side.
+    // A new line's barrage advances away from where the target was marked from, and a line being
+    // dragged keeps its side.
     AdvanceTowards = PC.SavedArtilleryAdvanceDirection;
 
     if (DraggedArtilleryLineHandle == HANDLE_Target)
     {
         AdvanceTowards = Middle - PC.CalcViewLocation;
+
+        if (PC.SavedArtilleryObserverLocation != vect(0.0, 0.0, 0.0))
+        {
+            AdvanceTowards = Middle - PC.SavedArtilleryObserverLocation;
+        }
+
         DraggedArtilleryLineHandle = HANDLE_LineEnd;
     }
 
@@ -525,7 +532,7 @@ function DrawArtilleryLineHandles(Canvas C)
         SizeText = Repl(
             ArtilleryLineSizeText,
             "{0}",
-            int(Class'DHCommandMenu_FireSupport'.static.GetLineMeters(LineStart, LineEnd))
+            int(Class'DHUnits'.static.UnrealToMeters(VSize((LineEnd - LineStart) * vect(1.0, 1.0, 0.0))))
             );
         SizeText = Repl(SizeText, "{1}", int(Class'DHUnits'.static.UnrealToMeters(PC.SavedArtilleryDepth)));
         Edge = GetMapScreenLocation(GetArtilleryDepthEdge(false));

@@ -13,12 +13,6 @@ var localized string OffMapSupportExhaustedText;
 var localized string AvailableArtilleryText;
 var localized string AvailableParadropsText;
 var localized string AvailableAirstrikesText;
-var localized string MarkLineText;
-var localized string MarkLineInfoText;
-var localized string FinishLineText;
-var localized string LineLengthText;
-
-var float MinLineMeters; // A second end closer than this to the first starts the line again.
 
 var array<DHGameReplicationInfo.SAvailableArtilleryInfoEntry> AvailableOffMapSupportArray; // cached available artillery support info
 var bool bIsArtilleryTargetValid;
@@ -45,16 +39,6 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
 
     GRI.GetMapCoords(Location, MapLocation.X, MapLocation.Y);
 
-    if (IsMarkLineOption(OptionIndex))
-    {
-        MarkLineEnd(PC, Location);
-        Interaction.Hide();
-        return;
-    }
-
-    // Marking a point abandons a line being marked.
-    PC.PendingArtilleryLineStart = vect(0.0, 0.0, 0.0);
-
     if (PC.IsArtilleryTargetValid(Location, HitNormal))
     {
         PC.AddMarker(class<DHMapMarker>(Options[OptionIndex].OptionalObject), MapLocation.X, MapLocation.Y, Location);
@@ -66,103 +50,6 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
     }
 
     Interaction.Hide();
-}
-
-// Marks an end of a line target. The first end waits for the second. With both, the line's middle
-// becomes the off-map target. A second end too close to the first starts the line again from it,
-// and one too far from it is brought in to the longest line allowed.
-function MarkLineEnd(DHPlayer PC, Vector Location)
-{
-    local DHGameReplicationInfo GRI;
-    local Vector Middle, HitLocation, HitNormal, MapLocation;
-
-    if (PC == none)
-    {
-        return;
-    }
-
-    GRI = DHGameReplicationInfo(PC.GameReplicationInfo);
-
-    if (GRI == none)
-    {
-        return;
-    }
-
-    if (PC.PendingArtilleryLineStart == vect(0.0, 0.0, 0.0)
-        || GetLineMeters(PC.PendingArtilleryLineStart, Location) < MinLineMeters)
-    {
-        PC.PendingArtilleryLineStart = Location;
-        PC.ReceiveLocalizedMessage(Class'DHArtilleryMessage', 12);
-        return;
-    }
-
-    Location = ClampLineEnd(PC.PendingArtilleryLineStart, Location);
-
-    // The target is the ground under the line's middle.
-    Middle = (PC.PendingArtilleryLineStart + Location) * 0.5;
-
-    if (PC.Trace(HitLocation, HitNormal, Middle - vect(0.0, 0.0, 10000.0), Middle + vect(0.0, 0.0, 10000.0), false)
-        == none
-        || !PC.IsArtilleryTargetValid(HitLocation, HitNormal))
-    {
-        // "Not a Valid Artillery Target!"
-        PC.ReceiveLocalizedMessage(Class'ROArtilleryMsg', 5);
-        return;
-    }
-
-    GRI.GetMapCoords(HitLocation, MapLocation.X, MapLocation.Y);
-
-    // While the marker is on cooldown, AddMarker says so, and the line keeps its first end.
-    if (PC.GetMapMarkerLockExpiryTime(Class'DHMapMarker_FireSupport_OffMap') > GRI.ElapsedTime)
-    {
-        PC.AddMarker(Class'DHMapMarker_FireSupport_OffMap', MapLocation.X, MapLocation.Y, HitLocation);
-        return;
-    }
-
-    PC.AddMarker(Class'DHMapMarker_FireSupport_OffMap', MapLocation.X, MapLocation.Y, HitLocation);
-    // A new line has no depth, and a barrage on it advances away from the observer, until they
-    // change them on the map.
-    PC.SaveArtilleryLine(PC.PendingArtilleryLineStart, Location, HitLocation - PC.CalcViewLocation, 0.0);
-    PC.ServerSaveArtilleryLine(PC.PendingArtilleryLineStart, Location, HitLocation - PC.CalcViewLocation, 0.0);
-    PC.PendingArtilleryLineStart = vect(0.0, 0.0, 0.0);
-    PC.ReceiveLocalizedMessage(Class'DHArtilleryMessage', 11);
-}
-
-// Returns the level distance between two points, in metres.
-static function float GetLineMeters(Vector PointA, Vector PointB)
-{
-    PointA.Z = 0.0;
-    PointB.Z = 0.0;
-
-    return Class'DHUnits'.static.UnrealToMeters(VSize(PointB - PointA));
-}
-
-// Returns the end of a line, brought in towards its start if the line is longer than allowed.
-static function Vector ClampLineEnd(Vector LineStart, Vector LineEnd)
-{
-    local Vector Offset;
-    local float MaxLength;
-
-    Offset = LineEnd - LineStart;
-    Offset.Z = 0.0;
-    MaxLength = Class'DHUnits'.static.MetersToUnreal(Class'DHArtilleryMission'.default.MaxLineMeters);
-
-    if (VSize(Offset) <= MaxLength)
-    {
-        return LineEnd;
-    }
-
-    Offset = Normal(Offset) * MaxLength;
-    LineEnd.X = LineStart.X + Offset.X;
-    LineEnd.Y = LineStart.Y + Offset.Y;
-
-    return LineEnd;
-}
-
-// Returns whether an option marks an end of a line target, rather than placing a marker.
-function bool IsMarkLineOption(int OptionIndex)
-{
-    return OptionIndex >= 0 && OptionIndex < Options.Length && Options[OptionIndex].OptionalInteger == 1;
 }
 
 function class<DHMapMarker> GetMapMarkerClass(int Index)
@@ -308,43 +195,6 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
     local int AvailableBarrages, AvailableParadrops, AvailableAirstrikes;
     local DHGameReplicationInfo GRI;
 
-    if (IsMarkLineOption(OptionIndex))
-    {
-        PC = GetPlayerController();
-        ORI.OptionName = default.MarkLineText;
-        ORI.InfoColor = Class'UColor'.default.White;
-        ORI.InfoText[0] = default.MarkLineInfoText;
-
-        if (PC != none && PC.PendingArtilleryLineStart != vect(0.0, 0.0, 0.0) && PC.SpottingMarker != none)
-        {
-            ORI.OptionName = default.FinishLineText;
-            ORI.InfoText[0] = Repl(
-                default.LineLengthText,
-                "{0}",
-                int(
-                    GetLineMeters(
-                        PC.PendingArtilleryLineStart,
-                        ClampLineEnd(PC.PendingArtilleryLineStart, PC.SpottingMarker.Location)
-                        )
-                    )
-                );
-        }
-
-        if (IsOptionDisabled(OptionIndex))
-        {
-            ORI.InfoColor = Class'UColor'.default.Red;
-            ORI.InfoIcon = Texture'DH_GUI_tex.spawn_point_disabled';
-            ORI.InfoText[0] = default.InvalidTargetText;
-
-            if (bIsArtilleryTargetValid)
-            {
-                ORI.InfoText[0] = default.UnavailableText;
-            }
-        }
-
-        return;
-    }
-
     if (!bIsArtilleryTargetValid)
     {
         ORI.InfoColor = Class'UColor'.default.Red;
@@ -447,16 +297,6 @@ function bool IsOptionDisabled(int OptionIndex)
 {
     local DHPlayer PC;
 
-    // A line's ends are marked like an off-map target.
-    if (IsMarkLineOption(OptionIndex))
-    {
-        PC = GetPlayerController();
-
-        return PC == none
-            || !bIsArtilleryTargetValid
-            || GetFireSupportError(PC, Class'DHMapMarker_FireSupport_OffMap') != FSE_None;
-    }
-
     if (OptionIndex < 0
         || OptionIndex >= Options.Length
         || Options[OptionIndex].OptionalObject == none
@@ -483,7 +323,6 @@ defaultproperties
     Options(0)=(ActionText=" ",OptionalObject=Class'DHMapMarker_FireSupport_OffMap',Material=Texture'DH_InterfaceArt2_tex.Artillery')
     Options(1)=(ActionText=" ",OptionalObject=Class'DHMapMarker_FireSupport_Smoke',Material=Texture'DH_InterfaceArt2_tex.FireSupportSmoke')
     Options(2)=(ActionText=" ",OptionalObject=Class'DHMapMarker_FireSupport_HE',Material=Texture'DH_InterfaceArt2_tex.FireSupportHE')
-    Options(3)=(ActionText=" ",OptionalInteger=1,Material=Texture'DH_InterfaceArt2_tex.Calipers')
 
     UnavailableText="Unavailable"
     InvalidTargetText="Invalid target"
@@ -491,11 +330,6 @@ defaultproperties
     AvailableArtilleryText="Artillery: {0}"
     AvailableParadropsText="Paradrops: {0}"
     AvailableAirstrikesText="Airstrikes: {0}"
-    MarkLineText="Mark Line"
-    MarkLineInfoText="First end here"
-    FinishLineText="Finish Line"
-    LineLengthText="{0} m line"
-    MinLineMeters=20.0
 
     bShouldTick=true
     bUsesSpottingMarker=true
