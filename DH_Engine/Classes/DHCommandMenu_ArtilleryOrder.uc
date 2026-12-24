@@ -240,10 +240,8 @@ function int GetMarkedLineMeters()
     return int(
         Class'DHUnits'.static.UnrealToMeters(
             Order.MissionClass.static.GetLineLength(
-                MarkedLength,
-                Max(1, Order.PackageClass.default.GunCount) * Order.GetBatteryCount(),
-                Sheaf,
-                ShellClass
+                MarkedLength, Max(1, Order.PackageClass.default.GunCount) * Order.GetBatteryCount(), Sheaf, ShellClass,
+                Order.MissionClass.static.GetSalvoCount(ShellClass, Order.RoundsPerGun, Order.DurationSeconds)
                 )
             )
         );
@@ -255,18 +253,26 @@ function int GetMarkedDepthMeters()
 {
     local float MarkedLength;
     local class<DHArtilleryShell> ShellClass;
+    local DHArtilleryMission.ESheaf Sheaf;
 
     if (!GetMarkedLine(MarkedLength, ShellClass))
     {
         return 0;
     }
 
+    Sheaf = Order.Sheaf;
+
+    if (!Order.PackageClass.default.bHasSheaf)
+    {
+        Sheaf = SHEAF_Converged;
+    }
+
     return int(
         Class'DHUnits'.static.UnrealToMeters(
-            Order.MissionClass.static.GetDepth(
-                GetPlayerController().SavedArtilleryDepth,
-                Order.MissionClass.static.GetSalvoCount(ShellClass, Order.RoundsPerGun, Order.DurationSeconds),
-                ShellClass
+            Order.MissionClass.static.GetFiredDepth(
+                GetPlayerController().SavedArtilleryDepth, MarkedLength,
+                Max(1, Order.PackageClass.default.GunCount) * Order.GetBatteryCount(), Sheaf, ShellClass,
+                Order.MissionClass.static.GetSalvoCount(ShellClass, Order.RoundsPerGun, Order.DurationSeconds)
                 )
             )
         );

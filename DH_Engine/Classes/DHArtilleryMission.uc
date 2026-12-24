@@ -28,6 +28,9 @@ struct SFirePattern
     var int SalvoIndex;
     var int SalvoCount;
     var float GunSpacing; // The distance between neighbouring guns' aim points along the line.
+    // How many places across its lane each gun's salvoes fall in turn, so the guns cover a line
+    // wider than their sheaf. Zero or one means they don't sweep.
+    var int SweepCount;
     var float LineLength; // The length of the marked line the guns lay along, or zero.
     var float Depth; // How deep the caller marked the target, across the line, or zero.
     var Vector LineDirection; // A unit vector along the guns' line.
@@ -48,6 +51,12 @@ var float MinLineMeters; // The shortest line a caller can drag out of a target 
 // shifted fire from a point they could see.
 var float MaxTargetShiftMeters;
 var float MaxMarkedDepthMeters; // The deepest a caller can mark a target, across its line.
+// The most places each gun sweeps through to cover a marked line wider than its sheaf, as guns
+// traversed between rounds to "sweep" a frontage. One means it doesn't sweep.
+var int MaxSweepCount;
+// Whether its shells scatter over whatever target the caller marks, so the target's size doesn't
+// depend on its guns. Such missions don't set how large a target can be marked.
+var bool bScattersOverTarget;
 var bool bUsesDepth; // Whether it spreads its fire through the depth the caller marked.
 // The deepest it fires. For a concentration, 200 yards, as British policy limited them from 1943.
 var float MaxDepthMeters;
@@ -238,18 +247,87 @@ static function string GetAmountText(int Amount)
     return Repl(default.RoundsPerGunText, "{0}", Amount);
 }
 
-// Returns where a gun aims, relative to the mark: evenly spaced along the guns' line. With a
-// marked depth, each salvo falls on a row further through it, as fire "searched" a target in range.
+// Returns where a gun aims, relative to the mark: evenly spaced along the guns' line. Sweeping guns
+// step across their lane with each salvo, and once across, step to the next row. With a marked
+// depth, each row falls further through it, as fire "searched" a target in range.
 static function Vector GetAimOffset(SFirePattern Pattern)
 {
-    local int Rows;
+    local int Sweeps, Rows;
 
-    Rows = Max(1, Pattern.SalvoCount);
+    Sweeps = Max(1, Pattern.SweepCount);
+    Rows = GetSearchRowCount(Pattern.SalvoCount, Sweeps);
 
-    return (Pattern.LineDirection * Pattern.GunSpacing * (Pattern.GunIndex - ((Pattern.GunCount - 1) * 0.5)))
+    return (Pattern.LineDirection
+            * Pattern.GunSpacing
+            * ((Pattern.GunIndex - ((Pattern.GunCount - 1) * 0.5))
+                + ((((Pattern.SalvoIndex % Sweeps) + 0.5) / Sweeps) - 0.5)))
         + (Pattern.AdvanceDirection
-            * GetDepth(Pattern.Depth, Pattern.SalvoCount, Pattern.ShellClass)
-            * ((((Pattern.SalvoIndex % Rows) + 0.5) / Rows) - 0.5));
+            * GetDepth(Pattern.Depth, Rows, Pattern.ShellClass)
+            * (((((Pattern.SalvoIndex / Sweeps) % Rows) + 0.5) / Rows) - 0.5));
+}
+
+// Returns how many rows a mission's salvoes search through, once each sweep across the lane has
+// taken its salvoes.
+static function int GetSearchRowCount(int SalvoCount, int SweepCount)
+{
+    SweepCount = Max(1, SweepCount);
+
+    return Max(1, (SalvoCount + SweepCount - 1) / SweepCount);
+}
+
+// Returns how many places each gun sweeps through to fill a marked line wider than its sheaf: as
+// few as fill it, up to the most the mission allows, and no more than it has salvoes.
+static function int GetSweepCount(
+    float MarkedLength,
+    int GunCount,
+    ESheaf Sheaf,
+    class<DHArtilleryShell> ShellClass,
+    int SalvoCount
+    )
+{
+    local float SheafWidth;
+
+    SheafWidth = GunCount * GetGunSpacing(Sheaf, ShellClass);
+
+    if (SheafWidth <= 0.0 || default.MaxSweepCount < 2)
+    {
+        return 1;
+    }
+
+    return Clamp(
+        int(Ceil(FMin(MarkedLength, Class'DHUnits'.static.MetersToUnreal(default.MaxLineMeters)) / SheafWidth)),
+        1,
+        Min(default.MaxSweepCount, Max(1, SalvoCount))
+        );
+}
+
+// Returns the sheaf that spreads the guns widest: open, if the caller can choose one.
+static function ESheaf GetWidestSheaf(bool bHasSheaf)
+{
+    if (bHasSheaf)
+    {
+        return SHEAF_Open;
+    }
+
+    return SHEAF_Converged;
+}
+
+// Returns how deep the mission fires, in Unreal units, through the depth the caller marked, once
+// any sweep along the marked line has taken its salvoes.
+static function float GetFiredDepth(
+    float MarkedDepth,
+    float MarkedLength,
+    int GunCount,
+    ESheaf Sheaf,
+    class<DHArtilleryShell> ShellClass,
+    int SalvoCount
+    )
+{
+    return GetDepth(
+        MarkedDepth,
+        GetSearchRowCount(SalvoCount, GetSweepCount(MarkedLength, GunCount, Sheaf, ShellClass, SalvoCount)),
+        ShellClass
+        );
 }
 
 // Returns how many lines a barrage lifts through, to draw on the map, or zero if it doesn't lift.
@@ -268,18 +346,21 @@ static function float GetDepth(float MarkedDepth, int SalvoCount, class<DHArtill
 }
 
 // Returns how long a line the guns lay along a marked line, in Unreal units: the marked length,
-// cut to what the guns can fill and to the longest line a caller can mark. Zero means they don't
-// spread along it.
+// cut to what the guns can fill, sweeping if the mission can, and to the longest line a caller can
+// mark. Zero means they don't spread along it.
 static function float GetLineLength(
     float MarkedLength,
     int GunCount,
     ESheaf Sheaf,
-    class<DHArtilleryShell> ShellClass
+    class<DHArtilleryShell> ShellClass,
+    int SalvoCount
     )
 {
     return FMin(
         FMin(MarkedLength, Class'DHUnits'.static.MetersToUnreal(default.MaxLineMeters)),
-        GunCount * GetGunSpacing(Sheaf, ShellClass)
+        GunCount
+            * GetGunSpacing(Sheaf, ShellClass)
+            * GetSweepCount(MarkedLength, GunCount, Sheaf, ShellClass, SalvoCount)
         );
 }
 
@@ -321,6 +402,7 @@ defaultproperties
     MinLineMeters=20.0
     MaxTargetShiftMeters=100.0
     MaxMarkedDepthMeters=300.0
+    MaxSweepCount=1
     bUsesDepth=true
     MaxDepthMeters=200.0
     bCanFireAirbursts=true

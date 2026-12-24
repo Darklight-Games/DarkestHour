@@ -184,13 +184,16 @@ function StartFireMission(
     // mark. Otherwise each battery fires its own pattern at its normal spacing.
     BatteryCount = GunCount / BatteryGunCount;
     Pattern.GunSpacing = MissionClass.static.GetGunSpacing(Sheaf, ShellClass);
-    LineLength = MissionClass.static.GetLineLength(Request.LineLength, GunCount, Sheaf, ShellClass);
+    LineLength = MissionClass.static.GetLineLength(Request.LineLength, GunCount, Sheaf, ShellClass, SalvoCount);
     bFillsMarkedLine = MissionClass.default.bUsesMarkedLine
         && Request.LineDirection != vect(0.0, 0.0, 0.0)
         && LineLength > 0.0;
 
     if (bFillsMarkedLine)
     {
+        Pattern.SweepCount = MissionClass.static.GetSweepCount(
+            Request.LineLength, GunCount, Sheaf, ShellClass, SalvoCount
+            );
         Pattern.GunSpacing = LineLength / GunCount;
         Pattern.LineLength = LineLength;
     }

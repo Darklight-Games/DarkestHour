@@ -92,6 +92,10 @@ var Vector SavedArtilleryObserverLocation; // Where the player was when they mar
 // Where the player marked their off-map target with binoculars. They can move the target on the
 // map, as far as MaxTargetShiftMeters from here.
 var Vector SavedArtilleryObservedCoords;
+// The largest target the team's off-map artillery can fire on, worked out at most once a second.
+var float MarkedTargetMaxLength;
+var float MarkedTargetMaxDepth;
+var float MarkedTargetLimitsTime;
 
 // View FOV
 var globalconfig float ConfigViewFOV; // allows player to set their own preferred view FOV, within acceptable limits
@@ -1237,12 +1241,13 @@ function ServerSaveArtilleryTarget(Vector Location)
 simulated function SaveArtilleryLine(Vector LineStart, Vector LineEnd, Vector AdvanceTowards, float Depth)
 {
     local Vector Middle, HalfLine;
-    local float MaxHalfLength;
+    local float MaxHalfLength, MaxDepth;
 
     Middle = (LineStart + LineEnd) * 0.5;
     HalfLine = LineEnd - Middle;
     HalfLine.Z = 0.0;
-    MaxHalfLength = Class'DHUnits'.static.MetersToUnreal(Class'DHArtilleryMission'.default.MaxLineMeters) * 0.5;
+    GetMarkedTargetLimits(MaxHalfLength, MaxDepth);
+    MaxHalfLength *= 0.5;
 
     if (VSize(HalfLine) > MaxHalfLength)
     {
@@ -1255,17 +1260,125 @@ simulated function SaveArtilleryLine(Vector LineStart, Vector LineEnd, Vector Ad
 
     SavedArtilleryLineStart = LineStart;
     SavedArtilleryLineEnd = LineEnd;
-    SavedArtilleryDepth = FClamp(
-        Depth,
-        0.0,
-        Class'DHUnits'.static.MetersToUnreal(Class'DHArtilleryMission'.default.MaxMarkedDepthMeters)
-        );
+    SavedArtilleryDepth = FClamp(Depth, 0.0, MaxDepth);
     SavedArtilleryAdvanceDirection = Normal(HalfLine cross vect(0.0, 0.0, 1.0));
 
     if ((SavedArtilleryAdvanceDirection dot AdvanceTowards) < 0.0)
     {
         SavedArtilleryAdvanceDirection = -SavedArtilleryAdvanceDirection;
     }
+}
+
+// Gets the longest line and the deepest target, in Unreal units, that any of the team's support
+// packages could fire on this map: at its largest scale, widest sheaf and most rounds, sweeping if
+// it can, and no more than a caller can mark. Missions that scatter over any target don't count.
+// It's worked out from the packages on the map rather than what's ready, so it doesn't change as
+// they're used.
+simulated function GetMarkedTargetLimits(out float MaxLength, out float MaxDepth)
+{
+    local DHGameReplicationInfo GRI;
+    local DHArtilleryOrder Order;
+    local array<class<DHArtilleryMission> > Missions;
+    local array<class<DHArtilleryScale> > Scales;
+    local array<int> BatteryCounts;
+    local class<DHArtilleryMission> MissionClass;
+    local class<DHArtilleryShell> ShellClass;
+    local float MarkedLength, MarkedDepth;
+    local int i, j, k, m, SalvoCount, Amount;
+
+    if (MarkedTargetLimitsTime > 0.0 && Level.TimeSeconds - MarkedTargetLimitsTime < 1.0)
+    {
+        MaxLength = MarkedTargetMaxLength;
+        MaxDepth = MarkedTargetMaxDepth;
+        return;
+    }
+
+    MarkedLength = Class'DHUnits'.static.MetersToUnreal(Class'DHArtilleryMission'.default.MaxLineMeters);
+    MarkedDepth = Class'DHUnits'.static.MetersToUnreal(Class'DHArtilleryMission'.default.MaxMarkedDepthMeters);
+    MaxLength = 0.0;
+    MaxDepth = 0.0;
+    GRI = DHGameReplicationInfo(GameReplicationInfo);
+
+    if (GRI != none)
+    {
+        Order = new Class'DHArtilleryOrder';
+        Order.TeamIndex = GetTeamNum();
+
+        for (i = 0; i < arraycount(GRI.ArtilleryTypeInfos); ++i)
+        {
+            Order.PackageClass = GRI.GetArtilleryPackageClass(i);
+
+            if (Order.PackageClass == none || GRI.ArtilleryTypeInfos[i].TeamIndex != Order.TeamIndex)
+            {
+                continue;
+            }
+
+            Order.PackageBatteryCount = GRI.GetArtilleryBatteryCount(i);
+            Order.GetMissionChoices(Level, Missions);
+
+            for (j = 0; j < Missions.Length; ++j)
+            {
+                MissionClass = Missions[j];
+
+                if (MissionClass.default.bScattersOverTarget || !MissionClass.default.bUsesMarkedLine)
+                {
+                    continue;
+                }
+
+                Order.MissionClass = MissionClass;
+                Order.GetScaleChoices(self, Scales, BatteryCounts);
+                Amount = 1;
+
+                if (MissionClass.default.AmountChoices.Length > 0)
+                {
+                    Amount = MissionClass.default.AmountChoices[MissionClass.default.AmountChoices.Length - 1];
+                }
+
+                for (m = 0; m < Order.PackageClass.default.Munitions.Length; ++m)
+                {
+                    ShellClass = Order.PackageClass.default.Munitions[m].ShellClass;
+
+                    if (!MissionClass.static.CanFire(Order.PackageClass, m))
+                    {
+                        continue;
+                    }
+
+                    SalvoCount = MissionClass.static.GetSalvoCount(ShellClass, Amount, Amount);
+                    MaxDepth = FMax(MaxDepth, MissionClass.static.GetDepth(MarkedDepth, SalvoCount, ShellClass));
+                    Order.ScaleClass = none;
+
+                    // Without a scale choice, the package's own batteries fire.
+                    for (k = -1; k < Scales.Length; ++k)
+                    {
+                        if (k >= 0)
+                        {
+                            Order.ScaleClass = Scales[k];
+                            Order.BatteryCount = BatteryCounts[k];
+                        }
+
+                        MaxLength = FMax(
+                            MaxLength,
+                            MissionClass.static.GetLineLength(
+                                MarkedLength, Max(1, Order.PackageClass.default.GunCount) * Order.GetBatteryCount(),
+                                MissionClass.static.GetWidestSheaf(Order.HasSheaf()), ShellClass, SalvoCount
+                                )
+                            );
+                    }
+                }
+            }
+        }
+    }
+
+    // A line can always be drawn out of a target, though no guns may spread along it.
+    MaxLength = FClamp(
+        MaxLength,
+        Class'DHUnits'.static.MetersToUnreal(Class'DHArtilleryMission'.default.MinLineMeters),
+        MarkedLength
+        );
+    MaxDepth = FMin(MaxDepth, MarkedDepth);
+    MarkedTargetMaxLength = MaxLength;
+    MarkedTargetMaxDepth = MaxDepth;
+    MarkedTargetLimitsTime = Level.TimeSeconds;
 }
 
 // Saves the marked line on the server as well.
