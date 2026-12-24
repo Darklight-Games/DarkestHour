@@ -247,7 +247,8 @@ function bool AdminLoginSilent(PlayerController P, string UserName, string Passw
     return false;
 }
 
-// Modified to tell clients that the player's voice chat is no longer heard by everyone.
+// Modified to log out silent admins too, as the parent class only clears bAdmin, and to tell clients
+// that the player's voice chat is no longer heard by everyone.
 function bool AdminLogout(PlayerController P)
 {
     if (!super.AdminLogout(P))
@@ -255,6 +256,7 @@ function bool AdminLogout(PlayerController P)
         return false;
     }
 
+    P.PlayerReplicationInfo.bSilentAdmin = false;
     SetVoiceHeardByAll(P, false);
 
     return true;
