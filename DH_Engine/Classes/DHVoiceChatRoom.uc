@@ -6,7 +6,6 @@
 class DHVoiceChatRoom extends UnrealChatRoom;
 
 var int SquadIndex;
-var float LocalBroadcastRangeSquared;
 
 // Called after LeaveChannel, or when player exits the server
 // NOTE: overridden to eliminate "has left channel" chat messages, & also to allow more than 32 VoiceIDs
@@ -71,66 +70,60 @@ simulated function bool IsUnassignedChannel()
 simulated event bool IsMember(PlayerReplicationInfo PRI, optional bool bNoCascade)
 {
     local DHPlayerReplicationInfo MyPRI;
-    local PlayerReplicationInfo OwnerPRI;
-    local PlayerController OwnerPC;
-    local Pawn OwnerPawn, CheckPawn;
 
     MyPRI = DHPlayerReplicationInfo(PRI);
 
-    if (MyPRI != none && MyPRI.Team != none && MyPRI.Team.TeamIndex == GetTeam())
+    if (MyPRI == none || MyPRI.Team == none)
     {
-        if (IsSquadChannel() && MyPRI.SquadIndex == SquadIndex)
-        {
-            return true;
-        }
-        else if (((IsAlliesCommandChannel() && MyPRI.Team.TeamIndex == ALLIES_TEAM_INDEX)
-                || (IsAxisCommandChannel() && MyPRI.Team.TeamIndex == AXIS_TEAM_INDEX))
-            && MyPRI.CanAccessCommandChannel())
-        {
-            return true;
-        }
-        else if (IsPrivateChannel())
-        {
-            // Okay this channel is a private channel, which means it has an owner, which then we can compare team with
-            // Then we can compare distance between pawns (and that they have pawns)
-
-            // Begin establishing the Owner variables and exit if we can't get them
-            OwnerPRI = PlayerReplicationInfo(Owner);
-
-            if (OwnerPRI != none)
-            {
-                OwnerPC = PlayerController(OwnerPRI.Owner);
-
-                if (OwnerPC != none)
-                {
-                    OwnerPawn = OwnerPC.Pawn;
-                }
-            }
-
-            if (OwnerPawn == none)
-            {
-                return false;
-            }
-
-            // Get the checked player's pawn
-            if (PlayerController(MyPRI.Owner) != none)
-            {
-                CheckPawn = PlayerController(MyPRI.Owner).Pawn;
-            }
-
-            // Now do a check on the pawn distance and return results
-            return CheckPawn != none
-                && VSizeSquared(OwnerPawn.Location - CheckPawn.Location) < LocalBroadcastRangeSquared;
-        }
-        else if (IsUnassignedChannel() && !MyPRI.IsInSquad())
-        {
-            // If this is an unassigned channel and we are NOT in a squad, then return true
-            return true;
-        }
+        return false;
     }
 
-    // Any other case, return false
-    return false;
+    // Private channels are the players' local channels, which both teams can hear.
+    if (IsPrivateChannel())
+    {
+        return IsInLocalRange(MyPRI);
+    }
+
+    if (MyPRI.Team.TeamIndex != GetTeam())
+    {
+        return false;
+    }
+
+    if (IsSquadChannel() && MyPRI.SquadIndex == SquadIndex)
+    {
+        return true;
+    }
+
+    if (((IsAlliesCommandChannel() && MyPRI.Team.TeamIndex == ALLIES_TEAM_INDEX)
+            || (IsAxisCommandChannel() && MyPRI.Team.TeamIndex == AXIS_TEAM_INDEX))
+        && MyPRI.CanAccessCommandChannel())
+    {
+        return true;
+    }
+
+    // If this is an unassigned channel and we are NOT in a squad, then return true
+    return IsUnassignedChannel() && !MyPRI.IsInSquad();
+}
+
+// Returns true if the player's pawn is close enough to hear the owner of this private channel.
+simulated function bool IsInLocalRange(PlayerReplicationInfo PRI)
+{
+    local PlayerController OwnerPC, PC;
+
+    if (PRI == none || PlayerReplicationInfo(Owner) == none || VoiceChatManager == none)
+    {
+        return false;
+    }
+
+    OwnerPC = PlayerController(Owner.Owner);
+    PC = PlayerController(PRI.Owner);
+
+    if (OwnerPC == none || OwnerPC.Pawn == none || PC == none || PC.Pawn == none)
+    {
+        return false;
+    }
+
+    return VSizeSquared(OwnerPC.Pawn.Location - PC.Pawn.Location) < Square(VoiceChatManager.LocalBroadcastRange);
 }
 
 simulated function array<PlayerReplicationInfo> GetMembers()
@@ -156,5 +149,4 @@ simulated function array<PlayerReplicationInfo> GetMembers()
 defaultproperties
 {
     SquadIndex=-1
-    LocalBroadcastRangeSquared=4000000.0
 }

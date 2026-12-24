@@ -6,6 +6,7 @@
 class DHVoiceReplicationInfo extends TeamVoiceReplicationInfo;
 
 const SQUAD_CHANNELS_MAX = 8;
+const LOCAL_BROADCAST_RANGE = 4500.0; // The maximum distance that local voice chat can be heard, in Unreal units (~75 meters).
 
 var VoiceChatRoom AxisCommandChannel;
 var VoiceChatRoom AlliesCommandChannel;
@@ -23,6 +24,37 @@ replication
 {
     reliable if ((bNetDirty || bNetInitial) && Role == ROLE_Authority)
         AxisSquadChannels, AlliesSquadChannels;
+}
+
+// Modified to use a fixed local voice chat range, ignoring any value saved in the server's INI file.
+event PostBeginPlay()
+{
+    LocalBroadcastRange = LOCAL_BROADCAST_RANGE;
+
+    super.PostBeginPlay();
+}
+
+// Modified to remove the local voice chat range from the server settings, since it is fixed.
+static function FillPlayInfo(PlayInfo PlayInfo)
+{
+    super(ReplicationInfo).FillPlayInfo(PlayInfo);
+
+    PlayInfo.AddSetting(
+        default.ChatGroup, "bEnableVoiceChat", default.VCDisplayText[0], 250, 1, "Check",, "Xv", true, true
+        );
+    PlayInfo.AddSetting(
+        default.ChatGroup, "bAllowLocalBroadcast", default.VCDisplayText[1], 250, 1, "Check",, "Xv", true, true
+        );
+    PlayInfo.AddSetting(
+        default.ChatGroup, "DefaultBroadcastRadius", default.VCDisplayText[3], 100, 1, "Text", "4;10:1000", "Xv", true,
+        true
+        );
+    PlayInfo.AddSetting(
+        default.ChatGroup, "VoIPInternetCodecs", default.VCDisplayText[4], 254, 1, "Text",, "Xv", true, true
+        );
+    PlayInfo.AddSetting(
+        default.ChatGroup, "VoIPLANCodecs", default.VCDisplayText[5], 254, 1, "Text",, "Xv", true, true
+        );
 }
 
 simulated function VoiceChatRoom GetCommandChannel(int TeamIndex)
@@ -110,6 +142,21 @@ simulated event InitChannels()
 simulated function bool ValidRoom(VoiceChatRoom Room)
 {
     return bEnableVoiceChat && Room != none && Room.ChannelIndex < 20 && Room.Owner == self;
+}
+
+// Modified to make each player's private channel play in 3D from where the player is.
+simulated function VoiceChatRoom AddVoiceChannel(optional PlayerReplicationInfo PRI)
+{
+    local VoiceChatRoom VCR;
+
+    VCR = super.AddVoiceChannel(PRI);
+
+    if (VCR != none && PRI != none)
+    {
+        VCR.bLocal = true;
+    }
+
+    return VCR;
 }
 
 simulated function VoiceChatRoom AddSquadChannel(int TeamIndex, int SquadIndex)
