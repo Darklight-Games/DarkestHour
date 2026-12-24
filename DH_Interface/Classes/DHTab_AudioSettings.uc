@@ -6,6 +6,7 @@
 class DHTab_AudioSettings extends ROTab_AudioSettings;
 
 var automated moNumericEdit nu_AudioChannels;
+var automated moCheckBox ch_MuteEnemyVoiceChat;
 
 var int NumberOfChannels;
 
@@ -14,6 +15,7 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
     super.InitComponent(MyController, MyOwner);
 
     i_BG1.ManageComponent(nu_AudioChannels);
+    i_BG3.ManageComponent(ch_MuteEnemyVoiceChat);
 
     i_BG3.UnmanageComponent(co_Quality);
     i_BG3.UnmanageComponent(co_LANQuality);
@@ -24,6 +26,8 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 
 function InternalOnLoadINI(GUIComponent Sender, string s)
 {
+    local DHPlayer PC;
+
     switch (Sender)
     {
         case nu_AudioChannels:
@@ -31,8 +35,77 @@ function InternalOnLoadINI(GUIComponent Sender, string s)
             nu_AudioChannels.SetComponentValue(NumberOfChannels, true);
             break;
 
+        case ch_MuteEnemyVoiceChat:
+            PC = DHPlayer(PlayerOwner());
+
+            if (PC != none)
+            {
+                ch_MuteEnemyVoiceChat.SetComponentValue(PC.bMuteEnemyVoiceChat, true);
+            }
+            else
+            {
+                ch_MuteEnemyVoiceChat.SetComponentValue(Class'DHPlayer'.default.bMuteEnemyVoiceChat, true);
+            }
+            break;
+
         default:
             super.InternalOnLoadINI(Sender, s); // no need to call the Super if the passed GUIComponent is the option above
+    }
+}
+
+// Saves the option and, if in a game, applies it immediately.
+function SaveMuteEnemyVoiceChat(bool bMute)
+{
+    local DHPlayer PC;
+
+    PC = DHPlayer(PlayerOwner());
+
+    if (PC != none)
+    {
+        if (PC.bMuteEnemyVoiceChat != bMute)
+        {
+            PC.bMuteEnemyVoiceChat = bMute;
+            PC.ServerSetMuteEnemyVoiceChat(bMute);
+            PC.SaveConfig();
+        }
+    }
+    else if (Class'DHPlayer'.default.bMuteEnemyVoiceChat != bMute)
+    {
+        Class'DHPlayer'.default.bMuteEnemyVoiceChat = bMute;
+        Class'DHPlayer'.static.StaticSaveConfig();
+    }
+}
+
+// Resets the DH-specific option, which the parent class does not know about.
+function ResetClicked()
+{
+    local DHPlayer PC;
+
+    Class'DHPlayer'.static.ResetConfig("bMuteEnemyVoiceChat");
+
+    PC = DHPlayer(PlayerOwner());
+
+    if (PC != none)
+    {
+        PC.bMuteEnemyVoiceChat = Class'DHPlayer'.default.bMuteEnemyVoiceChat;
+        PC.ServerSetMuteEnemyVoiceChat(PC.bMuteEnemyVoiceChat);
+    }
+
+    super.ResetClicked();
+}
+
+// Modified to also enable or disable the DH-specific option.
+function UpdateVOIPControlsState()
+{
+    super.UpdateVOIPControlsState();
+
+    if (bVoiceChat)
+    {
+        ch_MuteEnemyVoiceChat.EnableMe();
+    }
+    else
+    {
+        ch_MuteEnemyVoiceChat.DisableMe();
     }
 }
 
@@ -41,6 +114,8 @@ function SaveSettings()
     local int Channels;
 
     super.SaveSettings();
+
+    SaveMuteEnemyVoiceChat(ch_MuteEnemyVoiceChat.IsChecked());
 
     Channels = nu_AudioChannels.GetValue();
 
@@ -247,6 +322,22 @@ defaultproperties
         OnLoadINI=DHTab_AudioSettings.InternalOnLoadINI
     End Object
     ch_VoiceChat=DHmoCheckBox'DH_Interface.EnableVoiceChat'
+
+    Begin Object Class=DHmoCheckBox Name=MuteEnemyVoiceChat
+        CaptionWidth=0.94
+        Caption="Mute Enemy Voice Chat"
+        Hint="Do not hear voice chat from players on the enemy team"
+        OnCreateComponent=MuteEnemyVoiceChat.InternalOnCreateComponent
+        IniOption="@Internal"
+        IniDefault="false"
+        WinTop=0.145784
+        WinLeft=0.08628
+        WinWidth=0.826652
+        TabOrder=22
+        OnChange=DHTab_AudioSettings.InternalOnChange
+        OnLoadINI=DHTab_AudioSettings.InternalOnLoadINI
+    End Object
+    ch_MuteEnemyVoiceChat=DHmoCheckBox'DH_Interface.MuteEnemyVoiceChat'
 
     Begin Object Class=DHmoCheckBox Name=AutoJoinPublic
         CaptionWidth=0.94
