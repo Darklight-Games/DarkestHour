@@ -80,6 +80,7 @@ var globalconfig int MinDesiredFPS; // client option used to calculate fog ratio
 var globalconfig int MaxFrameRate; // client option to cap the frame rate on the 64-bit engine (0 is unlimited)
 var config bool bUseNativeItemNames; // client option to display native item names instead of translated ones
 var globalconfig bool bIsIncognito; // when true, patron & developer tags are not displayed on the scoreboard
+var globalconfig bool bMuteEnemyVoiceChat; // client option to not receive voice chat from the enemy team
 
 var byte ArtillerySupportSquadIndex;
 
@@ -255,7 +256,7 @@ replication
         ServerTeamSurrenderRequest, ServerParadropPlayer, ServerParadropSquad, ServerParadropTeam, ServerNotifyRoles,
         ServerSaveArtilleryTarget, ServerSaveArtillerySupportSquadIndex, ServerSetAutomaticVehicleAlerts,
         ServerSetClientGUID, ServerListClientGUIDs, ServerPlaceAdminSpawn, ServerDestroyAdminSpawn,
-        ServerDestroyAllAdminSpawns, ServerTeleportToMapLocation;
+        ServerDestroyAllAdminSpawns, ServerTeleportToMapLocation, ServerSetMuteEnemyVoiceChat;
 
     // Functions the server can call on the client that owns this actor
     reliable if (Role == ROLE_Authority)
@@ -383,6 +384,7 @@ simulated event PostNetBeginPlay()
     {
         ServerSetBayonetAtSpawn(bSpawnWithBayonet);
         ServerSetAutomaticVehicleAlerts(AutomaticVehicleAlerts);
+        ServerSetMuteEnemyVoiceChat(bMuteEnemyVoiceChat);
         SetLockTankOnEntry(bLockTankOnEntry);
 
         if (!HasClientGUID())
@@ -453,6 +455,12 @@ static function EAutomaticVehicleAlerts GetAutomaticVehicleAlertsFromIndex(int I
 function ServerSetAutomaticVehicleAlerts(byte Mode)
 {
     AutomaticVehicleAlerts = Mode;
+}
+
+// Client to server function which tells the server the user's setting (also gets called from DHTab_AudioSettings, if the user changes the setting mid-game)
+function ServerSetMuteEnemyVoiceChat(bool bMute)
+{
+    bMuteEnemyVoiceChat = bMute;
 }
 
 // New function to set the normal view FOV for this player, based on their own
@@ -6256,6 +6264,16 @@ exec function Speak(string ChannelTitle)
 
     ChanPwd = FindChannelPassword(ChannelTitle);
     ServerSpeak(VCR.ChannelIndex, ChanPwd);
+}
+
+// Returns true if both this player and the other player are on a team, and the teams are different.
+simulated function bool IsEnemy(PlayerReplicationInfo OtherPRI)
+{
+    return PlayerReplicationInfo != none
+        && PlayerReplicationInfo.Team != none
+        && OtherPRI != none
+        && OtherPRI.Team != none
+        && OtherPRI.Team.TeamIndex != PlayerReplicationInfo.Team.TeamIndex;
 }
 
 simulated function int GetSquadIndex()

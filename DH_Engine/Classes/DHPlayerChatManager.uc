@@ -5,9 +5,10 @@
 
 class DHPlayerChatManager extends UnrealPlayerChatManager;
 
-// Overriden to add server mandated voice bans
+// Overriden to add server mandated voice bans and the player's option to mute the enemy team.
 event bool AcceptVoice(PlayerReplicationInfo SenderPRI)
 {
+    local DHPlayer PC;
     local int i;
 
     if (SenderPRI == none)
@@ -16,6 +17,13 @@ event bool AcceptVoice(PlayerReplicationInfo SenderPRI)
     }
 
     if (DHPlayerReplicationInfo(SenderPRI) != none && DHPlayerReplicationInfo(SenderPRI).bRestrictOutboundVoice)
+    {
+        return false;
+    }
+
+    PC = DHPlayer(PlayerOwner);
+
+    if (PC != none && PC.bMuteEnemyVoiceChat && PC.IsEnemy(SenderPRI))
     {
         return false;
     }
