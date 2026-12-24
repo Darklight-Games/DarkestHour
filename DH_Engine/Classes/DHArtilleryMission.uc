@@ -43,6 +43,7 @@ var bool bHasSheaf; // Whether the caller chooses a sheaf.
 var float MaxBurstRadiusMeters;
 // The longest line a caller can mark, about the frontage of a Commonwealth field regiment's Stonk.
 var float MaxLineMeters;
+var float MinLineMeters; // The shortest line a caller can drag out of a target on the map.
 var float MaxMarkedDepthMeters; // The deepest a caller can mark a target, across its line.
 var bool bUsesDepth; // Whether it spreads its fire through the depth the caller marked.
 // The deepest it fires. For a concentration, 200 yards, as British policy limited them from 1943.
@@ -311,6 +312,7 @@ defaultproperties
     ShellIntervalMultiplier=1.0
     MaxBurstRadiusMeters=32.0
     MaxLineMeters=500.0
+    MinLineMeters=20.0
     MaxMarkedDepthMeters=300.0
     bUsesDepth=true
     MaxDepthMeters=200.0

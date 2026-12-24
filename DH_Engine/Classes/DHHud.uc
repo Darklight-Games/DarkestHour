@@ -2009,14 +2009,12 @@ function Color GetPlayerColor(PlayerReplicationInfo PRI)
     return Class'UColor'.default.White;
 }
 
-// Draws the line the player marked through their off-map target, along the ground, while they
-// look through binoculars, so they can check it before calling a mission.
-// Draws the line the player marked for their off-map target, and the line they're marking, while
-// they look through binoculars.
+// Draws the line the player marked for their off-map target, along the ground, while they look
+// through binoculars, so they can check it before calling a mission.
 function DrawMarkedArtilleryLine(Canvas C)
 {
     local DHPlayer PC;
-    local Vector LineStart, LineEnd, HitNormal;
+    local Vector LineStart, LineEnd;
 
     PC = DHPlayer(PlayerOwner);
 
@@ -2033,15 +2031,6 @@ function DrawMarkedArtilleryLine(Canvas C)
     if (Class'DHMapMarker_FireSupport_OffMap'.static.GetMarkedLine(PC, LineStart, LineEnd))
     {
         DrawGroundLine(C, LineStart, LineEnd, Class'UColor'.default.White);
-    }
-
-    // The line being marked runs from its first end towards where the player is looking, as far as
-    // the longest line allowed.
-    if (PC.PendingArtilleryLineStart != vect(0.0, 0.0, 0.0))
-    {
-        PC.GetEyeTraceLocation(LineEnd, HitNormal);
-        LineEnd = Class'DHCommandMenu_FireSupport'.static.ClampLineEnd(PC.PendingArtilleryLineStart, LineEnd);
-        DrawGroundLine(C, PC.PendingArtilleryLineStart, LineEnd, Class'UColor'.default.Yellow);
     }
 }
 

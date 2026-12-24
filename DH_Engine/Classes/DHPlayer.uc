@@ -86,10 +86,9 @@ var DHArtilleryOrder LastArtilleryOrder; // Client only. The last fire mission t
 // applies while the saved target is still the line's middle.
 var Vector SavedArtilleryLineStart;
 var Vector SavedArtilleryLineEnd;
-var Vector PendingArtilleryLineStart; // Client only. The first end of a line being marked, or zero.
 var Vector SavedArtilleryAdvanceDirection; // A level unit vector across the marked line, the way a barrage on it advances.
 var float SavedArtilleryDepth; // How deep the target is across the marked line, in Unreal units.
-var Vector SavedArtilleryObserverLocation; // Server only. Where the player was when they marked SavedArtilleryCoords.
+var Vector SavedArtilleryObserverLocation; // Where the player was when they marked SavedArtilleryCoords.
 
 // View FOV
 var globalconfig float ConfigViewFOV; // allows player to set their own preferred view FOV, within acceptable limits
