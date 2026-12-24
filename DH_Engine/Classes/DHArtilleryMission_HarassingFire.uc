@@ -62,7 +62,8 @@ static function float GetLineLength(
     float MarkedLength,
     int GunCount,
     ESheaf Sheaf,
-    class<DHArtilleryShell> ShellClass
+    class<DHArtilleryShell> ShellClass,
+    int SalvoCount
     )
 {
     return FMin(MarkedLength, Class'DHUnits'.static.MetersToUnreal(default.MaxLineMeters));
@@ -83,6 +84,7 @@ defaultproperties
     AmountChoices(2)=360
     TargetRadiusMeters=50.0
     bUsesMarkedLine=true
+    bScattersOverTarget=true
     MaxDepthMeters=300.0
     Munitions(0)=Class'DHArtilleryMunition_HE'
     Munitions(1)=Class'DHArtilleryMunition_WP'
