@@ -804,6 +804,13 @@ event PostRender(Canvas Canvas)
         DrawHint(Canvas);
     }
 
+    // The voice meter is separate from the regular & spectating HUDs, so that it also shows
+    // when neither is drawn (e.g. when dead, or with the scoreboard open).
+    if (!bHideHud)
+    {
+        DrawVoiceMeter(Canvas);
+    }
+
     if (Level.Pauser != none)
     {
         DrawPaused(Canvas);
@@ -832,6 +839,28 @@ event PostRender(Canvas Canvas)
     {
         LastLCDUpdateTime = Level.TimeSeconds;
         DrawLCDUpdate(Canvas);
+    }
+}
+
+// Modified to not draw the voice meter, which PostRender takes care of.
+function DrawHudPassA(Canvas C)
+{
+    DisplayLocalMessages(C);
+}
+
+// Returns true while the player is transmitting voice.
+function bool IsTransmittingVoice()
+{
+    return Level.TimeSeconds - LastVoiceGainTime < 0.333;
+}
+
+// Draws the voice meter while the player is transmitting voice.
+// Menus that cover the HUD call this too, so that the meter is drawn on top of them.
+function DrawVoiceMeter(Canvas C)
+{
+    if (IsTransmittingVoice())
+    {
+        DisplayVoiceGain(C);
     }
 }
 
