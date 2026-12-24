@@ -806,8 +806,6 @@ event PostRender(Canvas Canvas)
 
     // The voice meter is separate from the regular & spectating HUDs, so that it also shows
     // when neither is drawn (e.g. when dead, or with the scoreboard open).
-    UpdateVoiceNotification();
-
     if (!bHideHud)
     {
         DrawVoiceMeter(Canvas);
@@ -854,23 +852,6 @@ function DrawHudPassA(Canvas C)
 function bool IsTransmittingVoice()
 {
     return Level.TimeSeconds - LastVoiceGainTime < 0.333;
-}
-
-// Tells the player controller when the player starts speaking in the team channel.
-function UpdateVoiceNotification()
-{
-    if (!IsTransmittingVoice())
-    {
-        bUsingVOIP = false;
-    }
-    else if (!bUsingVOIP
-        && PlayerOwner != none
-        && PlayerOwner.ActiveRoom != none
-        && PlayerOwner.ActiveRoom.GetTitle() == "Team")
-    {
-        bUsingVOIP = true;
-        PlayerOwner.NotifySpeakingInTeamChannel();
-    }
 }
 
 // Draws the voice meter while the player is transmitting voice.
