@@ -208,6 +208,22 @@ function PopulateHideKeys()
     }
 }
 
+// Draws the voice meter on top of the map, which covers the one on the HUD.
+function InternalOnRendered(Canvas C)
+{
+    local DHHud HUD;
+
+    if (PlayerOwner() != none)
+    {
+        HUD = DHHud(PlayerOwner().myHUD);
+    }
+
+    if (HUD != none && !HUD.bHideHud)
+    {
+        HUD.DrawVoiceMeter(C);
+    }
+}
+
 defaultproperties
 {
     bRenderWorld=true
@@ -217,6 +233,7 @@ defaultproperties
     OnOpen=InternalOnOpen
     OnClose=InternalOnClose
     OnKeyEvent=InternalOnKeyEvent
+    OnRendered=InternalOnRendered
 
     Begin Object Class=ROGUIProportionalContainerNoSkinAlt Name=MapRootContainerObject
         WinWidth=0.68
