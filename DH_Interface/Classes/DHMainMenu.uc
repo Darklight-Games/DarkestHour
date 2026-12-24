@@ -40,6 +40,9 @@ var bool bShouldPromptBadConfig;
 
 var config string SavedVersion;
 
+const AUDIO_CHANNELS = 128;
+const VOICE_DAMPEN_SCALE = 0.25; // Game volume while someone else talks, if "Dampen Game Volume When Using VOIP" is on.
+
 delegate OnHideAnnouncement();
 
 function InitComponent(GUIController MyController, GUIComponent MyOwner)
@@ -425,13 +428,20 @@ event Opened(GUIComponent Sender)
         PlayerOwner().SaveConfig();
     }
 
-    // Due to a bug introduced in 9.0, the VoiceVolume was being
-    // set to 0.0 upon saving settings. Originally we thought the setting
-    // did *nothing*, but it appears to disable VOIP entirely if you start
-    // the game up with the value as 0.0. To be extra safe, we just
-    // forcibly set the VoiceVolume to 1.0 every time.
-    PlayerOwner().ConsoleCommand("set ini:Engine.Engine.AudioDevice VoiceVolume 1.0");
-    PlayerOwner().SaveConfig();
+    // Force the number of audio channels. The audio device only reads this when it is initialized, so it needs to be
+    // restarted. This has to happen before the menu music starts.
+    if (int(PlayerOwner().ConsoleCommand("get ini:Engine.Engine.AudioDevice Channels")) != AUDIO_CHANNELS)
+    {
+        PlayerOwner().ConsoleCommand("set ini:Engine.Engine.AudioDevice Channels" @ AUDIO_CHANNELS);
+        PlayerOwner().ConsoleCommand("SOUND_REBOOT");
+    }
+
+    // Force how much the game is turned down while someone talks. Without this the engine works it out from the voice
+    // volume, which only does something above 1.0, and our slider stops there.
+    if (float(PlayerOwner().ConsoleCommand("get ini:Engine.Engine.AudioDevice VoiceDampenScale")) != VOICE_DAMPEN_SCALE)
+    {
+        PlayerOwner().ConsoleCommand("set ini:Engine.Engine.AudioDevice VoiceDampenScale" @ VOICE_DAMPEN_SCALE);
+    }
 
     super.Opened(Sender);
 
