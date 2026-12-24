@@ -89,6 +89,9 @@ var Vector SavedArtilleryLineEnd;
 var Vector SavedArtilleryAdvanceDirection; // A level unit vector across the marked line, the way a barrage on it advances.
 var float SavedArtilleryDepth; // How deep the target is across the marked line, in Unreal units.
 var Vector SavedArtilleryObserverLocation; // Where the player was when they marked SavedArtilleryCoords.
+// Where the player marked their off-map target with binoculars. They can move the target on the
+// map, as far as MaxTargetShiftMeters from here.
+var Vector SavedArtilleryObservedCoords;
 
 // View FOV
 var globalconfig float ConfigViewFOV; // allows player to set their own preferred view FOV, within acceptable limits
@@ -258,9 +261,9 @@ replication
         ServerSendSquadMergeRequest, ServerAcceptSquadMergeRequest, ServerDenySquadMergeRequest,
         ServerSendSquadPromotionRequest, ServerAdminSquadPromote, ServerAcceptSquadPromotionRequest,
         ServerDenySquadPromotionRequest, ServerSquadVolunteerToAssist, ServerSetIncognitoMode, ServerPunishLastFFKiller,
-        ServerRequestArtillery, ServerCancelArtillery, ServerSetRadioUser, /*ServerVote,*/ ServerDoLog, ServerLeaveBody,
-        ServerPossessBody, ServerDebugObstacles, ServerLockWeapons, ServerBotsFillSquads, ServerDebugAddArtillery,
-        ServerDebugAllowAllMunitions, // these ones in debug mode only
+        ServerRequestArtillery, ServerCancelArtillery, ServerMoveArtilleryTarget, ServerSetRadioUser, /*ServerVote,*/
+        ServerDoLog, ServerLeaveBody, ServerPossessBody, ServerDebugObstacles, ServerLockWeapons, ServerBotsFillSquads,
+        ServerDebugAddArtillery, ServerDebugAllowAllMunitions, // these ones in debug mode only
         ServerTeamSurrenderRequest, ServerParadropPlayer, ServerParadropSquad, ServerParadropTeam, ServerNotifyRoles,
         ServerSaveArtilleryTarget, ServerSaveArtilleryLine, ServerSaveArtillerySupportSquadIndex,
         ServerSetAutomaticVehicleAlerts, ServerSetClientGUID, ServerListClientGUIDs, ServerPlaceAdminSpawn,
@@ -273,7 +276,8 @@ replication
         ClientSignal, ClientSquadLeaderVolunteerPrompt, ClientTeamKillPrompt, ClientOpenLogFile, ClientLogToFile,
         ClientCloseLogFile, ClientSquadAssistantVolunteerPrompt, ClientReceiveSquadMergeRequest,
         ClientSendSquadMergeRequestResult, ClientReceiveSquadPromotionRequest, ClientSendSquadPromotionRequestResult,
-        ClientTeamSurrenderResponse, ClientReceiveVotePrompt, ClientMapVoteResponse, ClientAddPersonalMapMarker;
+        ClientTeamSurrenderResponse, ClientReceiveVotePrompt, ClientMapVoteResponse, ClientAddPersonalMapMarker,
+        ClientMoveArtilleryTarget;
 
     unreliable if (Role < ROLE_Authority)
         VehicleVoiceMessage;
@@ -1217,6 +1221,7 @@ function UpdateRotation(float DeltaTime, float MaxPitch)
 function ServerSaveArtilleryTarget(Vector Location)
 {
     SavedArtilleryCoords = Location;
+    SavedArtilleryObservedCoords = Location;
     SavedArtilleryObserverLocation = vect(0.0, 0.0, 0.0);
 
     if (Location != vect(0.0, 0.0, 0.0) && Pawn != none)
@@ -1267,6 +1272,100 @@ simulated function SaveArtilleryLine(Vector LineStart, Vector LineEnd, Vector Ad
 function ServerSaveArtilleryLine(Vector LineStart, Vector LineEnd, Vector AdvanceTowards, float Depth)
 {
     SaveArtilleryLine(LineStart, LineEnd, AdvanceTowards, Depth);
+}
+
+// Returns whether the player can move their off-map target: they marked it, and no mission is
+// firing on it.
+simulated function bool CanMoveArtilleryTarget()
+{
+    return SavedArtilleryCoords != vect(0.0, 0.0, 0.0)
+        && SavedArtilleryObservedCoords != vect(0.0, 0.0, 0.0)
+        && !IsPositionOfArtillery(SavedArtilleryCoords);
+}
+
+// Gets where the off-map target would be if moved towards a location: no further than
+// MaxTargetShiftMeters from where it was observed, on the ground. Returns false if that isn't a
+// valid target.
+simulated function bool GetMovedArtilleryTarget(Vector Location, out Vector Target)
+{
+    local Vector Shift, HitNormal;
+    local float MaxShift;
+
+    Shift = Location - SavedArtilleryObservedCoords;
+    Shift.Z = 0.0;
+    MaxShift = Class'DHUnits'.static.MetersToUnreal(Class'DHArtilleryMission'.default.MaxTargetShiftMeters);
+
+    if (VSize(Shift) > MaxShift)
+    {
+        Shift = Normal(Shift) * MaxShift;
+    }
+
+    Location = SavedArtilleryObservedCoords + Shift;
+
+    return Trace(Target, HitNormal, Location - vect(0.0, 0.0, 10000.0), Location + vect(0.0, 0.0, 10000.0), false)
+        != none
+        && IsArtilleryTargetValid(Target, HitNormal);
+}
+
+// Moves the off-map target, and its line and map marker with it.
+simulated function MoveArtilleryTarget(Vector Target)
+{
+    local DHGameReplicationInfo GRI;
+    local Vector LineStart, LineEnd, Offset;
+    local float X, Y;
+    local int i;
+    local bool bHasLine;
+
+    bHasLine = GetArtilleryLine(LineStart, LineEnd);
+    Offset = Target - SavedArtilleryCoords;
+    SavedArtilleryCoords = Target;
+
+    if (bHasLine)
+    {
+        SaveArtilleryLine(LineStart + Offset, LineEnd + Offset, SavedArtilleryAdvanceDirection, SavedArtilleryDepth);
+    }
+
+    GRI = DHGameReplicationInfo(GameReplicationInfo);
+
+    if (GRI == none)
+    {
+        return;
+    }
+
+    GRI.GetMapCoords(Target, X, Y);
+
+    for (i = 0; i < PersonalMapMarkers.Length; ++i)
+    {
+        if (PersonalMapMarkers[i].MapMarkerClass == Class'DHMapMarker_FireSupport_OffMap')
+        {
+            PersonalMapMarkers[i].LocationX = byte(255.0 * FClamp(X, 0.0, 1.0));
+            PersonalMapMarkers[i].LocationY = byte(255.0 * FClamp(Y, 0.0, 1.0));
+            PersonalMapMarkers[i].WorldLocation = Target;
+        }
+    }
+}
+
+// Moves the off-map target towards a location, within the limits, and tells the client where it
+// ended up, so the client's line and marker match even if the move was refused.
+function ServerMoveArtilleryTarget(Vector Location)
+{
+    local Vector Target;
+
+    if (CanMoveArtilleryTarget() && GetMovedArtilleryTarget(Location, Target))
+    {
+        MoveArtilleryTarget(Target);
+    }
+
+    ClientMoveArtilleryTarget(SavedArtilleryCoords);
+}
+
+// The server's answer to a move of the off-map target.
+simulated function ClientMoveArtilleryTarget(Vector Target)
+{
+    if (Role < ROLE_Authority)
+    {
+        MoveArtilleryTarget(Target);
+    }
 }
 
 // Gets the ends of the line the player marked for the saved target. Returns false if they haven't

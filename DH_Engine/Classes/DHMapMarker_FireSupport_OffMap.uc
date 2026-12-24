@@ -52,8 +52,11 @@ static function OnMapMarkerPlaced(DHPlayer PC, DHGameReplicationInfo.MapMarker M
     // Tell the player to find a radio so that they can call in off-map support
     PC.QueueHint(54, true);
 
-    // The client keeps where the target was marked from too, so that a line dragged out of it on
-    // the map advances away from the observer.
+    // The client keeps where the target was marked, and from where, too: the target can be moved
+    // on the map only so far from where it was marked, and a line dragged out of it advances away
+    // from the observer.
+    PC.SavedArtilleryObservedCoords = Marker.WorldLocation;
+
     if (PC.Pawn != none)
     {
         PC.SavedArtilleryObserverLocation = PC.Pawn.Location;
