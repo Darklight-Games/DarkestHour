@@ -6951,10 +6951,18 @@ exec function ShowOrderMenu()
     local string MenuClassName;
     local Object MenuObject;
 
-    if (CommandInteraction == none && Pawn != none && !IsDead() && GetCommandInteractionMenu(MenuClassName, MenuObject))
+    if (CanUseCommandInteraction(MenuClassName, MenuObject))
     {
         ShowCommandInteractionWithMenu(MenuClassName, MenuObject);
     }
+}
+
+simulated function bool CanUseCommandInteraction(out string MenuClassName, out Object MenuObject)
+{
+    return CommandInteraction == none
+        && Pawn != none
+        && !IsDead()
+        && GetCommandInteractionMenu(MenuClassName, MenuObject);
 }
 
 // Returns the menu that should be displayed when ShowOrderMenu is called.
@@ -7803,6 +7811,23 @@ exec function Jump(optional float F)
     }
 }
 
+// Modified to close all menus and remove nonsense actions.
+state GameEnded
+{
+    simulated function bool CanUseSpeechMenu();
+    simulated function bool CanUseCommandInteraction(out string MenuClassName, out Object MenuObject);
+
+    function BeginState()
+    {
+        if (GUIController(Player.GUIController) != none)
+        {
+            GUIController(Player.GUIController).CloseAll(true, false);
+        }
+
+        super.BeginState();
+    }
+}
+
 //==============================================================================
 // SQUAD MERGE REQUESTS
 //==============================================================================
@@ -8169,6 +8194,11 @@ function SendVoiceMessage(
             AttemptToAddHelpRequest(PlayerReplicationInfo, MessageID, 3, Pawn.location);
         }
     }
+}
+
+simulated function bool CanUseSpeechMenu()
+{
+    return Pawn != none && Pawn.Health > 0;
 }
 
 function SendVehicleVoiceMessage(

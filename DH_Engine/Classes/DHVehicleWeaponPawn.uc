@@ -988,6 +988,11 @@ function ServerChangeViewPoint(bool bForward)
 // This is because player can't be shot & so server doesn't need to play transition anims (note this wouldn't even be called on dedicated server in original RO)
 simulated function NextViewPoint()
 {
+    if (!CanTransitView())
+    {
+        return;
+    }
+
     if (Level.NetMode == NM_Client && !IsLocallyControlled())
     {
         GotoState('ViewTransition');
@@ -998,6 +1003,12 @@ simulated function NextViewPoint()
     {
         GotoState('ViewTransition');
     }
+}
+
+// Do not allow view transition if game ended.
+simulated function bool CanTransitView()
+{
+    return DHPlayer(Controller) != none && !DHPlayer(Controller).IsInState('GameEnded');
 }
 
 // Modified to enable or disable player's hit detection when moving to or from an exposed position, to use Sleep to control exit from state,
