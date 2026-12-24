@@ -988,7 +988,7 @@ function ServerChangeViewPoint(bool bForward)
 // This is because player can't be shot & so server doesn't need to play transition anims (note this wouldn't even be called on dedicated server in original RO)
 simulated function NextViewPoint()
 {
-    if (!CanTransitView())
+    if (!CanTransitionView())
     {
         return;
     }
@@ -1006,7 +1006,7 @@ simulated function NextViewPoint()
 }
 
 // Do not allow view transition if game ended.
-simulated function bool CanTransitView()
+simulated function bool CanTransitionView()
 {
     return DHPlayer(Controller) != none && !DHPlayer(Controller).IsInState('GameEnded');
 }

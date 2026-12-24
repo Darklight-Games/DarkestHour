@@ -242,7 +242,10 @@ event ConnectFailure(string FailCode, string URL)
 // Returns true if the player can use the speech menu (i.e., they are alive and not spectating).
 function bool CanUseSpeechMenu()
 {
-    return ViewportOwner != none && ViewportOwner.Actor != none && DHPlayer(ViewportOwner.Actor).CanUseSpeechMenu();
+    return ViewportOwner != none
+        && ViewportOwner.Actor != none
+        && DHPlayer(ViewportOwner.Actor) != none
+        && DHPlayer(ViewportOwner.Actor).CanUseSpeechMenu();
 }
 
 // Opens the speech menu, but only if the player can use it.
