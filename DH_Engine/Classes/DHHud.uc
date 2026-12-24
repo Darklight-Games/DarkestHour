@@ -72,6 +72,7 @@ var SpriteWidget SupplyCountWidget;
 var SpriteWidget SupplyCountIconWidget;
 var TextWidget SupplyCountTextWidget;
 var TextWidget RadioUserTextWidget;
+var TextWidget MapMarkerIconText; // A short text beside a map marker's icon, such as its squad's letter.
 var localized string RadioUserText;
 var string RadioUserName; // The last player seen using the radio the player carries, while their notice shows.
 var float RadioUserLastSeenTime;
@@ -4124,7 +4125,8 @@ function DrawMapMarkerOnMap(
 {
     local class<DHMapMarker> MapMarkerClass;
     local string Caption;
-    local Vector LineStart, LineEnd;
+    local array<Vector> Points;
+    local int i;
 
     if (PC == none)
     {
@@ -4148,11 +4150,22 @@ function DrawMapMarkerOnMap(
             );
     }
 
-    if (MapMarkerClass.static.GetMapLine(PC, MapMarker, LineStart, LineEnd))
+    MapMarkerClass.static.GetMapLines(PC, MapMarker, Points);
+
+    for (i = 0; i + 1 < Points.Length; i += 2)
     {
         DrawMapLine(
-            C, SubCoords, MyMapScale, MapCenter, Viewport, LineStart, LineEnd, MapMarkerClass.static.GetBeeLineColor()
+            C, SubCoords, MyMapScale, MapCenter, Viewport, Points[i], Points[i + 1],
+            MapMarkerClass.static.GetBeeLineColor()
             );
+    }
+
+    Caption = MapMarkerClass.static.GetIconText(PC, MapMarker);
+
+    if (Caption != "")
+    {
+        C.Font = Class'DHFonts'.static.GetDHTinyFontByResolution(C.ClipX, C.ClipY);
+        DrawMapText(C, SubCoords, MyMapScale, Target, MapCenter, Viewport, MapMarkerIconText, Caption);
     }
 }
 
@@ -4520,8 +4533,6 @@ function DrawPlayerIconOnMap(
     optional string Text
     )
 {
-    local Vector HUDLocation;
-
     MapPlayerIcon.TextureScale = TextureScale;
 
     TexRotator(FinalBlend(MapPlayerIcon.WidgetTexture).Material).Rotation.Yaw = GetMapIconYaw(PlayerYaw);
@@ -4533,30 +4544,46 @@ function DrawPlayerIconOnMap(
     DHDrawIconOnMap(C, SubCoords, MapPlayerIcon, MyMapScale, Location, MapCenter, Viewport);
 
     // Draw the player number
-    if (Text != "")
-    {
-        HUDLocation = Location - MapCenter;
-        HUDLocation.Z = 0.0;
-        HUDLocation = GetAdjustedHudLocation(HUDLocation);
-
-        PlayerNumberText.PosX = FClamp(HUDLocation.X / MyMapScale + 0.5, 0.0, 1.0);
-        PlayerNumberText.PosY = FClamp(HUDLocation.Y / MyMapScale + 0.5, 0.0, 1.0);
-        PlayerNumberText.PosX = (PlayerNumberText.PosX - Viewport.Min.X) * (1.0 / (Viewport.Max.X - Viewport.Min.X));
-        PlayerNumberText.PosY = (PlayerNumberText.PosY - Viewport.Min.Y) * (1.0 / (Viewport.Max.X - Viewport.Min.X));
-        PlayerNumberText.text = Text;
-
-        if (PlayerNumberText.PosX >= 0.0
-            && PlayerNumberText.PosX <= 1.0
-            && PlayerNumberText.PosY >= 0.0
-            && PlayerNumberText.PosY <= 1.0)
-        {
-            DrawTextWidgetClipped(C, PlayerNumberText, SubCoords);
-        }
-    }
+    DrawMapText(C, SubCoords, MyMapScale, Location, MapCenter, Viewport, PlayerNumberText, Text);
 
     // This stops the engine from "instancing" the rotator texture.
     // Without this, all player icons would have the same rotation.
     C.DrawVertical(0.0, 0.0);
+}
+
+// Draws a short text at a world location on the map, placed by its widget's pivot and offsets.
+function DrawMapText(
+    Canvas C,
+    AbsoluteCoordsInfo SubCoords,
+    float MyMapScale,
+    Vector Location,
+    Vector MapCenter,
+    Box Viewport,
+    TextWidget TextWidget,
+    string Text
+    )
+{
+    local Vector HUDLocation;
+
+    if (Text == "")
+    {
+        return;
+    }
+
+    HUDLocation = Location - MapCenter;
+    HUDLocation.Z = 0.0;
+    HUDLocation = GetAdjustedHudLocation(HUDLocation);
+
+    TextWidget.PosX = FClamp(HUDLocation.X / MyMapScale + 0.5, 0.0, 1.0);
+    TextWidget.PosY = FClamp(HUDLocation.Y / MyMapScale + 0.5, 0.0, 1.0);
+    TextWidget.PosX = (TextWidget.PosX - Viewport.Min.X) * (1.0 / (Viewport.Max.X - Viewport.Min.X));
+    TextWidget.PosY = (TextWidget.PosY - Viewport.Min.Y) * (1.0 / (Viewport.Max.X - Viewport.Min.X));
+    TextWidget.Text = Text;
+
+    if (TextWidget.PosX >= 0.0 && TextWidget.PosX <= 1.0 && TextWidget.PosY >= 0.0 && TextWidget.PosY <= 1.0)
+    {
+        DrawTextWidgetClipped(C, TextWidget, SubCoords);
+    }
 }
 
 function float GetMapIconYaw(float WorldYaw)
@@ -6583,6 +6610,7 @@ defaultproperties
     // Map general icons
     MapLevelOverlay=(RenderStyle=STY_Alpha,TextureCoords=(X2=511,Y2=511),TextureScale=1.0,ScaleMode=SM_Left,Scale=1.0,Tints[0]=(B=255,G=255,R=255,A=125),Tints[1]=(B=255,G=255,R=255,A=255))
     PlayerNumberText=(RenderStyle=STY_Alpha,DrawPivot=DP_MiddleMiddle,PosX=0.0,PosY=0.0,WrapHeight=1.0,Tints[0]=(B=0,G=0,R=0,A=255),Tints[1]=(B=0,G=0,R=0,A=255),bDrawShadow=false)
+    MapMarkerIconText=(RenderStyle=STY_Alpha,DrawPivot=DP_LowerLeft,PosX=0.0,PosY=0.0,WrapHeight=1.0,OffsetX=6,OffsetY=-4,Tints[0]=(B=255,G=255,R=255,A=255),Tints[1]=(B=255,G=255,R=255,A=255),bDrawShadow=true)
     MapPlayerIcon=(WidgetTexture=FinalBlend'DH_InterfaceArt_tex.player_icon_map_final',TextureCoords=(X1=0,Y1=0,X2=31,Y2=31))
     MapIconDispute(0)=(WidgetTexture=Texture'DH_GUI_Tex.overheadmap_Icons',RenderStyle=STY_Alpha,TextureCoords=(X1=128,Y1=192,X2=191,Y2=255),TextureScale=0.05,DrawPivot=DP_MiddleMiddle,ScaleMode=SM_Left,Scale=1.0,Tints[0]=(R=255,G=255,B=255,A=255),Tints[1]=(R=255,G=255,B=255,A=255))
     MapIconDispute(1)=(WidgetTexture=Texture'DH_GUI_Tex.overheadmap_Icons',RenderStyle=STY_Alpha,TextureCoords=(X1=0,Y1=192,X2=63,Y2=255),TextureScale=0.05,DrawPivot=DP_MiddleMiddle,ScaleMode=SM_Left,Scale=1.0,Tints[0]=(R=255,G=255,B=255,A=255),Tints[1]=(R=255,G=255,B=255,A=255))

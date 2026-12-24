@@ -65,6 +65,12 @@ static function Vector GetAimOffset(SFirePattern Pattern)
         + (Pattern.AdvanceDirection * LineOffset);
 }
 
+// Returns how many lines the barrage lifts through.
+static function int GetLiftLineCount(int SalvoCount, class<DHArtilleryShell> ShellClass)
+{
+    return SalvoCount / GetSalvosPerLine(ShellClass);
+}
+
 // Returns how deep the barrage runs, from its first line to its last: the marked depth with its
 // lines spread evenly through it, but no more than the most a lift moves them apart. With no
 // depth marked, the lines are the most a lift moves them apart.

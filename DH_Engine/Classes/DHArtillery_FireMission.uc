@@ -41,6 +41,24 @@ var DHArtilleryShell LastSpawnedShell;
 
 var DHGameReplicationInfo GRI;
 
+// The area the mission aims at, drawn on the team's map as a target was drawn on a fire plan trace:
+// a circle for a point target, or a rectangle for one along a marked line, with the lines a
+// barrage lifts through. Sizes are in Unreal units, without the shells' burst radius.
+var Vector FootprintCentre;
+var int FootprintYaw; // The way the guns' line runs. Replicated vectors are rounded, so it isn't a unit vector.
+var float FootprintHalfLength; // For a circle, its radius.
+var float FootprintHalfDepth;
+var float FootprintPadding; // The burst radius drawn around the aim points.
+var bool bIsFootprintCircle;
+var byte FootprintLiftLineCount;
+
+replication
+{
+    reliable if (bNetDirty && Role == ROLE_Authority)
+        FootprintCentre, FootprintYaw, FootprintHalfLength, FootprintHalfDepth, FootprintPadding, bIsFootprintCircle,
+        FootprintLiftLineCount;
+}
+
 function PostBeginPlay()
 {
     super.PostBeginPlay();
@@ -207,6 +225,8 @@ function StartFireMission(
         }
     }
 
+    SetFootprint(!(MissionClass.default.bUsesMarkedLine && Request.LineDirection != vect(0.0, 0.0, 0.0)), SalvoCount);
+
     // A minimum avoids setting a null timer.
     SetTimer(FMax(Delay, 1.0), false);
 
@@ -256,14 +276,116 @@ function float GetMaxShellInterval()
     return FMax(0.05, 1.5 * MissionClass.default.ShellIntervalMultiplier * Spread);
 }
 
-// Returns where the current shell's gun aims, relative to the mark: its place among every gun on a
-// marked line, or otherwise in its own battery's pattern, plus its battery's error. The guns take
-// turns, so a mission that fires fewer shells a salvo than it has guns still uses every battery.
-function Vector GetAimOffset(int SalvoIndex)
+// Works out the area the mission aims at from every shell's aim point: the circle around them for a
+// point target, or the rectangle along the guns' line for a marked one.
+function SetFootprint(bool bIsPointTarget, int SalvoCount)
+{
+    local Vector Offset, MinOffset, MaxOffset;
+    local float Along, Across;
+    local int i;
+
+    bIsFootprintCircle = bIsPointTarget;
+    FootprintYaw = Rotator(LineDirection).Yaw;
+    FootprintLiftLineCount = Min(255, MissionClass.static.GetLiftLineCount(SalvoCount, ShellClass));
+    FootprintPadding = FMin(
+        ShellClass.default.DamageRadius,
+        Class'DHUnits'.static.MetersToUnreal(MissionClass.default.MaxBurstRadiusMeters)
+        );
+    MinOffset = vect(1.0, 1.0, 0.0) * 1000000.0;
+    MaxOffset = -MinOffset;
+
+    for (i = 0; i < RoundCount; ++i)
+    {
+        Offset = GetAimOffset(i / SalvoGunCount, i);
+        Along = Offset dot LineDirection;
+        Across = Offset dot AdvanceDirection;
+        MinOffset.X = FMin(MinOffset.X, Along);
+        MinOffset.Y = FMin(MinOffset.Y, Across);
+        MaxOffset.X = FMax(MaxOffset.X, Along);
+        MaxOffset.Y = FMax(MaxOffset.Y, Across);
+    }
+
+    FootprintCentre = Location
+        + (LineDirection * ((MinOffset.X + MaxOffset.X) * 0.5))
+        + (AdvanceDirection * ((MinOffset.Y + MaxOffset.Y) * 0.5));
+    FootprintHalfLength = (MaxOffset.X - MinOffset.X) * 0.5;
+    FootprintHalfDepth = (MaxOffset.Y - MinOffset.Y) * 0.5;
+
+    if (!bIsFootprintCircle)
+    {
+        return;
+    }
+
+    FootprintHalfLength = 0.0;
+
+    for (i = 0; i < RoundCount; ++i)
+    {
+        Offset = Location + GetAimOffset(i / SalvoGunCount, i) - FootprintCentre;
+        Offset.Z = 0.0;
+        FootprintHalfLength = FMax(FootprintHalfLength, VSize(Offset));
+    }
+}
+
+// Gets the strokes that draw the mission's footprint on the map, as pairs of world locations.
+simulated function GetFootprintLines(out array<Vector> Points)
+{
+    local Vector Along, Across, Offset, Direction;
+    local float Radius;
+    local int i;
+
+    const CIRCLE_SEGMENT_COUNT = 24;
+
+    if (bIsFootprintCircle)
+    {
+        Radius = FootprintHalfLength + FootprintPadding;
+
+        for (i = 0; i < CIRCLE_SEGMENT_COUNT; ++i)
+        {
+            Points[Points.Length] = FootprintCentre
+                + Vector(rot(0, 1, 0) * (65536.0 * i / CIRCLE_SEGMENT_COUNT)) * Radius;
+            Points[Points.Length] = FootprintCentre
+                + Vector(rot(0, 1, 0) * (65536.0 * (i + 1) / CIRCLE_SEGMENT_COUNT)) * Radius;
+        }
+
+        return;
+    }
+
+    Direction = Vector(rot(0, 1, 0) * FootprintYaw);
+    Along = Direction * (FootprintHalfLength + FootprintPadding);
+    Across = (Direction cross vect(0.0, 0.0, 1.0)) * (FootprintHalfDepth + FootprintPadding);
+    Points[Points.Length] = FootprintCentre - Along - Across;
+    Points[Points.Length] = FootprintCentre + Along - Across;
+    Points[Points.Length] = FootprintCentre + Along - Across;
+    Points[Points.Length] = FootprintCentre + Along + Across;
+    Points[Points.Length] = FootprintCentre + Along + Across;
+    Points[Points.Length] = FootprintCentre - Along + Across;
+    Points[Points.Length] = FootprintCentre - Along + Across;
+    Points[Points.Length] = FootprintCentre - Along - Across;
+
+    // The lines a barrage lifts through, evenly through its depth.
+    if (FootprintLiftLineCount < 2)
+    {
+        return;
+    }
+
+    for (i = 0; i < FootprintLiftLineCount; ++i)
+    {
+        Offset = (Direction cross vect(0.0, 0.0, 1.0))
+            * FootprintHalfDepth
+            * (((2.0 * i) / (FootprintLiftLineCount - 1)) - 1.0);
+        Points[Points.Length] = FootprintCentre + Offset - Along;
+        Points[Points.Length] = FootprintCentre + Offset + Along;
+    }
+}
+
+// Returns where a shell's gun aims, relative to the mark: its place among every gun on a marked
+// line, or otherwise in its own battery's pattern, plus its battery's error. The guns take turns,
+// so a mission that fires fewer shells a salvo than it has guns still uses every battery.
+function Vector GetAimOffset(int SalvoIndex, int ShellIndex)
 {
     local int GunIndex;
 
-    GunIndex = RoundsFired % GunCount;
+    GunIndex = ShellIndex % GunCount;
     Pattern.SalvoIndex = SalvoIndex;
     Pattern.GunIndex = GunIndex;
     Pattern.GunCount = GunCount;
@@ -427,7 +549,7 @@ function Timer()
 
         LastSpawnedShell = Spawn(
             ShellClass,,,
-            Location + vect(0.0, 0.0, 3000.0) + Dispersion + GetAimOffset(RoundsFired / SalvoGunCount),
+            Location + vect(0.0, 0.0, 3000.0) + Dispersion + GetAimOffset(RoundsFired / SalvoGunCount, RoundsFired),
             Rotator(PhysicsVolume.Gravity)
             );
 

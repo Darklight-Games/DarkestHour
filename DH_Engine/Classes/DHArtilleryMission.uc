@@ -252,6 +252,9 @@ static function Vector GetAimOffset(SFirePattern Pattern)
             * ((((Pattern.SalvoIndex % Rows) + 0.5) / Rows) - 0.5));
 }
 
+// Returns how many lines a barrage lifts through, to draw on the map, or zero if it doesn't lift.
+static function int GetLiftLineCount(int SalvoCount, class<DHArtilleryShell> ShellClass);
+
 // Returns how deep the mission fires, in Unreal units, given the depth the caller marked: up to its
 // most, and only with at least two salvoes to spread through it.
 static function float GetDepth(float MarkedDepth, int SalvoCount, class<DHArtilleryShell> ShellClass)
