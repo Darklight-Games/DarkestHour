@@ -14,6 +14,38 @@ var Color FriendlyColor;
 var Color SelfColor;
 var Color AdminColor;
 
+// Returns the color of a player's name as seen by the viewer, e.g. on the scoreboard and when they talk.
+static function Color GetPlayerNameColor(DHPlayerReplicationInfo ViewerPRI, DHPlayerReplicationInfo PRI)
+{
+    if (PRI == none)
+    {
+        return Class'UColor'.default.White;
+    }
+
+    if (PRI.bAdmin)
+    {
+        return default.AdminColor;
+    }
+
+    if (PRI == ViewerPRI)
+    {
+        return default.SelfColor;
+    }
+
+    if (Class'DHPlayerReplicationInfo'.static.IsInSameSquad(ViewerPRI, PRI))
+    {
+        return default.SquadColor;
+    }
+
+    if (PRI.Team != none && PRI.Team.TeamIndex >= 0 && PRI.Team.TeamIndex < arraycount(default.TeamColors))
+    {
+        return default.TeamColors[PRI.Team.TeamIndex];
+    }
+
+    // The player has no team, e.g. a spectator
+    return Class'UColor'.default.White;
+}
+
 defaultproperties
 {
     TeamColors(0)=(R=200,G=72,B=72,A=255)       // Crimson

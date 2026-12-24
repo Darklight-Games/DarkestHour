@@ -32,6 +32,7 @@ var EPatronTier PatronTier;
 var bool bIsDeveloper;
 var bool bIsIncognito;
 var bool bIsPossesingPawn;
+var bool bIsVoiceHeardByAll; // true for any logged in admin, including silent ones, as everyone hears their voice chat
 
 var float NameDrawStartTime;
 var float LastNameDrawTime;
@@ -62,7 +63,8 @@ replication
     // Variables the server will replicate to all clients
     reliable if (bNetDirty && Role == ROLE_Authority)
         SquadIndex, SquadMemberIndex, PatronTier, bIsDeveloper, DHKills, bIsSquadAssistant, TotalScore, CategoryScores,
-        PlayerIQ, NoRallyPointsTime, bIsIncognito, bIsPossesingPawn, bRestrictOutboundVoice, bRestrictLeaderPositions;
+        PlayerIQ, NoRallyPointsTime, bIsIncognito, bIsPossesingPawn, bRestrictOutboundVoice, bRestrictLeaderPositions,
+        bIsVoiceHeardByAll;
 }
 
 simulated function string GetNamePrefix()
