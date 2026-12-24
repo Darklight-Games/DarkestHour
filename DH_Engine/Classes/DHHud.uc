@@ -47,6 +47,8 @@ var Material PlayerNameIconMaterial;
 var Material PlayerNameFilledIconMaterial;
 var Material SquadLeaderIconMaterial;
 var Material SpeakerIconMaterial;
+var localized string AdminTalkingText;
+var float PortraitTalkTime; // The last time that the player in the portrait was heard.
 var Material NeedAssistIconMaterial;
 var Material NeedAmmoIconMaterial;
 var Material AssistantIconMaterial;
@@ -1068,31 +1070,7 @@ function DrawHudPassC(Canvas C)
     if (bShowPortrait || (bShowPortraitVC && Level.TimeSeconds - LastPlayerIDTalkingTime < 2.0))
     {
         // Start by updating current portrait PRI
-        if (Level.TimeSeconds - LastPlayerIDTalkingTime < 0.1 && PlayerOwner.GameReplicationInfo != none)
-        {
-            if (PortraitPRI == none || PortraitPRI.PlayerID != LastPlayerIDTalking)
-            {
-                if (PortraitPRI == none)
-                {
-                    PortraitX = 1.0;
-                }
-
-                PortraitPRI = PlayerOwner.GameReplicationInfo.FindPlayerByID(LastPlayerIDTalking);
-
-                if (PortraitPRI != none)
-                {
-                    PortraitTime = Level.TimeSeconds + 3.0;
-                }
-            }
-            else
-            {
-                PortraitTime = Level.TimeSeconds + 0.2;
-            }
-        }
-        else
-        {
-            LastPlayerIDTalking = 0;
-        }
+        UpdatePortraitPRI();
 
         // Update portrait alpha value (fade in & fade out)
         if ((PortraitTime - Level.TimeSeconds) > 0.0)
@@ -1114,24 +1092,24 @@ function DrawHudPassC(Canvas C)
         {
             VCR = DHVoiceChatRoom(PlayerOwner.VoiceReplicationInfo.GetChannelAt(PortraitPRI.ActiveChannel));
 
-            if (PortraitPRI.Team != none)
+            if (PortraitPRI.Team != none && PortraitPRI.Team.TeamIndex == AXIS_TEAM_INDEX)
             {
-                if (PortraitPRI.Team.TeamIndex == AXIS_TEAM_INDEX)
-                {
-                    PortraitIcon.WidgetTexture = CaptureBarTeamIcons[AXIS_TEAM_INDEX];
-                    PortraitText[0].Tints[TeamIndex] = Class'DHColor'.default.TeamColors[AXIS_TEAM_INDEX];
-                }
-                else if (PortraitPRI.Team.TeamIndex == ALLIES_TEAM_INDEX)
-                {
-                    PortraitIcon.WidgetTexture = CaptureBarTeamIcons[ALLIES_TEAM_INDEX];
-                    PortraitText[0].Tints[TeamIndex] = Class'DHColor'.default.TeamColors[ALLIES_TEAM_INDEX];
-                }
-                else
-                {
-                    PortraitIcon.WidgetTexture = CaptureBarTeamIcons[0];
-                    PortraitText[0].Tints[TeamIndex] = default.PortraitText[0].Tints[TeamIndex];
-                }
+                PortraitIcon.WidgetTexture = CaptureBarTeamIcons[AXIS_TEAM_INDEX];
             }
+            else if (PortraitPRI.Team != none && PortraitPRI.Team.TeamIndex == ALLIES_TEAM_INDEX)
+            {
+                PortraitIcon.WidgetTexture = CaptureBarTeamIcons[ALLIES_TEAM_INDEX];
+            }
+            else // The player has no team, e.g. a spectating admin
+            {
+                PortraitIcon.WidgetTexture = SpeakerIconMaterial;
+            }
+
+            PortraitText[0].Tints[TeamIndex] = GetPortraitColor(DHPlayerReplicationInfo(PortraitPRI));
+
+            // The icons are not all the same size
+            PortraitIcon.TextureCoords.X2 = PortraitIcon.WidgetTexture.MaterialUSize() - 1;
+            PortraitIcon.TextureCoords.Y2 = PortraitIcon.WidgetTexture.MaterialVSize() - 1;
 
             // Draw first line of text
             if (Class'DHPlayerReplicationInfo'.static.IsInSameSquad(
@@ -1139,11 +1117,6 @@ function DrawHudPassC(Canvas C)
                 DHPlayerReplicationInfo(PlayerOwner.PlayerReplicationInfo)
                 ))
             {
-                if (VCR != none && VCR.IsSquadChannel())
-                {
-                    PortraitText[0].Tints[TeamIndex] = Class'DHColor'.default.SquadColor;
-                }
-
                 PortraitText[0].Text = "[" $ DHPlayerReplicationInfo(PortraitPRI).GetNamePrefix() $ "]"
                     @ PortraitPRI.PlayerName;
             }
@@ -1164,7 +1137,11 @@ function DrawHudPassC(Canvas C)
             DrawTextWidgetClipped(C, PortraitText[0], Coords);
 
             // Draw second line of text
-            if (VCR != none)
+            if (IsVoiceHeardByAll(PortraitPRI)) // Admins are heard by everyone, whichever channel they are in
+            {
+                PortraitText[1].Text = "(" @ AdminTalkingText @ ")";
+            }
+            else if (VCR != none)
             {
                 // If it is a public channel display its title normally
                 if (!VCR.IsPrivateChannel())
@@ -1182,7 +1159,8 @@ function DrawHudPassC(Canvas C)
             }
 
             PortraitText[1].OffsetX = PortraitText[0].OffsetX;
-            PortraitText[1].Tints[TeamIndex] = PortraitText[0].Tints[TeamIndex];
+            PortraitText[1].Tints[TeamIndex] = GetPortraitChannelColor(PortraitPRI, VCR);
+            PortraitText[1].Tints[TeamIndex].A = PortraitText[0].Tints[TeamIndex].A;
             DrawTextWidgetClipped(C, PortraitText[1], Coords);
         }
     }
@@ -5747,6 +5725,120 @@ function LocalizedMessage(
     LocalMessages[i].StringMessage = CriticalString;
 }
 
+// Updates the player displayed in the portrait. A talking player keeps the portrait until they
+// stop, except that an admin takes it from other players, as everyone hears admins.
+function UpdatePortraitPRI()
+{
+    local PlayerReplicationInfo TalkingPRI;
+
+    TalkingPRI = GetTalkingPRI();
+
+    // The engine only reports another talker once this is cleared, so it is held only for admins.
+    if (!IsVoiceHeardByAll(TalkingPRI))
+    {
+        LastPlayerIDTalking = 0;
+    }
+
+    if (TalkingPRI == none)
+    {
+        return;
+    }
+
+    if (TalkingPRI == PortraitPRI)
+    {
+        PortraitTime = Level.TimeSeconds + 0.3;
+        PortraitTalkTime = Level.TimeSeconds;
+        return;
+    }
+
+    if (PortraitPRI != none
+        && Level.TimeSeconds - PortraitTalkTime < 0.3
+        && (IsVoiceHeardByAll(PortraitPRI) || !IsVoiceHeardByAll(TalkingPRI)))
+    {
+        return;
+    }
+
+    if (PortraitPRI == none)
+    {
+        PortraitX = 1.0;
+    }
+
+    PortraitPRI = TalkingPRI;
+    PortraitTime = Level.TimeSeconds + 3.0;
+    PortraitTalkTime = Level.TimeSeconds;
+}
+
+// Returns the color of the portrait's name, which is the color of the player's name on the scoreboard.
+// Silent admins are included here, as the portrait already says that they are an admin.
+function Color GetPortraitColor(DHPlayerReplicationInfo PRI)
+{
+    if (IsVoiceHeardByAll(PRI))
+    {
+        return Class'DHColor'.default.AdminColor;
+    }
+
+    return Class'DHColor'.static.GetPlayerNameColor(DHPlayerReplicationInfo(PlayerOwner.PlayerReplicationInfo), PRI);
+}
+
+// Returns the color of the portrait's channel, which depends on the channel that the player is talking in.
+function Color GetPortraitChannelColor(PlayerReplicationInfo PRI, DHVoiceChatRoom VCR)
+{
+    if (IsVoiceHeardByAll(PRI))
+    {
+        return Class'DHColor'.default.AdminColor;
+    }
+
+    if (VCR != none && VCR.IsSquadChannel())
+    {
+        return Class'DHColor'.default.SquadColor;
+    }
+
+    if (VCR != none && (VCR.IsAxisCommandChannel() || VCR.IsAlliesCommandChannel()))
+    {
+        return Class'DHColor'.default.CommandColor;
+    }
+
+    if (VCR != none && VCR.IsPrivateChannel()) // Displayed as "Local"
+    {
+        return Class'UColor'.default.White;
+    }
+
+    return Class'DHColor'.static.GetPlayerTeamColor(PRI);
+}
+
+// Returns true if the player is an admin, whose voice chat is heard by everyone.
+function bool IsVoiceHeardByAll(PlayerReplicationInfo PRI)
+{
+    return DHPlayerReplicationInfo(PRI) != none && DHPlayerReplicationInfo(PRI).bIsVoiceHeardByAll;
+}
+
+// Returns the player that is currently talking, or none if it is an enemy, as enemies must not be revealed.
+// Enemy admins are the exception, as everyone hears them.
+function PlayerReplicationInfo GetTalkingPRI()
+{
+    local DHPlayer PC;
+    local PlayerReplicationInfo PRI;
+
+    PC = DHPlayer(PlayerOwner);
+
+    if (PC == none
+        || PC.GameReplicationInfo == none
+        || LastPlayerIDTalking == 0
+        || Level.TimeSeconds - LastPlayerIDTalkingTime >= 0.1)
+    {
+        return none;
+    }
+
+    PRI = PC.GameReplicationInfo.FindPlayerByID(LastPlayerIDTalking);
+
+    if (PC.IsEnemy(PRI) && !IsVoiceHeardByAll(PRI))
+    {
+        return none;
+    }
+
+    return PRI;
+}
+
 // Colin: Overridden to have the color be green if you are talking in a squad channel.
 function DisplayVoiceGain(Canvas C)
 {
@@ -6457,6 +6549,7 @@ defaultproperties
     SquadLeaderIconMaterial=Material'DH_InterfaceArt2_tex.squad_leader'
     AssistantIconMaterial=Material'DH_InterfaceArt2_tex.assistant'
     SpeakerIconMaterial=Texture'DH_InterfaceArt_tex.speaker_icon'
+    AdminTalkingText="Admin"
     NeedAssistIconMaterial=Texture'DH_InterfaceArt_tex.need_assist_icon'
     NeedAmmoIconMaterial=Texture'DH_InterfaceArt2_tex.resupply_box'
     ExtraAmmoIcon=(WidgetTexture=Texture'DH_InterfaceArt2_tex.resupply_box',TextureCoords=(X1=0,Y1=0,X2=31,Y2=31),TextureScale=0.33,DrawPivot=DP_LowerRight,PosX=0.0,PosY=1.0,OffsetX=130,OffsetY=-35,ScaleMode=SM_Left,Scale=1.0,RenderStyle=STY_Alpha,Tints[0]=(R=255,G=255,B=255,A=255),Tints[1]=(R=255,G=255,B=255,A=255))

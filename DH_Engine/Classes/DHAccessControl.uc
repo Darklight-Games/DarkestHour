@@ -181,6 +181,7 @@ function bool AdminLogin(PlayerController P, string Username, string Password)
         LoggedAdmins[Index].User = User;
         LoggedAdmins[Index].PRI = P.PlayerReplicationInfo;
         P.PlayerReplicationInfo.bAdmin = User.bMasterAdmin || User.HasPrivilege("Kp") || User.HasPrivilege("Bp");
+        SetVoiceHeardByAll(P, true);
         return true;
     }
 
@@ -228,6 +229,7 @@ function bool AdminLoginSilent(PlayerController P, string UserName, string Passw
         LoggedAdmins[Index].User = User;
         LoggedAdmins[Index].PRI = P.PlayerReplicationInfo;
         P.PlayerReplicationInfo.bSilentAdmin = User.bMasterAdmin || User.HasPrivilege("Kp") || User.HasPrivilege("Bp");
+        SetVoiceHeardByAll(P, true);
 
         if (!bAdminMenuMutatorLogin) // server log entry (unless was an auto-login by the admin menu mutator, which would be too much log spam))
         {
@@ -245,7 +247,8 @@ function bool AdminLoginSilent(PlayerController P, string UserName, string Passw
     return false;
 }
 
-// Modified to log out silent admins too, as the parent class only clears bAdmin.
+// Modified to log out silent admins too, as the parent class only clears bAdmin, and to tell clients
+// that the player's voice chat is no longer heard by everyone.
 function bool AdminLogout(PlayerController P)
 {
     if (!super.AdminLogout(P))
@@ -254,8 +257,18 @@ function bool AdminLogout(PlayerController P)
     }
 
     P.PlayerReplicationInfo.bSilentAdmin = false;
+    SetVoiceHeardByAll(P, false);
 
     return true;
+}
+
+// Tells clients whether everyone hears the player's voice chat, so the HUD can always show who is talking.
+function SetVoiceHeardByAll(PlayerController P, bool bIsHeardByAll)
+{
+    if (P != none && DHPlayerReplicationInfo(P.PlayerReplicationInfo) != none)
+    {
+        DHPlayerReplicationInfo(P.PlayerReplicationInfo).bIsVoiceHeardByAll = bIsHeardByAll;
+    }
 }
 
 // New function to provide a standard identifying prefix for an AdminName passed by the admin menu mutator when doing an automatic admin login from menu system

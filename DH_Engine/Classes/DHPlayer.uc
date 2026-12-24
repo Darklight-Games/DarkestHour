@@ -6235,6 +6235,16 @@ exec function Speak(string ChannelTitle)
     ServerSpeak(VCR.ChannelIndex, ChanPwd);
 }
 
+// Returns true if both this player and the other player are on a team, and the teams are different.
+simulated function bool IsEnemy(PlayerReplicationInfo OtherPRI)
+{
+    return PlayerReplicationInfo != none
+        && PlayerReplicationInfo.Team != none
+        && OtherPRI != none
+        && OtherPRI.Team != none
+        && OtherPRI.Team.TeamIndex != PlayerReplicationInfo.Team.TeamIndex;
+}
+
 simulated function int GetSquadIndex()
 {
     local DHPlayerReplicationInfo PRI;
