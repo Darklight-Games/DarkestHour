@@ -37,12 +37,20 @@ static function Color GetPlayerNameColor(DHPlayerReplicationInfo ViewerPRI, DHPl
         return default.SquadColor;
     }
 
-    if (PRI.Team != none && PRI.Team.TeamIndex >= 0 && PRI.Team.TeamIndex < arraycount(default.TeamColors))
+    return GetPlayerTeamColor(PRI);
+}
+
+// Returns the color of a player's team, or white if they have no team, e.g. a spectator.
+static function Color GetPlayerTeamColor(PlayerReplicationInfo PRI)
+{
+    if (PRI != none
+        && PRI.Team != none
+        && PRI.Team.TeamIndex >= 0
+        && PRI.Team.TeamIndex < arraycount(default.TeamColors))
     {
         return default.TeamColors[PRI.Team.TeamIndex];
     }
 
-    // The player has no team, e.g. a spectator
     return Class'UColor'.default.White;
 }
 

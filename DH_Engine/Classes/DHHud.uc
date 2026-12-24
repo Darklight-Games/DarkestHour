@@ -1130,7 +1130,8 @@ function DrawHudPassC(Canvas C)
             }
 
             PortraitText[1].OffsetX = PortraitText[0].OffsetX;
-            PortraitText[1].Tints[TeamIndex] = PortraitText[0].Tints[TeamIndex];
+            PortraitText[1].Tints[TeamIndex] = GetPortraitChannelColor(PortraitPRI, VCR);
+            PortraitText[1].Tints[TeamIndex].A = PortraitText[0].Tints[TeamIndex].A;
             DrawTextWidgetClipped(C, PortraitText[1], Coords);
         }
     }
@@ -5738,7 +5739,7 @@ function UpdatePortraitPRI()
     PortraitTalkTime = Level.TimeSeconds;
 }
 
-// Returns the color of the portrait's text, which is the color of the player's name on the scoreboard.
+// Returns the color of the portrait's name, which is the color of the player's name on the scoreboard.
 // Silent admins are included here, as the portrait already says that they are an admin.
 function Color GetPortraitColor(DHPlayerReplicationInfo PRI)
 {
@@ -5748,6 +5749,27 @@ function Color GetPortraitColor(DHPlayerReplicationInfo PRI)
     }
 
     return Class'DHColor'.static.GetPlayerNameColor(DHPlayerReplicationInfo(PlayerOwner.PlayerReplicationInfo), PRI);
+}
+
+// Returns the color of the portrait's channel, which depends on the channel that the player is talking in.
+function Color GetPortraitChannelColor(PlayerReplicationInfo PRI, DHVoiceChatRoom VCR)
+{
+    if (IsVoiceHeardByAll(PRI))
+    {
+        return Class'DHColor'.default.AdminColor;
+    }
+
+    if (VCR != none && VCR.IsSquadChannel())
+    {
+        return Class'DHColor'.default.SquadColor;
+    }
+
+    if (VCR != none && VCR.IsPrivateChannel()) // Displayed as "Local"
+    {
+        return Class'UColor'.default.White;
+    }
+
+    return Class'DHColor'.static.GetPlayerTeamColor(PRI);
 }
 
 // Returns true if the player is an admin, whose voice chat is heard by everyone.
