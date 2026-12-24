@@ -4,7 +4,7 @@ include = ["DH_*", "UCore"]
 
 # `usagi build` settings for DarkestHourDev.
 [build]
-version = "12.2.11"
+version = "13.0.0"
 version-class = "DH_Engine/Classes/DHBuildManifest.uc"
 
 # usagi's own compiler draws the fonts of `#exec NEW TrueTypeFontFactory` (see
