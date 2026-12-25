@@ -55,16 +55,6 @@ function Setup()
         return;
     }
 
-    // Repeat last mission, if its package can still be called by the team.
-    if (CanRepeatLastMission())
-    {
-        O.SubjectText = default.RepeatLastMissionText;
-        O.Material = Interaction.GRI.GetArtilleryClass(PC.LastArtilleryOrder.ArtilleryTypeIndex).default.MenuIcon;
-        O.ActionText = "";
-        O.OptionalInteger = -1;
-        Options[Options.Length] = O;
-    }
-
     for (i = 0; i < arraycount(Interaction.GRI.ArtilleryTypeInfos); ++i)
     {
         if (Interaction.GRI.IsArtilleryTypeValid(i, PC.GetTeamNum()))
@@ -85,6 +75,19 @@ function Setup()
             O.OptionalInteger = i;
             Options[Options.Length] = O;
         }
+    }
+
+    // Repeat last mission comes first, if its package can still be called by the team and the menu
+    // has room for it.
+    if (CanRepeatLastMission() && Options.Length < arraycount(Interaction.OptionTextures))
+    {
+        O.OptionalObject = none;
+        O.SubjectText = default.RepeatLastMissionText;
+        O.Material = Interaction.GRI.GetArtilleryClass(PC.LastArtilleryOrder.ArtilleryTypeIndex).default.MenuIcon;
+        O.ActionText = "";
+        O.OptionalInteger = -1;
+        Options.Insert(0, 1);
+        Options[0] = O;
     }
 
     super.Setup();
