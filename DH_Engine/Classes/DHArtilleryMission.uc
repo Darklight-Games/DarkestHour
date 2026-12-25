@@ -248,8 +248,10 @@ static function string GetAmountText(int Amount)
 }
 
 // Returns where a gun aims, relative to the mark: evenly spaced along the guns' line. Sweeping guns
-// step across their lane with each salvo, and once across, step to the next row. With a marked
-// depth, each row falls further through it, as fire "searched" a target in range.
+// move across their lane with each salvo, and once they have swept it, move to the next row. With a
+// marked depth, the rows spread through it, as fire "searched" a target in range. Both start on
+// the mark and work outwards, alternating sides, as in "search 200 by hundreds": the current
+// range, then 100 yards over, 100 short, 200 over and 200 short.
 static function Vector GetAimOffset(SFirePattern Pattern)
 {
     local int Sweeps, Rows;
@@ -260,10 +262,41 @@ static function Vector GetAimOffset(SFirePattern Pattern)
     return (Pattern.LineDirection
             * Pattern.GunSpacing
             * ((Pattern.GunIndex - ((Pattern.GunCount - 1) * 0.5))
-                + ((((Pattern.SalvoIndex % Sweeps) + 0.5) / Sweeps) - 0.5)))
+                + (((GetCentreOutIndex(Pattern.SalvoIndex % Sweeps, Sweeps) + 0.5) / Sweeps) - 0.5)))
         + (Pattern.AdvanceDirection
             * GetDepth(Pattern.Depth, Rows, Pattern.ShellClass)
-            * (((((Pattern.SalvoIndex / Sweeps) % Rows) + 0.5) / Rows) - 0.5));
+            * (((GetCentreOutIndex((Pattern.SalvoIndex / Sweeps) % Rows, Rows) + 0.5) / Rows) - 0.5));
+}
+
+// Returns which of Count evenly spaced places, numbered from one side, the Nth round falls on when
+// rounds start in the middle and work outwards, alternating sides and the far side first. With an
+// even count, the middle two places come first.
+static function int GetCentreOutIndex(int N, int Count)
+{
+    local int Middle, Step;
+
+    Middle = Count / 2;
+
+    if (Count % 2 == 1)
+    {
+        Step = (N + 1) / 2;
+
+        if (N % 2 == 1)
+        {
+            return Middle + Step;
+        }
+
+        return Middle - Step;
+    }
+
+    Step = N / 2;
+
+    if (N % 2 == 0)
+    {
+        return Middle + Step;
+    }
+
+    return Middle - 1 - Step;
 }
 
 // Returns how many rows a mission's salvoes search through, once each sweep across the lane has
