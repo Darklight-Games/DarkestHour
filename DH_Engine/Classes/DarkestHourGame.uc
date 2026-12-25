@@ -5855,6 +5855,41 @@ function SetArtilleryTypeInfo(int Index)
     GRI.ArtilleryTypeInfos[Index].Limit = DHLevelInfo.ArtilleryEvaluated[Index].Limit;
 }
 
+// TEMP debug: removes every radio entry, for both teams, so a debug command can refill them.
+// Returns why it couldn't, or "" if it did.
+function string DebugClearArtillery()
+{
+    local int i;
+
+    if (GRI == none || DHLevelInfo == none)
+    {
+        return "The level has no level info.";
+    }
+
+    for (i = 0; i < arraycount(GRI.ArtilleryTypeInfos); ++i)
+    {
+        if (GRI.ArtilleryTypeInfos[i].ArtilleryActor != none && !GRI.ArtilleryTypeInfos[i].ArtilleryActor.bDeleteMe)
+        {
+            return "Wait until every fire mission has ended.";
+        }
+    }
+
+    DHLevelInfo.ArtilleryEvaluated.Length = 0;
+
+    for (i = 0; i < arraycount(GRI.ArtilleryTypeInfos); ++i)
+    {
+        GRI.ArtilleryTypeInfos[i].ArtilleryClass = none;
+        GRI.ArtilleryPackageClasses[i] = none;
+        GRI.ArtilleryTypeInfos[i].bIsAvailable = false;
+        GRI.ArtilleryTypeInfos[i].UsedCount = 0;
+        GRI.ArtilleryTypeInfos[i].Limit = 0;
+        GRI.ArtilleryTypeInfos[i].NextConfirmElapsedTime = 0;
+        GRI.ArtilleryTypeInfos[i].ArtilleryActor = none;
+    }
+
+    return "";
+}
+
 // Debug: adds a support package to a team in the next free radio entry, without resetting the
 // others. It lasts until the level changes, with a full pool each round. Returns why it couldn't,
 // or "" if it did.

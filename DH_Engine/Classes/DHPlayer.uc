@@ -267,7 +267,7 @@ replication
         ServerDenySquadPromotionRequest, ServerSquadVolunteerToAssist, ServerSetIncognitoMode, ServerPunishLastFFKiller,
         ServerRequestArtillery, ServerCancelArtillery, ServerMoveArtilleryTarget, ServerSetRadioUser, /*ServerVote,*/
         ServerDoLog, ServerLeaveBody, ServerPossessBody, ServerDebugObstacles, ServerLockWeapons, ServerBotsFillSquads,
-        ServerDebugAddArtillery, ServerDebugAllowAllMunitions, // these ones in debug mode only
+        ServerDebugAddArtillery, ServerDebugAddAllArtillery, ServerDebugAllowAllMunitions, // these ones in debug mode only
         ServerTeamSurrenderRequest, ServerParadropPlayer, ServerParadropSquad, ServerParadropTeam, ServerNotifyRoles,
         ServerSaveArtilleryTarget, ServerSaveArtilleryLine, ServerSaveArtillerySupportSquadIndex,
         ServerSetAutomaticVehicleAlerts, ServerSetClientGUID, ServerListClientGUIDs, ServerPlaceAdminSpawn,
@@ -1462,11 +1462,11 @@ simulated function MoveArtilleryTarget(Vector Target)
 // ended up, so the client's line and marker match even if the move was refused.
 function ServerMoveArtilleryTarget(Vector Location)
 {
-    local Vector Target;
+    local Vector MovedTarget;
 
-    if (CanMoveArtilleryTarget() && GetMovedArtilleryTarget(Location, Target))
+    if (CanMoveArtilleryTarget() && GetMovedArtilleryTarget(Location, MovedTarget))
     {
-        MoveArtilleryTarget(Target);
+        MoveArtilleryTarget(MovedTarget);
     }
 
     ClientMoveArtilleryTarget(SavedArtilleryCoords);
@@ -4507,6 +4507,90 @@ function ServerDebugAddArtillery(string PackageName, int BatteryCount)
     }
 
     ClientMessage("DebugAddArtillery: added" @ PackageClass @ "with" @ Max(1, BatteryCount) @ "batteries.");
+}
+
+// TEMP debug exec to replace every radio entry, for both teams, with every support package of a
+// nation for the player's team until the level changes, such as "DebugAddAllArtillery Britain 2".
+// The nation is a loadout's suffix (USA, Britain, Germany, USSR or Italy) and defaults to the
+// team's own.
+exec function DebugAddAllArtillery(optional string NationName, optional int BatteryCount)
+{
+    if (IsDebugModeAllowed())
+    {
+        ServerDebugAddAllArtillery(NationName, BatteryCount);
+    }
+}
+
+function ServerDebugAddAllArtillery(string NationName, int BatteryCount)
+{
+    local DarkestHourGame G;
+    local class<DHArtilleryLoadout> LoadoutClass;
+    local class<DHArtilleryPackage> PackageClass;
+    local array<string> PackageTypes;
+    local string Error, Added;
+    local int i;
+
+    G = DarkestHourGame(Level.Game);
+
+    if (!IsDebugModeAllowed() || G == none || G.DHLevelInfo == none)
+    {
+        return;
+    }
+
+    if (NationName == "")
+    {
+        LoadoutClass = G.DHLevelInfo.GetTeamArtilleryLoadoutClass(GetTeamNum());
+
+        if (LoadoutClass != none)
+        {
+            NationName = Mid(string(LoadoutClass.Name), Len("DHArtilleryLoadout_"));
+        }
+    }
+
+    Error = G.DebugClearArtillery();
+
+    if (Error != "")
+    {
+        ClientMessage("DebugAddAllArtillery:" @ Error);
+        return;
+    }
+
+    PackageTypes[0] = "Field";
+    PackageTypes[1] = "Medium";
+    PackageTypes[2] = "HeavyMortar";
+    PackageTypes[3] = "Rocket";
+    PackageTypes[4] = "Airborne";
+    PackageTypes[5] = "Destroyer";
+    PackageTypes[6] = "Cruiser";
+    PackageTypes[7] = "Battleship";
+
+    for (i = 0; i < PackageTypes.Length; ++i)
+    {
+        PackageClass = GetDebugArtilleryPackageClass(PackageTypes[i] $ "_" $ NationName);
+
+        if (PackageClass == none)
+        {
+            continue;
+        }
+
+        Error = G.DebugAddArtillery(GetTeamNum(), PackageClass, Max(1, BatteryCount));
+
+        if (Error != "")
+        {
+            ClientMessage("DebugAddAllArtillery: skipped" @ PackageTypes[i] $ ":" @ Error);
+            continue;
+        }
+
+        Added = Added @ PackageTypes[i];
+    }
+
+    if (Added == "")
+    {
+        ClientMessage("DebugAddAllArtillery: no packages added for nation \"" $ NationName $ "\".");
+        return;
+    }
+
+    ClientMessage("DebugAddAllArtillery: added" $ Added @ "for" @ NationName $ ".");
 }
 
 // Debug exec to make every off-map artillery munition available whatever its date, such as VT
