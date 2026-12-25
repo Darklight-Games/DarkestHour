@@ -629,13 +629,18 @@ simulated function Tick(float DeltaTime)
     local float VehicleSpeed, MotionSoundVolume, LinTurnSpeed;
     local int i;
 
-    // Stop all movement if engine off or both tracks damaged
+    // Forbide movement if engine is off or both tracks are damaged.
     if (bEngineOff || (bLeftTrackDamaged && bRightTrackDamaged))
     {
-        Velocity = vect(0.0, 0.0, 0.0);
+        // Stop movement immediately if tracks are damaged(if engine is off, vehicle can still move for a few seconds by inertia).
+        if (bLeftTrackDamaged && bRightTrackDamaged)
+        {
+            Velocity = vect(0.0, 0.0, 0.0);
+            Steering = 0.0;
+        }
+
         Throttle = 0.0;
         ThrottleAmount = 0.0;
-        Steering = 0.0;
         ForwardVel = 0.0;
     }
     else if (Controller != none)
