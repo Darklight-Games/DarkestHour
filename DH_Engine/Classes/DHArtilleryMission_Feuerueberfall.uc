@@ -11,7 +11,12 @@ class DHArtilleryMission_Feuerueberfall extends DHArtilleryMission
     abstract;
 
 // The volleys follow each other as fast as the guns can be reloaded.
-static function GetSalvoInterval(class<DHArtilleryShell> ShellClass, out float MinSeconds, out float MaxSeconds)
+static function GetSalvoInterval(
+    class<DHArtilleryShell> ShellClass,
+    int SalvoIndex,
+    out float MinSeconds,
+    out float MaxSeconds
+    )
 {
     MinSeconds = 4.0;
     MaxSeconds = 8.0;

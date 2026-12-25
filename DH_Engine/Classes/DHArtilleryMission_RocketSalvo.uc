@@ -46,7 +46,12 @@ static function string GetAmountText(int Amount)
 }
 
 // The launchers ripple-fire their rockets.
-static function GetSalvoInterval(class<DHArtilleryShell> ShellClass, out float MinSeconds, out float MaxSeconds)
+static function GetSalvoInterval(
+    class<DHArtilleryShell> ShellClass,
+    int SalvoIndex,
+    out float MinSeconds,
+    out float MaxSeconds
+    )
 {
     MinSeconds = 0.2;
     MaxSeconds = 0.5;

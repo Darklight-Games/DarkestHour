@@ -235,9 +235,14 @@ function StartFireMission(
 
     // A fail-safe in case the sequence of timers is interrupted, which would leave the mission
     // live and stop the team from calling more. It lasts as long as the longest possible mission.
-    MissionClass.static.GetSalvoInterval(ShellClass, MinInterval, MaxInterval);
     MaxSalvoDuration = GetMaxShellInterval() * (SalvoGunCount - 1);
-    LifeSpan = Delay + (MaxInterval * (SalvoCount - 1)) + (SalvoCount * MaxSalvoDuration) + 1.0;
+    LifeSpan = Delay + (SalvoCount * MaxSalvoDuration) + 1.0;
+
+    for (i = 1; i < SalvoCount; ++i)
+    {
+        MissionClass.static.GetSalvoInterval(ShellClass, i, MinInterval, MaxInterval);
+        LifeSpan += MaxInterval;
+    }
 }
 
 // Gets a level unit vector from a location to the mark. Returns false if the location is unknown
@@ -580,7 +585,7 @@ function Timer()
     if (RoundsFired < RoundCount)
     {
         ShellCounter = 0;
-        MissionClass.static.GetSalvoInterval(ShellClass, MinInterval, MaxInterval);
+        MissionClass.static.GetSalvoInterval(ShellClass, RoundsFired / SalvoGunCount, MinInterval, MaxInterval);
         SetTimer(FMax(MinInterval + (FRand() * (MaxInterval - MinInterval)), 0.1), false);
     }
     else

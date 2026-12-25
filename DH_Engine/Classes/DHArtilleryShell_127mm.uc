@@ -9,6 +9,8 @@ class DHArtilleryShell_127mm extends DHArtilleryShell;
 
 defaultproperties
 {
+    NormalRoundsPerMinute=4.0
+    IntenseRoundsPerMinute=8.0
     EffectScale=1.1
     Damage=1250.0
     DamageRadius=1750.0
