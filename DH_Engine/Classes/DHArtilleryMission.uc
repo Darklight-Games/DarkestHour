@@ -54,6 +54,11 @@ var float MaxMarkedDepthMeters; // The deepest a caller can mark a target, acros
 // The most places each gun sweeps through to cover a marked line wider than its sheaf, as guns
 // traversed between rounds to "sweep" a frontage. One means it doesn't sweep.
 var int MaxSweepCount;
+// How long a mission opens at its guns' intense rate of fire before settling to their normal rate,
+// as fire was opened in an intense mass for surprise and then kept up more slowly. Zero opens at
+// the normal rate.
+var float OpeningSeconds;
+var float SalvoIntervalJitter; // How much each time between salvoes varies, as a fraction of it.
 // Whether its shells scatter over whatever target the caller marks, so the target's size doesn't
 // depend on its guns. Such missions don't set how large a target can be marked.
 var bool bScattersOverTarget;
@@ -224,11 +229,53 @@ static function int GetRoundCount(
         * GetSalvoCount(PackageClass.default.Munitions[MunitionIndex].ShellClass, RoundsPerGun, DurationSeconds);
 }
 
-// Gets the range of times between salvoes.
-static function GetSalvoInterval(class<DHArtilleryShell> ShellClass, out float MinSeconds, out float MaxSeconds)
+// Gets the range of times before a salvo: short, at the guns' intense rate, while the mission opens,
+// then at their normal rate.
+static function GetSalvoInterval(
+    class<DHArtilleryShell> ShellClass,
+    int SalvoIndex,
+    out float MinSeconds,
+    out float MaxSeconds
+    )
 {
-    MinSeconds = 10.0;
-    MaxSeconds = 20.0;
+    local float RoundsPerMinute;
+
+    if (ShellClass == none)
+    {
+        MinSeconds = 10.0;
+        MaxSeconds = 20.0;
+        return;
+    }
+
+    RoundsPerMinute = ShellClass.default.NormalRoundsPerMinute;
+
+    if (SalvoIndex < GetOpeningSalvoCount(ShellClass))
+    {
+        RoundsPerMinute = ShellClass.default.IntenseRoundsPerMinute;
+    }
+
+    GetRateInterval(RoundsPerMinute, MinSeconds, MaxSeconds);
+}
+
+// Returns how many salvoes a mission opens with at its guns' intense rate.
+static function int GetOpeningSalvoCount(class<DHArtilleryShell> ShellClass)
+{
+    if (ShellClass == none || default.OpeningSeconds <= 0.0)
+    {
+        return 0;
+    }
+
+    return Round(ShellClass.default.IntenseRoundsPerMinute * default.OpeningSeconds / 60.0);
+}
+
+// Gets the range of times between salvoes fired at a rate of fire.
+static function GetRateInterval(float RoundsPerMinute, out float MinSeconds, out float MaxSeconds)
+{
+    local float Seconds;
+
+    Seconds = 60.0 / FMax(RoundsPerMinute, 0.1);
+    MinSeconds = Seconds * (1.0 - default.SalvoIntervalJitter);
+    MaxSeconds = Seconds * (1.0 + default.SalvoIntervalJitter);
 }
 
 // Returns the text for an amount choice: rounds per gun, or a duration for missions with one.
@@ -436,6 +483,8 @@ defaultproperties
     MaxTargetShiftMeters=100.0
     MaxMarkedDepthMeters=300.0
     MaxSweepCount=1
+    OpeningSeconds=60.0
+    SalvoIntervalJitter=0.15
     bUsesDepth=true
     MaxDepthMeters=200.0
     bCanFireAirbursts=true

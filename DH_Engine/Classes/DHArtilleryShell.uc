@@ -41,6 +41,9 @@ var float AirburstHeightScale;
 // The rounds per minute each gun fires at the normal rate of fire, which barrages are fired at.
 // Field guns fired about three (1943 British planning data) and medium guns about one.
 var float NormalRoundsPerMinute;
+// The rounds per minute each gun fires at the intense rate missions open with, before settling to
+// the normal rate. FM 6-40 (1939) opens 75 mm barrages at six a minute.
+var float IntenseRoundsPerMinute;
 // The most places each gun sweeps through on a wide target. FM 6-40 (1939) sweeps field guns
 // across up to three, and 155 mm guns across two.
 var int MaxSweepCount;
@@ -991,6 +994,7 @@ defaultproperties
     MaxFragmentWhizzes=4
     AirburstHeightScale=0.25
     NormalRoundsPerMinute=3.0
+    IntenseRoundsPerMinute=5.0
     MaxSweepCount=3
     ExplosionDecal=Class'ArtilleryMarkDirt'
     ExplosionDecalSnow=Class'ArtilleryMarkSnow'

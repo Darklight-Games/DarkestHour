@@ -17,7 +17,7 @@ static function int GetSalvoCount(class<DHArtilleryShell> ShellClass, int Rounds
 {
     local float MinSeconds, MaxSeconds;
 
-    GetSalvoInterval(ShellClass, MinSeconds, MaxSeconds);
+    GetSalvoInterval(ShellClass, 0, MinSeconds, MaxSeconds);
 
     return Max(1, int(ClampAmount(DurationSeconds) / ((MinSeconds + MaxSeconds) * 0.5)));
 }
@@ -28,7 +28,12 @@ static function int GetSalvoGunCount(int GunCount)
     return 1;
 }
 
-static function GetSalvoInterval(class<DHArtilleryShell> ShellClass, out float MinSeconds, out float MaxSeconds)
+static function GetSalvoInterval(
+    class<DHArtilleryShell> ShellClass,
+    int SalvoIndex,
+    out float MinSeconds,
+    out float MaxSeconds
+    )
 {
     MinSeconds = 15.0;
     MaxSeconds = 45.0;

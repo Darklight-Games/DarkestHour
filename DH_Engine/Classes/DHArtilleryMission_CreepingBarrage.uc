@@ -22,19 +22,55 @@ var localized string LinesText;
 // The amount is the number of lines.
 static function int GetSalvoCount(class<DHArtilleryShell> ShellClass, int RoundsPerGun, int DurationSeconds)
 {
-    return Max(1, ClampAmount(RoundsPerGun)) * GetSalvosPerLine(ShellClass);
+    return GetLineFirstSalvo(Max(1, ClampAmount(RoundsPerGun)), ShellClass);
 }
 
-// Returns how many salvoes each line gets: as many as the guns fire in a line's time at their
-// normal rate of fire, so field guns fire about three a minute and medium guns one.
-static function int GetSalvosPerLine(class<DHArtilleryShell> ShellClass)
+// Returns how many salvoes a line gets: as many as the guns fire in a line's time. The first line
+// is fired at their intense rate, as barrages opened, and the rest at their normal rate, about
+// three a minute for field guns and one for medium guns.
+static function int GetLineSalvoCount(int LineIndex, class<DHArtilleryShell> ShellClass)
 {
+    local float RoundsPerMinute;
+
     if (ShellClass == none)
     {
         return 1;
     }
 
-    return Max(1, Round(ShellClass.default.NormalRoundsPerMinute * default.LineSeconds / 60.0));
+    RoundsPerMinute = ShellClass.default.NormalRoundsPerMinute;
+
+    if (LineIndex == 0)
+    {
+        RoundsPerMinute = ShellClass.default.IntenseRoundsPerMinute;
+    }
+
+    return Max(1, Round(RoundsPerMinute * default.LineSeconds / 60.0));
+}
+
+// Returns the index of a line's first salvo, or of the salvo after the last line for a line past it.
+static function int GetLineFirstSalvo(int LineIndex, class<DHArtilleryShell> ShellClass)
+{
+    if (LineIndex <= 0)
+    {
+        return 0;
+    }
+
+    return GetLineSalvoCount(0, ShellClass) + ((LineIndex - 1) * GetLineSalvoCount(1, ShellClass));
+}
+
+// Returns the line a salvo is fired on.
+static function int GetLineIndex(int SalvoIndex, class<DHArtilleryShell> ShellClass)
+{
+    local int FirstLineSalvoCount;
+
+    FirstLineSalvoCount = GetLineSalvoCount(0, ShellClass);
+
+    if (SalvoIndex < FirstLineSalvoCount)
+    {
+        return 0;
+    }
+
+    return 1 + ((SalvoIndex - FirstLineSalvoCount) / GetLineSalvoCount(1, ShellClass));
 }
 
 static function string GetAmountText(int Amount)
@@ -47,17 +83,19 @@ static function string GetAmountText(int Amount)
 // the barrage passes over the mark.
 static function Vector GetAimOffset(SFirePattern Pattern)
 {
-    local int LineSalvoCount, LineCount;
+    local int LineIndex, LineSalvoCount, LineCount;
     local float Shift, LineOffset;
 
-    LineSalvoCount = GetSalvosPerLine(Pattern.ShellClass);
-    LineCount = Max(1, Pattern.SalvoCount / LineSalvoCount);
-    Shift = ((((Pattern.SalvoIndex % LineSalvoCount) + 0.5) / LineSalvoCount) - 0.5) * Pattern.GunSpacing;
+    LineIndex = GetLineIndex(Pattern.SalvoIndex, Pattern.ShellClass);
+    LineSalvoCount = GetLineSalvoCount(LineIndex, Pattern.ShellClass);
+    LineCount = GetLiftLineCount(Pattern.SalvoCount, Pattern.ShellClass);
+    Shift = ((((Pattern.SalvoIndex - GetLineFirstSalvo(LineIndex, Pattern.ShellClass)) + 0.5) / LineSalvoCount) - 0.5)
+        * Pattern.GunSpacing;
 
     if (LineCount > 1)
     {
         LineOffset = GetDepth(Pattern.Depth, Pattern.SalvoCount, Pattern.ShellClass)
-            * ((float(Pattern.SalvoIndex / LineSalvoCount) / (LineCount - 1)) - 0.5);
+            * ((float(LineIndex) / (LineCount - 1)) - 0.5);
     }
 
     return (Pattern.LineDirection
@@ -68,7 +106,7 @@ static function Vector GetAimOffset(SFirePattern Pattern)
 // Returns how many lines the barrage lifts through.
 static function int GetLiftLineCount(int SalvoCount, class<DHArtilleryShell> ShellClass)
 {
-    return SalvoCount / GetSalvosPerLine(ShellClass);
+    return Max(1, GetLineIndex(SalvoCount - 1, ShellClass) + 1);
 }
 
 // Returns how deep the barrage runs, from its first line to its last: the marked depth with its
@@ -79,7 +117,7 @@ static function float GetDepth(float MarkedDepth, int SalvoCount, class<DHArtill
     local int LineCount;
     local float MaxDepth;
 
-    LineCount = SalvoCount / GetSalvosPerLine(ShellClass);
+    LineCount = GetLiftLineCount(SalvoCount, ShellClass);
 
     if (LineCount < 2)
     {
@@ -97,9 +135,14 @@ static function float GetDepth(float MarkedDepth, int SalvoCount, class<DHArtill
 }
 
 // A line's salvoes are spread evenly over its time.
-static function GetSalvoInterval(class<DHArtilleryShell> ShellClass, out float MinSeconds, out float MaxSeconds)
+static function GetSalvoInterval(
+    class<DHArtilleryShell> ShellClass,
+    int SalvoIndex,
+    out float MinSeconds,
+    out float MaxSeconds
+    )
 {
-    MinSeconds = default.LineSeconds / GetSalvosPerLine(ShellClass);
+    MinSeconds = default.LineSeconds / GetLineSalvoCount(GetLineIndex(Max(0, SalvoIndex - 1), ShellClass), ShellClass);
     MaxSeconds = MinSeconds;
 }
 

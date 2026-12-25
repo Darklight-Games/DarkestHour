@@ -11,6 +11,7 @@ class DHArtilleryShell_HeavyMortar extends DHArtilleryShell;
 
 defaultproperties
 {
+    IntenseRoundsPerMinute=8.0
     EffectScale=1.18
     ExplosionDecal=Class'DHArtilleryMarkDirt_Large'
     ExplosionDecalSnow=Class'DHArtilleryMarkSnow_Large'
