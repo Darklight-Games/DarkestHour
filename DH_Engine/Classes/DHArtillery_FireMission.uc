@@ -208,6 +208,7 @@ function StartFireMission(
     Pattern.LineDirection = LineDirection;
     Pattern.AdvanceDirection = AdvanceDirection;
     Pattern.ShellClass = ShellClass;
+    Pattern.Seed = Rand(0x7FFFFFFF);
 
     // With more than one battery, each one's centre of impact scatters from the mark, as the
     // batteries of a regiment's concentration did. On a marked line they only scatter in range,
@@ -299,6 +300,13 @@ function SetFootprint(bool bIsPointTarget, int SalvoCount)
         ShellClass.default.DamageRadius,
         Class'DHUnits'.static.MetersToUnreal(MissionClass.default.MaxBurstRadiusMeters)
         );
+
+    if (MissionClass.static.GetScatterArea(Pattern, FootprintHalfLength, FootprintHalfDepth))
+    {
+        FootprintCentre = Location;
+        return;
+    }
+
     MinOffset = vect(1.0, 1.0, 0.0) * 1000000.0;
     MaxOffset = -MinOffset;
 
