@@ -330,7 +330,7 @@ static function int GetSweepCount(
     return Clamp(
         int(Ceil(FMin(MarkedLength, Class'DHUnits'.static.MetersToUnreal(default.MaxLineMeters)) / SheafWidth)),
         1,
-        Min(default.MaxSweepCount, Max(1, SalvoCount))
+        Min(Min(default.MaxSweepCount, ShellClass.default.MaxSweepCount), Max(1, SalvoCount))
         );
 }
 

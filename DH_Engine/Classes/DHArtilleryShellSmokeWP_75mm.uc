@@ -9,6 +9,7 @@ class DHArtilleryShellSmokeWP_75mm extends DHArtilleryShellSmokeWP;
 
 defaultproperties
 {
+    ScreenSpacingMeters=23.0
     GasRadius=800.0
     SmokeEmitterClass=Class'DHSmokeEffect_ShellWP'
     EffectScale=0.7 // Only sizes the flash, as the smoke shells don't scale their emitters by it.

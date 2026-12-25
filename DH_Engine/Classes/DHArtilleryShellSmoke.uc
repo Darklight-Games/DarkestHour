@@ -16,6 +16,9 @@ var Sound SmokeLoopSound;
 var float SmokeSoundDuration; // How long the actor stays on clients, to play the smoke sound.
 var float SmokeDurationScale; // Lengthens the borrowed smoke effect's clouds, which last 45 to 60 seconds.
 var float ScreenSeconds; // How long one shell's smoke screens, for missions that renew it.
+// The distance between a smoke screen's aim points, about the width each cloud fills. FM 6-40
+// (1939) gives a 75 mm battery 100 yards of screen with the wind along it.
+var float ScreenSpacingMeters;
 
 var bool bHasLanded;
 
@@ -94,6 +97,7 @@ defaultproperties
     SmokeSoundDuration=33.0
     SmokeDurationScale=1.5
     ScreenSeconds=75.0
+    ScreenSpacingMeters=34.0
     SoundVolume=255
     SoundRadius=200.0
 

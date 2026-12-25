@@ -11,7 +11,6 @@
 class DHArtilleryMission_SmokeScreen extends DHArtilleryMission
     abstract;
 
-var float PointSpacing; // The distance between aim points, in Unreal units.
 var float RefireFraction; // How far through a smoke cloud's life its point is fired on again.
 
 // One salvo to lay the screen, then one each time it needs renewing.
@@ -40,10 +39,19 @@ static function GetSalvoInterval(class<DHArtilleryShell> ShellClass, out float M
     MinSeconds = MaxSeconds;
 }
 
-// The points are evenly spaced, whatever the sheaf.
+// The points are evenly spaced as far apart as the shell's smoke fills, whatever the sheaf.
 static function float GetGunSpacing(ESheaf Sheaf, class<DHArtilleryShell> ShellClass)
 {
-    return default.PointSpacing;
+    local class<DHArtilleryShellSmoke> SmokeShellClass;
+
+    SmokeShellClass = class<DHArtilleryShellSmoke>(ShellClass);
+
+    if (SmokeShellClass == none)
+    {
+        return super.GetGunSpacing(Sheaf, ShellClass);
+    }
+
+    return Class'DHUnits'.static.MetersToUnreal(SmokeShellClass.default.ScreenSpacingMeters);
 }
 
 defaultproperties
@@ -58,6 +66,5 @@ defaultproperties
     AmountChoices(2)=180
     Munitions(0)=Class'DHArtilleryMunition_Smoke'
     Munitions(1)=Class'DHArtilleryMunition_WP'
-    PointSpacing=1000.0
     RefireFraction=0.9
 }
