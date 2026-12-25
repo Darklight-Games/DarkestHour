@@ -36,6 +36,7 @@ struct SFirePattern
     var Vector LineDirection; // A unit vector along the guns' line.
     var Vector AdvanceDirection; // A unit vector across it, the way a barrage advances.
     var class<DHArtilleryShell> ShellClass;
+    var int Seed; // A random number for the mission, so aim points chosen at random can be found again.
 };
 
 var localized string MenuName;
@@ -412,6 +413,23 @@ static function float GetFiredDepth(
 
 // Returns how many lines a barrage lifts through, to draw on the map, or zero if it doesn't lift.
 static function int GetLiftLineCount(int SalvoCount, class<DHArtilleryShell> ShellClass);
+// Gets the area a mission's shells scatter over, to draw on the map: half its length along the line
+// and half its depth, or for a circle, its radius as the half length. Returns false for missions
+// whose area is worked out from their aim points.
+static function bool GetScatterArea(SFirePattern Pattern, out float HalfLength, out float HalfDepth);
+
+// Returns a number from 0 up to 1 that looks random, but is the same each time for the same seed
+// and index.
+static function float GetSeededRandom(int Seed, int Index)
+{
+    local int Hash;
+
+    Hash = Seed ^ (Index * 73856093);
+    Hash = (Hash ^ (Hash >>> 13)) * 1274126177;
+    Hash = Hash ^ (Hash >>> 16);
+
+    return float(Hash & 0xFFFFFF) / 16777216.0;
+}
 
 // Returns how deep the mission fires, in Unreal units, given the depth the caller marked: up to its
 // most, and only with at least two salvoes to spread through it.
