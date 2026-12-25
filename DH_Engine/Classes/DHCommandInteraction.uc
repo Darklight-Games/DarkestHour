@@ -395,8 +395,12 @@ function PostRender(Canvas C)
             }
         }
 
-        // Draw the option background texture.
-        DrawCenteredTile(C, OptionTexRotators[i], CenterX, CenterY, GUIScale);
+        // Draw the option background texture. A menu with more options than there are textures
+        // has none.
+        if (i < OptionTexRotators.Length)
+        {
+            DrawCenteredTile(C, OptionTexRotators[i], CenterX, CenterY, GUIScale);
+        }
 
         // Draw option icon
         if (Menu.Options[OptionIndex].Material != none)
