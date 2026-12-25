@@ -9,5 +9,6 @@ class DHArtilleryShellSmoke_75mm extends DHArtilleryShellSmoke;
 
 defaultproperties
 {
+    ScreenSpacingMeters=23.0
     SmokeEmitterClass=Class'DHSmokeEffect_Shell'
 }
