@@ -34,6 +34,12 @@ var int MaxFragmentWhizzes; // How many fragments whiz past a player right at th
 var float BurstHeight;
 var bool bBurstsInAir;
 var float BurstAltitude; // The height a shell that bursts in the air bursts at, set once it knows the ground below.
+// The sound of the shell passing overhead, heard by a player near the part of its flight before it
+// appears: how far from its trajectory they hear it, and how far back along it.
+var Sound OverheadSound;
+var float OverheadRadiusMeters;
+var float MaxOverheadMeters;
+var bool bHasCheckedOverhead;
 var bool bIsAirburst; // Whether the shell has burst in the air.
 // How much of an airburst's height above a person counts toward its distance from them, because its
 // fragments are thrown down over a wide area.
@@ -47,6 +53,9 @@ var float IntenseRoundsPerMinute;
 // The most places each gun sweeps through on a wide target. FM 6-40 (1939) sweeps field guns
 // across up to three, and 155 mm guns across two.
 var int MaxSweepCount;
+// The width of ground a burst is effective over, from its side spray. An open sheaf spaces the guns
+// this far apart. FM 6-40 (1939) gives 30 yards for 75 mm, 40 for 105 mm and 70 for 155 mm.
+var float BurstWidthMeters;
 
 // Camera shake & blur
 var Vector ShakeRotMag; // how far to rot view
@@ -106,22 +115,21 @@ simulated function Timer()
 // Also moved some functionality from Timer() here so we don't need to save DistanceToTarget as an instance variable
 simulated function SetUpStrike()
 {
-    local Vector ImpactLocation, HitNormal;
-    local float FlightTimeToTarget, CloseSoundDuration, NextTimerDuration;
+    local Vector ImpactLocation;
+    local float FlightTimeToTarget, CloseSoundDuration, NextTimerDuration, FlightDistance;
 
-    // First do a trace downwards to get the expected impact location
-    if (Trace(ImpactLocation, HitNormal, Location + (50000.0 * Normal(PhysicsVolume.Gravity)), Location, true) != none)
+    // First trace along the trajectory to get the expected impact location
+    if (GetStrikeLocation(ImpactLocation, FlightDistance))
     {
         // We need to time things so the shell lands just as the close sound finishes playing
         // So calculate how long the shell will be in flight to reach the impact location & get duration of selected close sound
-        FlightTimeToTarget = VSize(Location - ImpactLocation) / Speed;
+        FlightTimeToTarget = FlightDistance / Speed;
 
-        // A fuzed shell bursts above the ground, so it gets there sooner.
+        // A fuzed shell bursts above the ground.
         if (BurstHeight > 0.0)
         {
             bBurstsInAir = true;
             BurstAltitude = ImpactLocation.Z + BurstHeight;
-            FlightTimeToTarget = FMax(0.0, VSize(Location - ImpactLocation) - BurstHeight) / Speed;
         }
         CloseSoundDuration = GetSoundDuration(CloseSound[CloseSoundIndex]);
 
@@ -150,6 +158,87 @@ simulated function SetUpStrike()
     }
 }
 
+// Returns the way the shell falls, along its trajectory.
+simulated function Vector GetFallDirection()
+{
+    return Normal(Vector(Rotation));
+}
+
+// Gets where the shell will hit, along its trajectory, and how far it flies before it lands, or
+// bursts if it bursts in the air. Returns false if nothing is in its way.
+simulated function bool GetStrikeLocation(out Vector ImpactLocation, out float FlightDistance)
+{
+    local Vector HitNormal, FallDirection;
+
+    FallDirection = GetFallDirection();
+
+    if (Trace(ImpactLocation, HitNormal, Location + (50000.0 * FallDirection), Location, true) == none)
+    {
+        return false;
+    }
+
+    FlightDistance = VSize(Location - ImpactLocation);
+
+    if (BurstHeight > 0.0 && FallDirection.Z < 0.0)
+    {
+        FlightDistance = FMax(0.0, FlightDistance - (BurstHeight / -FallDirection.Z));
+    }
+
+    return true;
+}
+
+// Plays the shell passing overhead for the local player, if its flight passed close to them before
+// it appeared, timed to when it would have passed.
+simulated function PlayOverheadPass()
+{
+    local PlayerController PC;
+    local DHArtilleryOverheadWhiz Whiz;
+    local Vector FallDirection, ImpactLocation, PassLocation;
+    local float FlightDistance, DropSeconds, BackDistance;
+
+    if (Level.NetMode == NM_DedicatedServer || OverheadSound == none || Speed <= 0.0)
+    {
+        return;
+    }
+
+    PC = Level.GetLocalPlayerController();
+
+    if (PC == none || PC.ViewTarget == none || !GetStrikeLocation(ImpactLocation, FlightDistance))
+    {
+        return;
+    }
+
+    // The time until the shell starts to fall from here, as SetUpStrike will time it.
+    DropSeconds = (GetSoundDuration(DistantSound) * 0.95)
+        + FMax(0.0, GetSoundDuration(CloseSound[CloseSoundIndex]) - (FlightDistance / Speed));
+
+    // The point on its trajectory before here that passes closest to the player.
+    FallDirection = GetFallDirection();
+    BackDistance = (Location - PC.ViewTarget.Location) dot FallDirection;
+
+    if (BackDistance <= 0.0
+        || BackDistance > FMin(Class'DHUnits'.static.MetersToUnreal(MaxOverheadMeters), DropSeconds * Speed))
+    {
+        return;
+    }
+
+    PassLocation = Location - (FallDirection * BackDistance);
+
+    if (VSize(PassLocation - PC.ViewTarget.Location) > Class'DHUnits'.static.MetersToUnreal(OverheadRadiusMeters))
+    {
+        return;
+    }
+
+    Whiz = Spawn(Class'DHArtilleryOverheadWhiz',,, PassLocation);
+
+    if (Whiz != none)
+    {
+        Whiz.WhizSound = OverheadSound;
+        Whiz.WhizRadius = Class'DHUnits'.static.MetersToUnreal(OverheadRadiusMeters);
+        Whiz.PlayAfter(DropSeconds - (BackDistance / Speed));
+    }
+}
+
 // New function to make the projectile visible & start it falling
 simulated function DropProjectile()
 {
@@ -158,14 +247,21 @@ simulated function DropProjectile()
         SetDrawType(DT_StaticMesh);
     }
 
-    Velocity = Normal(PhysicsVolume.Gravity) * Speed;
+    Velocity = GetFallDirection() * Speed;
     bAlreadyDroppedProjectile = true;
 }
 
-// A shell that bursts in the air does so once it falls to its burst height.
+// A shell that bursts in the air does so once it falls to its burst height. On its first tick, when
+// its replicated values have arrived, it plays its pass overhead.
 simulated function Tick(float DeltaTime)
 {
     super.Tick(DeltaTime);
+
+    if (!bHasCheckedOverhead)
+    {
+        bHasCheckedOverhead = true;
+        PlayOverheadPass();
+    }
 
     if (bBurstsInAir && bAlreadyDroppedProjectile && Location.Z <= BurstAltitude)
     {
@@ -970,6 +1066,9 @@ defaultproperties
 
     DistantSound=Sound'Artillery.fire_distant'
     CloseSound(0)=Sound'Artillery.zoom_in01'
+    OverheadSound=Sound'Artillery.zoom_in01' // TODO: a sound of a shell passing overhead.
+    OverheadRadiusMeters=300.0
+    MaxOverheadMeters=1500.0
     CloseSound(1)=Sound'Artillery.zoom_in02'
     CloseSound(2)=Sound'Artillery.zoom_in03'
     ExplosionSound(0)=Sound'Artillery.explo01'
@@ -996,6 +1095,7 @@ defaultproperties
     NormalRoundsPerMinute=3.0
     IntenseRoundsPerMinute=5.0
     MaxSweepCount=3
+    BurstWidthMeters=37.0
     ExplosionDecal=Class'ArtilleryMarkDirt'
     ExplosionDecalSnow=Class'ArtilleryMarkSnow'
 

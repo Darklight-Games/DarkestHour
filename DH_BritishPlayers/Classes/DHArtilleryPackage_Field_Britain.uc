@@ -12,6 +12,8 @@ class DHArtilleryPackage_Field_Britain extends DHArtilleryPackage_Field
 
 defaultproperties
 {
+    MinFallAngleDegrees=20.0
+    MaxFallAngleDegrees=35.0
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_88mm')
     Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_Smoke',ShellClass=Class'DHArtilleryShellSmoke')
     BatteryText="1 Troop"

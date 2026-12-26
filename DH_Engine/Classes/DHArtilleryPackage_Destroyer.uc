@@ -10,6 +10,8 @@ class DHArtilleryPackage_Destroyer extends DHArtilleryPackage_Naval
 
 defaultproperties
 {
+    MinFallAngleDegrees=8.0
+    MaxFallAngleDegrees=20.0
     MenuName="Destroyer"
     RangeErrorMeters=35.0
     DeflectionErrorMeters=6.0

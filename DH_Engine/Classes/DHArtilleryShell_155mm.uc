@@ -10,6 +10,7 @@ class DHArtilleryShell_155mm extends DHArtilleryShell;
 
 defaultproperties
 {
+    BurstWidthMeters=64.0
     NormalRoundsPerMinute=1.0
     IntenseRoundsPerMinute=2.0
     MaxSweepCount=2

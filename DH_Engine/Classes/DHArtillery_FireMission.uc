@@ -24,6 +24,10 @@ var DHArtilleryMission.SFirePattern Pattern; // What the mission's aim points ar
 var int SalvoGunCount; // How many of the guns fire in each salvo.
 var int RoundCount; // The shells the mission fires.
 var float RangeError; // The probable errors, in Unreal units.
+var float FallAngleDegrees; // The angle of fall the mission's shells come down at, before each shell's jitter.
+var float FallAngleJitterDegrees; // How much each shell's angle of fall varies either way.
+var float ShellStartHeight; // How far above the ground a shell starts its flight, in Unreal units.
+var float MaxShellPathLength; // The longest a shell's flight before it lands can be, in Unreal units.
 var float DeflectionError;
 
 // What the package's cooldown is worked out from, so a cancelled mission can shorten it.
@@ -43,20 +47,36 @@ var DHGameReplicationInfo GRI;
 
 // The area the mission aims at, drawn on the team's map as a target was drawn on a fire plan trace:
 // a circle for a point target, or a rectangle for one along a marked line, with the lines a
-// barrage lifts through. Sizes are in Unreal units, without the shells' burst radius.
+// barrage lifts through. Sizes are in Unreal units, without the bursts' spread.
 var Vector FootprintCentre;
 var int FootprintYaw; // The way the guns' line runs. Replicated vectors are rounded, so it isn't a unit vector.
 var float FootprintHalfLength; // For a circle, its radius.
 var float FootprintHalfDepth;
-var float FootprintPadding; // The burst radius drawn around the aim points.
+var float FootprintPadding; // Half a burst's effective width, drawn around the aim points.
 var bool bIsFootprintCircle;
 var byte FootprintLiftLineCount;
+var bool bIsFootprintAdvanceFlipped; // Whether a barrage advances to the right of its line's direction.
+// A barrage's progress, so the map can show when each line is fired on: the salvoes fired so far,
+// when the next is due (in the GRI's elapsed time), and the salvoes each line gets in its time.
+var byte FootprintFiredSalvoCount;
+var int FootprintNextSalvoTime;
+var byte FootprintFirstLineSalvoCount;
+var byte FootprintLineSalvoCount;
+var float FootprintLineSeconds;
+// What the team's fire support panel shows of the mission: the requester's squad (255 for none),
+// the batteries firing, and when the battery reports its first salvo on the way (in the GRI's
+// elapsed time), a little before it lands.
+var byte RequesterSquadIndex;
+var byte FiredBatteryCount;
+var int OnTheWayTime;
 
 replication
 {
     reliable if (bNetDirty && Role == ROLE_Authority)
         FootprintCentre, FootprintYaw, FootprintHalfLength, FootprintHalfDepth, FootprintPadding, bIsFootprintCircle,
-        FootprintLiftLineCount;
+        FootprintLiftLineCount, bIsFootprintAdvanceFlipped, FootprintFiredSalvoCount, FootprintNextSalvoTime,
+        FootprintFirstLineSalvoCount, FootprintLineSalvoCount, FootprintLineSeconds, FiringPackageClass, MissionClass,
+        MunitionClass, RoundCount, RequesterSquadIndex, FiredBatteryCount, OnTheWayTime;
 }
 
 function PostBeginPlay()
@@ -101,6 +121,14 @@ function StartFireMission(
 
     FiringPackageClass = PackageClass;
     FiringPackageBatteryCount = GRI.GetArtilleryBatteryCount(Request.ArtilleryTypeIndex);
+    RequesterSquadIndex = 255;
+
+    if (Controller(Owner) != none
+        && DHPlayerReplicationInfo(Controller(Owner).PlayerReplicationInfo) != none
+        && DHPlayerReplicationInfo(Controller(Owner).PlayerReplicationInfo).SquadIndex >= 0)
+    {
+        RequesterSquadIndex = Min(254, DHPlayerReplicationInfo(Controller(Owner).PlayerReplicationInfo).SquadIndex);
+    }
     CooldownMultiplier = Request.MissionClass.default.CooldownMultiplier
         * Request.ScaleClass.default.CooldownMultiplier;
     ArtilleryTypeIndex = Request.ArtilleryTypeIndex;
@@ -108,6 +136,7 @@ function StartFireMission(
     bIsLargeMission = Request.ScaleClass.static.IsLarge();
 
     ShellClass = PackageClass.default.Munitions[Request.MunitionIndex].ShellClass;
+    FallAngleDegrees = RandRange(PackageClass.default.MinFallAngleDegrees, PackageClass.default.MaxFallAngleDegrees);
     MunitionClass = PackageClass.default.Munitions[Request.MunitionIndex].MunitionClass;
     MissionClass = Request.MissionClass;
     Sheaf = Request.Sheaf;
@@ -183,6 +212,7 @@ function StartFireMission(
     // is cut short to what they can fill at their normal spacing, and to the longest a caller can
     // mark. Otherwise each battery fires its own pattern at its normal spacing.
     BatteryCount = GunCount / BatteryGunCount;
+    FiredBatteryCount = Clamp(BatteryCount, 1, 255);
     Pattern.GunSpacing = MissionClass.static.GetGunSpacing(Sheaf, ShellClass);
     LineLength = MissionClass.static.GetLineLength(Request.LineLength, GunCount, Sheaf, ShellClass, SalvoCount);
     bFillsMarkedLine = MissionClass.default.bUsesMarkedLine
@@ -233,6 +263,12 @@ function StartFireMission(
 
     // A minimum avoids setting a null timer.
     SetTimer(FMax(Delay, 1.0), false);
+
+    if (GRI != none)
+    {
+        FootprintNextSalvoTime = GRI.ElapsedTime + Round(FMax(Delay, 1.0));
+        OnTheWayTime = FootprintNextSalvoTime - Round(RandRange(10.0, 20.0));
+    }
 
     // A fail-safe in case the sequence of timers is interrupted, which would leave the mission
     // live and stop the team from calling more. It lasts as long as the longest possible mission.
@@ -291,15 +327,20 @@ function SetFootprint(bool bIsPointTarget, int SalvoCount)
 {
     local Vector Offset, MinOffset, MaxOffset;
     local float Along, Across;
-    local int i;
+    local int i, FirstLineSalvoCount, LineSalvoCount;
 
     bIsFootprintCircle = bIsPointTarget;
     FootprintYaw = Rotator(LineDirection).Yaw;
     FootprintLiftLineCount = Min(255, MissionClass.static.GetLiftLineCount(SalvoCount, ShellClass));
-    FootprintPadding = FMin(
-        ShellClass.default.DamageRadius,
-        Class'DHUnits'.static.MetersToUnreal(MissionClass.default.MaxBurstRadiusMeters)
-        );
+    bIsFootprintAdvanceFlipped = (AdvanceDirection dot (LineDirection cross vect(0.0, 0.0, 1.0))) < 0.0;
+
+    if (FootprintLiftLineCount >= 2)
+    {
+        MissionClass.static.GetLiftTiming(ShellClass, FirstLineSalvoCount, LineSalvoCount, FootprintLineSeconds);
+        FootprintFirstLineSalvoCount = Clamp(FirstLineSalvoCount, 1, 255);
+        FootprintLineSalvoCount = Clamp(LineSalvoCount, 1, 255);
+    }
+    FootprintPadding = Class'DHUnits'.static.MetersToUnreal(ShellClass.default.BurstWidthMeters) * 0.5;
 
     if (MissionClass.static.GetScatterArea(Pattern, FootprintHalfLength, FootprintHalfDepth))
     {
@@ -342,6 +383,169 @@ function SetFootprint(bool bIsPointTarget, int SalvoCount)
     }
 }
 
+// Returns whether the mission has yet to fire its first salvo.
+simulated function bool IsAwaitingFirstSalvo()
+{
+    return FootprintFiredSalvoCount == 0;
+}
+
+// Returns how many lines the footprint shows a barrage lifting through, or zero if it doesn't lift.
+simulated function int GetLiftLineCount()
+{
+    if (bIsFootprintCircle || FootprintLiftLineCount < 2)
+    {
+        return 0;
+    }
+
+    return FootprintLiftLineCount;
+}
+
+// Returns the way a barrage advances, across its lines.
+simulated function Vector GetFootprintAdvanceDirection()
+{
+    local Vector Advance;
+
+    Advance = Vector(rot(0, 1, 0) * FootprintYaw) cross vect(0.0, 0.0, 1.0);
+
+    if (bIsFootprintAdvanceFlipped)
+    {
+        return -Advance;
+    }
+
+    return Advance;
+}
+
+// Gets the ends of one of a barrage's lines, counting from its opening line.
+simulated function GetLiftLine(int LineIndex, out Vector Start, out Vector End)
+{
+    local Vector Along;
+
+    Along = Vector(rot(0, 1, 0) * FootprintYaw) * (FootprintHalfLength + FootprintPadding);
+    Start = FootprintCentre
+        + (GetFootprintAdvanceDirection()
+            * FootprintHalfDepth
+            * (((2.0 * LineIndex) / Max(1, FootprintLiftLineCount - 1)) - 1.0))
+        - Along;
+    End = Start + (2.0 * Along);
+}
+
+// Returns how many salvoes a barrage's line gets.
+simulated function int GetLiftLineSalvoCount(int LineIndex)
+{
+    if (LineIndex == 0)
+    {
+        return Max(1, FootprintFirstLineSalvoCount);
+    }
+
+    return Max(1, FootprintLineSalvoCount);
+}
+
+// Returns the index of a barrage line's first salvo.
+simulated function int GetLiftLineFirstSalvo(int LineIndex)
+{
+    if (LineIndex <= 0)
+    {
+        return 0;
+    }
+
+    return GetLiftLineSalvoCount(0) + ((LineIndex - 1) * GetLiftLineSalvoCount(1));
+}
+
+// Returns the barrage line a salvo falls on.
+simulated function int GetLiftLineOfSalvo(int SalvoIndex)
+{
+    if (SalvoIndex < GetLiftLineSalvoCount(0))
+    {
+        return 0;
+    }
+
+    return Min(FootprintLiftLineCount - 1, 1 + ((SalvoIndex - GetLiftLineSalvoCount(0)) / GetLiftLineSalvoCount(1)));
+}
+
+// Returns the barrage line under fire, or -1 before the first salvo.
+simulated function int GetActiveLiftLine()
+{
+    if (FootprintFiredSalvoCount == 0)
+    {
+        return -1;
+    }
+
+    return GetLiftLineOfSalvo(FootprintFiredSalvoCount - 1);
+}
+
+// Returns how many seconds are left before fire reaches a barrage line, given the GRI's elapsed time.
+simulated function int GetSecondsUntilLiftLine(int LineIndex, int ElapsedTime)
+{
+    local float Seconds;
+    local int i;
+
+    Seconds = FootprintNextSalvoTime - ElapsedTime;
+
+    for (i = FootprintFiredSalvoCount; i < GetLiftLineFirstSalvo(LineIndex); ++i)
+    {
+        Seconds += FootprintLineSeconds / GetLiftLineSalvoCount(GetLiftLineOfSalvo(i));
+    }
+
+    return Max(0, Round(Seconds));
+}
+
+// Gets the strokes that draw a barrage as on a barrage trace: its lines with ticks at their ends,
+// those already fired on dashed, and an arrow from the opening line the way it advances.
+simulated function GetLiftLinePoints(out array<Vector> Points)
+{
+    local Vector Start, End, Along, Advance, Tick, ArrowStart, ArrowEnd;
+    local float Length, Distance, DashLength, GapLength, HeadLength;
+    local int i, ActiveLine;
+
+    ActiveLine = GetActiveLiftLine();
+    Advance = GetFootprintAdvanceDirection();
+    Tick = Advance * Class'DHUnits'.static.MetersToUnreal(6.0);
+    DashLength = Class'DHUnits'.static.MetersToUnreal(12.0);
+    GapLength = Class'DHUnits'.static.MetersToUnreal(8.0);
+
+    for (i = 0; i < FootprintLiftLineCount; ++i)
+    {
+        GetLiftLine(i, Start, End);
+        Length = VSize(End - Start);
+
+        if (Length <= 0.0)
+        {
+            continue;
+        }
+
+        Along = (End - Start) / Length;
+        Points[Points.Length] = Start - Tick;
+        Points[Points.Length] = Start + Tick;
+        Points[Points.Length] = End - Tick;
+        Points[Points.Length] = End + Tick;
+
+        if (i >= ActiveLine)
+        {
+            Points[Points.Length] = Start;
+            Points[Points.Length] = End;
+            continue;
+        }
+
+        for (Distance = 0.0; Distance < Length; Distance += DashLength + GapLength)
+        {
+            Points[Points.Length] = Start + (Along * Distance);
+            Points[Points.Length] = Start + (Along * FMin(Distance + DashLength, Length));
+        }
+    }
+
+    GetLiftLine(0, Start, End);
+    Along = Normal(End - Start);
+    ArrowStart = (Start + End) * 0.5;
+    ArrowEnd = ArrowStart + (Advance * FootprintHalfDepth * 0.9 / Max(1, FootprintLiftLineCount - 1));
+    HeadLength = Class'DHUnits'.static.MetersToUnreal(5.0);
+    Points[Points.Length] = ArrowStart;
+    Points[Points.Length] = ArrowEnd;
+    Points[Points.Length] = ArrowEnd;
+    Points[Points.Length] = ArrowEnd - (Advance * HeadLength) + (Along * HeadLength * 0.7);
+    Points[Points.Length] = ArrowEnd;
+    Points[Points.Length] = ArrowEnd - (Advance * HeadLength) - (Along * HeadLength * 0.7);
+}
+
 // Gets the strokes that draw the mission's footprint on the map, as pairs of world locations.
 simulated function GetFootprintLines(out array<Vector> Points)
 {
@@ -350,6 +554,12 @@ simulated function GetFootprintLines(out array<Vector> Points)
     local int i;
 
     const CIRCLE_SEGMENT_COUNT = 24;
+
+    if (GetLiftLineCount() > 0)
+    {
+        GetLiftLinePoints(Points);
+        return;
+    }
 
     if (bIsFootprintCircle)
     {
@@ -538,13 +748,55 @@ function bool IsInvalid()
     return bIsInNoArtyVolume;
 }
 
+// Returns the way a shell falls: along the line of fire, at the mission's angle of fall, a little
+// steeper or flatter for each shell.
+function Vector GetFallDirection()
+{
+    local float Angle;
+
+    Angle = FClamp(FallAngleDegrees + (FallAngleJitterDegrees * ((2.0 * FRand()) - 1.0)), 1.0, 90.0) * Pi / 180.0;
+
+    return (FireDirection * Cos(Angle)) - (vect(0.0, 0.0, 1.0) * Sin(Angle));
+}
+
+// Gets where a shell starts its flight: back along its trajectory from the ground at its aim point,
+// or from its burst height above it, so it starts as high as shells start. Anything in the way of
+// its trajectory, such as a crest or a building, then stops it short. Returns false if the ground
+// below the aim point can't be found.
+function bool GetShellStartLocation(
+    Vector AimLocation,
+    Vector FallDirection,
+    float BurstHeight,
+    out Vector StartLocation
+    )
+{
+    local Vector GroundLocation, HitNormal;
+
+    if (FallDirection.Z >= 0.0
+        || Trace(
+            GroundLocation, HitNormal, AimLocation - vect(0.0, 0.0, 50000.0),
+            AimLocation + (vect(0.0, 0.0, 1.0) * ShellStartHeight), false
+            )
+            == none)
+    {
+        return false;
+    }
+
+    StartLocation = GroundLocation
+        + (vect(0.0, 0.0, 1.0) * BurstHeight)
+        - (FallDirection * FMin(FMax(ShellStartHeight - BurstHeight, 500.0) / -FallDirection.Z, MaxShellPathLength));
+
+    return true;
+}
+
 // Fires the next shell, then sets the timer for the shell after it, or for the next salvo.
-// Shells are spawned about 50 m above the target. The requester is set as the shell's
-// instigator rather than its owner, so the shell isn't always relevant to them.
+// Shells come in along their trajectory, and start about 50 m above the ground they aim at, or
+// straight above it if they can't. The requester is set as the shell's instigator rather than its
+// owner, so the shell isn't always relevant to them.
 function Timer()
 {
-    local Vector Dispersion;
-    local float MinInterval, MaxInterval;
+    local Vector Dispersion, AimLocation, FallDirection, StartLocation;
+    local float MinInterval, MaxInterval, BurstHeight;
 
     if (IsInvalid())
     {
@@ -563,20 +815,41 @@ function Timer()
         Dispersion = (FireDirection * GetRandomError(RangeError))
             + ((FireDirection cross vect(0.0, 0.0, 1.0)) * GetRandomError(DeflectionError));
 
-        LastSpawnedShell = Spawn(
-            ShellClass,,,
-            Location + vect(0.0, 0.0, 3000.0) + Dispersion + GetAimOffset(RoundsFired / SalvoGunCount, RoundsFired),
-            Rotator(PhysicsVolume.Gravity)
-            );
+        if (ShellCounter == 0)
+        {
+            FootprintFiredSalvoCount = Min(255, (RoundsFired / SalvoGunCount) + 1);
+        }
+
+        AimLocation = Location + Dispersion + GetAimOffset(RoundsFired / SalvoGunCount, RoundsFired);
+        BurstHeight = 0.0;
+
+        if (MunitionClass != none)
+        {
+            BurstHeight = MunitionClass.static.GetBurstHeight();
+        }
+
+        FallDirection = GetFallDirection();
+        LastSpawnedShell = none;
+
+        if (GetShellStartLocation(AimLocation, FallDirection, BurstHeight, StartLocation))
+        {
+            LastSpawnedShell = Spawn(ShellClass,,, StartLocation, Rotator(FallDirection));
+        }
+
+        // A shell that can't start along its trajectory, such as inside a hill, falls straight down.
+        if (LastSpawnedShell == none)
+        {
+            LastSpawnedShell = Spawn(
+                ShellClass,,,
+                AimLocation + (vect(0.0, 0.0, 1.0) * ShellStartHeight),
+                Rotator(PhysicsVolume.Gravity)
+                );
+        }
 
         if (LastSpawnedShell != none)
         {
             LastSpawnedShell.SetInstigatorController(Controller(Owner));
-
-            if (MunitionClass != none)
-            {
-                LastSpawnedShell.BurstHeight = MunitionClass.static.GetBurstHeight();
-            }
+            LastSpawnedShell.BurstHeight = BurstHeight;
         }
 
         // A shell that fails to spawn still counts, so the mission always ends.
@@ -594,7 +867,13 @@ function Timer()
     {
         ShellCounter = 0;
         MissionClass.static.GetSalvoInterval(ShellClass, RoundsFired / SalvoGunCount, MinInterval, MaxInterval);
-        SetTimer(FMax(MinInterval + (FRand() * (MaxInterval - MinInterval)), 0.1), false);
+        MinInterval = FMax(MinInterval + (FRand() * (MaxInterval - MinInterval)), 0.1);
+        SetTimer(MinInterval, false);
+
+        if (GRI != none)
+        {
+            FootprintNextSalvoTime = GRI.ElapsedTime + Round(MinInterval);
+        }
     }
     else
     {
@@ -604,6 +883,9 @@ function Timer()
 
 defaultproperties
 {
+    FallAngleJitterDegrees=1.5
+    ShellStartHeight=3000.0
+    MaxShellPathLength=15000.0
     ActiveArtilleryMarkerClass=Class'DHMapMarker_OngoingBarrage'
     ArtilleryType=ArtyType_Barrage
 }

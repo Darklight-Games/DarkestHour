@@ -7,6 +7,8 @@ class DHMapMarker_OngoingBarrage extends DHMapMarker
     abstract;
 
 var Color FootprintColor;
+var Color ActiveLineColor; // The number of the line under fire.
+var Color FiredLineColor;
 
 // Gets the team's fire mission the marker is for: the one on its location.
 static function DHArtillery_FireMission GetFireMission(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker)
@@ -61,6 +63,47 @@ static function Color GetBeeLineColor()
     return default.FootprintColor;
 }
 
+// Numbers a barrage's lines from its opening line, as on a barrage trace. The line under fire is
+// brightest, and those already fired on are dimmed.
+static function GetMapLineLabels(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker, out array<SMapLineLabel> Labels)
+{
+    local DHArtillery_FireMission Mission;
+    local SMapLineLabel Label;
+    local int i, ActiveLine;
+
+    Mission = GetFireMission(PC, Marker);
+
+    if (Mission == none)
+    {
+        return;
+    }
+
+    ActiveLine = Mission.GetActiveLiftLine();
+
+    for (i = 0; i < Mission.GetLiftLineCount(); ++i)
+    {
+        Mission.GetLiftLine(i, Label.Start, Label.End);
+        Label.NumberText = string(i + 1);
+        Label.NumberColor = default.FootprintColor;
+
+        if (i == ActiveLine)
+        {
+            Label.NumberColor = default.ActiveLineColor;
+        }
+        else if (i < ActiveLine)
+        {
+            Label.NumberColor = default.FiredLineColor;
+        }
+
+        Labels[Labels.Length] = Label;
+    }
+}
+
+static function Actor GetMapLinesActor(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker)
+{
+    return GetFireMission(PC, Marker);
+}
+
 // The first letter of the caller's squad, as squad leaders are tagged on the map.
 static function string GetIconText(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker)
 {
@@ -80,6 +123,8 @@ defaultproperties
     IconCoords=(X1=0,Y1=64,X2=63,Y2=127)
     IconColor=(R=255,G=255,B=255,A=255)
     FootprintColor=(R=200,G=200,B=200,A=255)
+    ActiveLineColor=(R=255,G=255,B=255,A=255)
+    FiredLineColor=(R=200,G=200,B=200,A=140)
     Type=MT_ArtilleryBarrage
     OverwritingRule=UNIQUE
     Scope=TEAM

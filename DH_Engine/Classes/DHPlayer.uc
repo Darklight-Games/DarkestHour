@@ -59,6 +59,7 @@ var bool bToggleRun; // user activated toggle run
 
 // Continue automatically running or driving after opening chat
 var globalconfig bool bKeepMovingWhileTyping;
+var globalconfig bool bIsFireSupportPanelCollapsed; // Whether the fire support panel beside the situation map is folded up.
 var float aForwardWhileTyping;
 var float aStrafeWhileTyping;
 var byte bSprintWhileTyping;
@@ -2792,6 +2793,13 @@ simulated function bool IsArtillerySpotter()
     return IsSquadLeader();
 }
 
+// Returns whether the player sees the team's fire support panel beside the situation map: squad
+// leaders and their assistants, radio operators and artillery spotters.
+simulated function bool CanSeeFireSupportPanel()
+{
+    return IsSLorASL() || IsRadioman() || IsArtillerySpotter();
+}
+
 simulated function bool IsRadioman()
 {
     local DHRoleInfo RI;
@@ -4559,7 +4567,7 @@ function ServerDebugAddAllArtillery(string NationName, int BatteryCount)
     PackageTypes[1] = "Medium";
     PackageTypes[2] = "HeavyMortar";
     PackageTypes[3] = "Rocket";
-    PackageTypes[4] = "Airborne";
+    PackageTypes[4] = "Light";
     PackageTypes[5] = "Destroyer";
     PackageTypes[6] = "Cruiser";
     PackageTypes[7] = "Battleship";

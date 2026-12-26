@@ -2,10 +2,10 @@
 // Darkest Hour: Europe '44-'45
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
-// Commonwealth airborne artillery: 75 mm pack howitzers.
+// Commonwealth light artillery: 75 mm pack howitzers, as airborne units used.
 //==============================================================================
 
-class DHArtilleryPackage_Airborne_Britain extends DHArtilleryPackage_Airborne
+class DHArtilleryPackage_Light_Britain extends DHArtilleryPackage_Light
     abstract;
 
 defaultproperties

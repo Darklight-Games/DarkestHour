@@ -4,7 +4,8 @@
 //==============================================================================
 
 class DHHud extends ROHud
-    dependson(DHSquadReplicationInfo);
+    dependson(DHSquadReplicationInfo)
+    dependson(DHMapMarker);
 
 #exec OBJ LOAD FILE=..\Textures\DH_GUI_Tex.utx
 #exec OBJ LOAD FILE=..\Textures\DH_InterfaceArt_tex.utx
@@ -73,6 +74,11 @@ var SpriteWidget SupplyCountIconWidget;
 var TextWidget SupplyCountTextWidget;
 var TextWidget RadioUserTextWidget;
 var TextWidget MapMarkerIconText; // A short text beside a map marker's icon, such as its squad's letter.
+// The actor whose map lines glow, such as the fire mission under the cursor in the fire support
+// panel, and when it was last set. The panel sets it each frame, so it lapses when the panel closes.
+var Actor HighlightedMapActor;
+var float HighlightedMapActorTime;
+var Color MapLineGlowColor;
 var localized string RadioUserText;
 var string RadioUserName; // The last player seen using the radio the player carries, while their notice shows.
 var float RadioUserLastSeenTime;
@@ -1039,9 +1045,6 @@ function DrawHudPassC(Canvas C)
 
     // Signals
     DrawSignals(C);
-
-    // The line of the player's off-map target, while they look through binoculars
-    DrawMarkedArtilleryLine(C);
 
     // Portrait
     if (bShowPortrait || (bShowPortraitVC && Level.TimeSeconds - LastPlayerIDTalkingTime < 2.0))
@@ -2034,76 +2037,6 @@ function Color GetPlayerColor(PlayerReplicationInfo PRI)
     }
 
     return Class'UColor'.default.White;
-}
-
-// Draws the line the player marked for their off-map target, along the ground, while they look
-// through binoculars, so they can check it before calling a mission.
-function DrawMarkedArtilleryLine(Canvas C)
-{
-    local DHPlayer PC;
-    local Vector LineStart, LineEnd;
-
-    PC = DHPlayer(PlayerOwner);
-
-    if (C == none
-        || PC == none
-        || PC.Pawn == none
-        || PC.Pawn.Weapon == none
-        || !PC.Pawn.Weapon.bUsingSights
-        || !PC.Pawn.Weapon.IsA('DHBinocularsItem'))
-    {
-        return;
-    }
-
-    if (Class'DHMapMarker_FireSupport_OffMap'.static.GetMarkedLine(PC, LineStart, LineEnd))
-    {
-        DrawGroundLine(C, LineStart, LineEnd, Class'UColor'.default.White);
-    }
-}
-
-// Draws a line that follows the ground between two points, in segments.
-function DrawGroundLine(Canvas C, Vector LineStart, Vector LineEnd, Color LineColor)
-{
-    local Vector PointA, PointB, ScreenA, ScreenB, ViewLocation;
-    local Rotator ViewRotation;
-    local int i;
-
-    const SEGMENT_COUNT = 12;
-
-    if (C == none)
-    {
-        return;
-    }
-
-    C.GetCameraLocation(ViewLocation, ViewRotation);
-
-    for (i = 0; i <= SEGMENT_COUNT; ++i)
-    {
-        PointB = GetGroundLocation(LineStart + ((LineEnd - LineStart) * (float(i) / SEGMENT_COUNT)));
-
-        if (i > 0
-            && ((PointA - ViewLocation) dot Vector(ViewRotation)) > 0.0
-            && ((PointB - ViewLocation) dot Vector(ViewRotation)) > 0.0)
-        {
-            ScreenA = C.WorldToScreen(PointA);
-            ScreenB = C.WorldToScreen(PointB);
-            DrawCanvasLine(ScreenA.X, ScreenA.Y, ScreenB.X, ScreenB.Y, LineColor);
-        }
-
-        PointA = PointB;
-    }
-}
-
-function Vector GetGroundLocation(Vector L)
-{
-    local Vector HitLocation, HitNormal;
-
-    if (Trace(HitLocation, HitNormal, L - vect(0.0, 0.0, 2000.0), L + vect(0.0, 0.0, 2000.0), false) != none)
-    {
-        return HitLocation + vect(0.0, 0.0, 8.0);
-    }
-
-    return L;
 }
 
 function DrawSignals(Canvas C)
@@ -4126,7 +4059,8 @@ function DrawMapMarkerOnMap(
     local class<DHMapMarker> MapMarkerClass;
     local string Caption;
     local array<Vector> Points;
-    local int i;
+    local array<DHMapMarker.SMapLineLabel> LineLabels;
+    local int i, GlowWidth;
 
     if (PC == none)
     {
@@ -4152,12 +4086,31 @@ function DrawMapMarkerOnMap(
 
     MapMarkerClass.static.GetMapLines(PC, MapMarker, Points);
 
+    if (HighlightedMapActor != none
+        && Level.TimeSeconds - HighlightedMapActorTime < 0.2
+        && MapMarkerClass.static.GetMapLinesActor(PC, MapMarker) == HighlightedMapActor)
+    {
+        GlowWidth = 2;
+    }
+
     for (i = 0; i + 1 < Points.Length; i += 2)
     {
         DrawMapLine(
             C, SubCoords, MyMapScale, MapCenter, Viewport, Points[i], Points[i + 1],
-            MapMarkerClass.static.GetBeeLineColor()
+            MapMarkerClass.static.GetBeeLineColor(), GlowWidth
             );
+    }
+
+    MapMarkerClass.static.GetMapLineLabels(PC, MapMarker, LineLabels);
+
+    if (LineLabels.Length > 0)
+    {
+        C.Font = Class'DHFonts'.static.GetDHSmallFontDSByResolution(C.ClipX, C.ClipY);
+
+        for (i = 0; i < LineLabels.Length; ++i)
+        {
+            DrawMapLineLabel(C, SubCoords, MyMapScale, MapCenter, Viewport, LineLabels[i]);
+        }
     }
 
     Caption = MapMarkerClass.static.GetIconText(PC, MapMarker);
@@ -4167,6 +4120,92 @@ function DrawMapMarkerOnMap(
         C.Font = Class'DHFonts'.static.GetDHTinyFontByResolution(C.ClipX, C.ClipY);
         DrawMapText(C, SubCoords, MyMapScale, Target, MapCenter, Viewport, MapMarkerIconText, Caption);
     }
+}
+
+// Gets where a world location is drawn on the map, in screen pixels. Returns false if it's outside
+// the map's view.
+function bool GetMapScreenLocation(
+    AbsoluteCoordsInfo SubCoords,
+    float MyMapScale,
+    Vector MapCenter,
+    Box Viewport,
+    Vector Location,
+    out float X,
+    out float Y
+    )
+{
+    local Vector HUDLocation;
+
+    HUDLocation = Location - MapCenter;
+    HUDLocation.Z = 0.0;
+    HUDLocation = GetAdjustedHudLocation(HUDLocation);
+    X = ((HUDLocation.X / MyMapScale + 0.5) - Viewport.Min.X) * (1.0 / (Viewport.Max.X - Viewport.Min.X));
+    Y = ((HUDLocation.Y / MyMapScale + 0.5) - Viewport.Min.Y) * (1.0 / (Viewport.Max.X - Viewport.Min.X));
+
+    if (X < 0.0 || X > 1.0 || Y < 0.0 || Y > 1.0)
+    {
+        return false;
+    }
+
+    X = SubCoords.PosX + (SubCoords.Width * X);
+    Y = SubCoords.PosY + (SubCoords.Height * Y);
+
+    return true;
+}
+
+// Draws the number of one of a marker's lines on a small dark plate, so it reads on any map, beyond the
+// line's start along the line as it lies on screen.
+function DrawMapLineLabel(
+    Canvas C,
+    AbsoluteCoordsInfo SubCoords,
+    float MyMapScale,
+    Vector MapCenter,
+    Box Viewport,
+    DHMapMarker.SMapLineLabel Label
+    )
+{
+    local float StartX, StartY, EndX, EndY, DirX, DirY, Length, XL, YL, Padding, Width, Height, Left, Top;
+
+    if (Label.NumberText == ""
+        || !GetMapScreenLocation(SubCoords, MyMapScale, MapCenter, Viewport, Label.Start, StartX, StartY)
+        || !GetMapScreenLocation(SubCoords, MyMapScale, MapCenter, Viewport, Label.End, EndX, EndY))
+    {
+        return;
+    }
+
+    DirX = StartX - EndX;
+    DirY = StartY - EndY;
+    Length = Sqrt((DirX * DirX) + (DirY * DirY));
+
+    if (Length < 1.0)
+    {
+        DirX = 0.0;
+        DirY = -1.0;
+    }
+    else
+    {
+        DirX /= Length;
+        DirY /= Length;
+    }
+
+    C.TextSize(Label.NumberText, XL, YL);
+    Padding = Round(YL * 0.2);
+    Width = XL + (Padding * 2.0);
+    Height = YL + Padding;
+    StartX += DirX * Padding * 2.0;
+    StartY += DirY * Padding * 2.0;
+
+    // The plate's near edge is on the point beyond the line's start.
+    Left = Round(StartX + (DirX * Width * 0.5) - (Width * 0.5));
+    Top = Round(StartY + (DirY * Height * 0.5) - (Height * 0.5));
+
+    C.DrawColor = Class'UColor'.default.Black;
+    C.DrawColor.A = byte(190.0 * Label.NumberColor.A / 255.0);
+    C.SetPos(Left, Top);
+    C.DrawRect(Texture'WhiteSquareTexture', Width, Height);
+    C.DrawColor = Label.NumberColor;
+    C.SetPos(Left + Padding, Top + (Padding * 0.5));
+    C.DrawText(Label.NumberText);
 }
 
 function DrawMapMarkersOnMap(
@@ -4296,12 +4335,14 @@ function DrawMapLine(
     Box Viewport,
     Vector LineStart,
     Vector LineEnd,
-    Color LineColor
+    Color LineColor,
+    optional int GlowWidth
     )
 {
     local Box Box;
-    local float X0, Y0, X1, Y1;
+    local float X0, Y0, X1, Y1, NormalX, NormalY, Length;
     local Vector A, B;
+    local int i;
 
     Box.Max = vect(1, 1, 0);
 
@@ -4331,6 +4372,27 @@ function DrawMapLine(
     Y0 = SubCoords.PosY + (SubCoords.Height * Y0);
     X1 = SubCoords.PosX + (SubCoords.Width * X1);
     Y1 = SubCoords.PosY + (SubCoords.Height * Y1);
+
+    // A glow is lines either side of it, a pixel apart.
+    Length = Sqrt(Square(X1 - X0) + Square(Y1 - Y0));
+
+    if (GlowWidth > 0 && Length > 0.0)
+    {
+        NormalX = (Y0 - Y1) / Length;
+        NormalY = (X1 - X0) / Length;
+
+        for (i = 1; i <= GlowWidth; ++i)
+        {
+            DrawCanvasLine(
+                X0 + (NormalX * i), Y0 + (NormalY * i), X1 + (NormalX * i), Y1 + (NormalY * i), MapLineGlowColor
+                );
+            DrawCanvasLine(
+                X0 - (NormalX * i), Y0 - (NormalY * i), X1 - (NormalX * i), Y1 - (NormalY * i), MapLineGlowColor
+                );
+        }
+
+        LineColor = Class'UColor'.default.White;
+    }
 
     DrawCanvasLine(X0, Y0, X1, Y1, LineColor);
 }
@@ -6610,6 +6672,7 @@ defaultproperties
     // Map general icons
     MapLevelOverlay=(RenderStyle=STY_Alpha,TextureCoords=(X2=511,Y2=511),TextureScale=1.0,ScaleMode=SM_Left,Scale=1.0,Tints[0]=(B=255,G=255,R=255,A=125),Tints[1]=(B=255,G=255,R=255,A=255))
     PlayerNumberText=(RenderStyle=STY_Alpha,DrawPivot=DP_MiddleMiddle,PosX=0.0,PosY=0.0,WrapHeight=1.0,Tints[0]=(B=0,G=0,R=0,A=255),Tints[1]=(B=0,G=0,R=0,A=255),bDrawShadow=false)
+    MapLineGlowColor=(R=255,G=255,B=255,A=110)
     MapMarkerIconText=(RenderStyle=STY_Alpha,DrawPivot=DP_LowerLeft,PosX=0.0,PosY=0.0,WrapHeight=1.0,OffsetX=6,OffsetY=-4,Tints[0]=(B=255,G=255,R=255,A=255),Tints[1]=(B=255,G=255,R=255,A=255),bDrawShadow=true)
     MapPlayerIcon=(WidgetTexture=FinalBlend'DH_InterfaceArt_tex.player_icon_map_final',TextureCoords=(X1=0,Y1=0,X2=31,Y2=31))
     MapIconDispute(0)=(WidgetTexture=Texture'DH_GUI_Tex.overheadmap_Icons',RenderStyle=STY_Alpha,TextureCoords=(X1=128,Y1=192,X2=191,Y2=255),TextureScale=0.05,DrawPivot=DP_MiddleMiddle,ScaleMode=SM_Left,Scale=1.0,Tints[0]=(R=255,G=255,B=255,A=255),Tints[1]=(R=255,G=255,B=255,A=255))

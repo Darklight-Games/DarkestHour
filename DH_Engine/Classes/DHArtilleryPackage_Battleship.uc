@@ -10,6 +10,8 @@ class DHArtilleryPackage_Battleship extends DHArtilleryPackage_Naval
 
 defaultproperties
 {
+    MinFallAngleDegrees=6.0
+    MaxFallAngleDegrees=18.0
     MenuName="Battleship"
     RangeErrorMeters=60.0
     DeflectionErrorMeters=10.0

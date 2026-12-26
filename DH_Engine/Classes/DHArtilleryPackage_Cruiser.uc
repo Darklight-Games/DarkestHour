@@ -10,6 +10,8 @@ class DHArtilleryPackage_Cruiser extends DHArtilleryPackage_Naval
 
 defaultproperties
 {
+    MinFallAngleDegrees=10.0
+    MaxFallAngleDegrees=30.0
     MenuName="Cruiser"
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_152mm')
     GunCount=12

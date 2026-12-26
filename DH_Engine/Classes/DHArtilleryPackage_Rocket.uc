@@ -12,6 +12,8 @@ class DHArtilleryPackage_Rocket extends DHArtilleryPackage
 
 defaultproperties
 {
+    MinFallAngleDegrees=30.0
+    MaxFallAngleDegrees=50.0
     MenuName="Rocket Artillery"
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_RocketHE',ShellClass=Class'DHArtilleryShell_Rocket')
     Missions(0)=Class'DHArtilleryMission_RocketSalvo'

@@ -53,6 +53,11 @@ var float DeflectionErrorMeters;
 var int DelaySeconds; // The time from the request to the first salvo, randomised by 15% either way.
 var int CooldownSeconds; // The time from a request until another one can be confirmed...
 var int CooldownSecondsPerRound; // ...plus this much for each shell the mission fires.
+// The range of angles of fall, in degrees, that the guns' shells come down at. Each mission picks one,
+// standing for the charge and range it fires at. Howitzers fired the lightest charge that reached,
+// which gave the steepest fall (TM 6-215, 1941).
+var float MinFallAngleDegrees;
+var float MaxFallAngleDegrees;
 
 // Returns whether the package fires a mission of its own.
 static function bool HasMission(class<DHArtilleryMission> MissionClass)
@@ -104,6 +109,8 @@ defaultproperties
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_105mm')
     GunCount=4
     RoundCount=72
+    MinFallAngleDegrees=25.0
+    MaxFallAngleDegrees=45.0
     RangeErrorMeters=18.0
     DeflectionErrorMeters=5.0
     DelaySeconds=30
