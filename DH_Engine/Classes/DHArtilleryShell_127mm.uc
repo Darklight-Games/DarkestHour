@@ -9,6 +9,7 @@ class DHArtilleryShell_127mm extends DHArtilleryShell;
 
 defaultproperties
 {
+    BurstWidthMeters=40.0
     NormalRoundsPerMinute=4.0
     IntenseRoundsPerMinute=8.0
     EffectScale=1.1

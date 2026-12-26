@@ -109,6 +109,18 @@ static function int GetLiftLineCount(int SalvoCount, class<DHArtilleryShell> She
     return Max(1, GetLineIndex(SalvoCount - 1, ShellClass) + 1);
 }
 
+static function GetLiftTiming(
+    class<DHArtilleryShell> ShellClass,
+    out int FirstLineSalvoCount,
+    out int LineSalvoCount,
+    out float SecondsPerLine
+    )
+{
+    FirstLineSalvoCount = GetLineSalvoCount(0, ShellClass);
+    LineSalvoCount = GetLineSalvoCount(1, ShellClass);
+    SecondsPerLine = default.LineSeconds;
+}
+
 // Returns how deep the barrage runs, from its first line to its last: the marked depth with its
 // lines spread evenly through it, but no more than the most a lift moves them apart. With no
 // depth marked, the lines are the most a lift moves them apart.

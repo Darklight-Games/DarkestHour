@@ -10,6 +10,7 @@ class DHArtilleryShell_75mm extends DHArtilleryShell;
 
 defaultproperties
 {
+    BurstWidthMeters=27.0
     IntenseRoundsPerMinute=6.0
     EffectScale=0.7
     ExplosionDecal=Class'DHArtilleryMarkDirt_Small'

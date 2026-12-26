@@ -10,6 +10,7 @@ class DHArtilleryShell_88mm extends DHArtilleryShell;
 
 defaultproperties
 {
+    BurstWidthMeters=32.0
     EffectScale=0.72
     ExplosionDecal=Class'DHArtilleryMarkDirt_Small'
     ExplosionDecalSnow=Class'DHArtilleryMarkSnow_Small'

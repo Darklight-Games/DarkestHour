@@ -16,8 +16,8 @@ class DHArtilleryMission extends Object
 enum ESheaf
 {
     SHEAF_Converged, // Every gun aims at the mark.
-    SHEAF_Parallel, // The guns are one burst radius apart, up to MaxBurstRadiusMeters.
-    SHEAF_Open, // The guns are two burst radii apart.
+    SHEAF_Parallel, // The guns are half a burst's effective width apart.
+    SHEAF_Open, // The guns are a burst's effective width apart.
 };
 
 // What a mission's aim points are worked out from. GunIndex and SalvoIndex change with each shell.
@@ -41,10 +41,6 @@ struct SFirePattern
 
 var localized string MenuName;
 var bool bHasSheaf; // Whether the caller chooses a sheaf.
-// The most a burst radius can space a sheaf's aim points. An open sheaf is two burst radii apart, so
-// this keeps medium guns to the 70 yards a 5.5-inch or 155 mm shell covered (1943 British planning
-// data).
-var float MaxBurstRadiusMeters;
 // The longest line a caller can mark, about the frontage of a Commonwealth field regiment's Stonk.
 var float MaxLineMeters;
 var float MinLineMeters; // The shortest line a caller can drag out of a target on the map.
@@ -413,6 +409,14 @@ static function float GetFiredDepth(
 
 // Returns how many lines a barrage lifts through, to draw on the map, or zero if it doesn't lift.
 static function int GetLiftLineCount(int SalvoCount, class<DHArtilleryShell> ShellClass);
+// Gets how a barrage that lifts times its lines: the salvoes on its first line and on each line after
+// it, and how long each line is fired on.
+static function GetLiftTiming(
+    class<DHArtilleryShell> ShellClass,
+    out int FirstLineSalvoCount,
+    out int LineSalvoCount,
+    out float SecondsPerLine
+    );
 // Gets the area a mission's shells scatter over, to draw on the map: half its length along the line
 // and half its depth, or for a circle, its radius as the half length. Returns false for missions
 // whose area is worked out from their aim points.
@@ -466,24 +470,21 @@ static function float GetLineLength(
 // zero if every gun aims at the mark.
 static function float GetGunSpacing(ESheaf Sheaf, class<DHArtilleryShell> ShellClass)
 {
-    local float BurstRadius;
+    local float BurstWidth;
 
     if (ShellClass == none)
     {
         return 0.0;
     }
 
-    BurstRadius = FMin(
-        ShellClass.default.DamageRadius,
-        Class'DHUnits'.static.MetersToUnreal(default.MaxBurstRadiusMeters)
-        );
+    BurstWidth = Class'DHUnits'.static.MetersToUnreal(ShellClass.default.BurstWidthMeters);
 
     switch (Sheaf)
     {
         case SHEAF_Parallel:
-            return BurstRadius;
+            return 0.5 * BurstWidth;
         case SHEAF_Open:
-            return 2.0 * BurstRadius;
+            return BurstWidth;
         default:
             return 0.0;
     }
@@ -495,7 +496,6 @@ defaultproperties
     DelayMultiplier=1.0
     CooldownMultiplier=1.0
     ShellIntervalMultiplier=1.0
-    MaxBurstRadiusMeters=32.0
     MaxLineMeters=500.0
     MinLineMeters=20.0
     MaxTargetShiftMeters=100.0
