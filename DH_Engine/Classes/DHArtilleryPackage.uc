@@ -1,0 +1,119 @@
+//==============================================================================
+// Darkest Hour: Europe '44-'45
+// Copyright (c) Darklight Games.  All rights reserved.
+//==============================================================================
+// A support package is one battery of off-map artillery a team can call, such
+// as a nation's field howitzers. Abstract category bases (e.g.
+// DHArtilleryPackage_Field) hold one nation-specific class each
+// (e.g. DHArtilleryPackage_Field_USA). A map that lists a package twice gets
+// two batteries.
+//==============================================================================
+
+class DHArtilleryPackage extends Object
+    abstract;
+
+// How much ammunition a battery has for the round. Normal comes first so that it is the
+// default for map entries that don't set one.
+enum EArtilleryAmount
+{
+    AMOUNT_Normal,
+    AMOUNT_Low,
+    AMOUNT_High,
+};
+
+// A munition the battery can fire, and the shell its gun fires for it.
+struct SMunition
+{
+    var class<DHArtilleryMunition> MunitionClass;
+    var class<DHArtilleryShell> ShellClass;
+};
+
+var localized string MenuName;
+var localized string BatteryText; // The name of one of the package's batteries.
+var localized string BatteriesText; // The name of several of them.
+var array<SMunition> Munitions;
+// Missions only this package fires, whatever the nation's doctrine, such as a rocket salvo.
+var array<class<DHArtilleryMission> > Missions;
+var int RocketsPerLauncher; // For rocket packages, the rockets each launcher fires in a salvo.
+var bool bUsesDoctrine; // Whether it fires the doctrine's missions and larger scales, as well as its own missions.
+var bool bHasSheaf; // Whether the caller chooses a sheaf. Otherwise every gun aims at the mark.
+// Whether other batteries can join it at the doctrine's larger scales, as divisional and corps
+// field and medium regiments did.
+var bool bCanFireLargerScales;
+
+var int GunCount; // The guns in the battery. Each salvo fires one shell per gun.
+var int RoundCount; // The shells the battery can fire in a round, at the Normal amount.
+var int MaxBatteryCount; // The most batteries a map can give one entry.
+// The batteries an entry gets on a legacy map for each Red Orchestra SideData battery size.
+var int LegacyBatteryCounts[3];
+// The guns' probable errors, in metres: half of all shells land within this distance of the aim
+// point along the line of fire (range) and across it (deflection), as in a firing table.
+var float RangeErrorMeters;
+var float DeflectionErrorMeters;
+var int DelaySeconds; // The time from the request to the first salvo, randomised by 15% either way.
+var int CooldownSeconds; // The time from a request until another one can be confirmed...
+var int CooldownSecondsPerRound; // ...plus this much for each shell the mission fires.
+// The range of angles of fall, in degrees, that the guns' shells come down at. Each mission picks one,
+// standing for the charge and range it fires at. Howitzers fired the lightest charge that reached,
+// which gave the steepest fall (TM 6-215, 1941).
+var float MinFallAngleDegrees;
+var float MaxFallAngleDegrees;
+
+// Returns whether the package fires a mission of its own.
+static function bool HasMission(class<DHArtilleryMission> MissionClass)
+{
+    local int i;
+
+    for (i = 0; i < default.Missions.Length; ++i)
+    {
+        if (MissionClass != none && MissionClass == default.Missions[i])
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Returns the battery's shells for the round at an amount.
+static function int GetRoundCount(EArtilleryAmount Amount)
+{
+    switch (Amount)
+    {
+        case AMOUNT_Low:
+            return Round(default.RoundCount * 0.5);
+        case AMOUNT_High:
+            return Round(default.RoundCount * 1.5);
+        default:
+            return default.RoundCount;
+    }
+}
+
+// Returns the cooldown after a fire mission of a number of shells.
+static function int GetCooldownSeconds(int MissionRoundCount)
+{
+    return default.CooldownSeconds + (default.CooldownSecondsPerRound * MissionRoundCount);
+}
+
+defaultproperties
+{
+    MenuName="Artillery"
+    BatteryText="1 Battery"
+    BatteriesText="{0} Batteries"
+    MaxBatteryCount=3
+    bUsesDoctrine=true
+    bHasSheaf=true
+    LegacyBatteryCounts(0)=1
+    LegacyBatteryCounts(1)=2
+    LegacyBatteryCounts(2)=3
+    Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_105mm')
+    GunCount=4
+    RoundCount=72
+    MinFallAngleDegrees=25.0
+    MaxFallAngleDegrees=45.0
+    RangeErrorMeters=18.0
+    DeflectionErrorMeters=5.0
+    DelaySeconds=30
+    CooldownSeconds=60
+    CooldownSecondsPerRound=4
+}

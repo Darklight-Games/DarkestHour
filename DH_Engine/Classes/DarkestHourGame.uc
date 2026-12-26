@@ -310,16 +310,6 @@ function PostBeginPlay()
 
     GRI.bIsSurrenderVoteEnabled = bIsSurrenderVoteEnabled;
 
-    // Artillery
-    GRI.ArtilleryStrikeLimit[AXIS_TEAM_INDEX] = LevelInfo.Axis.ArtilleryStrikeLimit;
-    GRI.ArtilleryStrikeLimit[ALLIES_TEAM_INDEX] = LevelInfo.Allies.ArtilleryStrikeLimit;
-    GRI.bArtilleryAvailable[AXIS_TEAM_INDEX] = 0;
-    GRI.bArtilleryAvailable[ALLIES_TEAM_INDEX] = 0;
-    GRI.LastArtyStrikeTime[AXIS_TEAM_INDEX] = LevelInfo.GetStrikeInterval(AXIS_TEAM_INDEX);
-    GRI.LastArtyStrikeTime[ALLIES_TEAM_INDEX] = LevelInfo.GetStrikeInterval(ALLIES_TEAM_INDEX);
-    GRI.TotalStrikes[AXIS_TEAM_INDEX] = 0;
-    GRI.TotalStrikes[ALLIES_TEAM_INDEX] = 0;
-
     for (k = 0; k < arraycount(GRI.AxisRallyPoints); ++k)
     {
         GRI.AlliedRallyPoints[k].OfficerPRI = none;
@@ -2396,17 +2386,15 @@ function UpdateArtilleryAvailability()
         }
     }
 
-    // Check if off-map artillery (legacy artillery) is enabled
-    for (i = 0; i < DHLevelInfo.ArtilleryTypes.Length; ++i)
+    // Off-map artillery is enabled for a team that has an entry with strikes to call.
+    GRI.bOffMapArtilleryEnabled[AXIS_TEAM_INDEX] = 0;
+    GRI.bOffMapArtilleryEnabled[ALLIES_TEAM_INDEX] = 0;
+
+    for (i = 0; i < arraycount(GRI.ArtilleryTypeInfos); ++i)
     {
-        if (DHLevelInfo.ArtilleryTypes[i].TeamIndex == NEUTRAL_TEAM_INDEX)
+        if (GRI.ArtilleryTypeInfos[i].ArtilleryClass != none && GRI.ArtilleryTypeInfos[i].Limit > 0)
         {
-            GRI.bOffMapArtilleryEnabled[AXIS_TEAM_INDEX] = 1;
-            GRI.bOffMapArtilleryEnabled[ALLIES_TEAM_INDEX] = 1;
-        }
-        else if (DHLevelInfo.ArtilleryTypes[DHLevelInfo.ArtilleryTypes[i].TeamIndex].Limit > 0)
-        {
-            GRI.bOffMapArtilleryEnabled[DHLevelInfo.ArtilleryTypes[i].TeamIndex] = 1;
+            GRI.bOffMapArtilleryEnabled[GRI.ArtilleryTypeInfos[i].TeamIndex] = 1;
         }
     }
 }
@@ -2619,23 +2607,7 @@ state RoundInPlay
             }
         }
 
-        // LEGACY: These variables correspond to the old artillery system.
-        GRI.bArtilleryAvailable[AXIS_TEAM_INDEX] = 0;
-        GRI.bArtilleryAvailable[ALLIES_TEAM_INDEX] = 0;
-        GRI.LastArtyStrikeTime[AXIS_TEAM_INDEX] = ElapsedTime - LevelInfo.GetStrikeInterval(AXIS_TEAM_INDEX);
-        GRI.LastArtyStrikeTime[ALLIES_TEAM_INDEX] = ElapsedTime - LevelInfo.GetStrikeInterval(ALLIES_TEAM_INDEX);
-        GRI.TotalStrikes[AXIS_TEAM_INDEX] = 0;
-        GRI.TotalStrikes[ALLIES_TEAM_INDEX] = 0;
-
-        // New artillery!
-        for (i = 0; i < arraycount(GRI.ArtilleryTypeInfos); ++i)
-        {
-            GRI.ArtilleryTypeInfos[i].ArtilleryActor = none;
-            GRI.ArtilleryTypeInfos[i].UsedCount = 0;
-            GRI.ArtilleryTypeInfos[i].NextConfirmElapsedTime = 0;
-            GRI.ArtilleryTypeInfos[i].bIsAvailable = DHLevelInfo.IsArtilleryInitiallyAvailable(i);
-            GRI.ArtilleryTypeInfos[i].Limit = DHLevelInfo.GetArtilleryLimit(i);
-        }
+        ResetArtilleryTypeInfos();
 
         for (i = 0; i < arraycount(GRI.AxisRallyPoints); ++i)
         {
@@ -3027,7 +2999,7 @@ state RoundInPlay
 
     function Timer()
     {
-        local int i, ArtilleryStrikeInt;
+        local int i;
         local Controller P;
 
         global.Timer();
@@ -3107,24 +3079,6 @@ state RoundInPlay
             }
         }
 
-        // Go through both teams and update artillery availability
-        for (i = 0; i < 2; ++i)
-        {
-            ArtilleryStrikeInt = LevelInfo.GetStrikeInterval(i);
-
-            // Artillery is not available if out of strikes, if still waiting on next call, or a strike is currently in progress
-            if ((GRI.TotalStrikes[i] < GRI.ArtilleryStrikeLimit[i])
-                && ElapsedTime > (GRI.LastArtyStrikeTime[i] + ArtilleryStrikeInt)
-                && GRI.ArtyStrikeLocation[i] == vect(0.0, 0.0, 0.0))
-            {
-                GRI.bArtilleryAvailable[i] = 1;
-            }
-            else
-            {
-                GRI.bArtilleryAvailable[i] = 0;
-            }
-        }
-
         // If round time is up, decide the winner
         if (GRI.DHRoundDuration != 0 && GRI.ElapsedTime > GRI.RoundEndTime)
         {
@@ -3141,11 +3095,9 @@ state RoundInPlay
 
 state ResetGameCountdown
 {
-    // Modified to replace ROArtillerySpawner with DHArtillerySpawner
+    // Modified to swap teams when requested and to broadcast DHResetGameMsg.
     function BeginState()
     {
-        local DHArtillerySpawner AS;
-
         if (bSwapTeams)
         {
             ChangeSides(); // Change sides if bSwapTeams is true
@@ -3156,12 +3108,6 @@ state ResetGameCountdown
 
         ROGameReplicationInfo(GameReplicationInfo).bReinforcementsComing[AXIS_TEAM_INDEX] = 0;
         ROGameReplicationInfo(GameReplicationInfo).bReinforcementsComing[ALLIES_TEAM_INDEX] = 0;
-
-        // Destroy any artillery spawners so they don't keep calling arty.
-        foreach DynamicActors(Class'DHArtillerySpawner', AS)
-        {
-            AS.Destroy();
-        }
 
         Level.Game.BroadcastLocalized(none, Class'DHResetGameMsg', 10);
     }
@@ -3239,23 +3185,15 @@ function ResetScores()
 
 state RoundOver
 {
-    // Modified to replace ROArtillerySpawner with DHArtillerySpawner
+    // Modified to record how long was left in the round and to flag the round as over.
     function BeginState()
     {
-        local DHArtillerySpawner AS;
-
         RoundStartTime = ElapsedTime;
 
         GRI.RoundOverTime = GRI.RoundEndTime - GRI.ElapsedTime;
         GRI.bReinforcementsComing[AXIS_TEAM_INDEX] = 0;
         GRI.bReinforcementsComing[ALLIES_TEAM_INDEX] = 0;
         GRI.bRoundIsOver = true;
-
-        // Destroy any artillery spawners so they don't keep calling arty
-        foreach DynamicActors(Class'DHArtillerySpawner', AS)
-        {
-            AS.Destroy();
-        }
     }
 
     // Modified to spawn a DHClientResetGame actor on a server, which replicates to net clients to remove any temporary client-only actors, e.g. smoke effects
@@ -5872,6 +5810,167 @@ function bool CanSpectate(PlayerController Viewer, bool bOnlySpectator, Actor Vi
         && (bOnlySpectator || P.PlayerReplicationInfo.Team == Viewer.PlayerReplicationInfo.Team);
 }
 
+// Fills the GRI's artillery type infos from the level's evaluated artillery list.
+function ResetArtilleryTypeInfos()
+{
+    local int i;
+    local DHGameReplicationInfo.ArtilleryTypeInfo EmptyInfo;
+
+    if (GRI == none || DHLevelInfo == none)
+    {
+        return;
+    }
+
+    if (DHLevelInfo.ArtilleryEvaluated.Length > arraycount(GRI.ArtilleryTypeInfos))
+    {
+        Warn(
+            "The level has" @ DHLevelInfo.ArtilleryEvaluated.Length @ "artillery entries, but only"
+                @ arraycount(GRI.ArtilleryTypeInfos) @ "are supported. The rest are ignored."
+            );
+    }
+
+    for (i = 0; i < arraycount(GRI.ArtilleryTypeInfos); ++i)
+    {
+        GRI.ArtilleryTypeInfos[i] = EmptyInfo;
+        GRI.ArtilleryPackageClasses[i] = none;
+        SetArtilleryTypeInfo(i);
+    }
+
+    for (i = 0; i < arraycount(GRI.NextLargeMissionElapsedTimes); ++i)
+    {
+        GRI.NextLargeMissionElapsedTimes[i] = 0;
+    }
+}
+
+// Fills an ArtilleryTypeInfos entry from the level's evaluated artillery entry of the same index.
+function SetArtilleryTypeInfo(int Index)
+{
+    if (GRI == none
+        || DHLevelInfo == none
+        || Index < 0
+        || Index >= arraycount(GRI.ArtilleryTypeInfos)
+        || Index >= DHLevelInfo.ArtilleryEvaluated.Length)
+    {
+        return;
+    }
+
+    GRI.ArtilleryTypeInfos[Index].ArtilleryClass = DHLevelInfo.ArtilleryEvaluated[Index].ArtilleryClass;
+    GRI.ArtilleryPackageClasses[Index] = DHLevelInfo.ArtilleryEvaluated[Index].PackageClass;
+    GRI.ArtilleryTypeInfos[Index].TeamIndex = DHLevelInfo.ArtilleryEvaluated[Index].TeamIndex;
+    GRI.ArtilleryTypeInfos[Index].BatteryCount = DHLevelInfo.ArtilleryEvaluated[Index].BatteryCount;
+    GRI.ArtilleryTypeInfos[Index].bIsAvailable = DHLevelInfo.ArtilleryEvaluated[Index].bIsInitiallyActive;
+    GRI.ArtilleryTypeInfos[Index].Limit = DHLevelInfo.ArtilleryEvaluated[Index].Limit;
+}
+
+// TEMP debug: removes every radio entry, for both teams, so a debug command can refill them.
+// Returns why it couldn't, or "" if it did.
+function string DebugClearArtillery()
+{
+    local int i;
+
+    if (GRI == none || DHLevelInfo == none)
+    {
+        return "The level has no level info.";
+    }
+
+    for (i = 0; i < arraycount(GRI.ArtilleryTypeInfos); ++i)
+    {
+        if (GRI.ArtilleryTypeInfos[i].ArtilleryActor != none && !GRI.ArtilleryTypeInfos[i].ArtilleryActor.bDeleteMe)
+        {
+            return "Wait until every fire mission has ended.";
+        }
+    }
+
+    DHLevelInfo.ArtilleryEvaluated.Length = 0;
+
+    for (i = 0; i < arraycount(GRI.ArtilleryTypeInfos); ++i)
+    {
+        GRI.ArtilleryTypeInfos[i].ArtilleryClass = none;
+        GRI.ArtilleryPackageClasses[i] = none;
+        GRI.ArtilleryTypeInfos[i].bIsAvailable = false;
+        GRI.ArtilleryTypeInfos[i].UsedCount = 0;
+        GRI.ArtilleryTypeInfos[i].Limit = 0;
+        GRI.ArtilleryTypeInfos[i].NextConfirmElapsedTime = 0;
+        GRI.ArtilleryTypeInfos[i].ArtilleryActor = none;
+    }
+
+    return "";
+}
+
+// Debug: adds a support package to a team in the next free radio entry, without resetting the
+// others. It lasts until the level changes, with a full pool each round. Returns why it couldn't,
+// or "" if it did.
+function string DebugAddArtillery(int TeamIndex, class<DHArtilleryPackage> PackageClass, int BatteryCount)
+{
+    local int Index;
+
+    if (GRI == none || DHLevelInfo == none || PackageClass == none)
+    {
+        return "No such support package.";
+    }
+
+    Index = DHLevelInfo.ArtilleryEvaluated.Length;
+
+    if (Index >= arraycount(GRI.ArtilleryTypeInfos))
+    {
+        return "The radio already has" @ arraycount(GRI.ArtilleryTypeInfos) @ "entries, the most it can hold.";
+    }
+
+    // The modifier index is past any the level's DH_ModifyArtillery actors use.
+    DHLevelInfo.AddPackageEntry(
+        TeamIndex, PackageClass, AMOUNT_Normal, BatteryCount, true,
+        DHLevelInfo.ArtilleryTypes.Length + DHLevelInfo.Artillery.Length + Index
+        );
+
+    if (DHLevelInfo.ArtilleryEvaluated.Length == Index)
+    {
+        return "The package is restricted on this level, or the team is invalid.";
+    }
+
+    SetArtilleryTypeInfo(Index);
+    GRI.bOffMapArtilleryEnabled[TeamIndex] = 1;
+
+    return "";
+}
+
+// Returns whether a request's mission, munition and scale are allowed: the team's doctrine must list
+// the mission and allow the scale, and the mission must be able to fire the munition and be fired
+// at that scale. Call-ins that aren't support packages have no mission.
+function bool IsArtilleryMissionValid(DHArtilleryRequest Request)
+{
+    local class<DHArtilleryPackage> PackageClass;
+    local class<DHArtilleryLoadout> LoadoutClass;
+
+    if (Request == none || DHLevelInfo == none || GRI == none)
+    {
+        return false;
+    }
+
+    PackageClass = GRI.GetArtilleryPackageClass(Request.ArtilleryTypeIndex);
+
+    if (PackageClass == none)
+    {
+        return true;
+    }
+
+    LoadoutClass = DHLevelInfo.GetTeamArtilleryLoadoutClass(Request.TeamIndex);
+
+    return LoadoutClass != none
+        && LoadoutClass.default.DoctrineClass != none
+        && ((PackageClass.default.bUsesDoctrine
+                && LoadoutClass.default.DoctrineClass.static.HasMission(Request.MissionClass))
+            || PackageClass.static.HasMission(Request.MissionClass))
+        && Request.MissionClass.static.CanFire(PackageClass, Request.MunitionIndex)
+        && LoadoutClass.default.DoctrineClass.static.CanOrderScale(Request.Sender, Request.ScaleClass)
+        && ((Request.MissionClass.default.bHasScale && PackageClass.default.bUsesDoctrine)
+            || Request.ScaleClass.default.BatteryCount == 1)
+        && Request.ScaleClass.static.CanBeFiredBy(
+            PackageClass,
+            GRI.GetArtilleryBatteryCount(Request.ArtilleryTypeIndex)
+            )
+        && (Request.MissionClass.default.bIsScheduled || !Request.ScaleClass.default.bRequiresSchedule);
+}
+
 // Attempts to creates an artillery strike from an artillery request object.
 // Response object contains the response type, and the artillery actor, if one
 // was created.
@@ -5881,18 +5980,21 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
     local DHVolumeTest VT;
     local DHPlayerReplicationInfo PRI;
     local Vector MapLocation;
-    local int Interval;
+    local class<DHArtillery> ArtilleryClass;
+    local class<DHArtilleryPackage> PackageClass;
+    local DHArtillery_FireMission FireMission;
+    local int UsedCount, ShellCount, IntervalSeconds;
 
     if (Request == none
-        || Request.ArtilleryTypeIndex < 0
-        || Request.ArtilleryTypeIndex >= DHLevelInfo.ArtilleryTypes.Length
-        || DHLevelInfo.ArtilleryTypes[Request.ArtilleryTypeIndex].ArtilleryClass == none
-        || Request.TeamIndex != DHLevelInfo.ArtilleryTypes[Request.ArtilleryTypeIndex].TeamIndex)
+        || GRI == none
+        || DHLevelInfo == none
+        || Request.ArtilleryTypeIndex >= DHLevelInfo.ArtilleryEvaluated.Length
+        || !GRI.IsArtilleryTypeValid(Request.ArtilleryTypeIndex, Request.TeamIndex))
     {
         // Malformed request.
         Response.Type = RESPONSE_BadRequest;
     }
-    else if (GRI == none || DHLevelInfo == none || !GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].bIsAvailable)
+    else if (!GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].bIsAvailable)
     {
         // This type of aritllery is unavailable.
         Response.Type = RESPONSE_Unavailable;
@@ -5908,14 +6010,14 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
         // This type of artillery cannot be requested yet.
         Response.Type = RESPONSE_TooSoon;
     }
-    else if (!DHLevelInfo.ArtilleryTypes[Request.ArtilleryTypeIndex].ArtilleryClass.static.HasQualificationToRequest(
+    else if (!GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].ArtilleryClass.static.HasQualificationToRequest(
         Request.Sender
         ))
     {
         // The requesting player is unqualified to request this artillery.
         Response.Type = RESPONSE_NotQualified;
     }
-    else if (!DHLevelInfo.ArtilleryTypes[Request.ArtilleryTypeIndex].ArtilleryClass.static.HasEnoughSquadMembersToRequest(
+    else if (!GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].ArtilleryClass.static.HasEnoughSquadMembersToRequest(
         Request.Sender
         ))
     {
@@ -5925,6 +6027,18 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
     else if (Request.Location == vect(0, 0, 0))
     {
         Response.Type = RESPONSE_NoTarget;
+    }
+    else if (!IsArtilleryMissionValid(Request))
+    {
+        // The doctrine or the package doesn't allow the mission, its munition or its scale.
+        Response.Type = RESPONSE_BadRequest;
+    }
+    else if (Request.ScaleClass != none
+        && Request.ScaleClass.static.IsLarge()
+        && GRI.ElapsedTime < GRI.GetNextLargeMissionElapsedTime(Request.TeamIndex))
+    {
+        // The team must wait for its next large mission.
+        Response.Type = RESPONSE_TooSoon;
     }
     else
     {
@@ -5944,13 +6058,47 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
     if (Response.Type == RESPONSE_OK)
     {
         // No errors encountered evaluating response, so spawn the artillery actor.
-        Response.ArtilleryActor = Spawn(
-            DHLevelInfo.ArtilleryTypes[Request.ArtilleryTypeIndex].ArtilleryClass,
-            Request.Sender,,
-            Request.Location
-            );
+        ArtilleryClass = GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].ArtilleryClass;
+        PackageClass = DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].PackageClass;
+        Response.ArtilleryActor = Spawn(ArtilleryClass, Request.Sender,, Request.Location);
+        FireMission = DHArtillery_FireMission(Response.ArtilleryActor);
 
-        if (Response.ArtilleryActor == none)
+        // A support package spends shells from its pool, and its cooldown grows with the shells
+        // each of its batteries fired. Other call-ins spend one from their limit.
+        UsedCount = 1;
+        IntervalSeconds = DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].IntervalSeconds;
+
+        if (PackageClass != none)
+        {
+            Request.MissionClass.static.GetMissionCost(
+                PackageClass, Request.MunitionIndex, Request.ScaleClass.static.ClampRoundsPerGun(Request.RoundsPerGun),
+                Request.DurationSeconds,
+                Request.ScaleClass.static.GetBatteryCount(
+                    GRI.GetArtilleryBatteryCount(Request.ArtilleryTypeIndex),
+                    Request.BatteryCount
+                    ),
+                GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].Limit
+                    - GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].UsedCount, UsedCount, ShellCount
+                );
+            UsedCount = Max(1, UsedCount);
+            ShellCount = Max(1, ShellCount);
+        }
+
+        if (FireMission != none)
+        {
+            FireMission.StartFireMission(
+                Request, PackageClass, ShellCount,
+                DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].DispersionMultiplier,
+                DHLevelInfo.ArtilleryEvaluated[Request.ArtilleryTypeIndex].DelaySeconds
+                );
+
+            if (PackageClass != none)
+            {
+                IntervalSeconds = FireMission.GetCooldownSeconds(ShellCount);
+            }
+        }
+
+        if (Response.ArtilleryActor == none || Response.ArtilleryActor.bDeleteMe)
         {
             // Spawning of artillery actor failed, so we are probably in a bad
             // location, or something else has gone horribly wrong.
@@ -5960,20 +6108,17 @@ function ArtilleryResponse RequestArtillery(DHArtilleryRequest Request)
         else
         {
             // Update tracking statistics.
-            GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].UsedCount += 1;
-
-            Interval = DHLevelInfo.ArtilleryTypes[Request.ArtilleryTypeIndex].ArtilleryClass.static.GetConfirmIntervalSecondsOverride(
-                Request.TeamIndex,
-                Level
-                );
-
-            if (Interval == -1)
-            {
-                Interval = DHLevelInfo.ArtilleryTypes[Request.ArtilleryTypeIndex].ConfirmIntervalSeconds;
-            }
-
-            GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].NextConfirmElapsedTime = GRI.ElapsedTime + Interval;
+            Response.ArtilleryActor.UsedCount = UsedCount;
+            GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].UsedCount += UsedCount;
+            GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].NextConfirmElapsedTime = GRI.ElapsedTime
+                + IntervalSeconds;
             GRI.ArtilleryTypeInfos[Request.ArtilleryTypeIndex].ArtilleryActor = Response.ArtilleryActor;
+
+            if (PackageClass != none && Request.ScaleClass.static.IsLarge())
+            {
+                GRI.NextLargeMissionElapsedTimes[Request.TeamIndex] = GRI.ElapsedTime
+                    + Request.ScaleClass.default.TeamCooldownSeconds;
+            }
 
             if (Response.ArtilleryActor.default.ActiveArtilleryMarkerClass != none)
             {

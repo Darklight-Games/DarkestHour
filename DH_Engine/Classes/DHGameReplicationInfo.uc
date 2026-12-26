@@ -15,7 +15,8 @@ const VOICEID_MAX = 255;
 const SUPPLY_POINTS_MAX = 15;
 const MAP_MARKERS_MAX = 20;
 const MAP_MARKERS_CLASSES_MAX = 16;
-const ARTILLERY_TYPES_MAX = 8;
+// No more than 9: UnrealScript can't address ArtilleryTypeInfos if the array is larger than 255 bytes.
+const ARTILLERY_TYPES_MAX = 9;
 const ARTILLERY_MAX = 8;
 const MINE_VOLUMES_MAX = 64;
 const NO_ARTY_VOLUMES_MAX = 32;
@@ -171,18 +172,25 @@ struct MapMarker
     var Vector WorldLocation; // World location of the marker
 };
 
-// This handles the mutable artillery type info (classes, team indices can be fetched from static data in DH_LevelInfo).
-// TODO: reset this somewhere on round begin
+// The state of each entry in DH_LevelInfo.ArtilleryEvaluated, set at round start.
 struct ArtilleryTypeInfo
 {
+    var class<DHArtillery> ArtilleryClass; // None for an empty entry.
+    var byte TeamIndex;
+    var byte BatteryCount; // For a support package, the batteries that fire together.
     var bool bIsAvailable; // Whether or not this type of artillery is available (can be made available and unavailable during a round).
-    var int UsedCount; // The amount of times this artillery type has been confirmed.
-    var int Limit; // The amount of these types of artillery strikes that are available.
+    var int UsedCount; // The shells fired for a support package, or the call-ins confirmed otherwise.
+    var int Limit; // The shells for the round for a support package, or the call-ins otherwise.
     var int NextConfirmElapsedTime; // The next time, relative to ElapsedTime, that a request can confirmed for this artillery type.
     var DHArtillery ArtilleryActor; // Artillery actor.
 };
 
 var ArtilleryTypeInfo ArtilleryTypeInfos[ARTILLERY_TYPES_MAX];
+// The support package of each ArtilleryTypeInfos entry, or none for call-ins that aren't support
+// packages. Kept apart because UnrealScript can't address a larger ArtilleryTypeInfos.
+var class<DHArtilleryPackage> ArtilleryPackageClasses[ARTILLERY_TYPES_MAX];
+// For each team, the time, relative to ElapsedTime, from which it can fire its next large mission.
+var int NextLargeMissionElapsedTimes[2];
 
 // to do: add airstrikes
 enum EArtilleryType
@@ -228,11 +236,11 @@ replication
         VehiclePoolIgnoreMaxTeamVehiclesFlags, MaxTeamVehicles, DHObjectives, AttritionRate, GameType,
         CurrentAlliedToAxisRatio, SpawnPoints, SpawningEnableTimes, bIsInSetupPhase, bRoundIsOver,
         bAreConstructionsEnabled, SupplyPoints, AxisMapMarkers, AlliesMapMarkers, bAllChatEnabled, RoundOverTime,
-        DHRoundLimit, DHRoundDuration, ServerTickHealth, ServerNetHealth, ArtilleryTypeInfos, DHArtillery,
-        TeamMunitionPercentages, AlliesVictoryMusicIndex, AxisVictoryMusicIndex, bIsDangerZoneEnabled,
-        DangerZoneNeutral, DangerZoneBalance, DelayedRoundWinnerTeamIndex, bIsSurrenderVoteEnabled,
-        SurrenderVotesInProgress, Constructions, bOffMapArtilleryEnabled, bOnMapArtilleryEnabled, DHMineVolumeIsActives,
-        DHNoArtyVolumeIsActives, TeamScores;
+        DHRoundLimit, DHRoundDuration, ServerTickHealth, ServerNetHealth, ArtilleryTypeInfos, ArtilleryPackageClasses,
+        NextLargeMissionElapsedTimes, DHArtillery, TeamMunitionPercentages, AlliesVictoryMusicIndex,
+        AxisVictoryMusicIndex, bIsDangerZoneEnabled, DangerZoneNeutral, DangerZoneBalance, DelayedRoundWinnerTeamIndex,
+        bIsSurrenderVoteEnabled, SurrenderVotesInProgress, Constructions, bOffMapArtilleryEnabled,
+        bOnMapArtilleryEnabled, DHMineVolumeIsActives, DHNoArtyVolumeIsActives, TeamScores;
 
     reliable if (bNetInitial && Role == ROLE_Authority)
         MapMarkerClasses;
@@ -2049,25 +2057,101 @@ simulated function Vector GetAdjustedHudLocation(Vector HudLoc, optional bool bI
     return HudLoc;
 }
 
+// Returns the artillery class of an entry, or none if the entry is empty or out of range.
+simulated function class<DHArtillery> GetArtilleryClass(int ArtilleryTypeIndex)
+{
+    if (ArtilleryTypeIndex < 0 || ArtilleryTypeIndex >= arraycount(ArtilleryTypeInfos))
+    {
+        return none;
+    }
+
+    return ArtilleryTypeInfos[ArtilleryTypeIndex].ArtilleryClass;
+}
+
+// Returns the time, relative to ElapsedTime, from which a team can fire its next large mission.
+simulated function int GetNextLargeMissionElapsedTime(int TeamIndex)
+{
+    if (TeamIndex < 0 || TeamIndex >= arraycount(NextLargeMissionElapsedTimes))
+    {
+        return 0;
+    }
+
+    return NextLargeMissionElapsedTimes[TeamIndex];
+}
+
+// Returns the support package of an entry, or none if it isn't one or is out of range.
+simulated function class<DHArtilleryPackage> GetArtilleryPackageClass(int ArtilleryTypeIndex)
+{
+    if (ArtilleryTypeIndex < 0 || ArtilleryTypeIndex >= arraycount(ArtilleryPackageClasses))
+    {
+        return none;
+    }
+
+    return ArtilleryPackageClasses[ArtilleryTypeIndex];
+}
+
+// Returns the batteries that fire together for an ArtilleryTypeInfos entry: at least 1.
+simulated function int GetArtilleryBatteryCount(int ArtilleryTypeIndex)
+{
+    if (ArtilleryTypeIndex < 0 || ArtilleryTypeIndex >= arraycount(ArtilleryTypeInfos))
+    {
+        return 1;
+    }
+
+    return Max(1, ArtilleryTypeInfos[ArtilleryTypeIndex].BatteryCount);
+}
+
+// Gets the middle of a team's side of the map: the average location of its active spawn points,
+// leaving out combat and airborne spawns, which move with the fighting. Returns false if the team
+// has none.
+function bool GetTeamSideLocation(int TeamIndex, out Vector SideLocation)
+{
+    local int i, Count;
+    local Vector Total;
+
+    for (i = 0; i < arraycount(SpawnPoints); ++i)
+    {
+        if (SpawnPoints[i] == none
+            || SpawnPoints[i].GetTeamIndex() != TeamIndex
+            || !SpawnPoints[i].IsActive()
+            || SpawnPoints[i].bCombatSpawn
+            || SpawnPoints[i].bAirborneSpawn)
+        {
+            continue;
+        }
+
+        Total += SpawnPoints[i].Location;
+        Count++;
+    }
+
+    if (Count == 0)
+    {
+        return false;
+    }
+
+    SideLocation = Total / Count;
+
+    return true;
+}
+
+// Returns whether an entry exists and belongs to the team.
+simulated function bool IsArtilleryTypeValid(int ArtilleryTypeIndex, int TeamIndex)
+{
+    return GetArtilleryClass(ArtilleryTypeIndex) != none
+        && ArtilleryTypeInfos[ArtilleryTypeIndex].TeamIndex == TeamIndex;
+}
+
 simulated function EArtilleryTypeError GetArtilleryTypeError(DHPlayer PC, int ArtilleryTypeIndex)
 {
     local ArtilleryTypeInfo ATI;
-    local DH_LevelInfo LI;
     local class<DHArtillery> ArtilleryClass;
 
-    LI = Class'DH_LevelInfo'.static.GetInstance(Level);
-
-    if (PC == none
-        || LI == none
-        || ArtilleryTypeIndex < 0
-        || ArtilleryTypeIndex >= arraycount(ArtilleryTypeInfos)
-        || LI.ArtilleryTypes[ArtilleryTypeIndex].ArtilleryClass == none
-        || LI.ArtilleryTypes[ArtilleryTypeIndex].TeamIndex != PC.GetTeamNum())
+    if (PC == none || !IsArtilleryTypeValid(ArtilleryTypeIndex, PC.GetTeamNum()))
     {
         return ERROR_Fatal;
     }
 
-    ArtilleryClass = LI.ArtilleryTypes[ArtilleryTypeIndex].ArtilleryClass;
+    ArtilleryClass = ArtilleryTypeInfos[ArtilleryTypeIndex].ArtilleryClass;
 
     if (!ArtilleryClass.static.HasQualificationToRequest(PC))
     {
@@ -2348,25 +2432,18 @@ simulated function bool IsNoArtyVolumeActive(RONoArtyVolume NoArtyVolume)
     return false;
 }
 
+// Returns what a team has left of each type of off-map call-in. Support packages count shells.
 simulated function array<SAvailableArtilleryInfoEntry> GetTeamOffMapFireSupportCountRemaining(int TeamIndex)
 {
     local int i, ArtilleryCount, ParadropCount, AirstrikesCount;
-    local DH_LevelInfo LI;
     local array<SAvailableArtilleryInfoEntry> Result;
     local SAvailableArtilleryInfoEntry Entry;
 
-    LI = Class'DH_LevelInfo'.static.GetInstance(Level);
-
-    if (LI == none)
+    for (i = 0; i < arraycount(ArtilleryTypeInfos); ++i)
     {
-        return Result;
-    }
-
-    for (i = 0; i < LI.ArtilleryTypes.Length; ++i)
-    {
-        if (LI.ArtilleryTypes[i].TeamIndex == TeamIndex && ArtilleryTypeInfos[i].bIsAvailable)
+        if (IsArtilleryTypeValid(i, TeamIndex) && ArtilleryTypeInfos[i].bIsAvailable)
         {
-            switch (LI.ArtilleryTypes[i].ArtilleryClass.default.ArtilleryType)
+            switch (ArtilleryTypeInfos[i].ArtilleryClass.default.ArtilleryType)
             {
                 case ArtyType_Barrage:
                     ArtilleryCount += ArtilleryTypeInfos[i].Limit - ArtilleryTypeInfos[i].UsedCount;

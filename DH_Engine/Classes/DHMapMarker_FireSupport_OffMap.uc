@@ -27,12 +27,41 @@ static function bool CanSeeMarker(DHPlayerReplicationInfo PRI, DHGameReplication
     return PRI != none && PC != none && !PC.IsPositionOfParadrop(Marker.WorldLocation) && PC.IsSquadLeader();
 }
 
+// Gets the ends of the line the player marked for their target.
+static function bool GetMarkedLine(DHPlayer PC, out Vector LineStart, out Vector LineEnd)
+{
+    return PC != none && PC.GetArtilleryLine(LineStart, LineEnd);
+}
+
+// The target shows the line the player marked through it. The marker is personal, so it's always
+// the player's own (personal markers don't record an author).
+static function GetMapLines(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker, out array<Vector> Points)
+{
+    local Vector LineStart, LineEnd;
+
+    if (GetMarkedLine(PC, LineStart, LineEnd))
+    {
+        Points[Points.Length] = LineStart;
+        Points[Points.Length] = LineEnd;
+    }
+}
+
 static function OnMapMarkerPlaced(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker)
 {
     super.OnMapMarkerPlaced(PC, Marker);
 
     // Tell the player to find a radio so that they can call in off-map support
     PC.QueueHint(54, true);
+
+    // The client keeps where the target was marked, and from where, too: the target can be moved
+    // on the map only so far from where it was marked, and a line dragged out of it advances away
+    // from the observer.
+    PC.SavedArtilleryObservedCoords = Marker.WorldLocation;
+
+    if (PC.Pawn != none)
+    {
+        PC.SavedArtilleryObserverLocation = PC.Pawn.Location;
+    }
 
     PC.ServerSaveArtilleryTarget(Marker.WorldLocation);
 }

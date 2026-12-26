@@ -4,7 +4,8 @@
 //==============================================================================
 
 class DHHud extends ROHud
-    dependson(DHSquadReplicationInfo);
+    dependson(DHSquadReplicationInfo)
+    dependson(DHMapMarker);
 
 #exec OBJ LOAD FILE=..\Textures\DH_GUI_Tex.utx
 #exec OBJ LOAD FILE=..\Textures\DH_InterfaceArt_tex.utx
@@ -73,6 +74,18 @@ var SpriteWidget SupplyPointIcon;
 var SpriteWidget SupplyCountWidget;
 var SpriteWidget SupplyCountIconWidget;
 var TextWidget SupplyCountTextWidget;
+var TextWidget RadioUserTextWidget;
+var TextWidget MapMarkerIconText; // A short text beside a map marker's icon, such as its squad's letter.
+// The actor whose map lines glow, such as the fire mission under the cursor in the fire support
+// panel, and when it was last set. The panel sets it each frame, so it lapses when the panel closes.
+var Actor HighlightedMapActor;
+var float HighlightedMapActorTime;
+var Color MapLineGlowColor;
+var localized string RadioUserText;
+var string RadioUserName; // The last player seen using the radio the player carries, while their notice shows.
+var float RadioUserLastSeenTime;
+var float RadioUserHoldSeconds; // How long the notice stays after the radio's user stops, before it fades.
+var float RadioUserFadeSeconds;
 
 // Construction
 var SpriteWidget VehicleSuppliesIcon;
@@ -1168,6 +1181,8 @@ function DrawHudPassC(Canvas C)
     // Draw the currently available supply count.
     DrawSupplyCount(C);
 
+    DrawRadioUser(C);
+
     // DEBUG OPTIONS = slow!
 
     // Draw actors on the HUD to help debugging network relevancy (toggle using console command: ShowNetDebugOverlay)
@@ -1268,6 +1283,53 @@ function DrawSupplyCount(Canvas C)
         C.Font = GetSmallerMenuFont(C);
         DrawTextWidgetClipped(C, SupplyCountTextWidget, Coords);
     }
+}
+
+// Tells a radio operator when someone is using the radio they carry, so they hold still. The notice
+// stays through brief gaps, such as between the steps of an order, and fades once the user stops.
+function DrawRadioUser(Canvas C)
+{
+    local AbsoluteCoordsInfo Coords;
+    local float Alpha;
+    local int i;
+
+    if (PawnOwner == none || DHGRI == none)
+    {
+        return;
+    }
+
+    for (i = 0; i < arraycount(DHGRI.Radios); ++i)
+    {
+        if (DHGRI.Radios[i] != none && DHGRI.Radios[i].Carrier == PawnOwner && DHGRI.Radios[i].UserPRI != none)
+        {
+            RadioUserName = DHGRI.Radios[i].UserPRI.PlayerName;
+            RadioUserLastSeenTime = Level.TimeSeconds;
+            break;
+        }
+    }
+
+    if (RadioUserName == "")
+    {
+        return;
+    }
+
+    Alpha = 1.0
+        - FClamp((Level.TimeSeconds - RadioUserLastSeenTime - RadioUserHoldSeconds) / RadioUserFadeSeconds, 0.0, 1.0);
+
+    if (Alpha == 0.0)
+    {
+        RadioUserName = "";
+        return;
+    }
+
+    Coords.Width = C.ClipX;
+    Coords.Height = C.ClipY;
+    RadioUserTextWidget.Text = Repl(RadioUserText, "{0}", RadioUserName);
+    RadioUserTextWidget.Tints[0].A = byte(255.0 * Alpha);
+    RadioUserTextWidget.Tints[1].A = RadioUserTextWidget.Tints[0].A;
+    // The font of messages such as use prompts.
+    C.Font = GetFontSizeIndex(C, 0);
+    DrawTextWidgetClipped(C, RadioUserTextWidget, Coords);
 }
 
 // Draws all the vehicle HUD info, e.g. vehicle icon, passengers, ammo, speed, throttle
@@ -4005,6 +4067,9 @@ function DrawMapMarkerOnMap(
 {
     local class<DHMapMarker> MapMarkerClass;
     local string Caption;
+    local array<Vector> Points;
+    local array<DHMapMarker.SMapLineLabel> LineLabels;
+    local int i, GlowWidth;
 
     if (PC == none)
     {
@@ -4027,6 +4092,129 @@ function DrawMapMarkerOnMap(
             MapMarkerClass.static.GetBeeLineColor()
             );
     }
+
+    MapMarkerClass.static.GetMapLines(PC, MapMarker, Points);
+
+    if (HighlightedMapActor != none
+        && Level.TimeSeconds - HighlightedMapActorTime < 0.2
+        && MapMarkerClass.static.GetMapLinesActor(PC, MapMarker) == HighlightedMapActor)
+    {
+        GlowWidth = 2;
+    }
+
+    for (i = 0; i + 1 < Points.Length; i += 2)
+    {
+        DrawMapLine(
+            C, SubCoords, MyMapScale, MapCenter, Viewport, Points[i], Points[i + 1],
+            MapMarkerClass.static.GetBeeLineColor(), GlowWidth
+            );
+    }
+
+    MapMarkerClass.static.GetMapLineLabels(PC, MapMarker, LineLabels);
+
+    if (LineLabels.Length > 0)
+    {
+        C.Font = Class'DHFonts'.static.GetDHSmallFontDSByResolution(C.ClipX, C.ClipY);
+
+        for (i = 0; i < LineLabels.Length; ++i)
+        {
+            DrawMapLineLabel(C, SubCoords, MyMapScale, MapCenter, Viewport, LineLabels[i]);
+        }
+    }
+
+    Caption = MapMarkerClass.static.GetIconText(PC, MapMarker);
+
+    if (Caption != "")
+    {
+        C.Font = Class'DHFonts'.static.GetDHTinyFontByResolution(C.ClipX, C.ClipY);
+        DrawMapText(C, SubCoords, MyMapScale, Target, MapCenter, Viewport, MapMarkerIconText, Caption);
+    }
+}
+
+// Gets where a world location is drawn on the map, in screen pixels. Returns false if it's outside
+// the map's view.
+function bool GetMapScreenLocation(
+    AbsoluteCoordsInfo SubCoords,
+    float MyMapScale,
+    Vector MapCenter,
+    Box Viewport,
+    Vector Location,
+    out float X,
+    out float Y
+    )
+{
+    local Vector HUDLocation;
+
+    HUDLocation = Location - MapCenter;
+    HUDLocation.Z = 0.0;
+    HUDLocation = GetAdjustedHudLocation(HUDLocation);
+    X = ((HUDLocation.X / MyMapScale + 0.5) - Viewport.Min.X) * (1.0 / (Viewport.Max.X - Viewport.Min.X));
+    Y = ((HUDLocation.Y / MyMapScale + 0.5) - Viewport.Min.Y) * (1.0 / (Viewport.Max.X - Viewport.Min.X));
+
+    if (X < 0.0 || X > 1.0 || Y < 0.0 || Y > 1.0)
+    {
+        return false;
+    }
+
+    X = SubCoords.PosX + (SubCoords.Width * X);
+    Y = SubCoords.PosY + (SubCoords.Height * Y);
+
+    return true;
+}
+
+// Draws the number of one of a marker's lines on a small dark plate, so it reads on any map, beyond the
+// line's start along the line as it lies on screen.
+function DrawMapLineLabel(
+    Canvas C,
+    AbsoluteCoordsInfo SubCoords,
+    float MyMapScale,
+    Vector MapCenter,
+    Box Viewport,
+    DHMapMarker.SMapLineLabel Label
+    )
+{
+    local float StartX, StartY, EndX, EndY, DirX, DirY, Length, XL, YL, Padding, Width, Height, Left, Top;
+
+    if (Label.NumberText == ""
+        || !GetMapScreenLocation(SubCoords, MyMapScale, MapCenter, Viewport, Label.Start, StartX, StartY)
+        || !GetMapScreenLocation(SubCoords, MyMapScale, MapCenter, Viewport, Label.End, EndX, EndY))
+    {
+        return;
+    }
+
+    DirX = StartX - EndX;
+    DirY = StartY - EndY;
+    Length = Sqrt((DirX * DirX) + (DirY * DirY));
+
+    if (Length < 1.0)
+    {
+        DirX = 0.0;
+        DirY = -1.0;
+    }
+    else
+    {
+        DirX /= Length;
+        DirY /= Length;
+    }
+
+    C.TextSize(Label.NumberText, XL, YL);
+    Padding = Round(YL * 0.2);
+    Width = XL + (Padding * 2.0);
+    Height = YL + Padding;
+    StartX += DirX * Padding * 2.0;
+    StartY += DirY * Padding * 2.0;
+
+    // The plate's near edge is on the point beyond the line's start.
+    Left = Round(StartX + (DirX * Width * 0.5) - (Width * 0.5));
+    Top = Round(StartY + (DirY * Height * 0.5) - (Height * 0.5));
+
+    C.DrawColor = Class'UColor'.default.Black;
+    C.DrawColor.A = byte(190.0 * Label.NumberColor.A / 255.0);
+    C.SetPos(Left, Top);
+    C.DrawRect(Texture'WhiteSquareTexture', Width, Height);
+    C.DrawColor = Label.NumberColor;
+    C.SetPos(Left + Padding, Top + (Padding * 0.5));
+    C.DrawText(Label.NumberText);
 }
 
 function DrawMapMarkersOnMap(
@@ -4156,12 +4344,14 @@ function DrawMapLine(
     Box Viewport,
     Vector LineStart,
     Vector LineEnd,
-    Color LineColor
+    Color LineColor,
+    optional int GlowWidth
     )
 {
     local Box Box;
-    local float X0, Y0, X1, Y1;
+    local float X0, Y0, X1, Y1, NormalX, NormalY, Length;
     local Vector A, B;
+    local int i;
 
     Box.Max = vect(1, 1, 0);
 
@@ -4191,6 +4381,27 @@ function DrawMapLine(
     Y0 = SubCoords.PosY + (SubCoords.Height * Y0);
     X1 = SubCoords.PosX + (SubCoords.Width * X1);
     Y1 = SubCoords.PosY + (SubCoords.Height * Y1);
+
+    // A glow is lines either side of it, a pixel apart.
+    Length = Sqrt(Square(X1 - X0) + Square(Y1 - Y0));
+
+    if (GlowWidth > 0 && Length > 0.0)
+    {
+        NormalX = (Y0 - Y1) / Length;
+        NormalY = (X1 - X0) / Length;
+
+        for (i = 1; i <= GlowWidth; ++i)
+        {
+            DrawCanvasLine(
+                X0 + (NormalX * i), Y0 + (NormalY * i), X1 + (NormalX * i), Y1 + (NormalY * i), MapLineGlowColor
+                );
+            DrawCanvasLine(
+                X0 - (NormalX * i), Y0 - (NormalY * i), X1 - (NormalX * i), Y1 - (NormalY * i), MapLineGlowColor
+                );
+        }
+
+        LineColor = Class'UColor'.default.White;
+    }
 
     DrawCanvasLine(X0, Y0, X1, Y1, LineColor);
 }
@@ -4393,8 +4604,6 @@ function DrawPlayerIconOnMap(
     optional string Text
     )
 {
-    local Vector HUDLocation;
-
     MapPlayerIcon.TextureScale = TextureScale;
 
     TexRotator(FinalBlend(MapPlayerIcon.WidgetTexture).Material).Rotation.Yaw = GetMapIconYaw(PlayerYaw);
@@ -4406,30 +4615,46 @@ function DrawPlayerIconOnMap(
     DHDrawIconOnMap(C, SubCoords, MapPlayerIcon, MyMapScale, Location, MapCenter, Viewport);
 
     // Draw the player number
-    if (Text != "")
-    {
-        HUDLocation = Location - MapCenter;
-        HUDLocation.Z = 0.0;
-        HUDLocation = GetAdjustedHudLocation(HUDLocation);
-
-        PlayerNumberText.PosX = FClamp(HUDLocation.X / MyMapScale + 0.5, 0.0, 1.0);
-        PlayerNumberText.PosY = FClamp(HUDLocation.Y / MyMapScale + 0.5, 0.0, 1.0);
-        PlayerNumberText.PosX = (PlayerNumberText.PosX - Viewport.Min.X) * (1.0 / (Viewport.Max.X - Viewport.Min.X));
-        PlayerNumberText.PosY = (PlayerNumberText.PosY - Viewport.Min.Y) * (1.0 / (Viewport.Max.X - Viewport.Min.X));
-        PlayerNumberText.text = Text;
-
-        if (PlayerNumberText.PosX >= 0.0
-            && PlayerNumberText.PosX <= 1.0
-            && PlayerNumberText.PosY >= 0.0
-            && PlayerNumberText.PosY <= 1.0)
-        {
-            DrawTextWidgetClipped(C, PlayerNumberText, SubCoords);
-        }
-    }
+    DrawMapText(C, SubCoords, MyMapScale, Location, MapCenter, Viewport, PlayerNumberText, Text);
 
     // This stops the engine from "instancing" the rotator texture.
     // Without this, all player icons would have the same rotation.
     C.DrawVertical(0.0, 0.0);
+}
+
+// Draws a short text at a world location on the map, placed by its widget's pivot and offsets.
+function DrawMapText(
+    Canvas C,
+    AbsoluteCoordsInfo SubCoords,
+    float MyMapScale,
+    Vector Location,
+    Vector MapCenter,
+    Box Viewport,
+    TextWidget TextWidget,
+    string Text
+    )
+{
+    local Vector HUDLocation;
+
+    if (Text == "")
+    {
+        return;
+    }
+
+    HUDLocation = Location - MapCenter;
+    HUDLocation.Z = 0.0;
+    HUDLocation = GetAdjustedHudLocation(HUDLocation);
+
+    TextWidget.PosX = FClamp(HUDLocation.X / MyMapScale + 0.5, 0.0, 1.0);
+    TextWidget.PosY = FClamp(HUDLocation.Y / MyMapScale + 0.5, 0.0, 1.0);
+    TextWidget.PosX = (TextWidget.PosX - Viewport.Min.X) * (1.0 / (Viewport.Max.X - Viewport.Min.X));
+    TextWidget.PosY = (TextWidget.PosY - Viewport.Min.Y) * (1.0 / (Viewport.Max.X - Viewport.Min.X));
+    TextWidget.Text = Text;
+
+    if (TextWidget.PosX >= 0.0 && TextWidget.PosX <= 1.0 && TextWidget.PosY >= 0.0 && TextWidget.PosY <= 1.0)
+    {
+        DrawTextWidgetClipped(C, TextWidget, SubCoords);
+    }
 }
 
 function float GetMapIconYaw(float WorldYaw)
@@ -6584,6 +6809,8 @@ defaultproperties
     // Map general icons
     MapLevelOverlay=(RenderStyle=STY_Alpha,TextureCoords=(X2=511,Y2=511),TextureScale=1.0,ScaleMode=SM_Left,Scale=1.0,Tints[0]=(B=255,G=255,R=255,A=125),Tints[1]=(B=255,G=255,R=255,A=255))
     PlayerNumberText=(RenderStyle=STY_Alpha,DrawPivot=DP_MiddleMiddle,PosX=0.0,PosY=0.0,WrapHeight=1.0,Tints[0]=(B=0,G=0,R=0,A=255),Tints[1]=(B=0,G=0,R=0,A=255),bDrawShadow=false)
+    MapLineGlowColor=(R=255,G=255,B=255,A=110)
+    MapMarkerIconText=(RenderStyle=STY_Alpha,DrawPivot=DP_LowerLeft,PosX=0.0,PosY=0.0,WrapHeight=1.0,OffsetX=6,OffsetY=-4,Tints[0]=(B=255,G=255,R=255,A=255),Tints[1]=(B=255,G=255,R=255,A=255),bDrawShadow=true)
     MapPlayerIcon=(WidgetTexture=FinalBlend'DH_InterfaceArt_tex.player_icon_map_final',TextureCoords=(X1=0,Y1=0,X2=31,Y2=31))
     MapIconDispute(0)=(WidgetTexture=Texture'DH_GUI_Tex.overheadmap_Icons',RenderStyle=STY_Alpha,TextureCoords=(X1=128,Y1=192,X2=191,Y2=255),TextureScale=0.05,DrawPivot=DP_MiddleMiddle,ScaleMode=SM_Left,Scale=1.0,Tints[0]=(R=255,G=255,B=255,A=255),Tints[1]=(R=255,G=255,B=255,A=255))
     MapIconDispute(1)=(WidgetTexture=Texture'DH_GUI_Tex.overheadmap_Icons',RenderStyle=STY_Alpha,TextureCoords=(X1=0,Y1=192,X2=63,Y2=255),TextureScale=0.05,DrawPivot=DP_MiddleMiddle,ScaleMode=SM_Left,Scale=1.0,Tints[0]=(R=255,G=255,B=255,A=255),Tints[1]=(R=255,G=255,B=255,A=255))
@@ -6657,6 +6884,10 @@ defaultproperties
     SupplyCountWidget=(WidgetTexture=Texture'DH_GUI_Tex.supply_indicator',RenderStyle=STY_Alpha,TextureCoords=(X2=127,Y2=31),TextureScale=1.0,DrawPivot=DP_UpperMiddle,PosX=0.5,PosY=0.0,Scale=1.0,Tints[0]=(B=255,G=255,R=255,A=255),Tints[1]=(B=255,G=255,R=255,A=255),OffsetY=8)
     SupplyCountIconWidget=(WidgetTexture=Texture'DH_InterfaceArt2_tex.supply_cache',RenderStyle=STY_Alpha,TextureCoords=(X2=31,Y2=31),TextureScale=0.9,DrawPivot=DP_UpperMiddle,PosX=0.5,PosY=0.0,Scale=1.0,Tints[0]=(B=255,G=255,R=255,A=255),Tints[1]=(B=255,G=255,R=255,A=255),OffsetX=51,OffsetY=8)
     SupplyCountTextWidget=(PosX=0.5,PosY=0,WrapWidth=0,WrapHeight=0,OffsetX=0,OffsetY=0,DrawPivot=DP_MiddleRight,RenderStyle=STY_Alpha,Tints[0]=(R=255,G=255,B=255,A=255),Tints[1]=(R=255,G=255,B=255,A=255),OffsetX=16,OffsetY=24)
+    RadioUserTextWidget=(PosX=0.5,PosY=0.7,WrapWidth=0,WrapHeight=0,OffsetX=0,OffsetY=0,DrawPivot=DP_MiddleMiddle,RenderStyle=STY_Alpha,Tints[0]=(R=255,G=255,B=255,A=255),Tints[1]=(R=255,G=255,B=255,A=255))
+    RadioUserText="{0} is using your radio. Hold still."
+    RadioUserHoldSeconds=0.5
+    RadioUserFadeSeconds=1.0
 
     // Rally Point
     RallyPointWidget=(WidgetTexture=Material'DH_InterfaceArt2_tex.rp',TextureCoords=(X1=0,Y1=0,X2=127,Y2=127),TextureScale=0.15,DrawPivot=DP_LowerRight,PosX=0.9,PosY=1.0,OffsetX=-3,OffsetY=3,ScaleMode=SM_Left,Scale=1.0,RenderStyle=STY_Alpha,Tints[0]=(R=255,G=255,B=255,A=255),Tints[1]=(R=255,G=255,B=255,A=255))

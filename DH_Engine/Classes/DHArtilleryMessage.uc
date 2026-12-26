@@ -24,15 +24,7 @@ static function string GetString(
     optional Object OptionalObject
     )
 {
-    local class<DHArtillery> ArtilleryClass;
     local string S;
-
-    ArtilleryClass = class<DHArtillery>(OptionalObject);
-
-    if (ArtilleryClass == none)
-    {
-        return "";
-    }
 
     switch (Switch)
     {
@@ -71,7 +63,30 @@ static function string GetString(
             break;
     }
 
-    return Repl(S, "{name}", ArtilleryClass.static.GetMenuName());
+    return Repl(S, "{name}", GetName(OptionalObject));
+}
+
+// Returns the name of the call-in a message is about: a support package or an artillery class.
+static function string GetName(Object OptionalObject)
+{
+    local class<DHArtilleryPackage> PackageClass;
+    local class<DHArtillery> ArtilleryClass;
+
+    PackageClass = class<DHArtilleryPackage>(OptionalObject);
+
+    if (PackageClass != none)
+    {
+        return PackageClass.default.MenuName;
+    }
+
+    ArtilleryClass = class<DHArtillery>(OptionalObject);
+
+    if (ArtilleryClass != none)
+    {
+        return ArtilleryClass.static.GetMenuName();
+    }
+
+    return "";
 }
 
 defaultproperties

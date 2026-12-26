@@ -59,6 +59,7 @@ var bool bToggleRun; // user activated toggle run
 
 // Continue automatically running or driving after opening chat
 var globalconfig bool bKeepMovingWhileTyping;
+var globalconfig bool bIsFireSupportPanelCollapsed; // Whether the fire support panel beside the situation map is folded up.
 var float aForwardWhileTyping;
 var float aStrafeWhileTyping;
 var byte bSprintWhileTyping;
@@ -81,6 +82,21 @@ var config bool bUseNativeItemNames; // client option to display native item nam
 var globalconfig bool bIsIncognito; // when true, patron & developer tags are not displayed on the scoreboard
 
 var byte ArtillerySupportSquadIndex;
+var DHArtilleryOrder LastArtilleryOrder; // Client only. The last fire mission the player ordered, for Repeat last mission.
+// The ends of the line the player marked, for linear targets such as smoke screens. It only
+// applies while the saved target is still the line's middle.
+var Vector SavedArtilleryLineStart;
+var Vector SavedArtilleryLineEnd;
+var Vector SavedArtilleryAdvanceDirection; // A level unit vector across the marked line, the way a barrage on it advances.
+var float SavedArtilleryDepth; // How deep the target is across the marked line, in Unreal units.
+var Vector SavedArtilleryObserverLocation; // Where the player was when they marked SavedArtilleryCoords.
+// Where the player marked their off-map target with binoculars. They can move the target on the
+// map, as far as MaxTargetShiftMeters from here.
+var Vector SavedArtilleryObservedCoords;
+// The largest target the team's off-map artillery can fire on, worked out at most once a second.
+var float MarkedTargetMaxLength;
+var float MarkedTargetMaxDepth;
+var float MarkedTargetLimitsTime;
 
 // View FOV
 var globalconfig float ConfigViewFOV; // allows player to set their own preferred view FOV, within acceptable limits
@@ -249,12 +265,13 @@ replication
         ServerSendSquadMergeRequest, ServerAcceptSquadMergeRequest, ServerDenySquadMergeRequest,
         ServerSendSquadPromotionRequest, ServerAdminSquadPromote, ServerAcceptSquadPromotionRequest,
         ServerDenySquadPromotionRequest, ServerSquadVolunteerToAssist, ServerSetIncognitoMode, ServerPunishLastFFKiller,
-        ServerRequestArtillery, ServerCancelArtillery, /*ServerVote,*/ ServerDoLog, ServerLeaveBody, ServerPossessBody,
-        ServerDebugObstacles, ServerLockWeapons, ServerBotsFillSquads, // these ones in debug mode only
+        ServerRequestArtillery, ServerCancelArtillery, ServerMoveArtilleryTarget, ServerSetRadioUser, /*ServerVote,*/
+        ServerDoLog, ServerLeaveBody, ServerPossessBody, ServerDebugObstacles, ServerLockWeapons, ServerBotsFillSquads,
+        ServerDebugAddArtillery, ServerDebugAddAllArtillery, ServerDebugAllowAllMunitions, // these ones in debug mode only
         ServerTeamSurrenderRequest, ServerParadropPlayer, ServerParadropSquad, ServerParadropTeam, ServerNotifyRoles,
-        ServerSaveArtilleryTarget, ServerSaveArtillerySupportSquadIndex, ServerSetAutomaticVehicleAlerts,
-        ServerSetClientGUID, ServerListClientGUIDs, ServerPlaceAdminSpawn, ServerDestroyAdminSpawn,
-        ServerDestroyAllAdminSpawns, ServerTeleportToMapLocation;
+        ServerSaveArtilleryTarget, ServerSaveArtilleryLine, ServerSaveArtillerySupportSquadIndex,
+        ServerSetAutomaticVehicleAlerts, ServerSetClientGUID, ServerListClientGUIDs, ServerPlaceAdminSpawn,
+        ServerDestroyAdminSpawn, ServerDestroyAllAdminSpawns, ServerTeleportToMapLocation;
 
     // Functions the server can call on the client that owns this actor
     reliable if (Role == ROLE_Authority)
@@ -263,7 +280,8 @@ replication
         ClientSignal, ClientSquadLeaderVolunteerPrompt, ClientTeamKillPrompt, ClientOpenLogFile, ClientLogToFile,
         ClientCloseLogFile, ClientSquadAssistantVolunteerPrompt, ClientReceiveSquadMergeRequest,
         ClientSendSquadMergeRequestResult, ClientReceiveSquadPromotionRequest, ClientSendSquadPromotionRequestResult,
-        ClientTeamSurrenderResponse, ClientReceiveVotePrompt, ClientMapVoteResponse, ClientAddPersonalMapMarker;
+        ClientTeamSurrenderResponse, ClientReceiveVotePrompt, ClientMapVoteResponse, ClientAddPersonalMapMarker,
+        ClientMoveArtilleryTarget;
 
     unreliable if (Role < ROLE_Authority)
         VehicleVoiceMessage;
@@ -1202,9 +1220,317 @@ function UpdateRotation(float DeltaTime, float MaxPitch)
     }
 }
 
+// Saves the off-map artillery target, and where the player marked it from, which orients lines
+// of fire across their line of sight.
 function ServerSaveArtilleryTarget(Vector Location)
 {
     SavedArtilleryCoords = Location;
+    SavedArtilleryObservedCoords = Location;
+    SavedArtilleryObserverLocation = vect(0.0, 0.0, 0.0);
+
+    if (Location != vect(0.0, 0.0, 0.0) && Pawn != none)
+    {
+        SavedArtilleryObserverLocation = Pawn.Location;
+    }
+}
+
+// Saves the ends of a marked line. It applies to the saved target once the target is its middle.
+// A line longer than allowed is shortened about its middle. A barrage on it advances across it, on
+// the side AdvanceTowards points to. Depth is how deep the target is across the line, up to the
+// most allowed.
+simulated function SaveArtilleryLine(Vector LineStart, Vector LineEnd, Vector AdvanceTowards, float Depth)
+{
+    local Vector Middle, HalfLine;
+    local float MaxHalfLength, MaxDepth;
+
+    Middle = (LineStart + LineEnd) * 0.5;
+    HalfLine = LineEnd - Middle;
+    HalfLine.Z = 0.0;
+    GetMarkedTargetLimits(MaxHalfLength, MaxDepth);
+    MaxHalfLength *= 0.5;
+
+    if (VSize(HalfLine) > MaxHalfLength)
+    {
+        HalfLine = Normal(HalfLine) * MaxHalfLength;
+        LineStart.X = Middle.X - HalfLine.X;
+        LineStart.Y = Middle.Y - HalfLine.Y;
+        LineEnd.X = Middle.X + HalfLine.X;
+        LineEnd.Y = Middle.Y + HalfLine.Y;
+    }
+
+    SavedArtilleryLineStart = LineStart;
+    SavedArtilleryLineEnd = LineEnd;
+    SavedArtilleryDepth = FClamp(Depth, 0.0, MaxDepth);
+    SavedArtilleryAdvanceDirection = Normal(HalfLine cross vect(0.0, 0.0, 1.0));
+
+    if ((SavedArtilleryAdvanceDirection dot AdvanceTowards) < 0.0)
+    {
+        SavedArtilleryAdvanceDirection = -SavedArtilleryAdvanceDirection;
+    }
+}
+
+// Gets the longest line and the deepest target, in Unreal units, that any of the team's support
+// packages could fire on this map: at its largest scale, widest sheaf and most rounds, sweeping if
+// it can, and no more than a caller can mark. Missions that scatter over any target don't count.
+// It's worked out from the packages on the map rather than what's ready, so it doesn't change as
+// they're used.
+simulated function GetMarkedTargetLimits(out float MaxLength, out float MaxDepth)
+{
+    local DHGameReplicationInfo GRI;
+    local DHArtilleryOrder Order;
+    local array<class<DHArtilleryMission> > Missions;
+    local array<class<DHArtilleryScale> > Scales;
+    local array<int> BatteryCounts;
+    local class<DHArtilleryMission> MissionClass;
+    local class<DHArtilleryShell> ShellClass;
+    local float MarkedLength, MarkedDepth;
+    local int i, j, k, m, SalvoCount, Amount;
+
+    if (MarkedTargetLimitsTime > 0.0 && Level.TimeSeconds - MarkedTargetLimitsTime < 1.0)
+    {
+        MaxLength = MarkedTargetMaxLength;
+        MaxDepth = MarkedTargetMaxDepth;
+        return;
+    }
+
+    MarkedLength = Class'DHUnits'.static.MetersToUnreal(Class'DHArtilleryMission'.default.MaxLineMeters);
+    MarkedDepth = Class'DHUnits'.static.MetersToUnreal(Class'DHArtilleryMission'.default.MaxMarkedDepthMeters);
+    MaxLength = 0.0;
+    MaxDepth = 0.0;
+    GRI = DHGameReplicationInfo(GameReplicationInfo);
+
+    if (GRI != none)
+    {
+        Order = new Class'DHArtilleryOrder';
+        Order.TeamIndex = GetTeamNum();
+
+        for (i = 0; i < arraycount(GRI.ArtilleryTypeInfos); ++i)
+        {
+            Order.PackageClass = GRI.GetArtilleryPackageClass(i);
+
+            if (Order.PackageClass == none || GRI.ArtilleryTypeInfos[i].TeamIndex != Order.TeamIndex)
+            {
+                continue;
+            }
+
+            Order.PackageBatteryCount = GRI.GetArtilleryBatteryCount(i);
+            Order.GetMissionChoices(Level, Missions);
+
+            for (j = 0; j < Missions.Length; ++j)
+            {
+                MissionClass = Missions[j];
+
+                if (MissionClass.default.bScattersOverTarget || !MissionClass.default.bUsesMarkedLine)
+                {
+                    continue;
+                }
+
+                Order.MissionClass = MissionClass;
+                Order.GetScaleChoices(self, Scales, BatteryCounts);
+                Amount = 1;
+
+                if (MissionClass.default.AmountChoices.Length > 0)
+                {
+                    Amount = MissionClass.default.AmountChoices[MissionClass.default.AmountChoices.Length - 1];
+                }
+
+                for (m = 0; m < Order.PackageClass.default.Munitions.Length; ++m)
+                {
+                    ShellClass = Order.PackageClass.default.Munitions[m].ShellClass;
+
+                    if (!MissionClass.static.CanFire(Order.PackageClass, m))
+                    {
+                        continue;
+                    }
+
+                    SalvoCount = MissionClass.static.GetSalvoCount(ShellClass, Amount, Amount);
+                    MaxDepth = FMax(MaxDepth, MissionClass.static.GetDepth(MarkedDepth, SalvoCount, ShellClass));
+                    Order.ScaleClass = none;
+
+                    // Without a scale choice, the package's own batteries fire.
+                    for (k = -1; k < Scales.Length; ++k)
+                    {
+                        if (k >= 0)
+                        {
+                            Order.ScaleClass = Scales[k];
+                            Order.BatteryCount = BatteryCounts[k];
+                        }
+
+                        MaxLength = FMax(
+                            MaxLength,
+                            MissionClass.static.GetLineLength(
+                                MarkedLength, Max(1, Order.PackageClass.default.GunCount) * Order.GetBatteryCount(),
+                                MissionClass.static.GetWidestSheaf(Order.HasSheaf()), ShellClass, SalvoCount
+                                )
+                            );
+                    }
+                }
+            }
+        }
+    }
+
+    // A line can always be drawn out of a target, though no guns may spread along it.
+    MaxLength = FClamp(
+        MaxLength,
+        Class'DHUnits'.static.MetersToUnreal(Class'DHArtilleryMission'.default.MinLineMeters),
+        MarkedLength
+        );
+    MaxDepth = FMin(MaxDepth, MarkedDepth);
+    MarkedTargetMaxLength = MaxLength;
+    MarkedTargetMaxDepth = MaxDepth;
+    MarkedTargetLimitsTime = Level.TimeSeconds;
+}
+
+// Saves the marked line on the server as well.
+function ServerSaveArtilleryLine(Vector LineStart, Vector LineEnd, Vector AdvanceTowards, float Depth)
+{
+    SaveArtilleryLine(LineStart, LineEnd, AdvanceTowards, Depth);
+}
+
+// Returns whether the player can move their off-map target: they marked it, and no mission is
+// firing on it.
+simulated function bool CanMoveArtilleryTarget()
+{
+    return SavedArtilleryCoords != vect(0.0, 0.0, 0.0)
+        && SavedArtilleryObservedCoords != vect(0.0, 0.0, 0.0)
+        && !IsPositionOfArtillery(SavedArtilleryCoords);
+}
+
+// Gets where the off-map target would be if moved towards a location: no further than
+// MaxTargetShiftMeters from where it was observed, on the ground. Returns false if that isn't a
+// valid target.
+simulated function bool GetMovedArtilleryTarget(Vector Location, out Vector Target)
+{
+    local Vector Shift, HitNormal;
+    local float MaxShift;
+
+    Shift = Location - SavedArtilleryObservedCoords;
+    Shift.Z = 0.0;
+    MaxShift = Class'DHUnits'.static.MetersToUnreal(Class'DHArtilleryMission'.default.MaxTargetShiftMeters);
+
+    if (VSize(Shift) > MaxShift)
+    {
+        Shift = Normal(Shift) * MaxShift;
+    }
+
+    Location = SavedArtilleryObservedCoords + Shift;
+
+    return Trace(Target, HitNormal, Location - vect(0.0, 0.0, 10000.0), Location + vect(0.0, 0.0, 10000.0), false)
+        != none
+        && IsArtilleryTargetValid(Target, HitNormal);
+}
+
+// Moves the off-map target, and its line and map marker with it.
+simulated function MoveArtilleryTarget(Vector Target)
+{
+    local DHGameReplicationInfo GRI;
+    local Vector LineStart, LineEnd, Offset;
+    local float X, Y;
+    local int i;
+    local bool bHasLine;
+
+    bHasLine = GetArtilleryLine(LineStart, LineEnd);
+    Offset = Target - SavedArtilleryCoords;
+    SavedArtilleryCoords = Target;
+
+    if (bHasLine)
+    {
+        SaveArtilleryLine(LineStart + Offset, LineEnd + Offset, SavedArtilleryAdvanceDirection, SavedArtilleryDepth);
+    }
+
+    GRI = DHGameReplicationInfo(GameReplicationInfo);
+
+    if (GRI == none)
+    {
+        return;
+    }
+
+    GRI.GetMapCoords(Target, X, Y);
+
+    for (i = 0; i < PersonalMapMarkers.Length; ++i)
+    {
+        if (PersonalMapMarkers[i].MapMarkerClass == Class'DHMapMarker_FireSupport_OffMap')
+        {
+            PersonalMapMarkers[i].LocationX = byte(255.0 * FClamp(X, 0.0, 1.0));
+            PersonalMapMarkers[i].LocationY = byte(255.0 * FClamp(Y, 0.0, 1.0));
+            PersonalMapMarkers[i].WorldLocation = Target;
+        }
+    }
+}
+
+// Moves the off-map target towards a location, within the limits, and tells the client where it
+// ended up, so the client's line and marker match even if the move was refused.
+function ServerMoveArtilleryTarget(Vector Location)
+{
+    local Vector MovedTarget;
+
+    if (CanMoveArtilleryTarget() && GetMovedArtilleryTarget(Location, MovedTarget))
+    {
+        MoveArtilleryTarget(MovedTarget);
+    }
+
+    ClientMoveArtilleryTarget(SavedArtilleryCoords);
+}
+
+// The server's answer to a move of the off-map target.
+simulated function ClientMoveArtilleryTarget(Vector Target)
+{
+    if (Role < ROLE_Authority)
+    {
+        MoveArtilleryTarget(Target);
+    }
+}
+
+// Gets the ends of the line the player marked for the saved target. Returns false if they haven't
+// marked one for it.
+simulated function bool GetArtilleryLine(out Vector LineStart, out Vector LineEnd)
+{
+    local Vector Offset;
+
+    if (SavedArtilleryCoords == vect(0.0, 0.0, 0.0) || SavedArtilleryLineStart == SavedArtilleryLineEnd)
+    {
+        return false;
+    }
+
+    // Replicated locations are rounded, so the middle only needs to be close to the target.
+    Offset = ((SavedArtilleryLineStart + SavedArtilleryLineEnd) * 0.5) - SavedArtilleryCoords;
+    Offset.Z = 0.0;
+
+    if (VSize(Offset) > Class'DHUnits'.static.MetersToUnreal(1.0))
+    {
+        return false;
+    }
+
+    LineStart = SavedArtilleryLineStart;
+    LineEnd = SavedArtilleryLineEnd;
+
+    return true;
+}
+
+// Gets a level unit vector along the line the player marked for the saved target, and the line's
+// level length. Returns false if they haven't marked one for it.
+simulated function bool GetArtilleryLineDirection(out Vector Direction, optional out float Length)
+{
+    local Vector LineStart, LineEnd;
+
+    if (!GetArtilleryLine(LineStart, LineEnd))
+    {
+        return false;
+    }
+
+    Direction = LineEnd - LineStart;
+    Direction.Z = 0.0;
+
+    Length = VSize(Direction);
+
+    if (Length < 1.0)
+    {
+        return false;
+    }
+
+    Direction = Normal(Direction);
+
+    return true;
 }
 
 function ServerSaveArtillerySupportSquadIndex(int Index)
@@ -2431,6 +2757,13 @@ simulated function bool IsArtilleryOperator()
 simulated function bool IsArtillerySpotter()
 {
     return IsSquadLeader();
+}
+
+// Returns whether the player sees the team's fire support panel beside the situation map: squad
+// leaders and their assistants, radio operators and artillery spotters.
+simulated function bool CanSeeFireSupportPanel()
+{
+    return IsSLorASL() || IsRadioman() || IsArtillerySpotter();
 }
 
 simulated function bool IsRadioman()
@@ -4133,6 +4466,185 @@ function ServerDebugObstacles(optional int Option)
     {
         DarkestHourGame(Level.Game).ObstacleManager.DebugObstacles(Option);
     }
+}
+
+// Debug exec to add an off-map support package to the player's team until the level changes. The
+// package is a class name, with or without its package and "DHArtilleryPackage_" prefix, such as
+// "DebugAddArtillery Rocket_USSR 2" for a 2-battery BM-13 entry.
+exec function DebugAddArtillery(string PackageName, optional int BatteryCount)
+{
+    if (IsDebugModeAllowed())
+    {
+        ServerDebugAddArtillery(PackageName, BatteryCount);
+    }
+}
+
+function ServerDebugAddArtillery(string PackageName, int BatteryCount)
+{
+    local class<DHArtilleryPackage> PackageClass;
+    local string Error;
+
+    if (!IsDebugModeAllowed() || DarkestHourGame(Level.Game) == none)
+    {
+        return;
+    }
+
+    PackageClass = GetDebugArtilleryPackageClass(PackageName);
+    Error = DarkestHourGame(Level.Game).DebugAddArtillery(GetTeamNum(), PackageClass, Max(1, BatteryCount));
+
+    if (Error != "")
+    {
+        ClientMessage("DebugAddArtillery:" @ Error);
+        return;
+    }
+
+    ClientMessage("DebugAddArtillery: added" @ PackageClass @ "with" @ Max(1, BatteryCount) @ "batteries.");
+}
+
+// TEMP debug exec to replace every radio entry, for both teams, with every support package of a
+// nation for the player's team until the level changes, such as "DebugAddAllArtillery Britain 2".
+// The nation is a loadout's suffix (USA, Britain, Germany, USSR or Italy) and defaults to the
+// team's own.
+exec function DebugAddAllArtillery(optional string NationName, optional int BatteryCount)
+{
+    if (IsDebugModeAllowed())
+    {
+        ServerDebugAddAllArtillery(NationName, BatteryCount);
+    }
+}
+
+function ServerDebugAddAllArtillery(string NationName, int BatteryCount)
+{
+    local DarkestHourGame G;
+    local class<DHArtilleryLoadout> LoadoutClass;
+    local class<DHArtilleryPackage> PackageClass;
+    local array<string> PackageTypes;
+    local string Error, Added;
+    local int i;
+
+    G = DarkestHourGame(Level.Game);
+
+    if (!IsDebugModeAllowed() || G == none || G.DHLevelInfo == none)
+    {
+        return;
+    }
+
+    if (NationName == "")
+    {
+        LoadoutClass = G.DHLevelInfo.GetTeamArtilleryLoadoutClass(GetTeamNum());
+
+        if (LoadoutClass != none)
+        {
+            NationName = Mid(string(LoadoutClass.Name), Len("DHArtilleryLoadout_"));
+        }
+    }
+
+    Error = G.DebugClearArtillery();
+
+    if (Error != "")
+    {
+        ClientMessage("DebugAddAllArtillery:" @ Error);
+        return;
+    }
+
+    PackageTypes[0] = "Field";
+    PackageTypes[1] = "Medium";
+    PackageTypes[2] = "HeavyMortar";
+    PackageTypes[3] = "Rocket";
+    PackageTypes[4] = "Light";
+    PackageTypes[5] = "Destroyer";
+    PackageTypes[6] = "Cruiser";
+    PackageTypes[7] = "Battleship";
+
+    for (i = 0; i < PackageTypes.Length; ++i)
+    {
+        PackageClass = GetDebugArtilleryPackageClass(PackageTypes[i] $ "_" $ NationName);
+
+        if (PackageClass == none)
+        {
+            continue;
+        }
+
+        Error = G.DebugAddArtillery(GetTeamNum(), PackageClass, Max(1, BatteryCount));
+
+        if (Error != "")
+        {
+            ClientMessage("DebugAddAllArtillery: skipped" @ PackageTypes[i] $ ":" @ Error);
+            continue;
+        }
+
+        Added = Added @ PackageTypes[i];
+    }
+
+    if (Added == "")
+    {
+        ClientMessage("DebugAddAllArtillery: no packages added for nation \"" $ NationName $ "\".");
+        return;
+    }
+
+    ClientMessage("DebugAddAllArtillery: added" $ Added @ "for" @ NationName $ ".");
+}
+
+// Debug exec to make every off-map artillery munition available whatever its date, such as VT
+// fuzes, until the game closes.
+exec function DebugAllowAllMunitions()
+{
+    if (IsDebugModeAllowed())
+    {
+        Class'DHArtilleryMunition'.default.bIgnoresDates = true;
+        ServerDebugAllowAllMunitions();
+    }
+}
+
+function ServerDebugAllowAllMunitions()
+{
+    if (IsDebugModeAllowed())
+    {
+        Class'DHArtilleryMunition'.default.bIgnoresDates = true;
+        ClientMessage("DebugAllowAllMunitions: every munition is available, whatever its date.");
+    }
+}
+
+// Debug: loads a support package class from a name that may leave out its package and
+// "DHArtilleryPackage_" prefix.
+function class<DHArtilleryPackage> GetDebugArtilleryPackageClass(string PackageName)
+{
+    local class<DHArtilleryPackage> PackageClass;
+    local array<string> PackageNames;
+    local int i;
+
+    if (InStr(PackageName, ".") != -1)
+    {
+        return class<DHArtilleryPackage>(DynamicLoadObject(PackageName, Class'Class', true));
+    }
+
+    if (Left(PackageName, 19) != "DHArtilleryPackage_")
+    {
+        PackageName = "DHArtilleryPackage_" $ PackageName;
+    }
+
+    PackageNames[0] = "DH_Engine";
+    PackageNames[1] = "DH_GerPlayers";
+    PackageNames[2] = "DH_SovietPlayers";
+    PackageNames[3] = "DH_USPlayers";
+    PackageNames[4] = "DH_BritishPlayers";
+    PackageNames[5] = "DH_ItalyPlayers";
+
+    for (i = 0; i < PackageNames.Length; ++i)
+    {
+        PackageClass = class<DHArtilleryPackage>(DynamicLoadObject(
+            PackageNames[i] $ "." $ PackageName,
+            Class'Class',
+            true
+            ));
+
+        if (PackageClass != none)
+        {
+            return PackageClass;
+        }
+    }
+
+    return none;
 }
 
 // Debug exec to put every bot into a squad, creating squads as needed.
@@ -7557,11 +8069,56 @@ function ServerSquadLeaderVolunteer(int TeamIndex, int SquadIndex)
     }
 }
 
-function ServerRequestArtillery(DHRadio Radio, int ArtilleryTypeIndex)
+// Requests off-map support on a radio. A support package's fire mission takes the mission's
+// choices; other call-ins ignore them.
+function ServerRequestArtillery(
+    DHRadio Radio,
+    int ArtilleryTypeIndex,
+    optional class<DHArtilleryMission> MissionClass,
+    optional int MunitionIndex,
+    optional byte Sheaf,
+    optional int RoundsPerGun,
+    optional int DurationSeconds,
+    optional class<DHArtilleryScale> ScaleClass,
+    optional int ScheduleSeconds,
+    optional byte BatteryCount
+    )
 {
     if (Radio != none && Pawn != none)
     {
-        Radio.RequestArtillery(Pawn, ArtilleryTypeIndex);
+        Radio.RequestArtillery(
+            Pawn, ArtilleryTypeIndex, MissionClass, MunitionIndex, Sheaf, RoundsPerGun, DurationSeconds, ScaleClass,
+            ScheduleSeconds, BatteryCount
+            );
+    }
+}
+
+// Records that the player opened or closed a radio's menu, so the radio's carrier is told to hold
+// still. Opening only counts if the player could use the radio.
+function ServerSetRadioUser(DHRadio Radio, bool bIsUsing)
+{
+    local DHPlayerReplicationInfo PRI;
+
+    PRI = DHPlayerReplicationInfo(PlayerReplicationInfo);
+
+    if (Radio == none || PRI == none)
+    {
+        return;
+    }
+
+    if (!bIsUsing)
+    {
+        if (Radio.UserPRI == PRI)
+        {
+            Radio.UserPRI = none;
+        }
+
+        return;
+    }
+
+    if (Radio.GetRadioUsageError(Pawn) == ERROR_None)
+    {
+        Radio.UserPRI = PRI;
     }
 }
 
@@ -7569,21 +8126,35 @@ function ServerCancelArtillery(DHRadio Radio, int ArtilleryTypeIndex)
 {
     local DHGameReplicationInfo GRI;
     local DHArtillery ArtilleryActor;
+    local Object MessageObject;
 
     GRI = DHGameReplicationInfo(Level.Game.GameReplicationInfo);
+
+    if (GRI == none || ArtilleryTypeIndex < 0 || ArtilleryTypeIndex >= arraycount(GRI.ArtilleryTypeInfos))
+    {
+        return;
+    }
 
     ArtilleryActor = GRI.ArtilleryTypeInfos[ArtilleryTypeIndex].ArtilleryActor;
 
     if (ArtilleryActor != none && ArtilleryActor.bCanBeCancelled && ArtilleryActor.Requester == self)
     {
-        ReceiveLocalizedMessage(Class'DHArtilleryMessage', 8,,, ArtilleryActor.Class);
+        // Names the support package, or the call-in if it isn't one.
+        MessageObject = GRI.GetArtilleryPackageClass(ArtilleryTypeIndex);
 
-        if (!ArtilleryActor.HasStarted())
+        if (MessageObject == none)
         {
-            // Refund the strike back to the pool since the artillery hasn't started yet.
-            GRI.ArtilleryTypeInfos[ArtilleryTypeIndex].UsedCount--;
+            MessageObject = ArtilleryActor.Class;
         }
 
+        ReceiveLocalizedMessage(Class'DHArtilleryMessage', 8,,, MessageObject);
+
+        GRI.ArtilleryTypeInfos[ArtilleryTypeIndex].UsedCount = Max(
+            0,
+            GRI.ArtilleryTypeInfos[ArtilleryTypeIndex].UsedCount - ArtilleryActor.GetRefundCount()
+            );
+
+        ArtilleryActor.OnCancelled();
         ArtilleryActor.Destroy();
     }
 }

@@ -15,10 +15,47 @@ var bool bAlreadyPlayedCloseSound; // renamed from bAlreadyPlayedFarSound (was i
 var Sound DistantSound; // sound of the artillery distant overhead (no longer an array as there's only 1 sound)
 var Sound CloseSound[3]; // sound of the artillery whooshing in close (array size reduced from 4 as there are only 3 sounds)
 var Sound ExplosionSound[4]; // sound of the artillery exploding
-var class<Emitter> ShellHitDirtEffectClass; // artillery hitting dirt emitter
-var class<Emitter> ShellHitSnowEffectClass; // artillery hitting snow emitter
+var class<DHHitEffect> HitEffectClass; // The burst emitter for each surface, at normal detail.
+var float HitEffectScale; // Scales the surface burst emitters, on top of EffectScale.
 var class<Emitter> ShellHitDirtEffectLowClass; // artillery hitting dirt emitter low settings
 var class<Emitter> ShellHitSnowEffectLowClass; // artillery hitting snow emitter low settings
+var float EffectScale; // Scales the hit emitters' particles, for a shell bigger or smaller than they were made for.
+var class<Emitter> AirburstEffectClass;
+var float AirburstEffectScale; // Scales the airburst emitter, on top of EffectScale.
+var class<Emitter> AirburstFragmentsClass; // Fragments thrown down from an airburst, at normal detail.
+var class<DHArtilleryAirburstDust> AirburstDustClass; // Dust raised from the ground below an airburst, at normal detail.
+var float AirburstDustMaxHeight; // The burst height, in Unreal units, at which no dust is raised.
+var class<Actor> FlashEffectClass; // Brief light at the burst, scaled by EffectScale.
+var class<DHFragmentWhiz> FragmentWhizClass;
+var float FragmentWhizRadiusScale; // How far fragments are heard whizzing past, as a multiple of DamageRadius.
+var int MaxFragmentWhizzes; // How many fragments whiz past a player right at the burst; fewer further away.
+
+// The height above the ground at which a fuzed shell bursts, in Unreal units, or 0 to burst on impact.
+var float BurstHeight;
+var bool bBurstsInAir;
+var float BurstAltitude; // The height a shell that bursts in the air bursts at, set once it knows the ground below.
+// The sound of the shell passing overhead, heard by a player near the part of its flight before it
+// appears: how far from its trajectory they hear it, and how far back along it.
+var Sound OverheadSound;
+var float OverheadRadiusMeters;
+var float MaxOverheadMeters;
+var bool bHasCheckedOverhead;
+var bool bIsAirburst; // Whether the shell has burst in the air.
+// How much of an airburst's height above a person counts toward its distance from them, because its
+// fragments are thrown down over a wide area.
+var float AirburstHeightScale;
+// The rounds per minute each gun fires at the normal rate of fire, which barrages are fired at.
+// Field guns fired about three (1943 British planning data) and medium guns about one.
+var float NormalRoundsPerMinute;
+// The rounds per minute each gun fires at the intense rate missions open with, before settling to
+// the normal rate. FM 6-40 (1939) opens 75 mm barrages at six a minute.
+var float IntenseRoundsPerMinute;
+// The most places each gun sweeps through on a wide target. FM 6-40 (1939) sweeps field guns
+// across up to three, and 155 mm guns across two.
+var int MaxSweepCount;
+// The width of ground a burst is effective over, from its side spray. An open sheaf spaces the guns
+// this far apart. FM 6-40 (1939) gives 30 yards for 75 mm, 40 for 105 mm and 70 for 155 mm.
+var float BurstWidthMeters;
 
 // Camera shake & blur
 var Vector ShakeRotMag; // how far to rot view
@@ -34,7 +71,7 @@ replication
 {
     // Variables the server will replicate to clients when this actor is 1st replicated
     reliable if (bNetInitial && bNetDirty && Role == ROLE_Authority)
-        CloseSoundIndex;
+        CloseSoundIndex, BurstHeight;
 }
 
 // Modified from deprecated ROArtilleryShell class so server selects a random CloseSound & replicates the index no. to net clients so their timing is in sync
@@ -78,15 +115,22 @@ simulated function Timer()
 // Also moved some functionality from Timer() here so we don't need to save DistanceToTarget as an instance variable
 simulated function SetUpStrike()
 {
-    local Vector ImpactLocation, HitNormal;
-    local float FlightTimeToTarget, CloseSoundDuration, NextTimerDuration;
+    local Vector ImpactLocation;
+    local float FlightTimeToTarget, CloseSoundDuration, NextTimerDuration, FlightDistance;
 
-    // First do a trace downwards to get the expected impact location
-    if (Trace(ImpactLocation, HitNormal, Location + (50000.0 * Normal(PhysicsVolume.Gravity)), Location, true) != none)
+    // First trace along the trajectory to get the expected impact location
+    if (GetStrikeLocation(ImpactLocation, FlightDistance))
     {
         // We need to time things so the shell lands just as the close sound finishes playing
         // So calculate how long the shell will be in flight to reach the impact location & get duration of selected close sound
-        FlightTimeToTarget = VSize(Location - ImpactLocation) / Speed;
+        FlightTimeToTarget = FlightDistance / Speed;
+
+        // A fuzed shell bursts above the ground.
+        if (BurstHeight > 0.0)
+        {
+            bBurstsInAir = true;
+            BurstAltitude = ImpactLocation.Z + BurstHeight;
+        }
         CloseSoundDuration = GetSoundDuration(CloseSound[CloseSoundIndex]);
 
         // So the timing depends on which is longer: the shell's flight time or the duration of the randomly selected close sound
@@ -114,6 +158,87 @@ simulated function SetUpStrike()
     }
 }
 
+// Returns the way the shell falls, along its trajectory.
+simulated function Vector GetFallDirection()
+{
+    return Normal(Vector(Rotation));
+}
+
+// Gets where the shell will hit, along its trajectory, and how far it flies before it lands, or
+// bursts if it bursts in the air. Returns false if nothing is in its way.
+simulated function bool GetStrikeLocation(out Vector ImpactLocation, out float FlightDistance)
+{
+    local Vector HitNormal, FallDirection;
+
+    FallDirection = GetFallDirection();
+
+    if (Trace(ImpactLocation, HitNormal, Location + (50000.0 * FallDirection), Location, true) == none)
+    {
+        return false;
+    }
+
+    FlightDistance = VSize(Location - ImpactLocation);
+
+    if (BurstHeight > 0.0 && FallDirection.Z < 0.0)
+    {
+        FlightDistance = FMax(0.0, FlightDistance - (BurstHeight / -FallDirection.Z));
+    }
+
+    return true;
+}
+
+// Plays the shell passing overhead for the local player, if its flight passed close to them before
+// it appeared, timed to when it would have passed.
+simulated function PlayOverheadPass()
+{
+    local PlayerController PC;
+    local DHArtilleryOverheadWhiz Whiz;
+    local Vector FallDirection, ImpactLocation, PassLocation;
+    local float FlightDistance, DropSeconds, BackDistance;
+
+    if (Level.NetMode == NM_DedicatedServer || OverheadSound == none || Speed <= 0.0)
+    {
+        return;
+    }
+
+    PC = Level.GetLocalPlayerController();
+
+    if (PC == none || PC.ViewTarget == none || !GetStrikeLocation(ImpactLocation, FlightDistance))
+    {
+        return;
+    }
+
+    // The time until the shell starts to fall from here, as SetUpStrike will time it.
+    DropSeconds = (GetSoundDuration(DistantSound) * 0.95)
+        + FMax(0.0, GetSoundDuration(CloseSound[CloseSoundIndex]) - (FlightDistance / Speed));
+
+    // The point on its trajectory before here that passes closest to the player.
+    FallDirection = GetFallDirection();
+    BackDistance = (Location - PC.ViewTarget.Location) dot FallDirection;
+
+    if (BackDistance <= 0.0
+        || BackDistance > FMin(Class'DHUnits'.static.MetersToUnreal(MaxOverheadMeters), DropSeconds * Speed))
+    {
+        return;
+    }
+
+    PassLocation = Location - (FallDirection * BackDistance);
+
+    if (VSize(PassLocation - PC.ViewTarget.Location) > Class'DHUnits'.static.MetersToUnreal(OverheadRadiusMeters))
+    {
+        return;
+    }
+
+    Whiz = Spawn(Class'DHArtilleryOverheadWhiz',,, PassLocation);
+
+    if (Whiz != none)
+    {
+        Whiz.WhizSound = OverheadSound;
+        Whiz.WhizRadius = Class'DHUnits'.static.MetersToUnreal(OverheadRadiusMeters);
+        Whiz.PlayAfter(DropSeconds - (BackDistance / Speed));
+    }
+}
+
 // New function to make the projectile visible & start it falling
 simulated function DropProjectile()
 {
@@ -122,8 +247,27 @@ simulated function DropProjectile()
         SetDrawType(DT_StaticMesh);
     }
 
-    Velocity = Normal(PhysicsVolume.Gravity) * Speed;
+    Velocity = GetFallDirection() * Speed;
     bAlreadyDroppedProjectile = true;
+}
+
+// A shell that bursts in the air does so once it falls to its burst height. On its first tick, when
+// its replicated values have arrived, it plays its pass overhead.
+simulated function Tick(float DeltaTime)
+{
+    super.Tick(DeltaTime);
+
+    if (!bHasCheckedOverhead)
+    {
+        bHasCheckedOverhead = true;
+        PlayOverheadPass();
+    }
+
+    if (bBurstsInAir && bAlreadyDroppedProjectile && Location.Z <= BurstAltitude)
+    {
+        bIsAirburst = true;
+        Explode(Location, vect(0.0, 0.0, 1.0));
+    }
 }
 
 // Based on DoTraceFX() function from deprecated ROArtilleryShell, but also deprecating use of spawned SoundActor (& FinalHitLocation) to play close sound
@@ -221,8 +365,10 @@ function BlowUp(Vector HitLocation)
 simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
 {
     local ROPawn Victims;
+    local Emitter HitEmitter;
     local ESurfaceTypes ST;
     local Material HitMaterial;
+    local bool bIsLowDetail;
     local Vector TraceHitLocation, TraceHitNormal, Direction, Start;
     local float DamageScale, Distance;
 
@@ -235,7 +381,28 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
 
     DoShakeEffect();
 
-    if (EffectIsRelevant(HitLocation, false))
+    SpawnFlash(HitLocation + (16.0 * HitNormal));
+    SpawnFragmentWhizzes(HitLocation);
+
+    bIsLowDetail = Level.bDropDetail || Level.DetailMode == DM_Low;
+
+    // An airburst leaves no crater or thrown dirt.
+    if (bIsAirburst)
+    {
+        HitEmitter = Spawn(AirburstEffectClass,,, HitLocation, Rotator(vect(0.0, 0.0, 1.0)));
+        ScaleEmitter(HitEmitter, EffectScale * AirburstEffectScale, 1.0);
+
+        if (!bIsLowDetail)
+        {
+            if (AirburstFragmentsClass != none)
+            {
+                ScaleEmitter(Spawn(AirburstFragmentsClass,,, HitLocation), EffectScale, 1.0);
+            }
+
+            SpawnAirburstDust(HitLocation);
+        }
+    }
+    else if (EffectIsRelevant(HitLocation, false))
     {
         Trace(TraceHitLocation, TraceHitNormal, Location + (16.0 * Vector(Rotation)), Location, false,, HitMaterial);
 
@@ -248,32 +415,32 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
             ST = EST_Default;
         }
 
-        Spawn(Class'RORocketExplosion',,, HitLocation + (16.0 * HitNormal), Rotator(HitNormal));
-
-        if (ST == EST_Snow || ST == EST_Ice)
+        if (!bIsLowDetail && HitEffectClass != none)
         {
-            if (Level.bDropDetail || Level.DetailMode == DM_Low)
-            {
-                Spawn(ShellHitSnowEffectLowClass,,, HitLocation, Rotator(HitNormal));
-            }
-            else
-            {
-                Spawn(ShellHitSnowEffectClass,,, HitLocation, Rotator(HitNormal));
-            }
-
-            Spawn(ExplosionDecalSnow, self,, HitLocation, Rotator(-HitNormal));
+            SpawnSurfaceEffect(ST, HitLocation, HitNormal);
         }
         else
         {
-            if (Level.bDropDetail || Level.DetailMode == DM_Low)
+            Spawn(Class'RORocketExplosion',,, HitLocation + (16.0 * HitNormal), Rotator(HitNormal));
+
+            if (ST == EST_Snow || ST == EST_Ice)
             {
-                Spawn(ShellHitDirtEffectLowClass,,, HitLocation, Rotator(HitNormal));
+                HitEmitter = Spawn(ShellHitSnowEffectLowClass,,, HitLocation, Rotator(HitNormal));
             }
             else
             {
-                Spawn(ShellHitDirtEffectClass,,, HitLocation, Rotator(HitNormal));
+                HitEmitter = Spawn(ShellHitDirtEffectLowClass,,, HitLocation, Rotator(HitNormal));
             }
 
+            ScaleEmitter(HitEmitter, EffectScale, 1.0);
+        }
+
+        if (ST == EST_Snow || ST == EST_Ice)
+        {
+            Spawn(ExplosionDecalSnow, self,, HitLocation, Rotator(-HitNormal));
+        }
+        else if (ST != EST_Water)
+        {
             Spawn(ExplosionDecal, self,, HitLocation, Rotator(-HitNormal));
         }
     }
@@ -292,6 +459,180 @@ simulated function SpawnExplosionEffects(Vector HitLocation, Vector HitNormal)
             Victims.DeadExplosionKarma(MyDamageType, DamageScale * MomentumTransfer * Direction, DamageScale);
         }
     }
+}
+
+// Spawns the burst emitter for the surface that was hit, scaled up to the shell.
+simulated function SpawnSurfaceEffect(ESurfaceTypes ST, Vector HitLocation, Vector HitNormal)
+{
+    local Emitter HitEmitter;
+
+    HitEmitter = Spawn(HitEffectClass.static.GetHitEmitterClass(ST),,, HitLocation, Rotator(HitNormal));
+
+    if (HitEmitter != none)
+    {
+        // The shell brings its own flash, sized to the shell.
+        HitEmitter.bDynamicLight = false;
+        ScaleEmitter(HitEmitter, EffectScale * HitEffectScale, 1.0);
+    }
+}
+
+// Raises dust from the ground below an airburst, fainter the higher it burst.
+simulated function SpawnAirburstDust(Vector HitLocation)
+{
+    local DHArtilleryAirburstDust Dust;
+    local Vector GroundLocation, GroundNormal;
+    local Material GroundMaterial;
+    local ESurfaceTypes ST;
+
+    if (AirburstDustClass == none || AirburstDustMaxHeight <= 0.0)
+    {
+        return;
+    }
+
+    if (Trace(
+        GroundLocation, GroundNormal, HitLocation - vect(0.0, 0.0, 1.0) * AirburstDustMaxHeight, HitLocation, false,,
+        GroundMaterial
+        )
+        == none)
+    {
+        return;
+    }
+
+    if (GroundMaterial != none)
+    {
+        ST = ESurfaceTypes(GroundMaterial.SurfaceType);
+    }
+
+    if (ST == EST_Water)
+    {
+        return;
+    }
+
+    Dust = Spawn(AirburstDustClass,,, GroundLocation, Rotator(vect(0.0, 0.0, 1.0)));
+
+    if (Dust != none)
+    {
+        ScaleEmitter(Dust, EffectScale, 1.0);
+        Dust.SetStrength(
+            1.0 - (VSize(HitLocation - GroundLocation) / AirburstDustMaxHeight),
+            ST == EST_Snow || ST == EST_Ice
+            );
+    }
+}
+
+// Plays fragments whizzing past the local player, if they're on foot, in range and in sight of the burst.
+// The closer they are, the more fragments they hear.
+simulated function SpawnFragmentWhizzes(Vector HitLocation)
+{
+    local PlayerController PC;
+    local DHFragmentWhiz Whiz;
+    local Vector HeadLocation, Direction;
+    local float Distance, Radius;
+    local int Count, i;
+
+    if (FragmentWhizClass == none)
+    {
+        return;
+    }
+
+    PC = Level.GetLocalPlayerController();
+
+    if (PC == none || DHPawn(PC.Pawn) == none)
+    {
+        return;
+    }
+
+    HeadLocation = PC.Pawn.Location + PC.Pawn.EyePosition();
+    Distance = VSize(HeadLocation - HitLocation);
+    Radius = DamageRadius * FragmentWhizRadiusScale;
+
+    if (Distance > Radius || !FastTrace(HeadLocation, HitLocation))
+    {
+        return;
+    }
+
+    Direction = Normal(HeadLocation - HitLocation);
+    Count = Max(1, Round(MaxFragmentWhizzes * (1.0 - (Distance / Radius))));
+
+    for (i = 0; i < Count; ++i)
+    {
+        // Each fragment passes close by, on its way out from the burst.
+        Whiz = Spawn(
+            FragmentWhizClass,,,
+            HeadLocation + (Direction * RandRange(-100.0, 100.0)) + (VRand() * RandRange(50.0, 150.0))
+            );
+
+        if (Whiz != none)
+        {
+            Whiz.PlayAfter(FRand() * 0.3);
+        }
+    }
+}
+
+// Lights up the surroundings for a moment, sized to the shell.
+simulated function SpawnFlash(Vector FlashLocation)
+{
+    local Actor Flash;
+
+    if (FlashEffectClass == none)
+    {
+        return;
+    }
+
+    Flash = Spawn(FlashEffectClass,,, FlashLocation);
+
+    if (Flash != none)
+    {
+        Flash.LightRadius = FMin(255.0, Flash.default.LightRadius * EffectScale);
+    }
+}
+
+// Scales a spawned emitter before its first particles appear. Sizes and starting spread scale by
+// SizeScale, and speeds and lifetimes by its square root, so the effect keeps its shape under the
+// same gravity. DurationScale lengthens particle lifetimes further, for longer-lasting smoke.
+static function ScaleEmitter(Emitter E, float SizeScale, float DurationScale)
+{
+    local int i;
+    local float MotionScale;
+
+    if (E == none)
+    {
+        return;
+    }
+
+    MotionScale = Sqrt(SizeScale);
+
+    for (i = 0; i < E.Emitters.Length; ++i)
+    {
+        if (E.Emitters[i] == none)
+        {
+            continue;
+        }
+
+        ScaleRangeVector(E.Emitters[i].StartSizeRange, SizeScale);
+        ScaleRangeVector(E.Emitters[i].StartLocationRange, SizeScale);
+        ScaleRangeVector(E.Emitters[i].StartVelocityRange, MotionScale);
+        E.Emitters[i].SphereRadiusRange.Min *= SizeScale;
+        E.Emitters[i].SphereRadiusRange.Max *= SizeScale;
+        E.Emitters[i].LifetimeRange.Min *= MotionScale * DurationScale;
+        E.Emitters[i].LifetimeRange.Max *= MotionScale * DurationScale;
+    }
+
+    if (E.LifeSpan > 0.0)
+    {
+        E.LifeSpan *= MotionScale * DurationScale;
+    }
+}
+
+// Scales both ends of each axis of a range vector.
+static function ScaleRangeVector(out RangeVector R, float Scale)
+{
+    R.X.Min *= Scale;
+    R.X.Max *= Scale;
+    R.Y.Min *= Scale;
+    R.Y.Max *= Scale;
+    R.Z.Min *= Scale;
+    R.Z.Max *= Scale;
 }
 
 // Modified to handle new collision mesh actor - if we hit a col mesh, we switch hit actor to col mesh's owner & proceed as if we'd hit that actor
@@ -313,7 +654,7 @@ function HurtRadius(
     local array<ROPawn> CheckedROPawns;
     local bool bAlreadyChecked;
     local Vector VictimLocation, Direction, TraceHitLocation, TraceHitNormal;
-    local float DamageScale, Distance, DamageExposure;
+    local float DamageScale, Distance, DamageExposure, SearchRadius;
     local int i;
 
     // Make sure nothing else runs HurtRadius() while we are in the middle of the function
@@ -328,7 +669,15 @@ function HurtRadius(
 
     // Find all colliding actors within blast radius, which the blast should damage
     // No longer use VisibleCollidingActors as much slower (FastTrace on every actor found), but we can filter actors & then we do our own, more accurate trace anyway
-    foreach CollidingActors(Class'Actor', Victim, DamageRadius, HitLocation)
+    // An airburst reaches people further from it, since only part of its height counts.
+    SearchRadius = DamageRadius;
+
+    if (bIsAirburst)
+    {
+        SearchRadius = Sqrt(Square(DamageRadius) + ((1.0 - Square(AirburstHeightScale)) * Square(BurstHeight + 200.0)));
+    }
+
+    foreach CollidingActors(Class'Actor', Victim, SearchRadius, HitLocation)
     {
         if (!Victim.bBlockActors)
         {
@@ -438,7 +787,18 @@ function HurtRadius(
         Direction = VictimLocation - HitLocation;
         Distance = FMax(1.0, VSize(Direction));
         Direction = Direction / Distance;
+
+        if (P != none)
+        {
+            Distance = GetDistanceToPerson(VictimLocation - HitLocation);
+        }
+
         DamageScale = 1.0 - FMax(0.0, (Distance - Victim.CollisionRadius) / DamageRadius);
+
+        if (DamageScale <= 0.0)
+        {
+            continue;
+        }
 
         if (P != none)
         {
@@ -546,6 +906,18 @@ function CheckVehicleOccupantsRadiusDamage(
     }
 }
 
+// Returns how far the blast is from a person, given the offset from the blast to them. Only part of
+// an airburst's height above them counts, as its fragments are thrown down over a wide area.
+function float GetDistanceToPerson(Vector Offset)
+{
+    if (bIsAirburst && Offset.Z < 0.0)
+    {
+        Offset.Z *= AirburstHeightScale;
+    }
+
+    return FMax(1.0, VSize(Offset));
+}
+
 // New function to handle blast damage to vehicle occupants
 function VehicleOccupantRadiusDamage(
     Pawn P,
@@ -580,6 +952,7 @@ function VehicleOccupantRadiusDamage(
         Direction = P.Location - HitLocation;
         Distance = FMax(1.0, VSize(Direction));
         Direction = Direction / Distance;
+        Distance = GetDistanceToPerson(P.Location - HitLocation);
         DamageScale = 1.0 - FMax(0.0, (Distance - P.CollisionRadius) / DamageRadius);
 
         // Damage the vehicle occupant
@@ -693,6 +1066,9 @@ defaultproperties
 
     DistantSound=Sound'Artillery.fire_distant'
     CloseSound(0)=Sound'Artillery.zoom_in01'
+    OverheadSound=Sound'Artillery.zoom_in01' // TODO: a sound of a shell passing overhead.
+    OverheadRadiusMeters=300.0
+    MaxOverheadMeters=1500.0
     CloseSound(1)=Sound'Artillery.zoom_in02'
     CloseSound(2)=Sound'Artillery.zoom_in03'
     ExplosionSound(0)=Sound'Artillery.explo01'
@@ -701,10 +1077,25 @@ defaultproperties
     ExplosionSound(3)=Sound'Artillery.explo04'
     TransientSoundVolume=1.0
 
-    ShellHitDirtEffectClass=Class'ROArtilleryDirtEmitter'
-    ShellHitSnowEffectClass=Class'ROArtillerySnowEmitter'
+    HitEffectClass=Class'DHMortarHitEffect81mm'
+    HitEffectScale=1.4
     ShellHitDirtEffectLowClass=Class'ROArtilleryDirtEmitter_simple'
     ShellHitSnowEffectLowClass=Class'ROArtillerySnowEmitter_simple'
+    EffectScale=1.0
+    AirburstEffectClass=Class'GrenadeExplosion_midair'
+    AirburstEffectScale=3.0
+    AirburstFragmentsClass=Class'DHArtilleryAirburstFragments'
+    AirburstDustClass=Class'DHArtilleryAirburstDust'
+    AirburstDustMaxHeight=1500.0
+    FlashEffectClass=Class'DHArtilleryFlashEffect'
+    FragmentWhizClass=Class'DHFragmentWhiz'
+    FragmentWhizRadiusScale=2.5
+    MaxFragmentWhizzes=4
+    AirburstHeightScale=0.25
+    NormalRoundsPerMinute=3.0
+    IntenseRoundsPerMinute=5.0
+    MaxSweepCount=3
+    BurstWidthMeters=37.0
     ExplosionDecal=Class'ArtilleryMarkDirt'
     ExplosionDecalSnow=Class'ArtilleryMarkSnow'
 

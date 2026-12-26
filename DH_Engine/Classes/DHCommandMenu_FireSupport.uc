@@ -10,7 +10,6 @@ class DHCommandMenu_FireSupport extends DHCommandMenu
 var localized string UnavailableText;
 var localized string InvalidTargetText;
 var localized string OffMapSupportExhaustedText;
-var localized string AvailableArtilleryText;
 var localized string AvailableParadropsText;
 var localized string AvailableAirstrikesText;
 
@@ -24,14 +23,20 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
     local Vector MapLocation;
 
     PC = GetPlayerController();
-    GRI = DHGameReplicationInfo(PC.GameReplicationInfo);
-
-    GRI.GetMapCoords(Location, MapLocation.X, MapLocation.Y);
 
     if (PC == none || OptionIndex < 0 || OptionIndex >= Options.Length)
     {
         return;
     }
+
+    GRI = DHGameReplicationInfo(PC.GameReplicationInfo);
+
+    if (GRI == none)
+    {
+        return;
+    }
+
+    GRI.GetMapCoords(Location, MapLocation.X, MapLocation.Y);
 
     if (PC.IsArtilleryTargetValid(Location, HitNormal))
     {
@@ -186,7 +191,7 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
     local DHSquadReplicationInfo SRI;
     local DHPlayer PC;
     local int i, SquadMembersCount;
-    local int AvailableBarrages, AvailableParadrops, AvailableAirstrikes;
+    local int AvailableParadrops, AvailableAirstrikes;
     local DHGameReplicationInfo GRI;
 
     if (!bIsArtilleryTargetValid)
@@ -230,13 +235,12 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
             {
                 ORI.InfoColor = Class'UColor'.default.White;
 
+                // The team's shells are shown per package in the fire support panel beside the
+                // situation map, so only call-ins are counted here.
                 for (i = 0; i < AvailableOffMapSupportArray.Length; ++i)
                 {
                     switch (AvailableOffMapSupportArray[i].Type)
                     {
-                        case ArtyType_Barrage:
-                            AvailableBarrages = AvailableOffMapSupportArray[i].Count;
-                            break;
                         case ArtyType_Paradrop:
                             AvailableParadrops = AvailableOffMapSupportArray[i].Count;
                             break;
@@ -247,11 +251,6 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
                 }
 
                 i = 0;
-
-                if (AvailableBarrages > 0)
-                {
-                    ORI.InfoText[i++] = Repl(default.AvailableArtilleryText, "{0}", AvailableBarrages);
-                }
 
                 if (AvailableParadrops > 0)
                 {
@@ -321,7 +320,6 @@ defaultproperties
     UnavailableText="Unavailable"
     InvalidTargetText="Invalid target"
     OffMapSupportExhaustedText="Exhausted"
-    AvailableArtilleryText="Artillery: {0}"
     AvailableParadropsText="Paradrops: {0}"
     AvailableAirstrikesText="Airstrikes: {0}"
 

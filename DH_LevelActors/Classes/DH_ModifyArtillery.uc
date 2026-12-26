@@ -12,7 +12,7 @@ class DH_ModifyArtillery extends DH_ModifyActors;
 
 struct SArtilleryStatusModifier
 {
-    var() int ArtilleryTypeIndex; // in DH_Levelnfo.ArtilleryTypes
+    var() int ArtilleryTypeIndex; // In DH_LevelInfo.ArtilleryTypes, or in its Artillery entries after them. A legacy entry modifies its whole loadout.
     var() StatusModifyType HowToModify;
 };
 
@@ -33,7 +33,8 @@ event Trigger(Actor Other, Pawn EventInstigator)
 {
     local DarkestHourGame DHG;
     local DHGameReplicationInfo GRI;
-    local int i, TypeIndex;
+    local int i, j;
+    local bool bHasModified;
 
     DHG = DarkestHourGame(Level.Game);
 
@@ -50,29 +51,39 @@ event Trigger(Actor Other, Pawn EventInstigator)
 
     for (i = 0; i < ArtilleryStatusModifiers.Length; ++i)
     {
-        TypeIndex = ArtilleryStatusModifiers[i].ArtilleryTypeIndex;
+        bHasModified = false;
 
-        if (TypeIndex < 0
-            || TypeIndex >= arraycount(GRI.ArtilleryTypeInfos)
-            || TypeIndex >= DHG.DHLevelInfo.ArtilleryTypes.Length)
+        for (j = 0; j < arraycount(GRI.ArtilleryTypeInfos) && j < DHG.DHLevelInfo.ArtilleryEvaluated.Length; ++j)
         {
-            Warn("Failed action [" $ i $ "]: ArtilleryTypeIndex is invalid.");
-            continue;
+            if (DHG.DHLevelInfo.ArtilleryEvaluated[j].ModifierIndex != ArtilleryStatusModifiers[i].ArtilleryTypeIndex)
+            {
+                continue;
+            }
+
+            bHasModified = true;
+
+            switch (ArtilleryStatusModifiers[i].HowToModify)
+            {
+                case SMT_Activate:
+                    GRI.ArtilleryTypeInfos[j].bIsAvailable = true;
+                    break;
+
+                case SMT_Deactivate:
+                    GRI.ArtilleryTypeInfos[j].bIsAvailable = false;
+                    break;
+
+                case SMT_Toggle:
+                    GRI.ArtilleryTypeInfos[j].bIsAvailable = !GRI.ArtilleryTypeInfos[j].bIsAvailable;
+                    break;
+            }
         }
 
-        switch (ArtilleryStatusModifiers[i].HowToModify)
+        if (!bHasModified)
         {
-            case SMT_Activate:
-                GRI.ArtilleryTypeInfos[TypeIndex].bIsAvailable = true;
-                break;
-
-            case SMT_Deactivate:
-                GRI.ArtilleryTypeInfos[TypeIndex].bIsAvailable = false;
-                break;
-
-            case SMT_Toggle:
-                GRI.ArtilleryTypeInfos[TypeIndex].bIsAvailable = !GRI.ArtilleryTypeInfos[TypeIndex].bIsAvailable;
-                break;
+            Warn(
+                "Failed action [" $ i $ "]: no artillery has ArtilleryTypeIndex"
+                    @ ArtilleryStatusModifiers[i].ArtilleryTypeIndex $ "."
+                );
         }
     }
 }

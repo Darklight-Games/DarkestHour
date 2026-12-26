@@ -24,6 +24,17 @@ var() DHHitEffectData HitEffects[50];
 var() float MinSoundRadius;
 var() float MaxSoundRadius;
 
+// Returns the emitter for a surface type, or the default surface's if it has none.
+static function class<Emitter> GetHitEmitterClass(ESurfaceTypes ST)
+{
+    if (default.HitEffects[ST].HitEffect != none)
+    {
+        return default.HitEffects[ST].HitEffect;
+    }
+
+    return default.HitEffects[0].HitEffect;
+}
+
 simulated function PostNetBeginPlay()
 {
     local ESurfaceTypes ST;
