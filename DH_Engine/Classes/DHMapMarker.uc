@@ -58,6 +58,7 @@ var Material IconMaterial;
 var IntBox IconCoords;
 var Color IconColor;
 var int LifetimeSeconds; // Lifetime, in seconds, of the marker, or -1 for infinite
+var bool bShouldFadeOut; // If true, the icon fades out over the marker's lifetime.
 var int GroupIndex; // Used for grouping map markers (e.g. in the context menu when placing them).
 var bool bShouldShowOnCompass; // Whether or not this marker is displayed on the compass
 var bool bShouldDrawBeeLine; // If true, draw a line from the player to this marker on the situation map.
@@ -178,9 +179,33 @@ static function Color GetBeeLineColor()
     return default.IconColor;
 }
 
+// Gets the icon color, faded by the marker's remaining lifetime if it should fade out.
 static function Color GetIconColor(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker)
 {
-    return default.IconColor;
+    local DHGameReplicationInfo GRI;
+    local Color FadedColor;
+    local int Lifetime;
+
+    FadedColor = default.IconColor;
+    Lifetime = Marker.ExpiryTime - Marker.CreationTime;
+
+    if (!default.bShouldFadeOut || Marker.ExpiryTime == -1 || Lifetime <= 0 || PC == none)
+    {
+        return FadedColor;
+    }
+
+    GRI = DHGameReplicationInfo(PC.GameReplicationInfo);
+
+    if (GRI == none)
+    {
+        return FadedColor;
+    }
+
+    FadedColor.A = byte(
+        float(FadedColor.A) * FClamp(float(Marker.ExpiryTime - GRI.ElapsedTime) / float(Lifetime), 0.0, 1.0)
+        );
+
+    return FadedColor;
 }
 
 static function bool IsMarkerActive(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker)

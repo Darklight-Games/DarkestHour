@@ -23,10 +23,14 @@ function DHProjectileCalibrationInfo CreateCalibrationInfo(
     return DebugCalibrationInfo;
 }
 
+// Reports an artillery hit to the gunner and spotters if it was observed, otherwise to the firing team's sound ranging.
 function SaveHitPosition(Vector HitLocation, Vector HitNormal, class<DHMapMarker_ArtilleryHit> MarkerClass)
 {
     local DHPlayer PC, SpotterPC;
     local DHGameReplicationInfo GRI;
+    local DarkestHourGame G;
+    local DHVehicleWeaponPawn WeaponPawn;
+    local DHVehicleWeapon VehicleWeapon;
     local array<DHGameReplicationInfo.MapMarker> MapMarkers;
     local int i;
     local float Distance, Threshold;
@@ -77,6 +81,23 @@ function SaveHitPosition(Vector HitLocation, Vector HitNormal, class<DHMapMarker
             }
         }
     }
+
+    // Unobserved hits can still be located by the firing team's sound ranging.
+    G = DarkestHourGame(Level.Game);
+
+    if (HitMarkerIndices.Length > 0 || MarkerClass == none || !MarkerClass.default.bCanBeSoundRanged || G == none)
+    {
+        return;
+    }
+
+    WeaponPawn = DHVehicleWeaponPawn(Instigator);
+
+    if (WeaponPawn != none)
+    {
+        VehicleWeapon = WeaponPawn.VehWep;
+    }
+
+    G.OnArtilleryImpact(PC.GetTeamNum(), VehicleWeapon, DHPlayerReplicationInfo(PC.PlayerReplicationInfo), HitLocation);
 }
 
 simulated function BlowUp(Vector HitLocation)

@@ -233,6 +233,7 @@ simulated function ClientKDriverEnter(PlayerController PC)
         DHP.QueueHint(49, false);
         DHP.QueueHint(7, false);
         DHP.QueueHint(8, false);
+        DHP.QueueHint(69, false);
         DHP.QueueHint(9, false);
         DHP.QueueHint(10, false);
     }
