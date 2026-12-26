@@ -6218,6 +6218,15 @@ function CheckBob(float DeltaTime, Vector Y)
     }
 }
 
+// Modified to do not allow prone transition if player is sprinting(that was one of the ways of reproducing prone bug).
+simulated state CrouchingFromProne
+{
+    simulated function bool CanProneTransition()
+    {
+        return !bIsSprinting && global.CanProneTransition();
+    }
+}
+
 // Modified to cause some stamina loss for prone diving
 // Also to play the selected animation (the Super always played the pawn's DiveToProneEndAnim, even if the weapon-specific anim had been selected)
 simulated state DivingToProne
