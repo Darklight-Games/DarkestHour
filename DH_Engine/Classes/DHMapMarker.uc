@@ -182,8 +182,17 @@ static function bool CanSeeMarker(DHPlayerReplicationInfo PRI, DHGameReplication
     return CheckPermissions(default.Permissions_CanSee, PRI, Marker);
 }
 
-// Gets the strokes to draw with the marker on the situation map, as pairs of world locations.
-static function GetMapLines(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker, out array<Vector> Points);
+// Gets the strokes to draw with the marker on the situation map, as pairs of world locations, and
+// optionally a colour and a width in pixels for each stroke. Strokes without them take the bee-line
+// colour and a width of one. Map lines are always opaque, so a stroke is made fainter by its width
+// or by dashes, not by its colour's alpha.
+static function GetMapLines(
+    DHPlayer PC,
+    DHGameReplicationInfo.MapMarker Marker,
+    out array<Vector> Points,
+    optional out array<Color> Colors,
+    optional out array<int> Widths
+    );
 // Gets a short text to draw beside the marker's icon on the situation map, or none.
 static function string GetIconText(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker);
 // Gets labels for the marker's lines on the situation map.

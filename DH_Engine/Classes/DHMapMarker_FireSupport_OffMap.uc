@@ -35,7 +35,13 @@ static function bool GetMarkedLine(DHPlayer PC, out Vector LineStart, out Vector
 
 // The target shows the line the player marked through it. The marker is personal, so it's always
 // the player's own (personal markers don't record an author).
-static function GetMapLines(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker, out array<Vector> Points)
+static function GetMapLines(
+    DHPlayer PC,
+    DHGameReplicationInfo.MapMarker Marker,
+    out array<Vector> Points,
+    optional out array<Color> Colors,
+    optional out array<int> Widths
+    )
 {
     local Vector LineStart, LineEnd;
 

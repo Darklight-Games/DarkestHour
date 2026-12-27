@@ -4068,7 +4068,11 @@ function DrawMapMarkerOnMap(
     local class<DHMapMarker> MapMarkerClass;
     local string Caption;
     local array<Vector> Points;
+    local array<Color> LineColors;
+    local array<int> LineWidths;
+    local int LineWidth;
     local array<DHMapMarker.SMapLineLabel> LineLabels;
+    local Color LineColor;
     local int i, GlowWidth;
 
     if (PC == none)
@@ -4093,7 +4097,7 @@ function DrawMapMarkerOnMap(
             );
     }
 
-    MapMarkerClass.static.GetMapLines(PC, MapMarker, Points);
+    MapMarkerClass.static.GetMapLines(PC, MapMarker, Points, LineColors, LineWidths);
 
     if (HighlightedMapActor != none
         && Level.TimeSeconds - HighlightedMapActorTime < 0.2
@@ -4104,9 +4108,22 @@ function DrawMapMarkerOnMap(
 
     for (i = 0; i + 1 < Points.Length; i += 2)
     {
+        LineColor = MapMarkerClass.static.GetBeeLineColor();
+
+        LineWidth = 1;
+
+        if (i / 2 < LineColors.Length)
+        {
+            LineColor = LineColors[i / 2];
+        }
+
+        if (i / 2 < LineWidths.Length)
+        {
+            LineWidth = LineWidths[i / 2];
+        }
+
         DrawMapLine(
-            C, SubCoords, MyMapScale, MapCenter, Viewport, Points[i], Points[i + 1],
-            MapMarkerClass.static.GetBeeLineColor(), GlowWidth
+            C, SubCoords, MyMapScale, MapCenter, Viewport, Points[i], Points[i + 1], LineColor, GlowWidth, LineWidth
             );
     }
 
@@ -4335,7 +4352,8 @@ function DrawDangerZoneOverlay(
     }
 }
 
-// LineStart and LineEnd need to be in world-coordinates.
+// Draws a line on the map, LineWidth pixels wide (at least one), with a glow GlowWidth pixels wide
+// either side. LineStart and LineEnd need to be in world-coordinates.
 function DrawMapLine(
     Canvas C,
     AbsoluteCoordsInfo SubCoords,
@@ -4345,11 +4363,12 @@ function DrawMapLine(
     Vector LineStart,
     Vector LineEnd,
     Color LineColor,
-    optional int GlowWidth
+    optional int GlowWidth,
+    optional int LineWidth
     )
 {
     local Box Box;
-    local float X0, Y0, X1, Y1, NormalX, NormalY, Length;
+    local float X0, Y0, X1, Y1, NormalX, NormalY, Length, Offset;
     local Vector A, B;
     local int i;
 
@@ -4382,28 +4401,45 @@ function DrawMapLine(
     X1 = SubCoords.PosX + (SubCoords.Width * X1);
     Y1 = SubCoords.PosY + (SubCoords.Height * Y1);
 
-    // A glow is lines either side of it, a pixel apart.
+    // A wide line is lines side by side, a pixel apart, and a glow is more of them either side of it.
     Length = Sqrt(Square(X1 - X0) + Square(Y1 - Y0));
+    LineWidth = Max(1, LineWidth);
 
-    if (GlowWidth > 0 && Length > 0.0)
+    if (Length <= 0.0)
     {
-        NormalX = (Y0 - Y1) / Length;
-        NormalY = (X1 - X0) / Length;
+        DrawCanvasLine(X0, Y0, X1, Y1, LineColor);
+        return;
+    }
 
-        for (i = 1; i <= GlowWidth; ++i)
-        {
-            DrawCanvasLine(
-                X0 + (NormalX * i), Y0 + (NormalY * i), X1 + (NormalX * i), Y1 + (NormalY * i), MapLineGlowColor
-                );
-            DrawCanvasLine(
-                X0 - (NormalX * i), Y0 - (NormalY * i), X1 - (NormalX * i), Y1 - (NormalY * i), MapLineGlowColor
-                );
-        }
+    NormalX = (Y0 - Y1) / Length;
+    NormalY = (X1 - X0) / Length;
 
+    for (i = 1; i <= GlowWidth; ++i)
+    {
+        Offset = (LineWidth * 0.5) + i - 0.5;
+        DrawCanvasLine(
+            X0 + (NormalX * Offset), Y0 + (NormalY * Offset), X1 + (NormalX * Offset), Y1 + (NormalY * Offset),
+            MapLineGlowColor
+            );
+        DrawCanvasLine(
+            X0 - (NormalX * Offset), Y0 - (NormalY * Offset), X1 - (NormalX * Offset), Y1 - (NormalY * Offset),
+            MapLineGlowColor
+            );
+    }
+
+    if (GlowWidth > 0)
+    {
         LineColor = Class'UColor'.default.White;
     }
 
-    DrawCanvasLine(X0, Y0, X1, Y1, LineColor);
+    for (i = 0; i < LineWidth; ++i)
+    {
+        Offset = i - ((LineWidth - 1) * 0.5);
+        DrawCanvasLine(
+            X0 + (NormalX * Offset), Y0 + (NormalY * Offset), X1 + (NormalX * Offset), Y1 + (NormalY * Offset),
+            LineColor
+            );
+    }
 }
 
 function DrawPlayerIconsOnMap(

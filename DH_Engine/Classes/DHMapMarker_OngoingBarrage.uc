@@ -9,6 +9,10 @@ class DHMapMarker_OngoingBarrage extends DHMapMarker
 var Color FootprintColor;
 var Color ActiveLineColor; // The number of the line under fire.
 var Color FiredLineColor;
+// The widths of the line under fire and the one after it, in pixels. The other lines are a pixel
+// wide, so the lines thicken towards the front.
+var int FrontLineWidth;
+var int NextLineWidth;
 
 // Gets the team's fire mission the marker is for: the one on its location.
 static function DHArtillery_FireMission GetFireMission(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker)
@@ -45,31 +49,19 @@ static function DHArtillery_FireMission GetFireMission(DHPlayer PC, DHGameReplic
     return none;
 }
 
-// Draws the area the mission aims at.
-static function GetMapLines(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker, out array<Vector> Points)
+// Draws the area the mission aims at. A barrage's lines are coloured and widened by where they stand
+// from the line under fire, and its axis of advance is dashed and a pixel wide.
+static function GetMapLines(
+    DHPlayer PC,
+    DHGameReplicationInfo.MapMarker Marker,
+    out array<Vector> Points,
+    optional out array<Color> Colors,
+    optional out array<int> Widths
+    )
 {
     local DHArtillery_FireMission Mission;
-
-    Mission = GetFireMission(PC, Marker);
-
-    if (Mission != none)
-    {
-        Mission.GetFootprintLines(Points);
-    }
-}
-
-static function Color GetBeeLineColor()
-{
-    return default.FootprintColor;
-}
-
-// Numbers a barrage's lines from its opening line, as on a barrage trace. The line under fire is
-// brightest, and those already fired on are dimmed.
-static function GetMapLineLabels(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker, out array<SMapLineLabel> Labels)
-{
-    local DHArtillery_FireMission Mission;
-    local SMapLineLabel Label;
-    local int i, ActiveLine;
+    local array<int> LineIndices;
+    local int i;
 
     Mission = GetFireMission(PC, Marker);
 
@@ -78,23 +70,78 @@ static function GetMapLineLabels(DHPlayer PC, DHGameReplicationInfo.MapMarker Ma
         return;
     }
 
-    ActiveLine = Mission.GetActiveLiftLine();
+    Mission.GetFootprintLines(Points, LineIndices);
+
+    for (i = 0; i < LineIndices.Length; ++i)
+    {
+        Colors[i] = GetLiftLineColor(Mission, LineIndices[i]);
+        Widths[i] = GetLiftLineWidth(Mission, LineIndices[i]);
+    }
+}
+
+// Returns the width of a barrage's line in pixels: widest at the line under fire (the opening line
+// before the first salvo), then the line after it, and a pixel for the rest and the axis.
+static function int GetLiftLineWidth(DHArtillery_FireMission Mission, int LineIndex)
+{
+    if (Mission == none || LineIndex < 0)
+    {
+        return 1;
+    }
+
+    if (LineIndex == Mission.GetFrontLiftLine())
+    {
+        return default.FrontLineWidth;
+    }
+
+    if (LineIndex == Mission.GetFrontLiftLine() + 1)
+    {
+        return default.NextLineWidth;
+    }
+
+    return 1;
+}
+
+// Returns the colour of a barrage's line: dimmed once fired on, and brightest at the line under fire
+// (the opening line before the first salvo). The axis takes the footprint's colour.
+static function Color GetLiftLineColor(DHArtillery_FireMission Mission, int LineIndex)
+{
+    if (Mission == none || LineIndex < 0 || LineIndex > Mission.GetFrontLiftLine())
+    {
+        return default.FootprintColor;
+    }
+
+    if (LineIndex < Mission.GetFrontLiftLine())
+    {
+        return default.FiredLineColor;
+    }
+
+    return default.ActiveLineColor;
+}
+
+static function Color GetBeeLineColor()
+{
+    return default.FootprintColor;
+}
+
+// Numbers a barrage's lines from its opening line, as on a barrage trace, each in its line's colour.
+static function GetMapLineLabels(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker, out array<SMapLineLabel> Labels)
+{
+    local DHArtillery_FireMission Mission;
+    local SMapLineLabel Label;
+    local int i;
+
+    Mission = GetFireMission(PC, Marker);
+
+    if (Mission == none)
+    {
+        return;
+    }
 
     for (i = 0; i < Mission.GetLiftLineCount(); ++i)
     {
         Mission.GetLiftLine(i, Label.Start, Label.End);
         Label.NumberText = string(i + 1);
-        Label.NumberColor = default.FootprintColor;
-
-        if (i == ActiveLine)
-        {
-            Label.NumberColor = default.ActiveLineColor;
-        }
-        else if (i < ActiveLine)
-        {
-            Label.NumberColor = default.FiredLineColor;
-        }
-
+        Label.NumberColor = GetLiftLineColor(Mission, i);
         Labels[Labels.Length] = Label;
     }
 }
@@ -125,6 +172,8 @@ defaultproperties
     FootprintColor=(R=200,G=200,B=200,A=255)
     ActiveLineColor=(R=255,G=255,B=255,A=255)
     FiredLineColor=(R=200,G=200,B=200,A=140)
+    FrontLineWidth=3
+    NextLineWidth=2
     Type=MT_ArtilleryBarrage
     OverwritingRule=UNIQUE
     Scope=TEAM

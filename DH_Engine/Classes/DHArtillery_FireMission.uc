@@ -490,10 +490,12 @@ simulated function int GetSecondsUntilLiftLine(int LineIndex, int ElapsedTime)
 }
 
 // Gets the strokes that draw a barrage as on a barrage trace: its lines with ticks at their ends,
-// those already fired on dashed, and an arrow from the opening line the way it advances.
-simulated function GetLiftLinePoints(out array<Vector> Points)
+// those already fired on dashed, and an axis of advance from behind the opening line to an arrowhead
+// past the final one, in long dashes. LineIndices gets the line each stroke belongs to, or -1 for the
+// axis.
+simulated function GetLiftLinePoints(out array<Vector> Points, optional out array<int> LineIndices)
 {
-    local Vector Start, End, Along, Advance, Tick, ArrowStart, ArrowEnd;
+    local Vector Start, End, Along, Advance, Tick, AxisStart, AxisEnd;
     local float Length, Distance, DashLength, GapLength, HeadLength;
     local int i, ActiveLine;
 
@@ -514,40 +516,77 @@ simulated function GetLiftLinePoints(out array<Vector> Points)
         }
 
         Along = (End - Start) / Length;
-        Points[Points.Length] = Start - Tick;
-        Points[Points.Length] = Start + Tick;
-        Points[Points.Length] = End - Tick;
-        Points[Points.Length] = End + Tick;
+        AddLiftLineStroke(Points, LineIndices, Start - Tick, Start + Tick, i);
+        AddLiftLineStroke(Points, LineIndices, End - Tick, End + Tick, i);
 
         if (i >= ActiveLine)
         {
-            Points[Points.Length] = Start;
-            Points[Points.Length] = End;
+            AddLiftLineStroke(Points, LineIndices, Start, End, i);
             continue;
         }
 
         for (Distance = 0.0; Distance < Length; Distance += DashLength + GapLength)
         {
-            Points[Points.Length] = Start + (Along * Distance);
-            Points[Points.Length] = Start + (Along * FMin(Distance + DashLength, Length));
+            AddLiftLineStroke(
+                Points, LineIndices, Start + (Along * Distance), Start + (Along * FMin(Distance + DashLength, Length)),
+                i
+                );
         }
     }
 
+    if (FootprintLiftLineCount == 0)
+    {
+        return;
+    }
+
+    // The axis runs through the middle of the lines, from a little behind the opening line to a
+    // little past the final one.
     GetLiftLine(0, Start, End);
     Along = Normal(End - Start);
-    ArrowStart = (Start + End) * 0.5;
-    ArrowEnd = ArrowStart + (Advance * FootprintHalfDepth * 0.9 / Max(1, FootprintLiftLineCount - 1));
-    HeadLength = Class'DHUnits'.static.MetersToUnreal(5.0);
-    Points[Points.Length] = ArrowStart;
-    Points[Points.Length] = ArrowEnd;
-    Points[Points.Length] = ArrowEnd;
-    Points[Points.Length] = ArrowEnd - (Advance * HeadLength) + (Along * HeadLength * 0.7);
-    Points[Points.Length] = ArrowEnd;
-    Points[Points.Length] = ArrowEnd - (Advance * HeadLength) - (Along * HeadLength * 0.7);
+    AxisStart = ((Start + End) * 0.5) - (Advance * Class'DHUnits'.static.MetersToUnreal(15.0));
+    GetLiftLine(FootprintLiftLineCount - 1, Start, End);
+    AxisEnd = ((Start + End) * 0.5) + (Advance * Class'DHUnits'.static.MetersToUnreal(25.0));
+    HeadLength = Class'DHUnits'.static.MetersToUnreal(12.0);
+    Length = VSize(AxisEnd - AxisStart);
+    DashLength = Class'DHUnits'.static.MetersToUnreal(30.0);
+    GapLength = Class'DHUnits'.static.MetersToUnreal(20.0);
+
+    for (Distance = 0.0; Distance < Length; Distance += DashLength + GapLength)
+    {
+        AddLiftLineStroke(
+            Points, LineIndices, AxisStart + (Advance * Distance),
+            AxisStart + (Advance * FMin(Distance + DashLength, Length)), -1
+            );
+    }
+
+    AddLiftLineStroke(Points, LineIndices, AxisEnd, AxisEnd - (Advance * HeadLength) + (Along * HeadLength * 0.6), -1);
+    AddLiftLineStroke(Points, LineIndices, AxisEnd, AxisEnd - (Advance * HeadLength) - (Along * HeadLength * 0.6), -1);
 }
 
-// Gets the strokes that draw the mission's footprint on the map, as pairs of world locations.
-simulated function GetFootprintLines(out array<Vector> Points)
+// Adds a stroke to a barrage's strokes, with the line it belongs to.
+simulated function AddLiftLineStroke(
+    out array<Vector> Points,
+    out array<int> LineIndices,
+    Vector Start,
+    Vector End,
+    int LineIndex
+    )
+{
+    LineIndices[Points.Length / 2] = LineIndex;
+    Points[Points.Length] = Start;
+    Points[Points.Length] = End;
+}
+
+// Returns the line a barrage's lines brighten towards: the line under fire, or the opening line
+// before the first salvo.
+simulated function int GetFrontLiftLine()
+{
+    return Max(0, GetActiveLiftLine());
+}
+
+// Gets the strokes that draw the mission's footprint on the map, as pairs of world locations. For a
+// barrage, LineIndices gets the line each stroke belongs to, as GetLiftLinePoints gives them.
+simulated function GetFootprintLines(out array<Vector> Points, optional out array<int> LineIndices)
 {
     local Vector Along, Across, Offset, Direction;
     local float Radius;
@@ -557,7 +596,7 @@ simulated function GetFootprintLines(out array<Vector> Points)
 
     if (GetLiftLineCount() > 0)
     {
-        GetLiftLinePoints(Points);
+        GetLiftLinePoints(Points, LineIndices);
         return;
     }
 
