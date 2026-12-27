@@ -180,6 +180,8 @@ function GetScoreboardRowRenderInfo(DHPlayerReplicationInfo PRI, out RowRenderIn
 
 function GetScoreboardColumnRenderInfo(int ScoreboardColumnIndex, DHPlayerReplicationInfo PRI, out CellRenderInfo CRI)
 {
+    local bool bIsDead; // only known for the player's teammates
+
     if (PRI == none)
     {
         return;
@@ -188,21 +190,13 @@ function GetScoreboardColumnRenderInfo(int ScoreboardColumnIndex, DHPlayerReplic
     CRI.Icon = none;
     CRI.Justification = ScoreboardColumns[ScoreboardColumnIndex].Justification;
 
-    if (PRI == MyPRI) // Player's own stats
-    {
-        if (PRI.bAdmin)
-        {
-            CRI.TextColor = Class'DHColor'.default.AdminColor;
-        }
-        else
-        {
-            CRI.TextColor = Class'DHColor'.default.TeamColors[PRI.Team.TeamIndex];
-        }
-    }
-    else if (MyPRI.Team != none
+    bIsDead = PRI != MyPRI
+        && MyPRI.Team != none
         && PRI.Team.TeamIndex == MyPRI.Team.TeamIndex
         && !PRI.bIsPossesingPawn
-        && !DHGRI.bRoundIsOver) // Dead
+        && !DHGRI.bRoundIsOver;
+
+    if (bIsDead)
     {
         if (PRI.bAdmin)
         {
@@ -213,7 +207,7 @@ function GetScoreboardColumnRenderInfo(int ScoreboardColumnIndex, DHPlayerReplic
             CRI.TextColor = DeadTeamColors[PRI.Team.TeamIndex];
         }
     }
-    else // Alive
+    else // Alive, or the player's own stats
     {
         if (PRI.bAdmin)
         {
@@ -240,23 +234,13 @@ function GetScoreboardColumnRenderInfo(int ScoreboardColumnIndex, DHPlayerReplic
                 CRI.Text = PRI.PlayerName;
             }
 
-            if (!PRI.bAdmin)
+            if (!bIsDead)
             {
-                if (MyPRI == PRI)
-                {
-                    CRI.TextColor = Class'DHColor'.default.SelfColor;
-                }
-                else if (Class'DHPlayerReplicationInfo'.static.IsInSameSquad(MyPRI, PRI))
-                {
-                    if (!PRI.bIsPossesingPawn && !DHGRI.bRoundIsOver)
-                    {
-                        CRI.TextColor = DeadSquadColor;
-                    }
-                    else
-                    {
-                        CRI.TextColor = Class'DHColor'.default.SquadColor;
-                    }
-                }
+                CRI.TextColor = Class'DHColor'.static.GetPlayerNameColor(MyPRI, PRI);
+            }
+            else if (!PRI.bAdmin && Class'DHPlayerReplicationInfo'.static.IsInSameSquad(MyPRI, PRI))
+            {
+                CRI.TextColor = DeadSquadColor;
             }
 
             if (!PRI.bIsIncognito)

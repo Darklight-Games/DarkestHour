@@ -1882,6 +1882,22 @@ static function SetVisible(GUIComponent C, bool bVisible)
     }
 }
 
+// Draws the voice meter on top of the menu, which covers the one on the HUD.
+function InternalOnRendered(Canvas C)
+{
+    local DHHud HUD;
+
+    if (PlayerOwner() != none)
+    {
+        HUD = DHHud(PlayerOwner().myHUD);
+    }
+
+    if (HUD != none && !HUD.bHideHud)
+    {
+        HUD.DrawVoiceMeter(C);
+    }
+}
+
 defaultproperties
 {
     SelectRoleText="Select a role"
@@ -1933,6 +1949,7 @@ defaultproperties
     OnMessage=InternalOnMessage
     OnPreDraw=InternalOnPreDraw
     OnKeyEvent=InternalOnKeyEvent
+    OnRendered=InternalOnRendered
     bRenderWorld=false
     bAllowedAsLast=true
     WinTop=0.0
