@@ -534,6 +534,7 @@ defaultproperties
     ImpactEffect=Class'DHBulletHitEffectLarge'
 
     ShellHitWaterEffectClass=Class'DHBulletHitWaterEffectLarge'
+    WaterHitSound=SoundGroup'ProjectileSounds.Impact_Water'
     ShellHitVehicleEffectClass=Class'DHBulletHitMetalArmorEffectLarge' // custom class with much smaller penetration effects than shell (PTRD uses 'TankAPHitPenetrateSmall')
     VehicleHitSound=Sound'ProjectileSounds.PTRD_penetrate'
     VehiclePenetrateSoundVolume=5.5
