@@ -16,7 +16,7 @@ defaultproperties
     HitEffects(6)=(HitDecal=Class'BulletHoleFlesh',HitEffect=Class'DHBulletHitFleshEffectLarge',HitSound=Sound'ProjectileSounds.Impact_Mud')            // Flesh (dead animals)
     HitEffects(7)=(HitDecal=Class'BulletHoleIce',HitEffect=Class'DHBulletHitIceEffectLarge',HitSound=Sound'ProjectileSounds.Impact_Snow')               // Ice
     HitEffects(8)=(HitDecal=Class'BulletHoleSnow',HitEffect=Class'DHBulletHitSnowEffectLarge',HitSound=Sound'ProjectileSounds.Impact_Snow')             // Snow
-    HitEffects(9)=(HitEffect=Class'DHBulletHitWaterEffectLarge',HitSound=Sound'ProjectileSounds.Impact_Snow')                                           // Water
+    HitEffects(9)=(HitEffect=Class'DHBulletHitWaterEffectLarge',HitSound=SoundGroup'ProjectileSounds.Impact_Water')                                           // Water
     HitEffects(10)=(HitDecal=Class'BulletHoleIce',HitEffect=Class'DHBreakingGlass',HitSound=Sound'DH_ProjectileSounds.Impact_Glass')              // Glass
     HitEffects(11)=(HitDecal=Class'BulletHoleConcrete',HitEffect=Class'DHBulletHitGravelEffectLarge',HitSound=Sound'ProjectileSounds.Impact_Gravel')    // Gravel
     HitEffects(12)=(HitDecal=Class'BulletHoleConcrete',HitEffect=Class'DHBulletHitConcreteEffectLarge',HitSound=Sound'ProjectileSounds.Impact_Asphalt') // Concrete
