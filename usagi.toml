@@ -3,7 +3,7 @@
 mod = "DarkestHourDev"
 
 # The oldest usagi that may build the game; an older one stops with an error.
-minimum-usagi-version = "0.8.2"
+minimum-usagi-version = "0.8.3"
 
 # Builds without a mod (`usagi build --no-mod`) use this INI's EditPackages.
 ini = "RedOrchestra.ini"
