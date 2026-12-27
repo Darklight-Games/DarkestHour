@@ -244,8 +244,8 @@ function bool CanUseSpeechMenu()
 {
     return ViewportOwner != none
         && ViewportOwner.Actor != none
-        && ViewportOwner.Actor.Pawn != none
-        && ViewportOwner.Actor.Pawn.Health > 0;
+        && DHPlayer(ViewportOwner.Actor) != none
+        && DHPlayer(ViewportOwner.Actor).CanUseSpeechMenu();
 }
 
 // Opens the speech menu, but only if the player can use it.
