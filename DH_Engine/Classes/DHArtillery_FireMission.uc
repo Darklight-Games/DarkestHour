@@ -491,8 +491,8 @@ simulated function int GetSecondsUntilLiftLine(int LineIndex, int ElapsedTime)
 
 // Gets the strokes that draw a barrage as on a barrage trace: its lines with ticks at their ends,
 // those already fired on dashed, and an axis of advance from behind the opening line to an arrowhead
-// past the final one, in long dashes. LineIndices gets the line each stroke belongs to, or -1 for the
-// axis.
+// past the final one. LineIndices gets the line each stroke belongs to, -1 for the axis or -2 for its
+// arrowhead.
 simulated function GetLiftLinePoints(out array<Vector> Points, optional out array<int> LineIndices)
 {
     local Vector Start, End, Along, Advance, Tick, AxisStart, AxisEnd;
@@ -546,21 +546,10 @@ simulated function GetLiftLinePoints(out array<Vector> Points, optional out arra
     AxisStart = ((Start + End) * 0.5) - (Advance * Class'DHUnits'.static.MetersToUnreal(15.0));
     GetLiftLine(FootprintLiftLineCount - 1, Start, End);
     AxisEnd = ((Start + End) * 0.5) + (Advance * Class'DHUnits'.static.MetersToUnreal(25.0));
-    HeadLength = Class'DHUnits'.static.MetersToUnreal(12.0);
-    Length = VSize(AxisEnd - AxisStart);
-    DashLength = Class'DHUnits'.static.MetersToUnreal(30.0);
-    GapLength = Class'DHUnits'.static.MetersToUnreal(20.0);
-
-    for (Distance = 0.0; Distance < Length; Distance += DashLength + GapLength)
-    {
-        AddLiftLineStroke(
-            Points, LineIndices, AxisStart + (Advance * Distance),
-            AxisStart + (Advance * FMin(Distance + DashLength, Length)), -1
-            );
-    }
-
-    AddLiftLineStroke(Points, LineIndices, AxisEnd, AxisEnd - (Advance * HeadLength) + (Along * HeadLength * 0.6), -1);
-    AddLiftLineStroke(Points, LineIndices, AxisEnd, AxisEnd - (Advance * HeadLength) - (Along * HeadLength * 0.6), -1);
+    HeadLength = Class'DHUnits'.static.MetersToUnreal(20.0);
+    AddLiftLineStroke(Points, LineIndices, AxisStart, AxisEnd, -1);
+    AddLiftLineStroke(Points, LineIndices, AxisEnd, AxisEnd - (Advance * HeadLength) + (Along * HeadLength * 0.6), -2);
+    AddLiftLineStroke(Points, LineIndices, AxisEnd, AxisEnd - (Advance * HeadLength) - (Along * HeadLength * 0.6), -2);
 }
 
 // Adds a stroke to a barrage's strokes, with the line it belongs to.

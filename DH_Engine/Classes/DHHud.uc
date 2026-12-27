@@ -4352,8 +4352,8 @@ function DrawDangerZoneOverlay(
     }
 }
 
-// Draws a line on the map, LineWidth pixels wide (at least one), with a glow GlowWidth pixels wide
-// either side. LineStart and LineEnd need to be in world-coordinates.
+// Draws a line on the map, LineWidth pixels wide (at least one, and a pixel less zoomed out past half
+// the map), with a glow GlowWidth pixels wide either side. LineStart and LineEnd need to be in world-coordinates.
 function DrawMapLine(
     Canvas C,
     AbsoluteCoordsInfo SubCoords,
@@ -4403,6 +4403,13 @@ function DrawMapLine(
 
     // A wide line is lines side by side, a pixel apart, and a glow is more of them either side of it.
     Length = Sqrt(Square(X1 - X0) + Square(Y1 - Y0));
+
+    // Zoomed out past half the map, wide lines lose a pixel, as the lines themselves are shorter.
+    if (Viewport.Max.X - Viewport.Min.X > 0.5)
+    {
+        LineWidth -= 1;
+    }
+
     LineWidth = Max(1, LineWidth);
 
     if (Length <= 0.0)

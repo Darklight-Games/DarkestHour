@@ -13,6 +13,8 @@ var Color FiredLineColor;
 // wide, so the lines thicken towards the front.
 var int FrontLineWidth;
 var int NextLineWidth;
+var int AxisHeadWidth; // The width of the axis of advance's arrowhead, so its direction reads at a glance.
+var Color LaterLineColor; // The lines after the one after the line under fire, a little dimmer.
 
 // Gets the team's fire mission the marker is for: the one on its location.
 static function DHArtillery_FireMission GetFireMission(DHPlayer PC, DHGameReplicationInfo.MapMarker Marker)
@@ -50,7 +52,7 @@ static function DHArtillery_FireMission GetFireMission(DHPlayer PC, DHGameReplic
 }
 
 // Draws the area the mission aims at. A barrage's lines are coloured and widened by where they stand
-// from the line under fire, and its axis of advance is dashed and a pixel wide.
+// from the line under fire, and its axis of advance is a pixel wide with a bolder arrowhead.
 static function GetMapLines(
     DHPlayer PC,
     DHGameReplicationInfo.MapMarker Marker,
@@ -80,9 +82,15 @@ static function GetMapLines(
 }
 
 // Returns the width of a barrage's line in pixels: widest at the line under fire (the opening line
-// before the first salvo), then the line after it, and a pixel for the rest and the axis.
+// before the first salvo), then the line after it, and a pixel for the rest and the axis, whose
+// arrowhead (-2) is bolder.
 static function int GetLiftLineWidth(DHArtillery_FireMission Mission, int LineIndex)
 {
+    if (LineIndex == -2)
+    {
+        return default.AxisHeadWidth;
+    }
+
     if (Mission == none || LineIndex < 0)
     {
         return 1;
@@ -101,13 +109,19 @@ static function int GetLiftLineWidth(DHArtillery_FireMission Mission, int LineIn
     return 1;
 }
 
-// Returns the colour of a barrage's line: dimmed once fired on, and brightest at the line under fire
-// (the opening line before the first salvo). The axis takes the footprint's colour.
+// Returns the colour of a barrage's line: dimmed once fired on, brightest at the line under fire (the
+// opening line before the first salvo), and a little dimmer from two lines past it. The axis takes the
+// footprint's colour.
 static function Color GetLiftLineColor(DHArtillery_FireMission Mission, int LineIndex)
 {
-    if (Mission == none || LineIndex < 0 || LineIndex > Mission.GetFrontLiftLine())
+    if (Mission == none || LineIndex < 0 || LineIndex == Mission.GetFrontLiftLine() + 1)
     {
         return default.FootprintColor;
+    }
+
+    if (LineIndex > Mission.GetFrontLiftLine() + 1)
+    {
+        return default.LaterLineColor;
     }
 
     if (LineIndex < Mission.GetFrontLiftLine())
@@ -174,6 +188,8 @@ defaultproperties
     FiredLineColor=(R=200,G=200,B=200,A=140)
     FrontLineWidth=3
     NextLineWidth=2
+    AxisHeadWidth=2
+    LaterLineColor=(R=160,G=160,B=160,A=255)
     Type=MT_ArtilleryBarrage
     OverwritingRule=UNIQUE
     Scope=TEAM
