@@ -211,6 +211,7 @@ var class<DHMapMarker> MapMarkerClasses[MAP_MARKERS_CLASSES_MAX];
 var MapMarker AxisMapMarkers[MAP_MARKERS_MAX];
 var MapMarker AlliesMapMarkers[MAP_MARKERS_MAX];
 var byte bOffMapArtilleryEnabled[2];
+var bool bArtilleryIgnoresMunitionDates; // TEMP debug: DebugAllowAllMunitions was used, for every player.
 var byte bOnMapArtilleryEnabled[2];
 
 // Delayed round ending
@@ -240,7 +241,8 @@ replication
         NextLargeMissionElapsedTimes, DHArtillery, TeamMunitionPercentages, AlliesVictoryMusicIndex,
         AxisVictoryMusicIndex, bIsDangerZoneEnabled, DangerZoneNeutral, DangerZoneBalance, DelayedRoundWinnerTeamIndex,
         bIsSurrenderVoteEnabled, SurrenderVotesInProgress, Constructions, bOffMapArtilleryEnabled,
-        bOnMapArtilleryEnabled, DHMineVolumeIsActives, DHNoArtyVolumeIsActives, TeamScores;
+        bArtilleryIgnoresMunitionDates, bOnMapArtilleryEnabled, DHMineVolumeIsActives, DHNoArtyVolumeIsActives,
+        TeamScores;
 
     reliable if (bNetInitial && Role == ROLE_Authority)
         MapMarkerClasses;
@@ -452,6 +454,11 @@ simulated function PostNetBeginPlay()
 simulated function PostNetReceive()
 {
     super.PostNetReceive();
+
+    if (bArtilleryIgnoresMunitionDates)
+    {
+        Class'DHArtilleryMunition'.default.bIgnoresDates = true;
+    }
 
     if (OldDangerZoneNeutral != DangerZoneNeutral || OldDangerZoneBalance != DangerZoneBalance)
     {

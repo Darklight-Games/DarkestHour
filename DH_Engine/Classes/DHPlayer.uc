@@ -4534,12 +4534,19 @@ function ServerDebugObstacles(optional int Option)
     }
 }
 
+// TEMP: returns whether the player can run the off-map artillery debug commands: in debug mode, or as a
+// logged-in admin, so they can be tried on a test server. The server checks again.
+simulated function bool CanUseArtilleryDebug()
+{
+    return IsDebugModeAllowed() || (PlayerReplicationInfo != none && PlayerReplicationInfo.bAdmin);
+}
+
 // Debug exec to add an off-map support package to the player's team until the level changes. The
 // package is a class name, with or without its package and "DHArtilleryPackage_" prefix, such as
 // "DebugAddArtillery Rocket_USSR 2" for a 2-battery BM-13 entry.
 exec function DebugAddArtillery(string PackageName, optional int BatteryCount)
 {
-    if (IsDebugModeAllowed())
+    if (CanUseArtilleryDebug())
     {
         ServerDebugAddArtillery(PackageName, BatteryCount);
     }
@@ -4550,7 +4557,7 @@ function ServerDebugAddArtillery(string PackageName, int BatteryCount)
     local class<DHArtilleryPackage> PackageClass;
     local string Error;
 
-    if (!IsDebugModeAllowed() || DarkestHourGame(Level.Game) == none)
+    if (!CanUseArtilleryDebug() || DarkestHourGame(Level.Game) == none)
     {
         return;
     }
@@ -4573,7 +4580,7 @@ function ServerDebugAddArtillery(string PackageName, int BatteryCount)
 // team's own.
 exec function DebugAddAllArtillery(optional string NationName, optional int BatteryCount)
 {
-    if (IsDebugModeAllowed())
+    if (CanUseArtilleryDebug())
     {
         ServerDebugAddAllArtillery(NationName, BatteryCount);
     }
@@ -4590,7 +4597,7 @@ function ServerDebugAddAllArtillery(string NationName, int BatteryCount)
 
     G = DarkestHourGame(Level.Game);
 
-    if (!IsDebugModeAllowed() || G == none || G.DHLevelInfo == none)
+    if (!CanUseArtilleryDebug() || G == none || G.DHLevelInfo == none)
     {
         return;
     }
@@ -4652,10 +4659,10 @@ function ServerDebugAddAllArtillery(string NationName, int BatteryCount)
 }
 
 // Debug exec to make every off-map artillery munition available whatever its date, such as VT
-// fuzes, until the game closes.
+// fuzes, until the game closes. The GRI passes it on to every player, so their menus match.
 exec function DebugAllowAllMunitions()
 {
-    if (IsDebugModeAllowed())
+    if (CanUseArtilleryDebug())
     {
         Class'DHArtilleryMunition'.default.bIgnoresDates = true;
         ServerDebugAllowAllMunitions();
@@ -4664,11 +4671,19 @@ exec function DebugAllowAllMunitions()
 
 function ServerDebugAllowAllMunitions()
 {
-    if (IsDebugModeAllowed())
+    if (!CanUseArtilleryDebug())
     {
-        Class'DHArtilleryMunition'.default.bIgnoresDates = true;
-        ClientMessage("DebugAllowAllMunitions: every munition is available, whatever its date.");
+        return;
     }
+
+    Class'DHArtilleryMunition'.default.bIgnoresDates = true;
+
+    if (DHGameReplicationInfo(GameReplicationInfo) != none)
+    {
+        DHGameReplicationInfo(GameReplicationInfo).bArtilleryIgnoresMunitionDates = true;
+    }
+
+    ClientMessage("DebugAllowAllMunitions: every munition is available, whatever its date.");
 }
 
 // Debug: loads a support package class from a name that may leave out its package and
