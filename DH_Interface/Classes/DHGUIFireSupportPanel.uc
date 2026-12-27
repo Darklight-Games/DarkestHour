@@ -4,13 +4,34 @@
 //==============================================================================
 // The team's fire support beside the situation map, for squad leaders, their
 // assistants, radio operators and artillery spotters: the support the team can
-// call, and the fire missions in progress, with a creeping barrage's lifts as
-// a barrage table. It folds up to its header, and hovering over a mission
+// call, the fire missions in progress, with a creeping barrage's lifts as a
+// barrage table, and for those who can call fire, the order they will send
+// next from a radio. It folds up to its header, and hovering over a mission
 // highlights its footprint on the map.
 //==============================================================================
 
 class DHGUIFireSupportPanel extends GUIPanel
-    dependson(DHGameReplicationInfo);
+    dependson(DHGameReplicationInfo)
+    dependson(DHArtilleryMission);
+
+// The parts of a prepared order, each a row with a list of its choices.
+enum EOrderField
+{
+    FIELD_Package,
+    FIELD_Mission,
+    FIELD_Scale,
+    FIELD_Munition,
+    FIELD_Sheaf,
+    FIELD_Amount,
+    FIELD_Schedule,
+};
+
+// A prepared order's row as last drawn, which a click opens.
+struct SOrderRow
+{
+    var EOrderField Field;
+    var float Left, Top, Width, Height;
+};
 
 var Color BackgroundColor;
 var Color BorderColor;
@@ -23,6 +44,8 @@ var Color FiringColor;
 var Color CardColor;
 var Color BadgeColor;
 var Color BadgeTextColor;
+var Color ListColor;
+var Color SelectedColor;
 
 var localized string TitleText;
 var localized string LargeMissionsReadyText;
@@ -48,9 +71,22 @@ var localized string FireForEffectText;
 var localized string NowText;
 var localized string OpeningText;
 var localized string FinalText;
+var localized string PreparedOrderText;
+var localized string FieldNames[7];
+var localized string ChooseSupportText;
+var localized string OrderRoundsText;
+var localized string SendFromRadioText;
+var localized string ClearText;
 
 // The header as last drawn, which a click folds or unfolds.
 var float HeaderLeft, HeaderTop, HeaderWidth, HeaderHeight;
+
+// The prepared order as last drawn: its rows, the open row's list of choices and the Clear button.
+var array<SOrderRow> OrderRows;
+var int OpenRow; // The index in OrderRows of the row whose list is open, or -1.
+var float ListLeft, ListTop, ListWidth, ListRowHeight;
+var int ListRowCount;
+var float ClearLeft, ClearTop, ClearWidth, ClearHeight;
 
 // Draws a rectangle in a colour.
 function DrawBox(Canvas C, float X, float Y, float Width, float Height, Color BoxColor)
@@ -174,17 +210,16 @@ function bool InternalOnDraw(Canvas C)
 {
     local DHPlayer PC;
     local DHGameReplicationInfo GRI;
-    local DHArtillery_FireMission Mission;
     local Font TitleFont, BodyFont, BarrageFont;
     local float PanelLeft, PanelTop, PanelWidth, PanelBottom, Scale, Padding, Gap, X, Y, InnerWidth;
-    local float XL, YL, TitleYL, BodyYL, BarrageYL, ButtonSize, ButtonLeft, CardTop, CardHeight, LineHeight;
-    local string Text, SquadName;
+    local float XL, YL, TitleYL, BodyYL, BarrageYL, ButtonSize, ButtonLeft;
+    local string Text;
     local Color RowColor;
-    local int i, j, TeamIndex, LargeMissionTime;
-    local array<string> Names, Guns, Shells, Statuses, Parts, Lines2, Lines3;
+    local int i, TeamIndex, LargeMissionTime;
+    local array<string> Names, Guns, Shells, Statuses, Parts;
     local array<Color> StatusColors;
-    local float NameWidth, GunsWidth, ShellsWidth, StatusWidth;
-    local bool bIsTable;
+    local float NameWidth, GunsWidth, ShellsWidth, StatusWidth, OrderTop, MissionsBottom;
+    local bool bIsTable, bHasOrder;
 
     PC = DHPlayer(PlayerOwner());
 
@@ -201,6 +236,9 @@ function bool InternalOnDraw(Canvas C)
     }
 
     TeamIndex = PC.GetTeamNum();
+    OrderRows.Length = 0;
+    ListRowCount = 0;
+    ClearWidth = 0.0;
     PanelLeft = ActualLeft();
     PanelTop = ActualTop();
     PanelWidth = ActualWidth();
@@ -292,7 +330,24 @@ function bool InternalOnDraw(Canvas C)
 
     if (PC.bIsFireSupportPanelCollapsed)
     {
+        OpenRow = -1;
         return true;
+    }
+
+    // The prepared order sits at the foot of the panel, for players who can call fire, and the fire
+    // missions fill the room above it.
+    bHasOrder = PC.IsArtillerySpotter();
+    MissionsBottom = PanelBottom - Padding;
+    OrderTop = MissionsBottom;
+
+    if (bHasOrder)
+    {
+        OrderTop = MissionsBottom - GetPreparedOrderHeight(PC, Scale, Gap, BodyYL, BarrageYL);
+        MissionsBottom = OrderTop - Gap;
+    }
+    else
+    {
+        OpenRow = -1;
     }
 
     // The support the team can call: a table if its columns fit, or else two lines each.
@@ -376,6 +431,44 @@ function bool InternalOnDraw(Canvas C)
     DrawBox(C, X, Y, InnerWidth, 1.0, BorderColor);
     Y += Gap;
 
+    DrawFireMissions(
+        C, PC, GRI, X, Y, InnerWidth, MissionsBottom, Scale, Gap, BodyFont, BarrageFont, BodyYL, BarrageYL
+        );
+
+    if (bHasOrder)
+    {
+        DrawPreparedOrder(C, PC, GRI, X, OrderTop, InnerWidth, Scale, Gap, BodyFont, BarrageFont, BodyYL, BarrageYL);
+        DrawOrderList(C, PC, GRI, PanelBottom, BodyFont, BodyYL, Scale);
+    }
+
+    return true;
+}
+
+// Draws the team's fire missions in progress as cards, as many as fit above the bottom.
+function DrawFireMissions(
+    Canvas C,
+    DHPlayer PC,
+    DHGameReplicationInfo GRI,
+    float X,
+    float Y,
+    float InnerWidth,
+    float Bottom,
+    float Scale,
+    float Gap,
+    Font BodyFont,
+    Font BarrageFont,
+    float BodyYL,
+    float BarrageYL
+    )
+{
+    local DHArtillery_FireMission Mission;
+    local float XL, YL, CardTop, CardHeight, LineHeight;
+    local string SquadName;
+    local int i, j, TeamIndex;
+    local array<string> Parts, Lines2, Lines3;
+
+    TeamIndex = PC.GetTeamNum();
+
     // The team's fire missions in progress.
     C.Font = BarrageFont;
     DrawString(C, X, Y, MissionsInProgressText, SubtextColor);
@@ -385,7 +478,7 @@ function bool InternalOnDraw(Canvas C)
     {
         C.Font = BodyFont;
         DrawString(C, X, Y, NoMissionsText, DimColor);
-        return true;
+        return;
     }
 
     for (i = 0; i < arraycount(GRI.DHArtillery); ++i)
@@ -430,7 +523,7 @@ function bool InternalOnDraw(Canvas C)
             CardHeight += LineHeight;
         }
 
-        if (CardTop + CardHeight > PanelBottom - Padding)
+        if (CardTop + CardHeight > Bottom)
         {
             break;
         }
@@ -483,8 +576,6 @@ function bool InternalOnDraw(Canvas C)
 
         Y = CardTop + CardHeight + Gap;
     }
-
-    return true;
 }
 
 // Gets a row for each of the team's radio entries: its name, batteries, shells left of its pool, and
@@ -740,26 +831,634 @@ function string GetMissionStage(DHGameReplicationInfo GRI, DHArtillery_FireMissi
     return ReceivedText;
 }
 
-// A click on the header folds the panel up or drops it down, and the choice is kept.
-function InternalOnMousePressed(GUIComponent Sender, bool bRepeat)
+// Returns whether the mouse is inside a rectangle.
+function bool IsMouseIn(float Left, float Top, float Width, float Height)
 {
-    local DHPlayer PC;
+    return Controller != none
+        && Controller.MouseX >= Left
+        && Controller.MouseX <= Left + Width
+        && Controller.MouseY >= Top
+        && Controller.MouseY <= Top + Height;
+}
 
-    PC = DHPlayer(PlayerOwner());
+// Gets the parts of the player's prepared order that have a row: only the package until there is an
+// order, then each part the order takes.
+function GetOrderFields(DHPlayer PC, out array<EOrderField> Fields)
+{
+    local DHArtilleryOrder Order;
+    local array<class<DHArtilleryScale> > Scales;
+    local array<int> Counts;
 
-    if (bRepeat
-        || PC == none
-        || Controller == none
-        || Controller.MouseX < HeaderLeft
-        || Controller.MouseX > HeaderLeft + HeaderWidth
-        || Controller.MouseY < HeaderTop
-        || Controller.MouseY > HeaderTop + HeaderHeight)
+    Fields.Length = 0;
+
+    if (PC == none)
     {
         return;
     }
 
-    PC.bIsFireSupportPanelCollapsed = !PC.bIsFireSupportPanelCollapsed;
-    PC.SaveConfig();
+    Fields[Fields.Length] = FIELD_Package;
+    Order = PC.GetPreparedOrder();
+
+    if (Order == none || Order.MissionClass == none)
+    {
+        return;
+    }
+
+    Fields[Fields.Length] = FIELD_Mission;
+    Order.GetScaleChoices(PC, Scales, Counts);
+
+    if (Scales.Length > 0)
+    {
+        Fields[Fields.Length] = FIELD_Scale;
+    }
+
+    Fields[Fields.Length] = FIELD_Munition;
+
+    if (Order.HasSheaf())
+    {
+        Fields[Fields.Length] = FIELD_Sheaf;
+    }
+
+    Fields[Fields.Length] = FIELD_Amount;
+
+    if (Order.MissionClass.default.bIsScheduled && Order.MissionClass.default.ScheduleChoices.Length > 0)
+    {
+        Fields[Fields.Length] = FIELD_Schedule;
+    }
+}
+
+// Adds a choice to the lists GetFieldChoices fills.
+function AddChoice(
+    out array<string> Texts,
+    out array<int> Values,
+    out array<Object> Objects,
+    string Text,
+    int Value,
+    Object ChoiceObject
+    )
+{
+    Values[Texts.Length] = Value;
+    Objects[Texts.Length] = ChoiceObject;
+    Texts[Texts.Length] = Text;
+}
+
+// Gets the choices for a part of the player's prepared order: the text of each, and the value and
+// class it sets. Returns the index of the order's current choice, or -1 if it has none.
+function int GetFieldChoices(
+    DHPlayer PC,
+    DHGameReplicationInfo GRI,
+    EOrderField Field,
+    out array<string> Texts,
+    out array<int> Values,
+    out array<Object> Objects
+    )
+{
+    local DHArtilleryOrder Order;
+    local class<DHArtilleryPackage> PackageClass;
+    local array<class<DHArtilleryMission> > Missions;
+    local array<class<DHArtilleryScale> > Scales;
+    local array<int> Choices;
+    local string Text;
+    local int i, Selected;
+
+    Texts.Length = 0;
+    Values.Length = 0;
+    Objects.Length = 0;
+    Selected = -1;
+
+    if (PC == none || GRI == none)
+    {
+        return -1;
+    }
+
+    Order = PC.GetPreparedOrder();
+
+    if (Order == none && Field != FIELD_Package)
+    {
+        return -1;
+    }
+
+    switch (Field)
+    {
+        case FIELD_Package:
+            for (i = 0; i < arraycount(GRI.ArtilleryTypeInfos); ++i)
+            {
+                PackageClass = GRI.GetArtilleryPackageClass(i);
+
+                if (PackageClass == none || !GRI.IsArtilleryTypeValid(i, PC.GetTeamNum()))
+                {
+                    continue;
+                }
+
+                if (Order != none && Order.ArtilleryTypeIndex == i && Order.PackageClass == PackageClass)
+                {
+                    Selected = Texts.Length;
+                }
+
+                AddChoice(Texts, Values, Objects, PackageClass.default.MenuName, i, PackageClass);
+            }
+            break;
+        case FIELD_Mission:
+            Order.GetMissionChoices(PC.Level, Missions);
+
+            for (i = 0; i < Missions.Length; ++i)
+            {
+                if (Missions[i] == Order.MissionClass)
+                {
+                    Selected = Texts.Length;
+                }
+
+                AddChoice(Texts, Values, Objects, Missions[i].default.MenuName, 0, Missions[i]);
+            }
+            break;
+        case FIELD_Scale:
+            Order.GetScaleChoices(PC, Scales, Choices);
+
+            for (i = 0; i < Scales.Length; ++i)
+            {
+                if (Scales[i] == Order.ScaleClass && Choices[i] == Order.BatteryCount)
+                {
+                    Selected = Texts.Length;
+                }
+
+                Text = Scales[i].static.GetMenuName(
+                    Order.PackageClass,
+                    Scales[i].static.GetBatteryCount(Order.PackageBatteryCount, Choices[i])
+                    );
+                AddChoice(Texts, Values, Objects, Text, Choices[i], Scales[i]);
+            }
+            break;
+        case FIELD_Munition:
+            Order.GetMunitionChoices(Choices);
+
+            for (i = 0; i < Choices.Length; ++i)
+            {
+                if (Choices[i] == Order.MunitionIndex)
+                {
+                    Selected = Texts.Length;
+                }
+
+                Text = "";
+
+                if (Order.PackageClass.default.Munitions[Choices[i]].MunitionClass != none)
+                {
+                    Text = Order.PackageClass.default.Munitions[Choices[i]].MunitionClass.default.MenuName;
+                }
+
+                AddChoice(Texts, Values, Objects, Text, Choices[i], none);
+            }
+            break;
+        case FIELD_Sheaf:
+            for (i = 0; i < arraycount(Order.SheafNames); ++i)
+            {
+                if (int(Order.Sheaf) == i)
+                {
+                    Selected = Texts.Length;
+                }
+
+                AddChoice(Texts, Values, Objects, Order.default.SheafNames[i], i, none);
+            }
+            break;
+        case FIELD_Amount:
+            Order.GetAmountChoices(Choices);
+
+            for (i = 0; i < Choices.Length; ++i)
+            {
+                if (Choices[i] == Order.GetAmount())
+                {
+                    Selected = Texts.Length;
+                }
+
+                AddChoice(Texts, Values, Objects, Order.GetAmountText(Choices[i]), Choices[i], none);
+            }
+            break;
+        case FIELD_Schedule:
+            if (Order.MissionClass == none)
+            {
+                break;
+            }
+
+            for (i = 0; i < Order.MissionClass.default.ScheduleChoices.Length; ++i)
+            {
+                if (Order.MissionClass.default.ScheduleChoices[i] == Order.ScheduleSeconds)
+                {
+                    Selected = Texts.Length;
+                }
+
+                AddChoice(
+                    Texts, Values, Objects, Order.GetScheduleText(Order.MissionClass.default.ScheduleChoices[i]),
+                    Order.MissionClass.default.ScheduleChoices[i], none
+                    );
+            }
+            break;
+        default:
+            break;
+    }
+
+    return Selected;
+}
+
+// Sets a part of the player's prepared order to one of its choices. Choosing a package starts an order
+// if there is none, and the later parts are then made choices the order can still take.
+function ApplyFieldChoice(DHPlayer PC, DHGameReplicationInfo GRI, EOrderField Field, int ChoiceIndex)
+{
+    local array<string> Texts;
+    local array<int> Values;
+    local array<Object> Objects;
+    local DHArtilleryOrder Order;
+
+    if (PC == none || GRI == none)
+    {
+        return;
+    }
+
+    GetFieldChoices(PC, GRI, Field, Texts, Values, Objects);
+
+    if (ChoiceIndex < 0 || ChoiceIndex >= Texts.Length)
+    {
+        return;
+    }
+
+    if (PC.GetPreparedOrder() != none)
+    {
+        Order = PC.GetPreparedOrder().Copy();
+    }
+    else
+    {
+        Order = new Class'DHArtilleryOrder';
+    }
+
+    switch (Field)
+    {
+        case FIELD_Package:
+            Order.ArtilleryTypeIndex = Values[ChoiceIndex];
+            Order.PackageClass = class<DHArtilleryPackage>(Objects[ChoiceIndex]);
+            Order.PackageBatteryCount = GRI.GetArtilleryBatteryCount(Order.ArtilleryTypeIndex);
+            break;
+        case FIELD_Mission:
+            Order.MissionClass = class<DHArtilleryMission>(Objects[ChoiceIndex]);
+            break;
+        case FIELD_Scale:
+            Order.ScaleClass = class<DHArtilleryScale>(Objects[ChoiceIndex]);
+            Order.BatteryCount = Values[ChoiceIndex];
+            break;
+        case FIELD_Munition:
+            Order.MunitionIndex = Values[ChoiceIndex];
+            break;
+        case FIELD_Sheaf:
+            Order.Sheaf = ESheaf(Values[ChoiceIndex]);
+            break;
+        case FIELD_Amount:
+            Order.SetAmount(Values[ChoiceIndex]);
+            break;
+        case FIELD_Schedule:
+            Order.ScheduleSeconds = Values[ChoiceIndex];
+            break;
+        default:
+            break;
+    }
+
+    // The team picks the doctrine the order's choices come from.
+    Order.TeamIndex = PC.GetTeamNum();
+    Order.FillChoices(PC);
+    PC.SetPreparedOrder(Order);
+}
+
+// Returns the shells left in the pool of the prepared order's package.
+function int GetOrderRoundsLeft(DHGameReplicationInfo GRI, DHArtilleryOrder Order)
+{
+    if (GRI == none
+        || Order == none
+        || Order.ArtilleryTypeIndex < 0
+        || Order.ArtilleryTypeIndex >= arraycount(GRI.ArtilleryTypeInfos))
+    {
+        return 0;
+    }
+
+    return Max(
+        0,
+        GRI.ArtilleryTypeInfos[Order.ArtilleryTypeIndex].Limit
+            - GRI.ArtilleryTypeInfos[Order.ArtilleryTypeIndex].UsedCount
+        );
+}
+
+// Returns the height of a prepared order's row.
+function float GetOrderRowHeight(float Scale, float BodyYL)
+{
+    return BodyYL + Round(5.0 * Scale) * 2.0;
+}
+
+// Returns the height of the prepared order, from the rule above it to its foot.
+function float GetPreparedOrderHeight(DHPlayer PC, float Scale, float Gap, float BodyYL, float BarrageYL)
+{
+    local array<EOrderField> Fields;
+    local float Height;
+
+    if (PC == none)
+    {
+        return 0.0;
+    }
+
+    GetOrderFields(PC, Fields);
+    Height = Gap + BarrageYL + (Gap * 0.5) + (Fields.Length * (GetOrderRowHeight(Scale, BodyYL) + Round(4.0 * Scale)));
+
+    if (PC.GetPreparedOrder() != none)
+    {
+        Height += (Gap * 0.5) + (BodyYL * 2.0);
+    }
+
+    return Height;
+}
+
+// Draws a row's button: its choice, and a chevron if it has a list to open.
+function DrawDropdown(
+    Canvas C,
+    float Left,
+    float Top,
+    float Width,
+    float Height,
+    float Pad,
+    string Text,
+    bool bHasList,
+    bool bIsOpen,
+    bool bIsHovered
+    )
+{
+    local Color LineColor;
+    local float Size, ChevronX, ChevronY;
+
+    DrawBox(C, Left, Top, Width, Height, CardColor);
+    LineColor = BorderColor;
+
+    if (bIsOpen || (bIsHovered && bHasList))
+    {
+        LineColor = TextColor;
+    }
+
+    DrawOutline(C, Left, Top, Width, Height, LineColor);
+    DrawString(C, Left + (Pad * 2.0), Top + Pad, Text, TextColor);
+
+    if (!bHasList)
+    {
+        return;
+    }
+
+    // The chevron points down, or up while the list is open.
+    Size = Round(Height * 0.15);
+    ChevronX = Left + Width - (Pad * 2.0) - Size;
+    ChevronY = Top + (Height * 0.5);
+
+    if (bIsOpen)
+    {
+        Size = -Size;
+    }
+
+    Class'HUD'.static.StaticDrawCanvasLine(
+        C, ChevronX - Abs(Size), ChevronY - (Size * 0.5), ChevronX, ChevronY + (Size * 0.5), TextColor
+        );
+    Class'HUD'.static.StaticDrawCanvasLine(
+        C, ChevronX, ChevronY + (Size * 0.5), ChevronX + Abs(Size), ChevronY - (Size * 0.5), TextColor
+        );
+}
+
+// Draws the player's prepared order: a row for each of its parts, its cost, and a button that clears
+// it. Each row's list of choices is drawn over the panel by DrawOrderList.
+function DrawPreparedOrder(
+    Canvas C,
+    DHPlayer PC,
+    DHGameReplicationInfo GRI,
+    float X,
+    float Y,
+    float InnerWidth,
+    float Scale,
+    float Gap,
+    Font BodyFont,
+    Font BarrageFont,
+    float BodyYL,
+    float BarrageYL
+    )
+{
+    local array<EOrderField> Fields;
+    local array<string> Texts;
+    local array<int> Values;
+    local array<Object> Objects;
+    local DHArtilleryOrder Order;
+    local SOrderRow Row;
+    local float XL, YL, LabelWidth, Pad;
+    local int i, Selected, RoundsLeft;
+    local string Text;
+    local Color LineColor;
+
+    if (PC == none)
+    {
+        return;
+    }
+
+    DrawBox(C, X, Y, InnerWidth, 1.0, BorderColor);
+    Y += Gap;
+    C.Font = BarrageFont;
+    DrawString(C, X, Y, PreparedOrderText, SubtextColor);
+    Y += BarrageYL + (Gap * 0.5);
+    C.Font = BodyFont;
+    GetOrderFields(PC, Fields);
+    Order = PC.GetPreparedOrder();
+
+    for (i = 0; i < arraycount(FieldNames); ++i)
+    {
+        C.TextSize(FieldNames[i], XL, YL);
+        LabelWidth = FMax(LabelWidth, XL);
+    }
+
+    Pad = Round(5.0 * Scale);
+    Row.Left = X + LabelWidth + Gap;
+    Row.Width = InnerWidth - LabelWidth - Gap;
+    Row.Height = GetOrderRowHeight(Scale, BodyYL);
+
+    for (i = 0; i < Fields.Length; ++i)
+    {
+        Selected = GetFieldChoices(PC, GRI, Fields[i], Texts, Values, Objects);
+        Text = ChooseSupportText;
+
+        if (Selected >= 0)
+        {
+            Text = Texts[Selected];
+        }
+
+        Row.Field = Fields[i];
+        Row.Top = Y;
+        OrderRows[OrderRows.Length] = Row;
+        DrawString(C, X, Y + Pad, FieldNames[Fields[i]], DimColor);
+        DrawDropdown(
+            C, Row.Left, Row.Top, Row.Width, Row.Height, Pad, Text, Texts.Length > 1 || Selected < 0, OpenRow == i,
+            IsMouseIn(Row.Left, Row.Top, Row.Width, Row.Height)
+            );
+        Y += Row.Height + Round(4.0 * Scale);
+    }
+
+    if (Order == none)
+    {
+        return;
+    }
+
+    // What the order costs from the package's pool, and the button that clears it.
+    Y += Gap * 0.5;
+    RoundsLeft = GetOrderRoundsLeft(GRI, Order);
+    Text = Repl(OrderRoundsText, "{0}", Order.GetShellCount(Order.GetAmount(), RoundsLeft));
+    DrawString(C, X, Y, Repl(Text, "{1}", RoundsLeft), SubtextColor);
+    DrawString(C, X, Y + BodyYL, SendFromRadioText, SubtextColor);
+    C.TextSize(ClearText, XL, YL);
+    ClearWidth = XL + (Gap * 2.0);
+    ClearHeight = BodyYL * 2.0;
+    ClearLeft = X + InnerWidth - ClearWidth;
+    ClearTop = Y;
+    LineColor = BorderColor;
+
+    if (IsMouseIn(ClearLeft, ClearTop, ClearWidth, ClearHeight))
+    {
+        LineColor = TextColor;
+    }
+
+    DrawOutline(C, ClearLeft, ClearTop, ClearWidth, ClearHeight, LineColor);
+    DrawString(C, ClearLeft + Gap, ClearTop + ((ClearHeight - YL) * 0.5), ClearText, TextColor);
+}
+
+// Draws the open row's list of choices over the panel, below the row, or above it if there's no room
+// below. The order's current choice is marked at its left.
+function DrawOrderList(
+    Canvas C,
+    DHPlayer PC,
+    DHGameReplicationInfo GRI,
+    float PanelBottom,
+    Font BodyFont,
+    float BodyYL,
+    float Scale
+    )
+{
+    local array<string> Texts;
+    local array<int> Values;
+    local array<Object> Objects;
+    local float Pad, RowTop;
+    local int i, Selected;
+
+    if (OpenRow < 0 || OpenRow >= OrderRows.Length)
+    {
+        OpenRow = -1;
+        return;
+    }
+
+    Selected = GetFieldChoices(PC, GRI, OrderRows[OpenRow].Field, Texts, Values, Objects);
+
+    if (Texts.Length == 0)
+    {
+        OpenRow = -1;
+        return;
+    }
+
+    C.Font = BodyFont;
+    Pad = Round(5.0 * Scale);
+    ListRowHeight = BodyYL + (Pad * 2.0);
+    ListRowCount = Texts.Length;
+    ListLeft = OrderRows[OpenRow].Left;
+    ListWidth = OrderRows[OpenRow].Width;
+    ListTop = OrderRows[OpenRow].Top + OrderRows[OpenRow].Height;
+
+    if (ListTop + (ListRowHeight * ListRowCount) > PanelBottom)
+    {
+        ListTop = OrderRows[OpenRow].Top - (ListRowHeight * ListRowCount);
+    }
+
+    DrawBox(C, ListLeft, ListTop, ListWidth, ListRowHeight * ListRowCount, ListColor);
+
+    for (i = 0; i < Texts.Length; ++i)
+    {
+        RowTop = ListTop + (ListRowHeight * i);
+
+        if (IsMouseIn(ListLeft, RowTop, ListWidth, ListRowHeight))
+        {
+            DrawBox(C, ListLeft, RowTop, ListWidth, ListRowHeight, SelectedColor);
+        }
+
+        if (i == Selected)
+        {
+            DrawBox(C, ListLeft, RowTop, Round(3.0 * Scale), ListRowHeight, TextColor);
+        }
+
+        DrawString(C, ListLeft + (Pad * 2.0), RowTop + Pad, Texts[i], TextColor);
+    }
+
+    DrawOutline(C, ListLeft, ListTop, ListWidth, ListRowHeight * ListRowCount, TextColor);
+}
+
+// Returns the index in OrderRows of the prepared order's row under the mouse, or -1.
+function int GetOrderRowAt()
+{
+    local int i;
+
+    for (i = 0; i < OrderRows.Length; ++i)
+    {
+        if (IsMouseIn(OrderRows[i].Left, OrderRows[i].Top, OrderRows[i].Width, OrderRows[i].Height))
+        {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+// A click on the header folds the panel up or drops it down, and the choice is kept. In the prepared
+// order, a click on a row opens its list of choices, a click on a choice takes it, and a click
+// anywhere else closes the list.
+function InternalOnMousePressed(GUIComponent Sender, bool bRepeat)
+{
+    local DHPlayer PC;
+    local int Row;
+
+    PC = DHPlayer(PlayerOwner());
+
+    if (bRepeat || PC == none || Controller == none)
+    {
+        return;
+    }
+
+    if (OpenRow >= 0)
+    {
+        Row = OpenRow;
+        OpenRow = -1;
+
+        if (Row < OrderRows.Length
+            && ListRowHeight > 0.0
+            && IsMouseIn(ListLeft, ListTop, ListWidth, ListRowHeight * ListRowCount))
+        {
+            ApplyFieldChoice(
+                PC,
+                DHGameReplicationInfo(PC.GameReplicationInfo),
+                OrderRows[Row].Field,
+                int((Controller.MouseY - ListTop) / ListRowHeight)
+                );
+            return;
+        }
+
+        // A click on the open row only closes it.
+        if (GetOrderRowAt() == Row)
+        {
+            return;
+        }
+    }
+
+    if (IsMouseIn(HeaderLeft, HeaderTop, HeaderWidth, HeaderHeight))
+    {
+        PC.bIsFireSupportPanelCollapsed = !PC.bIsFireSupportPanelCollapsed;
+        PC.SaveConfig();
+        return;
+    }
+
+    if (ClearWidth > 0.0 && IsMouseIn(ClearLeft, ClearTop, ClearWidth, ClearHeight))
+    {
+        PC.SetPreparedOrder(none);
+        return;
+    }
+
+    OpenRow = GetOrderRowAt();
 }
 
 defaultproperties
@@ -779,6 +1478,9 @@ defaultproperties
     CardColor=(R=48,G=48,B=45,A=230)
     BadgeColor=(R=232,G=194,B=58,A=255)
     BadgeTextColor=(R=26,G=26,B=24,A=255)
+    ListColor=(R=31,G=31,B=29,A=250)
+    SelectedColor=(R=62,G=62,B=57,A=255)
+    OpenRow=-1
 
     TitleText="FIRE SUPPORT"
     LargeMissionsReadyText="Divisional fire ready"
@@ -804,4 +1506,16 @@ defaultproperties
     NowText="NOW"
     OpeningText="OPENING"
     FinalText="FINAL"
+    PreparedOrderText="PREPARED ORDER"
+    FieldNames(0)="Package"
+    FieldNames(1)="Mission"
+    FieldNames(2)="Scale"
+    FieldNames(3)="Munition"
+    FieldNames(4)="Sheaf"
+    FieldNames(5)="Amount"
+    FieldNames(6)="Schedule"
+    ChooseSupportText="Choose support"
+    OrderRoundsText="{0} of {1} rounds"
+    SendFromRadioText="Send it from any radio"
+    ClearText="Clear"
 }

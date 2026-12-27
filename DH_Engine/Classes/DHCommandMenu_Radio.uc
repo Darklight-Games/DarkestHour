@@ -15,7 +15,7 @@ var localized string UnqualifiedText;
 var localized string OngoingText;
 var localized string AvailableText;
 var localized string CancelText;
-var localized string RepeatLastMissionText;
+var localized string SendPreparedOrderText;
 
 // Tells the server the player is using the radio, so its carrier is told to hold still.
 function OnPush()
@@ -77,13 +77,13 @@ function Setup()
         }
     }
 
-    // Repeat last mission comes first, if its package can still be called by the team and the menu
+    // The prepared order comes first, if its package can still be called by the team and the menu
     // has room for it.
-    if (CanRepeatLastMission() && Options.Length < arraycount(Interaction.OptionTextures))
+    if (CanSendPreparedOrder() && Options.Length < arraycount(Interaction.OptionTextures))
     {
         O.OptionalObject = none;
-        O.SubjectText = default.RepeatLastMissionText;
-        O.Material = Interaction.GRI.GetArtilleryClass(PC.LastArtilleryOrder.ArtilleryTypeIndex).default.MenuIcon;
+        O.SubjectText = default.SendPreparedOrderText;
+        O.Material = Interaction.GRI.GetArtilleryClass(PC.GetPreparedOrder().ArtilleryTypeIndex).default.MenuIcon;
         O.ActionText = "";
         O.OptionalInteger = -1;
         Options.Insert(0, 1);
@@ -93,23 +93,28 @@ function Setup()
     super.Setup();
 }
 
-// Returns whether the player's last order can be repeated: its package must still be the same
-// entry for their team.
-function bool CanRepeatLastMission()
+// Returns whether the player's prepared order can be sent: its package must still be the same entry
+// for their team.
+function bool CanSendPreparedOrder()
 {
     local DHPlayer PC;
+    local DHArtilleryOrder Order;
 
     PC = GetPlayerController();
 
-    return PC != none
-        && PC.LastArtilleryOrder != none
-        && Interaction.GRI != none
-        && Interaction.GRI.IsArtilleryTypeValid(PC.LastArtilleryOrder.ArtilleryTypeIndex, PC.GetTeamNum())
-        && Interaction.GRI.GetArtilleryPackageClass(PC.LastArtilleryOrder.ArtilleryTypeIndex)
-            == PC.LastArtilleryOrder.PackageClass;
+    if (PC == none || Interaction.GRI == none)
+    {
+        return false;
+    }
+
+    Order = PC.GetPreparedOrder();
+
+    return Order != none
+        && Interaction.GRI.IsArtilleryTypeValid(Order.ArtilleryTypeIndex, PC.GetTeamNum())
+        && Interaction.GRI.GetArtilleryPackageClass(Order.ArtilleryTypeIndex) == Order.PackageClass;
 }
 
-// Returns the radio entry an option is for. Repeat last mission is for the last order's entry.
+// Returns the radio entry an option is for. The prepared order is for its own entry.
 function int GetArtilleryTypeIndex(int OptionIndex)
 {
     local DHPlayer PC;
@@ -121,12 +126,12 @@ function int GetArtilleryTypeIndex(int OptionIndex)
 
     PC = GetPlayerController();
 
-    if (PC == none || PC.LastArtilleryOrder == none)
+    if (PC == none || PC.GetPreparedOrder() == none)
     {
         return -1;
     }
 
-    return PC.LastArtilleryOrder.ArtilleryTypeIndex;
+    return PC.GetPreparedOrder().ArtilleryTypeIndex;
 }
 
 function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
@@ -146,7 +151,7 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
     if (Error == ERROR_None && Options[OptionIndex].OptionalInteger < 0)
     {
         ORI.InfoColor = Class'UColor'.default.White;
-        ORI.InfoText[0] = PC.LastArtilleryOrder.GetSummary();
+        ORI.InfoText[0] = PC.GetPreparedOrder().GetSummary();
     }
     else if (Error == ERROR_None)
     {
@@ -220,8 +225,8 @@ function OnActive()
     }
 }
 
-// A support package starts an order, and other call-ins are requested at once. Repeat last
-// mission goes straight to Fire For Effect with the last order's choices.
+// A support package starts an order, and other call-ins are requested at once. The prepared order
+// goes straight to Fire For Effect with its choices, checked against the package as it is now.
 function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
 {
     local DHPlayer PC;
@@ -253,8 +258,10 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
 
     if (Options[OptionIndex].OptionalInteger < 0)
     {
-        Order = PC.LastArtilleryOrder.Copy();
+        Order = PC.GetPreparedOrder().Copy();
         Order.Radio = Radio;
+        Order.PackageBatteryCount = Interaction.GRI.GetArtilleryBatteryCount(Index);
+        Order.FillChoices(PC);
         Order.PushFireForEffect(Interaction);
         return;
     }
@@ -304,5 +311,5 @@ defaultproperties
     AvailableText="Available"
     OngoingText="Ongoing"
     CancelText="Ongoing (Cancel)"
-    RepeatLastMissionText="Repeat Last Mission"
+    SendPreparedOrderText="Send Prepared Order"
 }

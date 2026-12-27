@@ -84,7 +84,9 @@ var globalconfig bool bIsIncognito; // when true, patron & developer tags are no
 var globalconfig bool bMuteEnemyVoiceChat; // client option to not receive voice chat from the enemy team
 
 var byte ArtillerySupportSquadIndex;
-var DHArtilleryOrder LastArtilleryOrder; // Client only. The last fire mission the player ordered, for Repeat last mission.
+// Client only. The fire mission the player would send next from a radio: the last one they ordered,
+// or one prepared on the fire support panel. Read it with GetPreparedOrder.
+var DHArtilleryOrder PreparedArtilleryOrder;
 // The ends of the line the player marked, for linear targets such as smoke screens. It only
 // applies while the saved target is still the line's middle.
 var Vector SavedArtilleryLineStart;
@@ -2801,6 +2803,37 @@ simulated function bool IsArtillerySpotter()
 simulated function bool CanSeeFireSupportPanel()
 {
     return IsSLorASL() || IsRadioman() || IsArtillerySpotter();
+}
+
+// Returns the player's prepared order, or none. The order is dropped once the player changes team or
+// role, but kept when they die.
+simulated function DHArtilleryOrder GetPreparedOrder()
+{
+    if (PreparedArtilleryOrder != none
+        && (PreparedArtilleryOrder.TeamIndex != GetTeamNum()
+            || GetRoleInfo() == none
+            || PreparedArtilleryOrder.RoleClass != GetRoleInfo().Class))
+    {
+        PreparedArtilleryOrder = none;
+    }
+
+    return PreparedArtilleryOrder;
+}
+
+// Keeps a copy of an order as the player's prepared order, for their current team and role. None
+// clears it.
+simulated function SetPreparedOrder(DHArtilleryOrder Order)
+{
+    if (Order == none || GetRoleInfo() == none)
+    {
+        PreparedArtilleryOrder = none;
+        return;
+    }
+
+    PreparedArtilleryOrder = Order.Copy();
+    PreparedArtilleryOrder.Radio = none; // The radio is set again when the order is sent.
+    PreparedArtilleryOrder.TeamIndex = GetTeamNum();
+    PreparedArtilleryOrder.RoleClass = GetRoleInfo().Class;
 }
 
 simulated function bool IsRadioman()

@@ -316,9 +316,7 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
                 Order.Radio, Order.ArtilleryTypeIndex, Order.MissionClass, Order.MunitionIndex, Order.Sheaf,
                 Order.RoundsPerGun, Order.DurationSeconds, Order.ScaleClass, Order.ScheduleSeconds, Order.BatteryCount
                 );
-            // The radio is set again when the order is repeated, so the copy doesn't keep it.
-            PC.LastArtilleryOrder = Order.Copy();
-            PC.LastArtilleryOrder.Radio = none;
+            PC.SetPreparedOrder(Order);
             Interaction.Hide();
             return;
     }

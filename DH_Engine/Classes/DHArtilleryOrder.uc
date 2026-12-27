@@ -3,8 +3,8 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 // A fire mission being ordered on the radio, built up one step at a time by
-// DHCommandMenu_ArtilleryOrder. Client side: the server checks the finished
-// order again when it's sent.
+// DHCommandMenu_ArtilleryOrder, or prepared on the fire support panel. Client
+// side: the server checks the finished order again when it's sent.
 //==============================================================================
 
 class DHArtilleryOrder extends Object
@@ -24,6 +24,7 @@ enum EStep
 
 var DHRadio Radio;
 var int TeamIndex;
+var class<RORoleInfo> RoleClass; // The role the order was prepared in. A prepared order is dropped when it changes.
 var int ArtilleryTypeIndex;
 var class<DHArtilleryPackage> PackageClass;
 var int PackageBatteryCount; // The batteries the package fires together.
@@ -48,6 +49,7 @@ function DHArtilleryOrder Copy()
     Order = new Class'DHArtilleryOrder';
     Order.Radio = Radio;
     Order.TeamIndex = TeamIndex;
+    Order.RoleClass = RoleClass;
     Order.ArtilleryTypeIndex = ArtilleryTypeIndex;
     Order.PackageClass = PackageClass;
     Order.PackageBatteryCount = PackageBatteryCount;
@@ -364,6 +366,112 @@ function string GetSummary()
     return Summary;
 }
 
+// Makes every choice one the order can still take, after an earlier choice changed or the
+// package's batteries did: a choice that is no longer offered becomes the first one offered, and
+// an amount becomes the nearest one.
+function FillChoices(DHPlayer PC)
+{
+    local array<class<DHArtilleryMission> > Missions;
+    local array<class<DHArtilleryScale> > Scales;
+    local array<int> Choices;
+    local int i, Nearest;
+
+    if (PC == none)
+    {
+        return;
+    }
+
+    GetMissionChoices(PC.Level, Missions);
+
+    for (i = 0; i < Missions.Length; ++i)
+    {
+        if (Missions[i] == MissionClass)
+        {
+            break;
+        }
+    }
+
+    if (i == Missions.Length)
+    {
+        MissionClass = none;
+
+        if (Missions.Length > 0)
+        {
+            MissionClass = Missions[0];
+        }
+    }
+
+    GetScaleChoices(PC, Scales, Choices);
+
+    for (i = 0; i < Scales.Length; ++i)
+    {
+        if (Scales[i] == ScaleClass && Choices[i] == BatteryCount)
+        {
+            break;
+        }
+    }
+
+    if (i == Scales.Length)
+    {
+        ScaleClass = none;
+        BatteryCount = 0;
+
+        if (Scales.Length > 0)
+        {
+            ScaleClass = Scales[0];
+            BatteryCount = Choices[0];
+        }
+    }
+
+    GetMunitionChoices(Choices);
+
+    for (i = 0; i < Choices.Length; ++i)
+    {
+        if (Choices[i] == MunitionIndex)
+        {
+            break;
+        }
+    }
+
+    if (i == Choices.Length && Choices.Length > 0)
+    {
+        MunitionIndex = Choices[0];
+    }
+
+    GetAmountChoices(Choices);
+
+    if (Choices.Length > 0)
+    {
+        Nearest = 0;
+
+        for (i = 1; i < Choices.Length; ++i)
+        {
+            if (Abs(Choices[i] - GetAmount()) < Abs(Choices[Nearest] - GetAmount()))
+            {
+                Nearest = i;
+            }
+        }
+
+        SetAmount(Choices[Nearest]);
+    }
+
+    if (MissionClass != none && MissionClass.default.bIsScheduled && MissionClass.default.ScheduleChoices.Length > 0)
+    {
+        for (i = 0; i < MissionClass.default.ScheduleChoices.Length; ++i)
+        {
+            if (MissionClass.default.ScheduleChoices[i] == ScheduleSeconds)
+            {
+                break;
+            }
+        }
+
+        if (i == MissionClass.default.ScheduleChoices.Length)
+        {
+            ScheduleSeconds = MissionClass.default.ScheduleChoices[0];
+        }
+    }
+}
+
 // Returns whether the caller has a choice to make at a step. A step with only one option is
 // filled in, and bIsBlocked is set to 1 if a step has no options, so the order can't go on. It is
 // a byte because UnrealScript doesn't allow bool out parameters.
@@ -468,7 +576,7 @@ function PushNextStep(DHCommandInteraction Interaction, int FirstStep)
     Interaction.PushMenu("DH_Engine.DHCommandMenu_ArtilleryOrder", self, Step);
 }
 
-// Pushes the Fire For Effect step, as Repeat last mission does.
+// Pushes the Fire For Effect step, as sending a prepared order does.
 function PushFireForEffect(DHCommandInteraction Interaction)
 {
     local EStep Step;
