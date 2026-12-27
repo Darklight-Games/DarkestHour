@@ -150,6 +150,9 @@ function OnPop()
 }
 
 function bool IsOptionDisabled(int OptionIndex);
+// Draws an option's icon itself, centred on X and Y in the canvas's draw colour, instead of its
+// material. Returns whether it did.
+function bool DrawOptionIcon(Canvas C, int OptionIndex, float X, float Y, float GUIScale);
 function bool ShouldHideMenu();
 function bool IsOptionHidden(int OptionIndex); // This will only get run once when the menu is pushed onto the stack.
 function OnActive(); // Called when a menu becomes the topmost menu on the stack

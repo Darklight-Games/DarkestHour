@@ -7,3 +7,9 @@
 
 class DHArtilleryPackage_HeavyMortar_Germany extends DHArtilleryPackage_HeavyMortar
     abstract;
+
+defaultproperties
+{
+    SymbolStyle=SYMBOL_German
+    CalibreText="12"
+}

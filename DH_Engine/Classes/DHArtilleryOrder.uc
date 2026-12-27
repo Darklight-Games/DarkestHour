@@ -24,7 +24,6 @@ enum EStep
 
 var DHRadio Radio;
 var int TeamIndex;
-var class<RORoleInfo> RoleClass; // The role the order was prepared in. A prepared order is dropped when it changes.
 var int ArtilleryTypeIndex;
 var class<DHArtilleryPackage> PackageClass;
 var int PackageBatteryCount; // The batteries the package fires together.
@@ -49,7 +48,6 @@ function DHArtilleryOrder Copy()
     Order = new Class'DHArtilleryOrder';
     Order.Radio = Radio;
     Order.TeamIndex = TeamIndex;
-    Order.RoleClass = RoleClass;
     Order.ArtilleryTypeIndex = ArtilleryTypeIndex;
     Order.PackageClass = PackageClass;
     Order.PackageBatteryCount = PackageBatteryCount;

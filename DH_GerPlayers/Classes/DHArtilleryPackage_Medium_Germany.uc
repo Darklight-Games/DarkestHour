@@ -10,6 +10,8 @@ class DHArtilleryPackage_Medium_Germany extends DHArtilleryPackage_Medium
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_German
+    CalibreText="15"
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_150mm')
     Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_Smoke',ShellClass=Class'DHArtilleryShellSmoke')
     Munitions(2)=(MunitionClass=Class'DHArtilleryMunition_HETime',ShellClass=Class'DHArtilleryShell_150mm')

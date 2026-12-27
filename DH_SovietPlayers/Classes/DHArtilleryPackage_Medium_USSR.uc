@@ -11,5 +11,9 @@ class DHArtilleryPackage_Medium_USSR extends DHArtilleryPackage_Medium
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_Soviet
+    SymbolWeapon=WEAPON_GunHowitzer
+    SymbolWeight=WEIGHT_Heavy
+    CalibreText="152"
     Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_HETime',ShellClass=Class'DHArtilleryShell_155mm')
 }

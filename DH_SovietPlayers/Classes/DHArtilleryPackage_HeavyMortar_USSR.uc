@@ -10,5 +10,7 @@ class DHArtilleryPackage_HeavyMortar_USSR extends DHArtilleryPackage_HeavyMortar
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_Soviet
+    CalibreText="120"
     Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_Smoke',ShellClass=Class'DHArtilleryShellSmoke')
 }

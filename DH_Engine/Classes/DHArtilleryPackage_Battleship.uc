@@ -10,6 +10,7 @@ class DHArtilleryPackage_Battleship extends DHArtilleryPackage_Naval
 
 defaultproperties
 {
+    SymbolWeight=WEIGHT_Heavy
     MinFallAngleDegrees=6.0
     MaxFallAngleDegrees=18.0
     MenuName="Battleship"

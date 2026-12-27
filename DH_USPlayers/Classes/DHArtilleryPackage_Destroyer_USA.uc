@@ -10,6 +10,7 @@ class DHArtilleryPackage_Destroyer_USA extends DHArtilleryPackage_Destroyer
 
 defaultproperties
 {
+    CalibreText="5-in"
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_127mm')
     Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_Smoke',ShellClass=Class'DHArtilleryShellSmoke')
     Munitions(2)=(MunitionClass=Class'DHArtilleryMunition_WP',ShellClass=Class'DHArtilleryShellSmokeWP')

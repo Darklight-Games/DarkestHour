@@ -10,7 +10,8 @@
 //==============================================================================
 
 class DHArtilleryPackage extends Object
-    abstract;
+    abstract
+    dependson(DHBatterySymbol);
 
 // How much ammunition a battery has for the round. Normal comes first so that it is the
 // default for map entries that don't set one.
@@ -31,6 +32,11 @@ struct SMunition
 var localized string MenuName;
 var localized string BatteryText; // The name of one of the package's batteries.
 var localized string BatteriesText; // The name of several of them.
+// The battery's map symbol in its nation's style, and the calibre written beside it.
+var DHBatterySymbol.ESymbolStyle SymbolStyle;
+var DHBatterySymbol.ESymbolWeapon SymbolWeapon;
+var DHBatterySymbol.ESymbolWeight SymbolWeight;
+var localized string CalibreText;
 var array<SMunition> Munitions;
 // Missions only this package fires, whatever the nation's doctrine, such as a rocket salvo.
 var array<class<DHArtilleryMission> > Missions;
@@ -97,6 +103,9 @@ static function int GetCooldownSeconds(int MissionRoundCount)
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_US
+    SymbolWeapon=WEAPON_Howitzer
+    SymbolWeight=WEIGHT_Light
     MenuName="Artillery"
     BatteryText="1 Battery"
     BatteriesText="{0} Batteries"

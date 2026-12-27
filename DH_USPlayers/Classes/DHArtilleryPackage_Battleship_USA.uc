@@ -10,6 +10,7 @@ class DHArtilleryPackage_Battleship_USA extends DHArtilleryPackage_Battleship
 
 defaultproperties
 {
+    CalibreText="14-in"
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_356mm')
     GunCount=10
     RoundCount=20

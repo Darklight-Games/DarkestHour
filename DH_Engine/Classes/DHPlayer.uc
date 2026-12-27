@@ -2805,14 +2805,12 @@ simulated function bool CanSeeFireSupportPanel()
     return IsSLorASL() || IsRadioman() || IsArtillerySpotter();
 }
 
-// Returns the player's prepared order, or none. The order is dropped once the player changes team or
-// role, but kept when they die.
+// Returns the player's prepared order, or none. The order is dropped once the player changes team,
+// whose packages it was made from, and kept through death and role changes: sending it checks
+// whether the player can still call fire.
 simulated function DHArtilleryOrder GetPreparedOrder()
 {
-    if (PreparedArtilleryOrder != none
-        && (PreparedArtilleryOrder.TeamIndex != GetTeamNum()
-            || GetRoleInfo() == none
-            || PreparedArtilleryOrder.RoleClass != GetRoleInfo().Class))
+    if (PreparedArtilleryOrder != none && PreparedArtilleryOrder.TeamIndex != GetTeamNum())
     {
         PreparedArtilleryOrder = none;
     }
@@ -2820,11 +2818,10 @@ simulated function DHArtilleryOrder GetPreparedOrder()
     return PreparedArtilleryOrder;
 }
 
-// Keeps a copy of an order as the player's prepared order, for their current team and role. None
-// clears it.
+// Keeps a copy of an order as the player's prepared order, for their current team. None clears it.
 simulated function SetPreparedOrder(DHArtilleryOrder Order)
 {
-    if (Order == none || GetRoleInfo() == none)
+    if (Order == none)
     {
         PreparedArtilleryOrder = none;
         return;
@@ -2833,7 +2830,6 @@ simulated function SetPreparedOrder(DHArtilleryOrder Order)
     PreparedArtilleryOrder = Order.Copy();
     PreparedArtilleryOrder.Radio = none; // The radio is set again when the order is sent.
     PreparedArtilleryOrder.TeamIndex = GetTeamNum();
-    PreparedArtilleryOrder.RoleClass = GetRoleInfo().Class;
 }
 
 simulated function bool IsRadioman()

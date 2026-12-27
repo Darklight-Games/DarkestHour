@@ -10,6 +10,7 @@ class DHArtilleryPackage_Cruiser_USA extends DHArtilleryPackage_Cruiser
 
 defaultproperties
 {
+    CalibreText="6-in"
     Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_Smoke',ShellClass=Class'DHArtilleryShellSmoke')
     Munitions(2)=(MunitionClass=Class'DHArtilleryMunition_WP',ShellClass=Class'DHArtilleryShellSmokeWP')
     Munitions(3)=(MunitionClass=Class'DHArtilleryMunition_HETime',ShellClass=Class'DHArtilleryShell_152mm')

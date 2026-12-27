@@ -11,6 +11,8 @@ class DHArtilleryPackage_Rocket_USSR extends DHArtilleryPackage_Rocket
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_Soviet
+    CalibreText="132"
     GunCount=4
     RocketsPerLauncher=16
 }

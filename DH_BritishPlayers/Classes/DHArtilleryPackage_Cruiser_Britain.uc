@@ -10,6 +10,8 @@ class DHArtilleryPackage_Cruiser_Britain extends DHArtilleryPackage_Cruiser
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_British
+    CalibreText="6-in"
     Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_Smoke',ShellClass=Class'DHArtilleryShellSmoke')
     Munitions(2)=(MunitionClass=Class'DHArtilleryMunition_HETime',ShellClass=Class'DHArtilleryShell_152mm')
 }

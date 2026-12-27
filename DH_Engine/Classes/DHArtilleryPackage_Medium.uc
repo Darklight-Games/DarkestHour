@@ -10,6 +10,7 @@ class DHArtilleryPackage_Medium extends DHArtilleryPackage
 
 defaultproperties
 {
+    SymbolWeight=WEIGHT_Medium
     MinFallAngleDegrees=25.0
     MaxFallAngleDegrees=40.0
     RangeErrorMeters=25.0

@@ -11,6 +11,7 @@ class DHArtilleryPackage_Rocket_USA extends DHArtilleryPackage_Rocket
 
 defaultproperties
 {
+    CalibreText="4.5-in"
     GunCount=1
     RocketsPerLauncher=60
 }

@@ -10,6 +10,8 @@ class DHArtilleryPackage_Battleship_Britain extends DHArtilleryPackage_Battleshi
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_British
+    CalibreText="15-in"
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_381mm')
     GunCount=8
     RoundCount=16

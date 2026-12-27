@@ -12,6 +12,7 @@ class DHArtilleryPackage_Rocket extends DHArtilleryPackage
 
 defaultproperties
 {
+    SymbolWeapon=WEAPON_Rocket
     MinFallAngleDegrees=30.0
     MaxFallAngleDegrees=50.0
     MenuName="Rocket Artillery"

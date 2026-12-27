@@ -149,6 +149,12 @@ function bool InternalOnKeyEvent(out byte Key, out byte State, float Delta)
 
     InputAction = EInputAction(State);
 
+    // The wheel scrolls the fire support panel's support table when no control below takes it.
+    if (p_FireSupport != none && p_FireSupport.InternalOnKeyEvent(Key, State, Delta))
+    {
+        return true;
+    }
+
     if (InputAction == IST_Press && (Key == 0x1B || IsHideKey(Key)))
     {
         if (PlayerOwner() != none)

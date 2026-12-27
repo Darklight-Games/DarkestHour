@@ -11,6 +11,9 @@ class DHArtilleryPackage_Light_USSR extends DHArtilleryPackage_Light
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_Soviet
+    SymbolWeapon=WEAPON_Gun
+    CalibreText="76"
     Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_Smoke',ShellClass=Class'DHArtilleryShellSmoke_75mm')
     MinFallAngleDegrees=10.0
     MaxFallAngleDegrees=25.0

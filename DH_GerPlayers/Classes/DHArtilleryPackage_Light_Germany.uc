@@ -11,6 +11,9 @@ class DHArtilleryPackage_Light_Germany extends DHArtilleryPackage_Light
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_German
+    SymbolWeapon=WEAPON_InfantryGun
+    CalibreText="7,5"
     Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_Smoke',ShellClass=Class'DHArtilleryShellSmoke_75mm')
     MinFallAngleDegrees=30.0
     MaxFallAngleDegrees=55.0

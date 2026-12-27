@@ -282,6 +282,60 @@ function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
     Order.PushNextStep(Interaction, 0);
 }
 
+// Draws a support package as its nation's battery symbol, with a bar for each battery above it and
+// its calibre below, stacked to fit the option's slot. Other call-ins keep their icon.
+function bool DrawOptionIcon(Canvas C, int OptionIndex, float X, float Y, float GUIScale)
+{
+    local class<DHArtilleryPackage> PackageClass;
+    local Font SavedFont;
+    local float Size, XL, YL, BarHeight, Spacing, Top;
+    local int Index;
+
+    if (C == none || Interaction == none || Interaction.GRI == none || OptionIndex < 0 || OptionIndex >= Options.Length)
+    {
+        return false;
+    }
+
+    Index = GetArtilleryTypeIndex(OptionIndex);
+    PackageClass = Interaction.GRI.GetArtilleryPackageClass(Index);
+
+    if (PackageClass == none)
+    {
+        return false;
+    }
+
+    // The bars, the symbol and the calibre are stacked as one block centred on the slot, so it stays
+    // inside the ring wherever the slot sits.
+    Size = 34.0 * GUIScale;
+    BarHeight = Size * 0.25;
+    Spacing = 2.0 * GUIScale;
+    SavedFont = C.Font;
+    C.Font = Class'DHFonts'.static.GetDHSmallFontByResolution(C.ClipX, C.ClipY);
+    XL = 0.0;
+    YL = 0.0;
+
+    if (PackageClass.default.CalibreText != "")
+    {
+        C.TextSize(PackageClass.default.CalibreText, XL, YL);
+    }
+
+    Top = Y - ((BarHeight + Spacing + Size + Spacing + YL) * 0.5);
+    Class'DHBatterySymbol'.static.DrawBatteryBars(
+        C, X, Top + BarHeight, Size, Interaction.GRI.GetArtilleryBatteryCount(Index)
+        );
+    Class'DHBatterySymbol'.static.DrawPackageSymbol(C, X - (Size * 0.5), Top + BarHeight + Spacing, Size, PackageClass);
+
+    if (PackageClass.default.CalibreText != "")
+    {
+        C.SetPos(X - (XL * 0.5), Top + BarHeight + Spacing + Size + Spacing);
+        C.DrawText(PackageClass.default.CalibreText);
+    }
+
+    C.Font = SavedFont;
+
+    return true;
+}
+
 function bool IsOptionDisabled(int OptionIndex)
 {
     local DHGameReplicationInfo.EArtilleryTypeError Error;

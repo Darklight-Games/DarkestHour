@@ -402,31 +402,28 @@ function PostRender(Canvas C)
             DrawCenteredTile(C, OptionTexRotators[i], CenterX, CenterY, GUIScale);
         }
 
-        // Draw option icon
-        if (Menu.Options[OptionIndex].Material != none)
+        // Draw the option icon: the menu's own drawing, or else its material.
+        if (bIsOptionDisabled)
         {
-            if (bIsOptionDisabled)
-            {
-                C.DrawColor = Class'UColor'.default.DarkGray;
-            }
-            else
-            {
-                if (Class'UColor'.static.IsZero(Menu.Options[OptionIndex].IconColor))
-                {
-                    C.DrawColor = Class'UColor'.default.White;
-                }
-                else
-                {
-                    C.DrawColor = Menu.Options[OptionIndex].IconColor;
-                }
-            }
+            C.DrawColor = Class'UColor'.default.DarkGray;
+        }
+        else if (Class'UColor'.static.IsZero(Menu.Options[OptionIndex].IconColor))
+        {
+            C.DrawColor = Class'UColor'.default.White;
+        }
+        else
+        {
+            C.DrawColor = Menu.Options[OptionIndex].IconColor;
+        }
 
-            C.DrawColor.A = byte(255 * MenuAlpha);
+        C.DrawColor.A = byte(255 * MenuAlpha);
 
-            // Calculate the center of where the option icon should be.
-            X = CenterX + (Cos(Theta) * (GUIScale * 144.0));
-            Y = CenterY + (Sin(Theta) * (GUIScale * 144.0));
+        // Calculate the center of where the option icon should be.
+        X = CenterX + (Cos(Theta) * (GUIScale * 144.0));
+        Y = CenterY + (Sin(Theta) * (GUIScale * 144.0));
 
+        if (!Menu.DrawOptionIcon(C, OptionIndex, X, Y, GUIScale) && Menu.Options[OptionIndex].Material != none)
+        {
             DrawCenteredTile(C, Menu.Options[OptionIndex].Material, X, Y, GUIScale);
         }
 

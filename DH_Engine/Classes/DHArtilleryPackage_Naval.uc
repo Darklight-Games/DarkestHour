@@ -13,6 +13,8 @@ class DHArtilleryPackage_Naval extends DHArtilleryPackage
 
 defaultproperties
 {
+    SymbolWeapon=WEAPON_Gun
+    SymbolWeight=WEIGHT_Medium
     BatteryText="1 Ship"
     BatteriesText="{0} Ships"
     bUsesDoctrine=false

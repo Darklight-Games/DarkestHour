@@ -10,6 +10,7 @@ class DHArtilleryPackage_HeavyMortar extends DHArtilleryPackage
 
 defaultproperties
 {
+    SymbolWeapon=WEAPON_Mortar
     MinFallAngleDegrees=55.0
     MaxFallAngleDegrees=80.0
     RangeErrorMeters=30.0

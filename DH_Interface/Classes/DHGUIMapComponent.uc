@@ -1269,9 +1269,22 @@ function bool InternalOnKeyEvent(out byte Key, out byte State, float Delta)
 {
     local Interactions.EInputKey InputKey;
     local Interactions.EInputAction InputAction;
+    local DHSituationMapGUIPage Page;
 
     InputKey = EInputKey(Key);
     InputAction = EInputAction(State);
+
+    // Over the situation map's fire support panel, the wheel scrolls its support table instead.
+    Page = DHSituationMapGUIPage(PageOwner);
+
+    if (InputAction == IST_Release
+        && Page != none
+        && Page.p_FireSupport != none
+        && ((InputKey == IK_MouseWheelUp && Page.p_FireSupport.ScrollSupportAtMouse(-1))
+            || (InputKey == IK_MouseWheelDown && Page.p_FireSupport.ScrollSupportAtMouse(1))))
+    {
+        return true;
+    }
 
     if (InputAction == IST_Release && InputKey == IK_MouseWheelUp)
     {

@@ -88,6 +88,14 @@ var float ListLeft, ListTop, ListWidth, ListRowHeight;
 var int ListRowCount;
 var float ClearLeft, ClearTop, ClearWidth, ClearHeight;
 
+// The support table as last drawn, which the mouse wheel scrolls, and its track, whose arrows scroll it
+// a row and whose bar a page.
+var int SupportScrollRow; // The first entry in view.
+var int SupportPageRows; // The entries in view.
+var bool bCanScrollSupport;
+var float SupportLeft, SupportTop, SupportWidth, SupportHeight;
+var float TrackLeft, TrackTop, TrackWidth, TrackHeight, ThumbTop, ThumbHeight;
+
 // Draws a rectangle in a colour.
 function DrawBox(Canvas C, float X, float Y, float Width, float Height, Color BoxColor)
 {
@@ -216,6 +224,11 @@ function bool InternalOnDraw(Canvas C)
     local string Text;
     local Color RowColor;
     local int i, TeamIndex, LargeMissionTime;
+    local array<class<DHArtilleryPackage> > Packages;
+    local Font SmallFont;
+    local float SymbolSize, SymbolWidth, CalibreWidth, NameX, RowHeight, TextY, SupportBottom, EntryHeight;
+    local float SmallYL, TrackSize, TableWidth, TableRight, TableHeadingHeight;
+    local int VisibleCount;
     local array<string> Names, Guns, Shells, Statuses, Parts;
     local array<Color> StatusColors;
     local float NameWidth, GunsWidth, ShellsWidth, StatusWidth, OrderTop, MissionsBottom;
@@ -239,6 +252,8 @@ function bool InternalOnDraw(Canvas C)
     OrderRows.Length = 0;
     ListRowCount = 0;
     ClearWidth = 0.0;
+    SupportWidth = 0.0;
+    TrackWidth = 0.0;
     PanelLeft = ActualLeft();
     PanelTop = ActualTop();
     PanelWidth = ActualWidth();
@@ -252,6 +267,7 @@ function bool InternalOnDraw(Canvas C)
     TitleFont = Class'DHFonts'.static.GetDHButtonFontByResolution(C.ClipX, C.ClipY);
     BodyFont = Class'DHFonts'.static.GetDHConsoleFontByResolution(C.ClipX, C.ClipY);
     BarrageFont = Class'DHFonts'.static.GetDHMenuFontByResolution(C.ClipX, C.ClipY);
+    SmallFont = Class'DHFonts'.static.GetDHSmallFontByResolution(C.ClipX, C.ClipY);
     C.Font = TitleFont;
     C.TextSize("0", XL, TitleYL);
     C.Font = BarrageFont;
@@ -356,7 +372,7 @@ function bool InternalOnDraw(Canvas C)
     DrawString(C, X, Y, SupportAvailableText, SubtextColor);
     Y += BarrageYL + (Gap * 0.5);
     C.Font = BodyFont;
-    GetSupportRows(PC, GRI, TeamIndex, Names, Guns, Shells, Statuses, StatusColors);
+    GetSupportRows(PC, GRI, TeamIndex, Names, Guns, Shells, Statuses, StatusColors, Packages);
 
     for (i = 0; i < Names.Length; ++i)
     {
@@ -370,8 +386,9 @@ function bool InternalOnDraw(Canvas C)
         StatusWidth = FMax(StatusWidth, XL);
     }
 
-    // The table's headings count towards its columns' widths.
-    C.Font = Class'DHFonts'.static.GetDHSmallFontByResolution(C.ClipX, C.ClipY);
+    // The table's headings count towards its columns' widths, and its battery symbols take a column
+    // before the names, with their calibres in the small font.
+    C.Font = SmallFont;
     C.TextSize(SupportColumnText, XL, YL);
     NameWidth = FMax(NameWidth, XL);
     C.TextSize(UnitsColumnText, XL, YL);
@@ -380,23 +397,66 @@ function bool InternalOnDraw(Canvas C)
     ShellsWidth = FMax(ShellsWidth, XL);
     C.TextSize(StatusColumnText, XL, YL);
     StatusWidth = FMax(StatusWidth, XL);
-    bIsTable = NameWidth + GunsWidth + ShellsWidth + StatusWidth + (Gap * 3.0) <= InnerWidth;
+    SymbolSize = Round(BodyYL * 1.25);
+    GetSymbolColumnWidths(C, Packages, SymbolSize, Gap, SymbolWidth, CalibreWidth);
+    NameX = X + SymbolWidth;
+    RowHeight = FMax(BodyYL, SymbolSize);
+    C.TextSize("0", XL, SmallYL);
+
+    // The table gives way to the fire missions below it, down to two entries, and scrolls a row at a
+    // time when its entries don't fit, with a track at its right.
+    TrackSize = Round(14.0 * Scale);
+    TableWidth = InnerWidth;
+    bIsTable = SymbolWidth + NameWidth + GunsWidth + ShellsWidth + StatusWidth + (Gap * 3.0) <= TableWidth;
+    TableHeadingHeight = GetSupportHeadingHeight(bIsTable, SmallYL, Scale);
+    EntryHeight = GetSupportEntryHeight(bIsTable, RowHeight, BodyYL, Scale);
+    SupportBottom = FMax(
+        MissionsBottom
+            - (Gap * 1.5)
+            - GetFireMissionsHeight(C, PC, GRI, InnerWidth, Scale, Gap, BodyFont, BodyYL, BarrageYL),
+        Y + TableHeadingHeight + (EntryHeight * Min(2, Names.Length))
+        );
+    bCanScrollSupport = Y + TableHeadingHeight + (Names.Length * EntryHeight) > SupportBottom;
+
+    if (bCanScrollSupport)
+    {
+        TableWidth = InnerWidth - TrackSize - (Gap * 0.5);
+        bIsTable = SymbolWidth + NameWidth + GunsWidth + ShellsWidth + StatusWidth + (Gap * 3.0) <= TableWidth;
+        TableHeadingHeight = GetSupportHeadingHeight(bIsTable, SmallYL, Scale);
+        EntryHeight = GetSupportEntryHeight(bIsTable, RowHeight, BodyYL, Scale);
+    }
+
+    TableRight = X + TableWidth;
 
     if (bIsTable)
     {
-        DrawString(C, X, Y, SupportColumnText, DimColor);
-        DrawString(C, X + NameWidth + Gap, Y, UnitsColumnText, DimColor);
+        C.Font = SmallFont;
+        DrawString(C, NameX, Y, SupportColumnText, DimColor);
+        DrawString(C, NameX + NameWidth + Gap, Y, UnitsColumnText, DimColor);
         C.TextSize(RoundsColumnText, XL, YL);
-        DrawString(C, X + NameWidth + GunsWidth + ShellsWidth + (Gap * 2.0) - XL, Y, RoundsColumnText, DimColor);
-        DrawString(C, X + InnerWidth - StatusWidth, Y, StatusColumnText, DimColor);
-        Y += YL + Round(3.0 * Scale);
+        DrawString(C, NameX + NameWidth + GunsWidth + ShellsWidth + (Gap * 2.0) - XL, Y, RoundsColumnText, DimColor);
+        DrawString(C, TableRight - StatusWidth, Y, StatusColumnText, DimColor);
+        Y += SmallYL + Round(3.0 * Scale);
         DrawBox(C, X, Y, InnerWidth, 1.0, BorderColor);
         Y += Round(5.0 * Scale);
     }
 
-    C.Font = BodyFont;
+    SupportLeft = X;
+    SupportTop = Y;
+    SupportWidth = InnerWidth;
+    VisibleCount = Names.Length;
 
-    for (i = 0; i < Names.Length && Y + BodyYL <= PanelBottom; ++i)
+    if (bCanScrollSupport)
+    {
+        VisibleCount = Max(1, int((SupportBottom - Y) / EntryHeight));
+        SupportScrollRow = Clamp(SupportScrollRow, 0, Max(0, Names.Length - VisibleCount));
+    }
+    else
+    {
+        SupportScrollRow = 0;
+    }
+
+    for (i = SupportScrollRow; i < Names.Length && i < SupportScrollRow + VisibleCount; ++i)
     {
         RowColor = TextColor;
 
@@ -405,28 +465,40 @@ function bool InternalOnDraw(Canvas C)
             RowColor = DimColor;
         }
 
-        DrawString(C, X, Y, Names[i], RowColor);
+        // The text sits in the middle of the row, beside its symbol.
+        TextY = Y + ((RowHeight - BodyYL) * 0.5);
+        DrawSymbolCell(C, X, Y, SymbolSize, RowHeight, CalibreWidth, Gap, Packages[i], RowColor, SmallFont);
+        C.Font = BodyFont;
+        DrawString(C, NameX, TextY, Names[i], RowColor);
 
         if (bIsTable)
         {
-            DrawString(C, X + NameWidth + Gap, Y, Guns[i], RowColor);
+            DrawString(C, NameX + NameWidth + Gap, TextY, Guns[i], RowColor);
             C.TextSize(Shells[i], XL, YL);
-            DrawString(C, X + NameWidth + GunsWidth + ShellsWidth + (Gap * 2.0) - XL, Y, Shells[i], RowColor);
-            DrawString(C, X + InnerWidth - StatusWidth, Y, Statuses[i], StatusColors[i]);
-            Y += BodyYL + Round(4.0 * Scale);
+            DrawString(C, NameX + NameWidth + GunsWidth + ShellsWidth + (Gap * 2.0) - XL, TextY, Shells[i], RowColor);
+            DrawString(C, TableRight - StatusWidth, TextY, Statuses[i], StatusColors[i]);
+            Y += EntryHeight;
             continue;
         }
 
         C.TextSize(Statuses[i], XL, YL);
-        DrawString(C, X + InnerWidth - XL, Y, Statuses[i], StatusColors[i]);
-        Y += BodyYL;
+        DrawString(C, TableRight - XL, TextY, Statuses[i], StatusColors[i]);
+        Y += RowHeight;
         Parts.Length = 0;
         Parts[Parts.Length] = Guns[i];
         Parts[Parts.Length] = Shells[i];
-        DrawString(C, X, Y, JoinParts(Parts), SubtextColor);
+        DrawString(C, NameX, Y, JoinParts(Parts), SubtextColor);
         Y += BodyYL + Round(6.0 * Scale);
     }
 
+    SupportHeight = Y - SupportTop;
+
+    if (bCanScrollSupport)
+    {
+        DrawSupportTrack(
+            C, X + InnerWidth - TrackSize, SupportTop, TrackSize, SupportHeight, Names.Length, VisibleCount
+            );
+    }
     Y += Gap * 0.5;
     DrawBox(C, X, Y, InnerWidth, 1.0, BorderColor);
     Y += Gap;
@@ -442,6 +514,117 @@ function bool InternalOnDraw(Canvas C)
     }
 
     return true;
+}
+
+// Gets the lines of a fire mission's card, each listing its parts and wrapped where the card is too
+// narrow, and the name of the squad that called it. Returns the card's height. The canvas must have the
+// body font.
+function float GetMissionCard(
+    Canvas C,
+    DHPlayer PC,
+    DHArtillery_FireMission Mission,
+    float InnerWidth,
+    float Scale,
+    float Gap,
+    float BodyYL,
+    float BarrageYL,
+    out array<string> Lines2,
+    out array<string> Lines3,
+    out string SquadName
+    )
+{
+    local array<string> Parts;
+    local float LineHeight, CardHeight;
+
+    Lines2.Length = 0;
+    Lines3.Length = 0;
+    SquadName = "";
+
+    if (C == none || Mission == none || Mission.FiringPackageClass == none)
+    {
+        return 0.0;
+    }
+
+    Parts[Parts.Length] = Mission.FiringPackageClass.default.MenuName;
+
+    if (Mission.MissionClass != none)
+    {
+        Parts[Parts.Length] = Mission.MissionClass.default.MenuName;
+    }
+
+    if (Mission.MunitionClass != none)
+    {
+        Parts[Parts.Length] = Mission.MunitionClass.default.MenuName;
+    }
+
+    WrapParts(C, Parts, InnerWidth - (Gap * 2.0), Lines2);
+    Parts.Length = 0;
+    Parts[Parts.Length] = GetBatteriesText(Mission.FiringPackageClass, Mission.FiredBatteryCount);
+    Parts[Parts.Length] = Repl(RoundsText, "{0}", Mission.RoundCount);
+    WrapParts(C, Parts, InnerWidth - (Gap * 2.0), Lines3);
+    SquadName = GetSquadName(PC, Mission);
+    LineHeight = BodyYL + Round(2.0 * Scale);
+    CardHeight = Gap
+        + (LineHeight * (Lines2.Length + Lines3.Length))
+        + (BarrageYL * (1 + Mission.GetLiftLineCount()))
+        + Gap;
+
+    if (SquadName != "")
+    {
+        CardHeight += LineHeight;
+    }
+
+    return CardHeight;
+}
+
+// Returns the height the team's fire missions need: their heading, and their cards or the line saying
+// there are none.
+function float GetFireMissionsHeight(
+    Canvas C,
+    DHPlayer PC,
+    DHGameReplicationInfo GRI,
+    float InnerWidth,
+    float Scale,
+    float Gap,
+    Font BodyFont,
+    float BodyYL,
+    float BarrageYL
+    )
+{
+    local DHArtillery_FireMission Mission;
+    local array<string> Lines2, Lines3;
+    local string SquadName;
+    local float Height;
+    local int i;
+
+    if (C == none || PC == none || GRI == none)
+    {
+        return 0.0;
+    }
+
+    Height = BarrageYL + (Gap * 0.5);
+
+    if (GetMissionCount(GRI, PC.GetTeamNum()) == 0)
+    {
+        return Height + BodyYL;
+    }
+
+    C.Font = BodyFont;
+
+    for (i = 0; i < arraycount(GRI.DHArtillery); ++i)
+    {
+        Mission = DHArtillery_FireMission(GRI.DHArtillery[i]);
+
+        if (Mission != none && Mission.GetTeamIndex() == PC.GetTeamNum() && Mission.FiringPackageClass != none)
+        {
+            Height += GetMissionCard(
+                C, PC, Mission, InnerWidth, Scale, Gap, BodyYL, BarrageYL, Lines2, Lines3, SquadName
+                )
+                + Gap;
+        }
+    }
+
+    return Height;
 }
 
 // Draws the team's fire missions in progress as cards, as many as fit above the bottom.
@@ -465,7 +648,7 @@ function DrawFireMissions(
     local float XL, YL, CardTop, CardHeight, LineHeight;
     local string SquadName;
     local int i, j, TeamIndex;
-    local array<string> Parts, Lines2, Lines3;
+    local array<string> Lines2, Lines3;
 
     TeamIndex = PC.GetTeamNum();
 
@@ -490,38 +673,12 @@ function DrawFireMissions(
             continue;
         }
 
-        // Each line lists its parts, wrapped onto more lines where the card is too narrow.
         C.Font = BodyFont;
-        Parts.Length = 0;
-        Parts[Parts.Length] = Mission.FiringPackageClass.default.MenuName;
-
-        if (Mission.MissionClass != none)
-        {
-            Parts[Parts.Length] = Mission.MissionClass.default.MenuName;
-        }
-
-        if (Mission.MunitionClass != none)
-        {
-            Parts[Parts.Length] = Mission.MunitionClass.default.MenuName;
-        }
-
-        WrapParts(C, Parts, InnerWidth - (Gap * 2.0), Lines2);
-        Parts.Length = 0;
-        Parts[Parts.Length] = GetBatteriesText(Mission.FiringPackageClass, Mission.FiredBatteryCount);
-        Parts[Parts.Length] = Repl(RoundsText, "{0}", Mission.RoundCount);
-        WrapParts(C, Parts, InnerWidth - (Gap * 2.0), Lines3);
-        SquadName = GetSquadName(PC, Mission);
+        CardHeight = GetMissionCard(
+            C, PC, Mission, InnerWidth, Scale, Gap, BodyYL, BarrageYL, Lines2, Lines3, SquadName
+            );
         LineHeight = BodyYL + Round(2.0 * Scale);
         CardTop = Y;
-        CardHeight = Gap
-            + (LineHeight * (Lines2.Length + Lines3.Length))
-            + (BarrageYL * (1 + Mission.GetLiftLineCount()))
-            + Gap;
-
-        if (SquadName != "")
-        {
-            CardHeight += LineHeight;
-        }
 
         if (CardTop + CardHeight > Bottom)
         {
@@ -578,8 +735,107 @@ function DrawFireMissions(
     }
 }
 
-// Gets a row for each of the team's radio entries: its name, batteries, shells left of its pool, and
-// status with its colour. Call-ins that aren't support packages have no batteries or shells.
+// Gets the width of the battery symbol column, symbol and calibre together, and of its widest calibre.
+// A column with no packages has no width.
+function GetSymbolColumnWidths(
+    Canvas C,
+    array<class<DHArtilleryPackage> > Packages,
+    float SymbolSize,
+    float Gap,
+    out float ColumnWidth,
+    out float CalibreWidth
+    )
+{
+    local float XL, YL;
+    local int i;
+    local bool bHasPackage;
+
+    ColumnWidth = 0.0;
+    CalibreWidth = 0.0;
+
+    for (i = 0; i < Packages.Length; ++i)
+    {
+        if (Packages[i] == none)
+        {
+            continue;
+        }
+
+        bHasPackage = true;
+
+        if (Packages[i].default.CalibreText != "")
+        {
+            C.TextSize(Packages[i].default.CalibreText, XL, YL);
+            CalibreWidth = FMax(CalibreWidth, XL);
+        }
+    }
+
+    if (!bHasPackage)
+    {
+        return;
+    }
+
+    ColumnWidth = SymbolSize + (Gap * 0.75);
+
+    if (CalibreWidth > 0.0)
+    {
+        ColumnWidth += CalibreWidth + (Gap * 0.25);
+    }
+}
+
+// Draws a package's battery symbol and calibre in its column, the calibre on the side its nation's
+// manual writes it.
+function DrawSymbolCell(
+    Canvas C,
+    float Left,
+    float Top,
+    float SymbolSize,
+    float RowHeight,
+    float CalibreWidth,
+    float Gap,
+    class<DHArtilleryPackage> PackageClass,
+    Color SymbolColor,
+    Font SmallFont
+    )
+{
+    local float XL, YL, SymbolLeft;
+
+    if (PackageClass == none)
+    {
+        return;
+    }
+
+    C.Font = SmallFont;
+    C.TextSize(PackageClass.default.CalibreText, XL, YL);
+    SymbolLeft = Left;
+
+    if (Class'DHBatterySymbol'.static.IsCalibreOnLeft(PackageClass.default.SymbolStyle))
+    {
+        if (CalibreWidth > 0.0)
+        {
+            SymbolLeft = Left + CalibreWidth + (Gap * 0.25);
+        }
+
+        DrawString(
+            C, SymbolLeft - (Gap * 0.25) - XL, Top + RowHeight - YL, PackageClass.default.CalibreText, SubtextColor
+            );
+    }
+    else
+    {
+        DrawString(
+            C, Left + SymbolSize + (Gap * 0.25), Top + ((RowHeight - YL) * 0.5), PackageClass.default.CalibreText,
+            SubtextColor
+            );
+    }
+
+    C.DrawColor = SymbolColor;
+    Class'DHBatterySymbol'.static.DrawPackageSymbol(
+        C, SymbolLeft, Top + ((RowHeight - SymbolSize) * 0.5), SymbolSize, PackageClass
+        );
+}
+
+// Gets a row for each of the team's radio entries: its name, batteries, shells left of its pool,
+// status with its colour, and support package. Call-ins that aren't support packages have no batteries,
+// shells or package.
 function GetSupportRows(
     DHPlayer PC,
     DHGameReplicationInfo GRI,
@@ -588,7 +844,8 @@ function GetSupportRows(
     out array<string> Guns,
     out array<string> Shells,
     out array<string> Statuses,
-    out array<Color> StatusColors
+    out array<Color> StatusColors,
+    out array<class<DHArtilleryPackage> > Packages
     )
 {
     local class<DHArtilleryPackage> PackageClass;
@@ -604,6 +861,7 @@ function GetSupportRows(
 
         Row = Names.Length;
         PackageClass = GRI.GetArtilleryPackageClass(i);
+        Packages[Row] = PackageClass;
         Statuses[Row] = GetSupportStatus(PC, GRI, i, StatusColor);
         StatusColors[Row] = StatusColor;
         Guns[Row] = "";
@@ -1389,6 +1647,145 @@ function DrawOrderList(
     DrawOutline(C, ListLeft, ListTop, ListWidth, ListRowHeight * ListRowCount, TextColor);
 }
 
+// Draws a chevron centred on a point, pointing up or down.
+function DrawChevron(Canvas C, float CenterX, float CenterY, float Size, bool bIsUp, Color ChevronColor)
+{
+    if (bIsUp)
+    {
+        Size = -Size;
+    }
+
+    Class'HUD'.static.StaticDrawCanvasLine(
+        C, CenterX - Abs(Size), CenterY - (Size * 0.5), CenterX, CenterY + (Size * 0.5), ChevronColor
+        );
+    Class'HUD'.static.StaticDrawCanvasLine(
+        C, CenterX, CenterY + (Size * 0.5), CenterX + Abs(Size), CenterY - (Size * 0.5), ChevronColor
+        );
+}
+
+// Draws the support table's track: an arrow at each end, dimmed when the table can't go further that
+// way, and between them a bar with a thumb for the share of entries in view. The thumb brightens while
+// the mouse is over the table, as the wheel then scrolls it.
+function DrawSupportTrack(
+    Canvas C,
+    float Left,
+    float Top,
+    float Width,
+    float Height,
+    int EntryCount,
+    int VisibleCount
+    )
+{
+    local Color ArrowColor, ThumbColor;
+    local float BarTop, BarHeight, BarWidth;
+
+    if (EntryCount <= 0)
+    {
+        return;
+    }
+
+    TrackLeft = Left;
+    TrackTop = Top;
+    TrackWidth = Width;
+    TrackHeight = Height;
+    SupportPageRows = Max(1, VisibleCount);
+
+    ArrowColor = DimColor;
+
+    if (SupportScrollRow > 0)
+    {
+        ArrowColor = TextColor;
+    }
+
+    DrawChevron(C, Left + (Width * 0.5), Top + (Width * 0.5), Round(Width * 0.3), true, ArrowColor);
+    ArrowColor = DimColor;
+
+    if (SupportScrollRow + VisibleCount < EntryCount)
+    {
+        ArrowColor = TextColor;
+    }
+
+    DrawChevron(C, Left + (Width * 0.5), Top + Height - (Width * 0.5), Round(Width * 0.3), false, ArrowColor);
+    BarTop = Top + Width;
+    BarHeight = Height - (Width * 2.0);
+
+    if (BarHeight <= 0.0)
+    {
+        return;
+    }
+
+    BarWidth = FMax(2.0, Round(Width * 0.3));
+    DrawBox(C, Left + ((Width - BarWidth) * 0.5), BarTop, BarWidth, BarHeight, SelectedColor);
+    ThumbTop = BarTop + (BarHeight * SupportScrollRow / EntryCount);
+    ThumbHeight = FMax(4.0, BarHeight * VisibleCount / EntryCount);
+    ThumbColor = SubtextColor;
+
+    if (IsMouseIn(SupportLeft, SupportTop, SupportWidth, SupportHeight))
+    {
+        ThumbColor = TextColor;
+    }
+
+    DrawBox(C, Left + ((Width - BarWidth) * 0.5), ThumbTop, BarWidth, ThumbHeight, ThumbColor);
+}
+
+// Returns the height of the support table's headings, which only the table form has.
+function float GetSupportHeadingHeight(bool bIsTable, float SmallYL, float Scale)
+{
+    if (!bIsTable)
+    {
+        return 0.0;
+    }
+
+    return SmallYL + Round(3.0 * Scale) + Round(5.0 * Scale);
+}
+
+// Returns the height of one support entry: a row in the table, or two lines when it doesn't fit.
+function float GetSupportEntryHeight(bool bIsTable, float RowHeight, float BodyYL, float Scale)
+{
+    if (bIsTable)
+    {
+        return RowHeight + Round(4.0 * Scale);
+    }
+
+    return RowHeight + BodyYL + Round(6.0 * Scale);
+}
+
+// Scrolls the support table by a number of rows, up if negative, if it is under the mouse and has
+// entries out of view. Returns whether it did, so the map doesn't zoom as well.
+function bool ScrollSupportAtMouse(int Rows)
+{
+    if (!bCanScrollSupport || SupportWidth <= 0.0 || !IsMouseIn(SupportLeft, SupportTop, SupportWidth, SupportHeight))
+    {
+        return false;
+    }
+
+    // The draw keeps the first row in view within the entries.
+    SupportScrollRow = Max(0, SupportScrollRow + Rows);
+
+    return true;
+}
+
+// The mouse wheel scrolls the support table while the panel has the keyboard.
+function bool InternalOnKeyEvent(out byte Key, out byte State, float Delta)
+{
+    if (EInputAction(State) != IST_Release)
+    {
+        return false;
+    }
+
+    if (EInputKey(Key) == IK_MouseWheelUp)
+    {
+        return ScrollSupportAtMouse(-1);
+    }
+
+    if (EInputKey(Key) == IK_MouseWheelDown)
+    {
+        return ScrollSupportAtMouse(1);
+    }
+
+    return false;
+}
+
 // Returns the index in OrderRows of the prepared order's row under the mouse, or -1.
 function int GetOrderRowAt()
 {
@@ -1458,6 +1855,29 @@ function InternalOnMousePressed(GUIComponent Sender, bool bRepeat)
         return;
     }
 
+    // The track's arrows scroll the support table a row, and its bar a page towards the click.
+    if (TrackWidth > 0.0 && IsMouseIn(TrackLeft, TrackTop, TrackWidth, TrackHeight))
+    {
+        if (Controller.MouseY < TrackTop + TrackWidth)
+        {
+            SupportScrollRow = Max(0, SupportScrollRow - 1);
+        }
+        else if (Controller.MouseY > TrackTop + TrackHeight - TrackWidth)
+        {
+            ++SupportScrollRow;
+        }
+        else if (Controller.MouseY < ThumbTop)
+        {
+            SupportScrollRow = Max(0, SupportScrollRow - SupportPageRows);
+        }
+        else if (Controller.MouseY > ThumbTop + ThumbHeight)
+        {
+            SupportScrollRow += SupportPageRows;
+        }
+
+        return;
+    }
+
     OpenRow = GetOrderRowAt();
 }
 
@@ -1466,6 +1886,7 @@ defaultproperties
     bAcceptsInput=true
     OnDraw=InternalOnDraw
     OnMousePressed=InternalOnMousePressed
+    OnKeyEvent=InternalOnKeyEvent
 
     BackgroundColor=(R=24,G=24,B=22,A=230)
     BorderColor=(R=75,G=75,B=70,A=255)

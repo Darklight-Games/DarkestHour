@@ -10,6 +10,8 @@ class DHArtilleryPackage_Field_Germany extends DHArtilleryPackage_Field
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_German
+    CalibreText="10,5"
     Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_Smoke',ShellClass=Class'DHArtilleryShellSmoke')
     Munitions(2)=(MunitionClass=Class'DHArtilleryMunition_HETime',ShellClass=Class'DHArtilleryShell_105mm')
 }

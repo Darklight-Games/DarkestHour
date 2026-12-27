@@ -10,6 +10,7 @@ class DHArtilleryPackage_Light_USA extends DHArtilleryPackage_Light
 
 defaultproperties
 {
+    CalibreText="75"
     Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_Smoke',ShellClass=Class'DHArtilleryShellSmoke_75mm')
     Munitions(2)=(MunitionClass=Class'DHArtilleryMunition_WP',ShellClass=Class'DHArtilleryShellSmokeWP_75mm')
 }

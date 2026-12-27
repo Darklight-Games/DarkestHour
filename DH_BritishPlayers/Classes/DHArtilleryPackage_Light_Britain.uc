@@ -10,5 +10,7 @@ class DHArtilleryPackage_Light_Britain extends DHArtilleryPackage_Light
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_British
+    CalibreText="75"
     Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_Smoke',ShellClass=Class'DHArtilleryShellSmoke_75mm')
 }

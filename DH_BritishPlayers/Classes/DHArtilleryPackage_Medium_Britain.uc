@@ -11,6 +11,9 @@ class DHArtilleryPackage_Medium_Britain extends DHArtilleryPackage_Medium
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_British
+    SymbolWeapon=WEAPON_Gun
+    CalibreText="5.5-in"
     MinFallAngleDegrees=20.0
     MaxFallAngleDegrees=35.0
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_140mm')

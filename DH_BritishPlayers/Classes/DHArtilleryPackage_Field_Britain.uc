@@ -12,6 +12,9 @@ class DHArtilleryPackage_Field_Britain extends DHArtilleryPackage_Field
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_British
+    SymbolWeapon=WEAPON_GunHowitzer
+    CalibreText="25-pr"
     MinFallAngleDegrees=20.0
     MaxFallAngleDegrees=35.0
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_88mm')

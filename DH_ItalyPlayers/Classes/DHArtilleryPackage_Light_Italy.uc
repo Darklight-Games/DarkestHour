@@ -11,6 +11,9 @@ class DHArtilleryPackage_Light_Italy extends DHArtilleryPackage_Light
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_Italian
+    SymbolWeapon=WEAPON_Gun
+    CalibreText="(75/27)"
     Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_Smoke',ShellClass=Class'DHArtilleryShellSmoke_75mm')
     MinFallAngleDegrees=15.0
     MaxFallAngleDegrees=35.0

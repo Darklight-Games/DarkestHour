@@ -10,6 +10,8 @@ class DHArtilleryPackage_Rocket_Germany extends DHArtilleryPackage_Rocket
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_German
+    CalibreText="15"
     GunCount=6
     RocketsPerLauncher=6
 }

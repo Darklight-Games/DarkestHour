@@ -10,5 +10,8 @@ class DHArtilleryPackage_HeavyMortar_Britain extends DHArtilleryPackage_HeavyMor
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_British
+    SymbolWeight=WEIGHT_Medium
+    CalibreText="4.2-in"
     Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_WP',ShellClass=Class'DHArtilleryShellSmokeWP')
 }

@@ -10,5 +10,6 @@ class DHArtilleryPackage_HeavyMortar_USA extends DHArtilleryPackage_HeavyMortar
 
 defaultproperties
 {
+    CalibreText="4.2-in"
     Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_WP',ShellClass=Class'DHArtilleryShellSmokeWP')
 }

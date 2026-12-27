@@ -11,6 +11,8 @@ class DHArtilleryPackage_Rocket_Britain extends DHArtilleryPackage_Rocket
 
 defaultproperties
 {
+    SymbolStyle=SYMBOL_British
+    CalibreText="3-in"
     GunCount=2
     RocketsPerLauncher=32
 }
