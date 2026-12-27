@@ -535,6 +535,8 @@ defaultproperties
 
     ShellHitWaterEffectClass=Class'DHBulletHitWaterEffectLarge'
     WaterHitSound=SoundGroup'ProjectileSounds.Impact_Water'
+    TransientSoundVolume=0.4 // CheckForSplash multiplies this by 5.5, giving full volume (2.0 or more)
+    TransientSoundRadius=125.0 // same as the other bullet impact sounds
     ShellHitVehicleEffectClass=Class'DHBulletHitMetalArmorEffectLarge' // custom class with much smaller penetration effects than shell (PTRD uses 'TankAPHitPenetrateSmall')
     VehicleHitSound=Sound'ProjectileSounds.PTRD_penetrate'
     VehiclePenetrateSoundVolume=5.5
