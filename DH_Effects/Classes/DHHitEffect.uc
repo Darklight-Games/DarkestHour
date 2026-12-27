@@ -111,9 +111,9 @@ defaultproperties
     bNetTemporary=true
     LifeSpan=0.5
     DrawType=DT_None
-    MinSoundRadius=200
-    MaxSoundRadius=300
-    TransientSoundVolume=1.0
+    MinSoundRadius=100
+    MaxSoundRadius=150
+    TransientSoundVolume=2.0 // the maximum, as PlaySound halves the volume and clamps it to 1
     HitSoundThrottleTime=0.03 // shorter than the gap between rounds of the fastest firing MG (MG 42, ~0.05s)
     HitSoundThrottleRadius=300.0 // ~5m
 }
