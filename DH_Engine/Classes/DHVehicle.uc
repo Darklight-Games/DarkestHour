@@ -629,7 +629,7 @@ simulated function Tick(float DeltaTime)
     local float VehicleSpeed, MotionSoundVolume, LinTurnSpeed;
     local int i;
 
-    // Forbide movement if engine is off or both tracks are damaged.
+    // Forbid movement if engine is off or both tracks are damaged.
     if (bEngineOff || (bLeftTrackDamaged && bRightTrackDamaged))
     {
         // Stop movement immediately if tracks are damaged(if engine is off, vehicle can still move for a few seconds by inertia).
