@@ -792,7 +792,7 @@ simulated function CheckForSplash(Vector SplashLocation)
         {
             if (WaterHitSound != none)
             {
-                PlaySound(WaterHitSound, SLOT_None, 2.0, false, 125.0); // same volume & radius as the bullet's other impact sounds
+                PlaySound(WaterHitSound);
             }
 
             if (SplashEffect != none && EffectIsRelevant(HitLocation, false))
