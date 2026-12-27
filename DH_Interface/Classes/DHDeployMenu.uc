@@ -1238,6 +1238,13 @@ function OnClose(optional bool bCancelled)
 {
     super.OnClose(bCancelled);
 
+    if (PC == none)
+    {
+        return;
+    }
+
+    // Make sure the microphone isn't left open if the menu closes while the key is held.
+    PC.bVoiceTalk = 0;
     PC.ServerSetIsInSpawnMenu(false);
 }
 
@@ -1644,6 +1651,16 @@ function bool InternalOnKeyEvent(out byte Key, out byte State, float Delta)
 
     K = EInputKey(Key);
     A = EInputAction(State);
+
+    // Allow the microphone key to work while the menu has input focus.
+    if (PC != none
+        && (A == IST_Press || A == IST_Release)
+        && PC.ConsoleCommand("KEYBINDING" @ PC.ConsoleCommand("KEYNAME" @ Key)) ~= "VoiceTalk")
+    {
+        PC.bVoiceTalk = byte(A == IST_Press);
+
+        return true;
+    }
 
     if (K == IK_F1 && A == IST_Release)
     {
