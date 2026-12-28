@@ -61,6 +61,9 @@ var(DH_Atmosphere) ESeason Season;
 // and if we ever want to use it for something in the future.
 // usagi:ignore[unused-variable]
 var(DH_Atmosphere) EWeather Weather;
+// How dark model shadows get on this map, 0 to 1. Lower it on cloudy maps with a strong sun. Only the 64-bit build uses it.
+// usagi:ignore[unused-variable]
+var(DH_Atmosphere) float ShadowStrength;
 
 var(DH_Nation) EAxisNation AxisNation;
 var private class<DHNation> AxisNationClass;
@@ -476,6 +479,7 @@ defaultproperties
     AxisWinsMusic=Sound'DH_win.DH_GermanGroup'
     SpawnMode=ESM_RedOrchestra
     Season=SEASON_Summer
+    ShadowStrength=1.0
     GameTypeClass=Class'DHGameType_Push'
 
     // TODO: delay, limit and request interval need to be gotten from elsewhere?
