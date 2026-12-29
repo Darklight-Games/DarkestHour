@@ -53,6 +53,8 @@ var private int AxisSquadSize;
 var private int AlliesSquadSize;
 
 var class<LocalMessage> SquadMessageClass;
+// Important messages are big and shown at the whole screen.
+var class<LocalMessage> SquadImportantMessageClass;
 
 var int NextRallyPointInterval;
 var bool bAreRallyPointsEnabled;
@@ -1227,7 +1229,7 @@ function bool CommandeerSquad(DHPlayerReplicationInfo PRI, int TeamIndex, int Sq
         if (PC != none)
         {
             // "You are now the squad leader"
-            PC.ReceiveLocalizedMessage(SquadMessageClass, 34);
+            PC.ReceiveLocalizedMessage(SquadImportantMessageClass, 1, PRI,, self);
         }
 
         // "{0} has become the squad leader"
@@ -3079,7 +3081,7 @@ function SetAssistantSquadLeader(int TeamIndex, int SquadIndex, DHPlayerReplicat
         if (PC != none)
         {
             // "You are now the assistant squad leader."
-            PC.ReceiveLocalizedMessage(Class'DHSquadMessage', 70);
+            PC.ReceiveLocalizedMessage(SquadImportantMessageClass, 2, PRI,, self);
         }
 
         // "{0} is now the assistant squad leader."
@@ -3666,6 +3668,7 @@ defaultproperties
     RallyPointChangeLeaderDelaySeconds=30.0
     RallyPointRadiusInMeters=100.0
     SquadMessageClass=Class'DHSquadMessage'
+    SquadImportantMessageClass=Class'DHSquadImportantMessage'
     NextRallyPointInterval=45
     SquadLockMemberCountMin=2
     RallyPointSquadmatePlacementRadiusInMeters=25.0

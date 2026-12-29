@@ -10,7 +10,6 @@ var localized string JoinedMessage;
 var localized string LeftMessage;
 var localized string KickedMessage;
 var localized string NoLongerLeaderMessage;
-var localized string YouAreNowLeaderMessage;
 var localized string NewLeaderMessage;
 var localized string InviteAlreadyInSquadMessage;
 var localized string FullMessage;
@@ -49,7 +48,6 @@ var localized string YouVolunteeredToBeSquadLeader;
 var localized string NoVolunteers;
 var localized string NoVolunteersDisbanded;
 var localized string AlreadyInSquad;
-var localized string YouAreNowAssistantMessage;
 var localized string YouAreNoLongerAssistantMessage;
 var localized string NewAssistantMessage;
 var localized string NotInSquadMessage;
@@ -90,7 +88,9 @@ static function string GetString(
         case 33:
             return default.NoLongerLeaderMessage;
         case 34:
-            return default.YouAreNowLeaderMessage;
+            return "";
+        // Removed as it is not used here anymore. Changing figures below is too boring so just left it empty.
+        // If you want to add a new message - add it here.
         case 35:
             return Repl(default.NewLeaderMessage, "{0}", RelatedPRI_1.PlayerName);
         case 36:
@@ -171,7 +171,9 @@ static function string GetString(
         case 69:
             return default.AlreadyInSquad;
         case 70:
-            return default.YouAreNowAssistantMessage;
+            return "";
+        // Removed as it is not used here anymore. Changing figures below is too boring so just left it empty.
+        // If you want to add a new message - add it here.
         case 71:
             return default.YouAreNoLongerAssistantMessage;
         case 72:
@@ -236,7 +238,6 @@ defaultproperties
     LeftMessage="{0} has left the squad."
     KickedMessage="You have been kicked from the squad."
     NoLongerLeaderMessage="You are no longer the squad leader."
-    YouAreNowLeaderMessage="You are now the squad leader."
     NewLeaderMessage="{0} has become the squad leader."
     InviteAlreadyInSquadMessage="{0} is already in a squad."
     FullMessage="You cannot be send invitations because the squad is full."
@@ -275,7 +276,6 @@ defaultproperties
     NoVolunteers="No members volunteered to be squad leader."
     NoVolunteersDisbanded="Your squad has been disbanded because the squad is too small and no members volunteered to be squad leader."
     AlreadyInSquad="You are already in a squad."
-    YouAreNowAssistantMessage="You are now the squad leader's assistant."
     YouAreNoLongerAssistantMessage="You are no longer the squad leader's assistant."
     NewAssistantMessage="{0} has been promoted to squad leader's assistant."
     NotInSquadMessage="You are not in a squad. Press [%SQUADMENU%] to enter the squad menu or press [%SQUADJOINAUTO%] to automatically join a squad."
