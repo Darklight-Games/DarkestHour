@@ -1226,7 +1226,7 @@ function bool CommandeerSquad(DHPlayerReplicationInfo PRI, int TeamIndex, int Sq
     {
         PC = DHPlayer(PRI.Owner);
 
-        if (PC != none)
+        if (PC != none && SquadImportantMessageClass != none && PRI != none)
         {
             // "You are now the squad leader"
             PC.ReceiveLocalizedMessage(SquadImportantMessageClass, 1, PRI,, self);
@@ -3078,7 +3078,7 @@ function SetAssistantSquadLeader(int TeamIndex, int SquadIndex, DHPlayerReplicat
 
         PC = DHPlayer(PRI.Owner);
 
-        if (PC != none)
+        if (PC != none && SquadImportantMessageClass != none && PRI != none)
         {
             // "You are now the assistant squad leader."
             PC.ReceiveLocalizedMessage(SquadImportantMessageClass, 2, PRI,, self);
