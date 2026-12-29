@@ -275,6 +275,8 @@ var bool bUsesCodedDestroyedSkins; // Uses code to create a combiner for the des
 
 var Vector DestructionEffectOffset; // Offset for the destruction effect emitter
 
+var int BinocularsPositionIndex; // Driver's binocs position.
+
 replication
 {
     // Variables the server will replicate to clients when this actor is 1st replicated

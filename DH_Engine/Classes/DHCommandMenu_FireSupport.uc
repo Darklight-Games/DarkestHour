@@ -118,13 +118,15 @@ function DHFireSupport.EFireSupportError GetFireSupportError(DHPlayer PC, class<
 function Tick()
 {
     local DHPlayer PC;
+    local DHVehicleWeaponPawn VWP;
+    local DHVehicle V;
     local Vector HitLocation, HitNormal;
     local DHGameReplicationInfo GRI;
     local Actor HitActor;
 
     PC = GetPlayerController();
 
-    if (PC == none || PC.SpottingMarker == none)
+    if (PC == none || PC.SpottingMarker == none || PC.Pawn == none)
     {
         return;
     }
@@ -136,9 +138,16 @@ function Tick()
         return;
     }
 
+    V = DHVehicle(PC.Pawn);
+
+    VWP = DHVehicleWeaponPawn(PC.Pawn);
+
     // Hide the interaction if the player somehow stops using the binoculars
     // (eg. proning, getting their weapon shot out of their hands etc.)
-    if (PC.Pawn != none && PC.Pawn.Weapon != none && !PC.Pawn.Weapon.bUsingSights)
+    // or leaves binoculars position on vehicle/vehicle weapons.
+    if ((PC.Pawn.Weapon != none && !PC.Pawn.Weapon.bUsingSights)
+        || (V != none && V.DriverPositionIndex != V.BinocularsPositionIndex)
+        || (VWP != none && VWP.DriverPositionIndex != VWP.BinocPositionIndex))
     {
         Interaction.Hide();
         return;

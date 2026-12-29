@@ -285,9 +285,24 @@ simulated function SpawnVehicleAttachments()
     bProjTarget = false;
 }
 
-// Emptied as Higgins boat can't stop/re-start its engine
-function Fire(optional float F);
-function ServerStartEngine();
+// Overriden to remove engine stop/start stuff and allow driver's use fire support menu on binocs position.
+function Fire(optional float F)
+{
+    local DHPlayer PC;
+
+    if (DriverPositionIndex != BinocularsPositionIndex)
+    {
+        return;
+    }
+
+    PC = DHPlayer(Controller);
+
+    if (PC != none && PC.CanUseFireSupportMenu())
+    {
+        PC.ShowCommandInteractionWithMenu("DH_Engine.DHCommandMenu_FireSupport", none, true);
+    }
+}
+
 // Emptied out so we don't damage things we run into
 event RanInto(Actor Other);
 
@@ -333,6 +348,7 @@ defaultproperties
     DrivePos=(X=0.0,Y=0.0,Z=10.0)
     FPCamPos=(X=0.0,Y=0.0,Z=6.0) //lift the view a bit higher than "camera_driver" which is low
     DriveAnim="stand_idlehip_satchel"
+    BinocularsPositionIndex=2
 
     // Movement
     GearRatios(2)=0.3
