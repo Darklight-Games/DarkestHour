@@ -227,7 +227,7 @@ function bool InternalOnDraw(Canvas C)
     local array<class<DHArtilleryPackage> > Packages;
     local Font SmallFont;
     local float SymbolSize, SymbolWidth, CalibreWidth, NameX, RowHeight, TextY, SupportBottom, EntryHeight;
-    local float SmallYL, TrackSize, TableWidth, TableRight, TableHeadingHeight;
+    local float SmallYL, TrackSize, TableRight, TableHeadingHeight;
     local int VisibleCount;
     local array<string> Names, Guns, Shells, Statuses, Parts;
     local array<Color> StatusColors;
@@ -404,10 +404,10 @@ function bool InternalOnDraw(Canvas C)
     C.TextSize("0", XL, SmallYL);
 
     // The table gives way to the fire missions below it, down to two entries, and scrolls a row at a
-    // time when its entries don't fit, with a track at its right.
+    // time when its entries don't fit, with a track in the padding at its right, so scrolling doesn't
+    // narrow the table and lose its headings.
     TrackSize = Round(14.0 * Scale);
-    TableWidth = InnerWidth;
-    bIsTable = SymbolWidth + NameWidth + GunsWidth + ShellsWidth + StatusWidth + (Gap * 3.0) <= TableWidth;
+    bIsTable = SymbolWidth + NameWidth + GunsWidth + ShellsWidth + StatusWidth + (Gap * 3.0) <= InnerWidth;
     TableHeadingHeight = GetSupportHeadingHeight(bIsTable, SmallYL, Scale);
     EntryHeight = GetSupportEntryHeight(bIsTable, RowHeight, BodyYL, Scale);
     SupportBottom = FMax(
@@ -418,15 +418,7 @@ function bool InternalOnDraw(Canvas C)
         );
     bCanScrollSupport = Y + TableHeadingHeight + (Names.Length * EntryHeight) > SupportBottom;
 
-    if (bCanScrollSupport)
-    {
-        TableWidth = InnerWidth - TrackSize - (Gap * 0.5);
-        bIsTable = SymbolWidth + NameWidth + GunsWidth + ShellsWidth + StatusWidth + (Gap * 3.0) <= TableWidth;
-        TableHeadingHeight = GetSupportHeadingHeight(bIsTable, SmallYL, Scale);
-        EntryHeight = GetSupportEntryHeight(bIsTable, RowHeight, BodyYL, Scale);
-    }
-
-    TableRight = X + TableWidth;
+    TableRight = X + InnerWidth;
 
     if (bIsTable)
     {
@@ -443,7 +435,7 @@ function bool InternalOnDraw(Canvas C)
 
     SupportLeft = X;
     SupportTop = Y;
-    SupportWidth = InnerWidth;
+    SupportWidth = InnerWidth + Padding;
     VisibleCount = Names.Length;
 
     if (bCanScrollSupport)
@@ -496,7 +488,8 @@ function bool InternalOnDraw(Canvas C)
     if (bCanScrollSupport)
     {
         DrawSupportTrack(
-            C, X + InnerWidth - TrackSize, SupportTop, TrackSize, SupportHeight, Names.Length, VisibleCount
+            C, X + InnerWidth + Round((Padding - TrackSize) * 0.5), SupportTop, TrackSize, SupportHeight, Names.Length,
+            VisibleCount
             );
     }
     Y += Gap * 0.5;
