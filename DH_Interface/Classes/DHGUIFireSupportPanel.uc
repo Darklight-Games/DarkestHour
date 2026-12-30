@@ -408,7 +408,7 @@ function bool InternalOnDraw(Canvas C)
     // narrow the table and lose its headings.
     TrackSize = Round(14.0 * Scale);
     bIsTable = SymbolWidth + NameWidth + GunsWidth + ShellsWidth + StatusWidth + (Gap * 3.0) <= InnerWidth;
-    TableHeadingHeight = GetSupportHeadingHeight(bIsTable, SmallYL, Scale);
+    TableHeadingHeight = SmallYL + Round(3.0 * Scale) + Round(5.0 * Scale);
     EntryHeight = GetSupportEntryHeight(bIsTable, RowHeight, BodyYL, Scale);
     SupportBottom = FMax(
         MissionsBottom
@@ -420,18 +420,31 @@ function bool InternalOnDraw(Canvas C)
 
     TableRight = X + InnerWidth;
 
+    // The table's headings name its columns. Entries on two lines have their units and rounds under
+    // their names, and those are what the headings name.
+    C.Font = SmallFont;
+
     if (bIsTable)
     {
-        C.Font = SmallFont;
         DrawString(C, NameX, Y, SupportColumnText, DimColor);
         DrawString(C, NameX + NameWidth + Gap, Y, UnitsColumnText, DimColor);
         C.TextSize(RoundsColumnText, XL, YL);
         DrawString(C, NameX + NameWidth + GunsWidth + ShellsWidth + (Gap * 2.0) - XL, Y, RoundsColumnText, DimColor);
         DrawString(C, TableRight - StatusWidth, Y, StatusColumnText, DimColor);
-        Y += SmallYL + Round(3.0 * Scale);
-        DrawBox(C, X, Y, InnerWidth, 1.0, BorderColor);
-        Y += Round(5.0 * Scale);
     }
+    else
+    {
+        C.TextSize(StatusColumnText, XL, YL);
+        DrawString(C, TableRight - XL, Y, StatusColumnText, DimColor);
+        Parts.Length = 0;
+        Parts[Parts.Length] = UnitsColumnText;
+        Parts[Parts.Length] = RoundsColumnText;
+        DrawString(C, NameX, Y, JoinParts(Parts), DimColor);
+    }
+
+    Y += SmallYL + Round(3.0 * Scale);
+    DrawBox(C, X, Y, InnerWidth, 1.0, BorderColor);
+    Y += Round(5.0 * Scale);
 
     SupportLeft = X;
     SupportTop = Y;
@@ -1746,17 +1759,6 @@ function DrawSupportTrack(
     }
 
     DrawBox(C, Left + ((Width - BarWidth) * 0.5), ThumbTop, BarWidth, ThumbHeight, ThumbColor);
-}
-
-// Returns the height of the support table's headings, which only the table form has.
-function float GetSupportHeadingHeight(bool bIsTable, float SmallYL, float Scale)
-{
-    if (!bIsTable)
-    {
-        return 0.0;
-    }
-
-    return SmallYL + Round(3.0 * Scale) + Round(5.0 * Scale);
 }
 
 // Returns the height of one support entry: a row in the table, or two lines when it doesn't fit.
