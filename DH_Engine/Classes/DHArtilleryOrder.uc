@@ -87,7 +87,7 @@ function class<DHArtilleryDoctrine> GetDoctrineClass(LevelInfo Level)
 }
 
 // Gets the scales the player can order the mission at, with the batteries each choice fires. The
-// package's own batteries come first, all of them before fewer, then the larger scales.
+// package's own batteries come first, from one to all of them, then the larger scales.
 function GetScaleChoices(DHPlayer PC, out array<class<DHArtilleryScale> > Choices, out array<int> BatteryCounts)
 {
     local class<DHArtilleryDoctrine> DoctrineClass;
@@ -134,7 +134,7 @@ function GetScaleChoices(DHPlayer PC, out array<class<DHArtilleryScale> > Choice
             continue;
         }
 
-        for (j = Max(1, PackageBatteryCount); j >= 1; --j)
+        for (j = 1; j <= Max(1, PackageBatteryCount); ++j)
         {
             BatteryCounts[Choices.Length] = j;
             Choices[Choices.Length] = DoctrineClass.default.Scales[i];
@@ -365,8 +365,9 @@ function string GetSummary()
 }
 
 // Makes every choice one the order can still take, after an earlier choice changed or the
-// package's batteries did: a choice that is no longer offered becomes the first one offered, and
-// an amount becomes the nearest one.
+// package's batteries did: a choice that is no longer offered becomes the first one offered, except
+// a scale, which becomes all of the package's own batteries if it can, and an amount becomes the
+// nearest one.
 function FillChoices(DHPlayer PC)
 {
     local array<class<DHArtilleryMission> > Missions;
@@ -416,8 +417,18 @@ function FillChoices(DHPlayer PC)
 
         if (Scales.Length > 0)
         {
-            ScaleClass = Scales[0];
-            BatteryCount = Choices[0];
+            Nearest = 0;
+
+            for (i = 1; i < Scales.Length; ++i)
+            {
+                if (Choices[i] == Max(1, PackageBatteryCount))
+                {
+                    Nearest = i;
+                }
+            }
+
+            ScaleClass = Scales[Nearest];
+            BatteryCount = Choices[Nearest];
         }
     }
 
