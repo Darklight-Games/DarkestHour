@@ -564,7 +564,7 @@ function DrawArtilleryLineHandles(Canvas C)
     if (!PC.GetArtilleryLine(LineStart, LineEnd))
     {
         Edge = GetNewLineHandleScreenLocation();
-        MyHud.DrawCanvasLine(Middle.X, Middle.Y, Edge.X, Edge.Y, ArtilleryLineHandleColor);
+        DrawMapScreenLine(Middle.X, Middle.Y, Edge.X, Edge.Y, ArtilleryLineHandleColor);
         DrawArtilleryLineHandle(Edge, ArtilleryLineHandleColor);
         return;
     }
@@ -590,9 +590,9 @@ function DrawArtilleryLineHandles(Canvas C)
     Back = Normal(Base - Tip) * ArtilleryLineHandleSize * 2.0;
     Side.X = -Back.Y;
     Side.Y = Back.X;
-    MyHud.DrawCanvasLine(Base.X, Base.Y, Tip.X, Tip.Y, ArtilleryLineHandleColor);
-    MyHud.DrawCanvasLine(Tip.X, Tip.Y, Tip.X + Back.X + Side.X, Tip.Y + Back.Y + Side.Y, ArtilleryLineHandleColor);
-    MyHud.DrawCanvasLine(Tip.X, Tip.Y, Tip.X + Back.X - Side.X, Tip.Y + Back.Y - Side.Y, ArtilleryLineHandleColor);
+    DrawMapScreenLine(Base.X, Base.Y, Tip.X, Tip.Y, ArtilleryLineHandleColor);
+    DrawMapScreenLine(Tip.X, Tip.Y, Tip.X + Back.X + Side.X, Tip.Y + Back.Y + Side.Y, ArtilleryLineHandleColor);
+    DrawMapScreenLine(Tip.X, Tip.Y, Tip.X + Back.X - Side.X, Tip.Y + Back.Y - Side.Y, ArtilleryLineHandleColor);
 
     // While a handle is dragged, the target's size shows below its back edge.
     if (DraggedArtilleryLineHandle != HANDLE_None)
@@ -619,7 +619,23 @@ function DrawArtilleryMapLine(Vector WorldA, Vector WorldB)
 
     A = GetMapScreenLocation(WorldA);
     B = GetMapScreenLocation(WorldB);
-    MyHud.DrawCanvasLine(A.X, A.Y, B.X, B.Y, ArtilleryLineHandleColor);
+    DrawMapScreenLine(A.X, A.Y, B.X, B.Y, ArtilleryLineHandleColor);
+}
+
+// Draws a line between two screen locations, clipped to the map so it doesn't spill past its edges.
+function DrawMapScreenLine(float X0, float Y0, float X1, float Y1, Color LineColor)
+{
+    local Box MapBox;
+
+    MapBox.Min.X = ActualLeft();
+    MapBox.Min.Y = ActualTop();
+    MapBox.Max.X = MapBox.Min.X + ActualWidth();
+    MapBox.Max.Y = MapBox.Min.Y + ActualHeight();
+
+    if (MyHud != none && Class'UCollision'.static.ClipLineToViewport(X0, Y0, X1, Y1, MapBox))
+    {
+        MyHud.DrawCanvasLine(X0, Y0, X1, Y1, LineColor);
+    }
 }
 
 // Draws a square handle centred on a screen location.
@@ -628,10 +644,10 @@ function DrawArtilleryLineHandle(Vector Location, Color HandleColor)
     local float S;
 
     S = ArtilleryLineHandleSize;
-    MyHud.DrawCanvasLine(Location.X - S, Location.Y - S, Location.X + S, Location.Y - S, HandleColor);
-    MyHud.DrawCanvasLine(Location.X + S, Location.Y - S, Location.X + S, Location.Y + S, HandleColor);
-    MyHud.DrawCanvasLine(Location.X + S, Location.Y + S, Location.X - S, Location.Y + S, HandleColor);
-    MyHud.DrawCanvasLine(Location.X - S, Location.Y + S, Location.X - S, Location.Y - S, HandleColor);
+    DrawMapScreenLine(Location.X - S, Location.Y - S, Location.X + S, Location.Y - S, HandleColor);
+    DrawMapScreenLine(Location.X + S, Location.Y - S, Location.X + S, Location.Y + S, HandleColor);
+    DrawMapScreenLine(Location.X + S, Location.Y + S, Location.X - S, Location.Y + S, HandleColor);
+    DrawMapScreenLine(Location.X - S, Location.Y + S, Location.X - S, Location.Y - S, HandleColor);
 }
 
 // Draws where the player observed their target, faintly, joined to the target if it was moved. While
@@ -657,7 +673,7 @@ function DrawArtilleryObservedPoint()
     if (VSize((Target - A) * vect(1.0, 1.0, 0.0)) >= 1.0)
     {
         DrawArtilleryLineHandle(A, ArtilleryObservedColor);
-        MyHud.DrawCanvasLine(A.X, A.Y, Target.X, Target.Y, ArtilleryObservedColor);
+        DrawMapScreenLine(A.X, A.Y, Target.X, Target.Y, ArtilleryObservedColor);
     }
 
     if (DraggedArtilleryLineHandle != HANDLE_Target)
@@ -671,7 +687,7 @@ function DrawArtilleryObservedPoint()
     for (i = 1; i <= SEGMENT_COUNT; ++i)
     {
         B = GetMapScreenLocation(Observed + Vector(rot(0, 1, 0) * (65536.0 * i / SEGMENT_COUNT)) * Radius);
-        MyHud.DrawCanvasLine(A.X, A.Y, B.X, B.Y, ArtilleryObservedColor);
+        DrawMapScreenLine(A.X, A.Y, B.X, B.Y, ArtilleryObservedColor);
         A = B;
     }
 }
