@@ -1409,24 +1409,6 @@ function ApplyFieldChoice(DHPlayer PC, DHGameReplicationInfo GRI, EOrderField Fi
     PC.SetPreparedOrder(Order);
 }
 
-// Returns the shells left in the pool of the prepared order's package.
-function int GetOrderRoundsLeft(DHGameReplicationInfo GRI, DHArtilleryOrder Order)
-{
-    if (GRI == none
-        || Order == none
-        || Order.ArtilleryTypeIndex < 0
-        || Order.ArtilleryTypeIndex >= arraycount(GRI.ArtilleryTypeInfos))
-    {
-        return 0;
-    }
-
-    return Max(
-        0,
-        GRI.ArtilleryTypeInfos[Order.ArtilleryTypeIndex].Limit
-            - GRI.ArtilleryTypeInfos[Order.ArtilleryTypeIndex].UsedCount
-        );
-}
-
 // Returns the height of a prepared order's row.
 function float GetOrderRowHeight(float Scale, float BodyYL)
 {
@@ -1590,7 +1572,7 @@ function DrawPreparedOrder(
 
     // What the order costs from the package's pool, and the button that clears it.
     Y += Gap * 0.5;
-    RoundsLeft = GetOrderRoundsLeft(GRI, Order);
+    RoundsLeft = Order.GetRoundsLeft(GRI);
     Text = Repl(OrderRoundsText, "{0}", Order.GetShellCount(Order.GetAmount(), RoundsLeft));
     DrawString(C, X, Y, Repl(Text, "{1}", RoundsLeft), SubtextColor);
     DrawString(C, X, Y + BodyYL, SendFromRadioText, SubtextColor);

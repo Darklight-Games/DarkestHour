@@ -2,25 +2,12 @@
 // Darkest Hour: Europe '44-'45
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
-// A fire mission being ordered on the radio, built up one step at a time by
-// DHCommandMenu_ArtilleryOrder, or prepared on the fire support panel. Client
-// side: the server checks the finished order again when it's sent.
+// A fire mission prepared on the fire support panel and sent from the radio.
+// Client side: the server checks the order again when it's sent.
 //==============================================================================
 
 class DHArtilleryOrder extends Object
     dependson(DHArtilleryMission);
-
-// The steps of an order, in the order they are asked.
-enum EStep
-{
-    STEP_Mission,
-    STEP_Scale,
-    STEP_Munition,
-    STEP_Sheaf,
-    STEP_Amount,
-    STEP_Schedule,
-    STEP_FireForEffect,
-};
 
 var DHRadio Radio;
 var int TeamIndex;
@@ -288,6 +275,110 @@ function int GetShellCount(int Amount, int RoundsRemaining)
     return ShellCount;
 }
 
+// Returns the shells left in the pool of the order's package.
+function int GetRoundsLeft(DHGameReplicationInfo GRI)
+{
+    if (GRI == none || ArtilleryTypeIndex < 0 || ArtilleryTypeIndex >= arraycount(GRI.ArtilleryTypeInfos))
+    {
+        return 0;
+    }
+
+    return Max(
+        0,
+        GRI.ArtilleryTypeInfos[ArtilleryTypeIndex].Limit - GRI.ArtilleryTypeInfos[ArtilleryTypeIndex].UsedCount
+        );
+}
+
+// Returns how long the team must wait to fire the order's scale, or zero if it can now.
+function int GetScaleCooldownSeconds(DHGameReplicationInfo GRI)
+{
+    if (ScaleClass == none || !ScaleClass.static.IsLarge() || GRI == none)
+    {
+        return 0;
+    }
+
+    return Max(0, GRI.GetNextLargeMissionElapsedTime(TeamIndex) - GRI.ElapsedTime);
+}
+
+// Gets the length of the line the player marked and the shell the order fires, and the sheaf it
+// fires in. Returns false if the mission won't follow a marked line.
+function bool GetMarkedLine(
+    DHPlayer PC,
+    out float MarkedLength,
+    out class<DHArtilleryShell> ShellClass,
+    out DHArtilleryMission.ESheaf FiredSheaf
+    )
+{
+    local Vector Direction;
+
+    if (PC == none
+        || MissionClass == none
+        || !MissionClass.default.bUsesMarkedLine
+        || PackageClass == none
+        || MunitionIndex < 0
+        || MunitionIndex >= PackageClass.default.Munitions.Length
+        || !PC.GetArtilleryLineDirection(Direction, MarkedLength))
+    {
+        return false;
+    }
+
+    ShellClass = PackageClass.default.Munitions[MunitionIndex].ShellClass;
+    FiredSheaf = Sheaf;
+
+    if (!PackageClass.default.bHasSheaf)
+    {
+        FiredSheaf = SHEAF_Converged;
+    }
+
+    return true;
+}
+
+// Returns how long a line, in metres, the order's guns will lay along the line the player marked,
+// as the fire mission works it out. Zero means they won't spread along it.
+function int GetMarkedLineMeters(DHPlayer PC)
+{
+    local float MarkedLength;
+    local class<DHArtilleryShell> ShellClass;
+    local DHArtilleryMission.ESheaf FiredSheaf;
+
+    if (!GetMarkedLine(PC, MarkedLength, ShellClass, FiredSheaf))
+    {
+        return 0;
+    }
+
+    return int(
+        Class'DHUnits'.static.UnrealToMeters(
+            MissionClass.static.GetLineLength(
+                MarkedLength, Max(1, PackageClass.default.GunCount) * GetBatteryCount(), FiredSheaf, ShellClass,
+                MissionClass.static.GetSalvoCount(ShellClass, RoundsPerGun, DurationSeconds)
+                )
+            )
+        );
+}
+
+// Returns how deep, in metres, the order will fire through the depth the player marked, as the fire
+// mission works it out.
+function int GetMarkedDepthMeters(DHPlayer PC)
+{
+    local float MarkedLength;
+    local class<DHArtilleryShell> ShellClass;
+    local DHArtilleryMission.ESheaf FiredSheaf;
+
+    if (!GetMarkedLine(PC, MarkedLength, ShellClass, FiredSheaf))
+    {
+        return 0;
+    }
+
+    return int(
+        Class'DHUnits'.static.UnrealToMeters(
+            MissionClass.static.GetFiredDepth(
+                PC.SavedArtilleryDepth, MarkedLength, Max(1, PackageClass.default.GunCount) * GetBatteryCount(),
+                FiredSheaf, ShellClass, MissionClass.static.GetSalvoCount(ShellClass, RoundsPerGun, DurationSeconds)
+                )
+            )
+        );
+}
+
 // Returns the text for a shell count.
 static function string GetShellCountText(int ShellCount)
 {
@@ -478,123 +569,6 @@ function FillChoices(DHPlayer PC)
         {
             ScheduleSeconds = MissionClass.default.ScheduleChoices[0];
         }
-    }
-}
-
-// Returns whether the caller has a choice to make at a step. A step with only one option is
-// filled in, and bIsBlocked is set to 1 if a step has no options, so the order can't go on. It is
-// a byte because UnrealScript doesn't allow bool out parameters.
-function bool IsChoiceNeeded(EStep Step, DHPlayer PC, out byte bIsBlocked)
-{
-    local array<class<DHArtilleryMission> > Missions;
-    local array<class<DHArtilleryScale> > Scales;
-    local array<int> Choices;
-
-    bIsBlocked = 0;
-
-    switch (Step)
-    {
-        case STEP_Mission:
-            GetMissionChoices(PC.Level, Missions);
-
-            if (Missions.Length == 1)
-            {
-                MissionClass = Missions[0];
-            }
-
-            bIsBlocked = byte(Missions.Length == 0);
-            return Missions.Length > 1;
-        case STEP_Scale:
-            GetScaleChoices(PC, Scales, Choices);
-
-            if (Scales.Length == 1)
-            {
-                ScaleClass = Scales[0];
-                BatteryCount = Choices[0];
-            }
-
-            bIsBlocked = byte(Scales.Length == 0);
-            return Scales.Length > 1;
-        case STEP_Munition:
-            GetMunitionChoices(Choices);
-
-            if (Choices.Length == 1)
-            {
-                MunitionIndex = Choices[0];
-            }
-
-            bIsBlocked = byte(Choices.Length == 0);
-            return Choices.Length > 1;
-        case STEP_Sheaf:
-            return HasSheaf();
-        case STEP_Schedule:
-            if (MissionClass == none || !MissionClass.default.bIsScheduled)
-            {
-                return false;
-            }
-
-            if (MissionClass.default.ScheduleChoices.Length == 1)
-            {
-                ScheduleSeconds = MissionClass.default.ScheduleChoices[0];
-            }
-
-            return MissionClass.default.ScheduleChoices.Length > 1;
-        case STEP_Amount:
-            GetAmountChoices(Choices);
-
-            if (Choices.Length == 1)
-            {
-                SetAmount(Choices[0]);
-            }
-
-            bIsBlocked = byte(Choices.Length == 0);
-            return Choices.Length > 1;
-        default:
-            return true;
-    }
-}
-
-// Pushes the menu for the first step, from FirstStep on, that has a choice to make. Steps with
-// only one option are filled in and skipped.
-function PushNextStep(DHCommandInteraction Interaction, int FirstStep)
-{
-    local int Step;
-    local byte bIsBlocked;
-    local DHPlayer PC;
-
-    if (Interaction == none || Interaction.ViewportOwner == none)
-    {
-        return;
-    }
-
-    PC = DHPlayer(Interaction.ViewportOwner.Actor);
-
-    if (PC == none)
-    {
-        return;
-    }
-
-    for (Step = FirstStep; !IsChoiceNeeded(EStep(Step), PC, bIsBlocked); ++Step)
-    {
-        if (bIsBlocked != 0)
-        {
-            return;
-        }
-    }
-
-    Interaction.PushMenu("DH_Engine.DHCommandMenu_ArtilleryOrder", self, Step);
-}
-
-// Pushes the Fire For Effect step, as sending a prepared order does.
-function PushFireForEffect(DHCommandInteraction Interaction)
-{
-    local EStep Step;
-
-    Step = STEP_FireForEffect;
-
-    if (Interaction != none)
-    {
-        Interaction.PushMenu("DH_Engine.DHCommandMenu_ArtilleryOrder", self, Step);
     }
 }
 

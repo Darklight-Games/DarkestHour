@@ -8,6 +8,7 @@ class DHCommandMenu_Radio extends DHCommandMenu
 
 var DHRadio Radio;
 var Sound OnActiveSound;
+var DHArtilleryOrder SendOrder; // The prepared order as it would be sent, or none if it can't be.
 
 var localized string UnavailableText;
 var localized string ExhaustedText;
@@ -16,6 +17,9 @@ var localized string OngoingText;
 var localized string AvailableText;
 var localized string CancelText;
 var localized string SendPreparedOrderText;
+var localized string PrepareOrderText;
+var localized string MarkedLineText;
+var localized string MarkedDepthText;
 
 // Tells the server the player is using the radio, so its carrier is told to hold still.
 function OnPush()
@@ -39,6 +43,8 @@ function OnPop()
     }
 }
 
+// The prepared order comes first, then the call-ins that are requested at once, and the player's own
+// fire missions that they can cancel. Support packages are ordered on the fire support panel.
 function Setup()
 {
     local int i;
@@ -55,83 +61,131 @@ function Setup()
         return;
     }
 
-    for (i = 0; i < arraycount(Interaction.GRI.ArtilleryTypeInfos); ++i)
+    // Without an order, the send option shows the generic artillery icon, so it's clear what it is for.
+    SendOrder = GetSendOrder(PC);
+    O.SubjectText = default.SendPreparedOrderText;
+    O.OptionalInteger = -1;
+    O.Material = Class'DHArtillery'.default.MenuIcon;
+
+    if (SendOrder != none && Interaction.GRI.GetArtilleryClass(SendOrder.ArtilleryTypeIndex) != none)
     {
-        if (Interaction.GRI.IsArtilleryTypeValid(i, PC.GetTeamNum()))
-        {
-            ArtilleryClass = Interaction.GRI.ArtilleryTypeInfos[i].ArtilleryClass;
-            PackageClass = Interaction.GRI.GetArtilleryPackageClass(i);
-            O.OptionalObject = ArtilleryClass;
-            O.SubjectText = ArtilleryClass.static.GetMenuName();
-
-            if (PackageClass != none)
-            {
-                O.SubjectText = PackageClass.default.MenuName;
-            }
-
-            O.Material = ArtilleryClass.default.MenuIcon;
-            O.ActionText = Interaction.GRI.ArtilleryTypeInfos[i].UsedCount $ "/"
-                $ Interaction.GRI.ArtilleryTypeInfos[i].Limit;
-            O.OptionalInteger = i;
-            Options[Options.Length] = O;
-        }
+        O.Material = Interaction.GRI.GetArtilleryClass(SendOrder.ArtilleryTypeIndex).default.MenuIcon;
     }
 
-    // The prepared order comes first, if its package can still be called by the team and the menu
-    // has room for it.
-    if (CanSendPreparedOrder() && Options.Length < arraycount(Interaction.OptionTextures))
+    Options[Options.Length] = O;
+
+    for (i = 0; i < arraycount(Interaction.GRI.ArtilleryTypeInfos); ++i)
     {
-        O.OptionalObject = none;
-        O.SubjectText = default.SendPreparedOrderText;
-        O.Material = Interaction.GRI.GetArtilleryClass(PC.GetPreparedOrder().ArtilleryTypeIndex).default.MenuIcon;
-        O.ActionText = "";
-        O.OptionalInteger = -1;
-        Options.Insert(0, 1);
-        Options[0] = O;
+        if (Options.Length >= arraycount(Interaction.OptionTextures))
+        {
+            break;
+        }
+
+        PackageClass = Interaction.GRI.GetArtilleryPackageClass(i);
+
+        if (!Interaction.GRI.IsArtilleryTypeValid(i, PC.GetTeamNum())
+            || (PackageClass != none && Interaction.GRI.GetArtilleryTypeError(PC, i) != ERROR_Cancellable))
+        {
+            continue;
+        }
+
+        ArtilleryClass = Interaction.GRI.ArtilleryTypeInfos[i].ArtilleryClass;
+        O.OptionalObject = ArtilleryClass;
+        O.SubjectText = ArtilleryClass.static.GetMenuName();
+
+        if (PackageClass != none)
+        {
+            O.SubjectText = PackageClass.default.MenuName;
+        }
+
+        O.Material = ArtilleryClass.default.MenuIcon;
+        O.ActionText = Interaction.GRI.ArtilleryTypeInfos[i].UsedCount $ "/"
+            $ Interaction.GRI.ArtilleryTypeInfos[i].Limit;
+        O.OptionalInteger = i;
+        Options[Options.Length] = O;
     }
 
     super.Setup();
 }
 
-// Returns whether the player's prepared order can be sent: its package must still be the same entry
-// for their team.
-function bool CanSendPreparedOrder()
+// Returns a copy of the player's prepared order with its choices checked against its package as it
+// is now, or none if there is no order or its package is no longer the same entry for their team.
+function DHArtilleryOrder GetSendOrder(DHPlayer PC)
 {
-    local DHPlayer PC;
     local DHArtilleryOrder Order;
 
-    PC = GetPlayerController();
-
-    if (PC == none || Interaction.GRI == none)
+    if (PC == none || Radio == none || Interaction.GRI == none)
     {
-        return false;
+        return none;
     }
 
     Order = PC.GetPreparedOrder();
 
-    return Order != none
-        && Interaction.GRI.IsArtilleryTypeValid(Order.ArtilleryTypeIndex, PC.GetTeamNum())
-        && Interaction.GRI.GetArtilleryPackageClass(Order.ArtilleryTypeIndex) == Order.PackageClass;
+    if (Order == none
+        || !Interaction.GRI.IsArtilleryTypeValid(Order.ArtilleryTypeIndex, PC.GetTeamNum())
+        || Interaction.GRI.GetArtilleryPackageClass(Order.ArtilleryTypeIndex) != Order.PackageClass)
+    {
+        return none;
+    }
+
+    Order = Order.Copy();
+    Order.Radio = Radio;
+    Order.PackageBatteryCount = Interaction.GRI.GetArtilleryBatteryCount(Order.ArtilleryTypeIndex);
+    Order.FillChoices(PC);
+
+    return Order;
+}
+
+// Returns whether an option sends the prepared order.
+function bool IsSendOption(int OptionIndex)
+{
+    return OptionIndex >= 0 && OptionIndex < Options.Length && Options[OptionIndex].OptionalInteger < 0;
 }
 
 // Returns the radio entry an option is for. The prepared order is for its own entry.
 function int GetArtilleryTypeIndex(int OptionIndex)
 {
-    local DHPlayer PC;
-
-    if (Options[OptionIndex].OptionalInteger >= 0)
-    {
-        return Options[OptionIndex].OptionalInteger;
-    }
-
-    PC = GetPlayerController();
-
-    if (PC == none || PC.GetPreparedOrder() == none)
+    if (OptionIndex < 0 || OptionIndex >= Options.Length)
     {
         return -1;
     }
 
-    return PC.GetPreparedOrder().ArtilleryTypeIndex;
+    if (!IsSendOption(OptionIndex))
+    {
+        return Options[OptionIndex].OptionalInteger;
+    }
+
+    if (SendOrder == none)
+    {
+        return -1;
+    }
+
+    return SendOrder.ArtilleryTypeIndex;
+}
+
+// Returns the summary of the order to send, with how far along and how deep it fires through the
+// target the player marked.
+function string GetSendSummary(DHPlayer PC)
+{
+    local string Summary;
+    local int Meters;
+
+    Summary = SendOrder.GetSummary();
+    Meters = SendOrder.GetMarkedLineMeters(PC);
+
+    if (Meters > 0)
+    {
+        Summary = Summary $ "," @ Repl(default.MarkedLineText, "{0}", Meters);
+    }
+
+    Meters = SendOrder.GetMarkedDepthMeters(PC);
+
+    if (Meters > 0)
+    {
+        Summary = Summary $ "," @ Repl(default.MarkedDepthText, "{0}", Meters);
+    }
+
+    return Summary;
 }
 
 function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
@@ -143,15 +197,36 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
 
     PC = GetPlayerController();
 
+    if (OptionIndex < 0 || OptionIndex >= Options.Length)
+    {
+        return;
+    }
+
     ORI.OptionName = Options[OptionIndex].SubjectText;
+
+    if (IsSendOption(OptionIndex) && SendOrder == none)
+    {
+        ORI.InfoColor = Class'UColor'.default.White;
+        ORI.InfoText[0] = default.PrepareOrderText;
+        return;
+    }
 
     Index = GetArtilleryTypeIndex(OptionIndex);
     Error = Interaction.GRI.GetArtilleryTypeError(PC, Index);
 
-    if (Error == ERROR_None && Options[OptionIndex].OptionalInteger < 0)
+    if (Error == ERROR_None && IsSendOption(OptionIndex) && SendOrder.GetScaleCooldownSeconds(Interaction.GRI) > 0)
+    {
+        ORI.InfoColor = Class'UColor'.default.Red;
+        ORI.InfoIcon = Texture'DH_GUI_tex.StopWatch';
+        ORI.InfoText[0] = Class'TimeSpan'.static.ToString(SendOrder.GetScaleCooldownSeconds(Interaction.GRI));
+    }
+    else if (Error == ERROR_None && IsSendOption(OptionIndex))
     {
         ORI.InfoColor = Class'UColor'.default.White;
-        ORI.InfoText[0] = PC.GetPreparedOrder().GetSummary();
+        ORI.InfoText[0] = GetSendSummary(PC);
+        ORI.InfoText[1] = SendOrder.GetShellCountText(
+            SendOrder.GetShellCount(SendOrder.GetAmount(), SendOrder.GetRoundsLeft(Interaction.GRI))
+            );
     }
     else if (Error == ERROR_None)
     {
@@ -160,7 +235,7 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
             $ Interaction.GRI.ArtilleryTypeInfos[Index].Limit - Interaction.GRI.ArtilleryTypeInfos[Index].UsedCount
             $ ")";
     }
-    else if (Error == ERROR_Cancellable && Options[OptionIndex].OptionalInteger >= 0)
+    else if (Error == ERROR_Cancellable && !IsSendOption(OptionIndex))
     {
         ORI.InfoColor = Class'UColor'.default.Yellow;
         ORI.InfoText[0] = default.CancelText;
@@ -203,6 +278,7 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
                 ORI.InfoText[0] = Class'TimeSpan'.static.ToString(CooldownTimeSeconds);
                 break;
             case ERROR_Ongoing:
+            case ERROR_Cancellable:
                 ORI.InfoIcon = Texture'DH_GUI_tex.StopWatch';
                 ORI.InfoText[0] = default.OngoingText;
                 break;
@@ -225,61 +301,52 @@ function OnActive()
     }
 }
 
-// A support package starts an order, and other call-ins are requested at once. The prepared order
-// goes straight to Fire For Effect with its choices, checked against the package as it is now.
+// Sends the prepared order, checked against its package as it is now, cancels one of the player's
+// fire missions, or requests a call-in at once.
 function OnSelect(int OptionIndex, Vector Location, optional Vector HitNormal)
 {
     local DHPlayer PC;
     local int Index;
-    local DHGameReplicationInfo.EArtilleryTypeError Error;
-    local DHArtilleryOrder Order;
 
     PC = GetPlayerController();
 
-    if (PC == none || Radio == none || OptionIndex < 0 || OptionIndex >= Options.Length)
+    if (PC == none
+        || Radio == none
+        || OptionIndex < 0
+        || OptionIndex >= Options.Length
+        || IsOptionDisabled(OptionIndex))
     {
         return;
     }
 
     Index = GetArtilleryTypeIndex(OptionIndex);
-    Error = Interaction.GRI.GetArtilleryTypeError(PC, Index);
 
-    if (Error == ERROR_Cancellable && Options[OptionIndex].OptionalInteger >= 0)
+    if (IsSendOption(OptionIndex))
+    {
+        SendOrder = GetSendOrder(PC);
+
+        if (SendOrder == none)
+        {
+            return;
+        }
+
+        PC.ServerRequestArtillery(
+            Radio, SendOrder.ArtilleryTypeIndex, SendOrder.MissionClass, SendOrder.MunitionIndex, SendOrder.Sheaf,
+            SendOrder.RoundsPerGun, SendOrder.DurationSeconds, SendOrder.ScaleClass, SendOrder.ScheduleSeconds,
+            SendOrder.BatteryCount
+            );
+        PC.SetPreparedOrder(SendOrder);
+    }
+    else if (Interaction.GRI.GetArtilleryTypeError(PC, Index) == ERROR_Cancellable)
     {
         PC.ServerCancelArtillery(Radio, Index);
-        Interaction.Hide();
-        return;
     }
-
-    if (Error != ERROR_None)
-    {
-        return;
-    }
-
-    if (Options[OptionIndex].OptionalInteger < 0)
-    {
-        Order = PC.GetPreparedOrder().Copy();
-        Order.Radio = Radio;
-        Order.PackageBatteryCount = Interaction.GRI.GetArtilleryBatteryCount(Index);
-        Order.FillChoices(PC);
-        Order.PushFireForEffect(Interaction);
-        return;
-    }
-
-    if (Interaction.GRI.GetArtilleryPackageClass(Index) == none)
+    else
     {
         PC.ServerRequestArtillery(Radio, Index);
-        Interaction.Hide();
-        return;
     }
 
-    Order = new Class'DHArtilleryOrder';
-    Order.Radio = Radio;
-    Order.TeamIndex = PC.GetTeamNum();
-    Order.ArtilleryTypeIndex = Index;
-    Order.PackageClass = Interaction.GRI.GetArtilleryPackageClass(Index);
-    Order.PackageBatteryCount = Interaction.GRI.GetArtilleryBatteryCount(Index);
-    Order.PushNextStep(Interaction, 0);
+    Interaction.Hide();
 }
 
 // Draws a support package as its nation's battery symbol, with a bar for each battery above it and
@@ -336,13 +403,32 @@ function bool DrawOptionIcon(Canvas C, int OptionIndex, float X, float Y, float 
     return true;
 }
 
+// The prepared order is disabled while there is none, its package can't be called or its scale isn't
+// ready. A support package is listed only to cancel its fire mission.
 function bool IsOptionDisabled(int OptionIndex)
 {
     local DHGameReplicationInfo.EArtilleryTypeError Error;
+    local int Index;
 
-    Error = Interaction.GRI.GetArtilleryTypeError(GetPlayerController(), GetArtilleryTypeIndex(OptionIndex));
+    if (Interaction == none || Interaction.GRI == none || OptionIndex < 0 || OptionIndex >= Options.Length)
+    {
+        return true;
+    }
 
-    return Error != ERROR_None && (Error != ERROR_Cancellable || Options[OptionIndex].OptionalInteger < 0);
+    Index = GetArtilleryTypeIndex(OptionIndex);
+    Error = Interaction.GRI.GetArtilleryTypeError(GetPlayerController(), Index);
+
+    if (IsSendOption(OptionIndex))
+    {
+        return SendOrder == none || Error != ERROR_None || SendOrder.GetScaleCooldownSeconds(Interaction.GRI) > 0;
+    }
+
+    if (Interaction.GRI.GetArtilleryPackageClass(Index) != none)
+    {
+        return Error != ERROR_Cancellable;
+    }
+
+    return Error != ERROR_None && Error != ERROR_Cancellable;
 }
 
 function bool ShouldHideMenu()
@@ -366,4 +452,7 @@ defaultproperties
     OngoingText="Ongoing"
     CancelText="Ongoing (Cancel)"
     SendPreparedOrderText="Send Prepared Order"
+    PrepareOrderText="Prepare an order on the situation map"
+    MarkedLineText="{0} m along marked line"
+    MarkedDepthText="{0} m deep"
 }
