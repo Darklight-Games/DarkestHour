@@ -1921,7 +1921,7 @@ defaultproperties
     ReadyText="Ready"
     CooldownText="Not ready {0}"
     FiringText="Engaged"
-    ExhaustedText="Out of ammunition"
+    ExhaustedText="Exhausted"
     UnavailableText="Not available"
     RoundsText="{0} rounds"
     ReceivedText="RECEIVED"
