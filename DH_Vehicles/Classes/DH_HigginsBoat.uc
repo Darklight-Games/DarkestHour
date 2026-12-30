@@ -36,47 +36,6 @@ simulated function PostNetBeginPlay()
     }
 }
 
-// Modified to handle binoculars overlay (same as in a vehicle weapon pawn)
-simulated function DrawHUD(Canvas C)
-{
-    local PlayerController PC;
-    local float SavedOpacity, ScreenRatio;
-
-    PC = PlayerController(Controller);
-
-    if (PC != none && !PC.bBehindView)
-    {
-        // Draw binoculars overlay
-        if (DriverPositions[DriverPositionIndex].bDrawOverlays && !IsInState('ViewTransition'))
-        {
-            SavedOpacity = C.ColorModulate.W;
-            C.ColorModulate.W = 1.0;
-            C.DrawColor.A = 255;
-            C.Style = ERenderStyle.STY_Alpha;
-            ScreenRatio = float(C.SizeY) / float(C.SizeX);
-            C.SetPos(0.0, 0.0);
-
-            C.DrawTile(
-                BinocsOverlay,
-                C.SizeX,
-                C.SizeY, // screen drawing area (to fill screen)
-                0.0,
-                (1.0 - ScreenRatio) * float(BinocsOverlay.VSize) / 2.0, // position in texture to begin drawing tile (from left edge, with vertical position to suit screen aspect ratio)
-                BinocsOverlay.USize,
-                float(BinocsOverlay.VSize) * ScreenRatio
-                ); // width & height of tile within texture
-
-            C.ColorModulate.W = SavedOpacity; // reset HudOpacity to original value
-        }
-
-        // Draw vehicle & passenger list
-        if (ROHud(PC.myHUD) != none)
-        {
-            ROHud(PC.myHUD).DrawVehicleIcon(C, self);
-        }
-    }
-}
-
 // Modified so if the ramp is down, we stop the Super from resetting position indexes to the default ramp up position
 // Temporarily set InitialPositionIndex to ramp down position - a simple trick avoiding re-stating lengthy Super to stop it resetting position indexes to default ramp up position
 function KDriverEnter(Pawn P)
@@ -342,7 +301,7 @@ defaultproperties
     // Driver
     DriverPositions(0)=(PositionMesh=SkeletalMesh'DH_HigginsBoat_anm.HigginsBoat',TransitionUpAnim="Ramp_Raise",ViewPitchUpLimit=10000,ViewPitchDownLimit=60000,ViewPositiveYawLimit=32768,ViewNegativeYawLimit=-32768,bExposed=true)
     DriverPositions(1)=(PositionMesh=SkeletalMesh'DH_HigginsBoat_anm.HigginsBoat',TransitionDownAnim="Ramp_Drop",DriverTransitionAnim="stand_idlehip_binoc",ViewPitchUpLimit=10000,ViewPitchDownLimit=60000,ViewPositiveYawLimit=32768,ViewNegativeYawLimit=-32768,bExposed=true)
-    DriverPositions(2)=(ViewFOV=12.0,PositionMesh=SkeletalMesh'DH_HigginsBoat_anm.HigginsBoat',DriverTransitionAnim="stand_idleiron_binoc",ViewPitchUpLimit=10000,ViewPitchDownLimit=60000,ViewPositiveYawLimit=32768,ViewNegativeYawLimit=-32768,bExposed=true,bDrawOverlays=true)
+    DriverPositions(2)=(PositionMesh=SkeletalMesh'DH_HigginsBoat_anm.HigginsBoat',DriverTransitionAnim="stand_idleiron_binoc",ViewPitchUpLimit=10000,ViewPitchDownLimit=60000,ViewPositiveYawLimit=32768,ViewNegativeYawLimit=-32768,bExposed=true,bDrawOverlays=true)
     BinocsOverlay=Texture'DH_VehicleOptics_tex.BINOC_overlay_6x30Allied'
     DriverAttachmentBone="driver_player"
     DrivePos=(X=0.0,Y=0.0,Z=10.0)

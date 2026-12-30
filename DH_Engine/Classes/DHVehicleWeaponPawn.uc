@@ -690,33 +690,38 @@ function bool TryToDrive(Pawn P)
 // to use InitialPositionIndex instead of assuming start position zero, to record if player has binoculars,
 // And to tell our vehicle base to check & update any vehicle lock settings as a new player has entered
 // Generally optimised & re-ordered a little, with some redundancy from the Supers removed
-function KDriverEnter(Pawn P)
+function KDriverEnter(Pawn Pawn)
 {
     local Controller C;
-    local DHPawn DHP;
+    local DHPawn P;
     local DHProjectileWeapon BinocularsItem;
+
+    if (Pawn != none)
+    {
+        P = DHPawn(Instigator);
+    }
+
+    if (P == none)
+    {
+        return;
+    }
 
     // Get a controller reference
     // If the entering player has a controller we need to save it because the pawn will lose it when unpossessed
     // And if player is switching from another vehicle position, his player pawn will no longer have a controller, so we need to use the new DHPawn.SwitchingController
-    if (P != none)
+    if (P.Controller != none)
     {
-        DHP = DHPawn(P);
+        C = P.Controller;
+    }
 
-        if (P.Controller != none)
+    if (P.SwitchingController != none)
+    {
+        if (C == none)
         {
-            C = P.Controller;
+            C = P.SwitchingController;
         }
 
-        if (DHP != none && DHP.SwitchingController != none)
-        {
-            if (C == none)
-            {
-                C = DHP.SwitchingController;
-            }
-
-            DHP.SetSwitchingController(none); // reset this now we've used it
-        }
+        P.SetSwitchingController(none); // reset this now we've used it
     }
 
     if (C == none)
