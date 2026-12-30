@@ -14,6 +14,11 @@ var bool bAlreadyPlayedCloseSound; // renamed from bAlreadyPlayedFarSound (was i
 // Sounds & explosion effects
 var Sound DistantSound; // sound of the artillery distant overhead (no longer an array as there's only 1 sound)
 var Sound CloseSound[3]; // sound of the artillery whooshing in close (array size reduced from 4 as there are only 3 sounds)
+// How long DistantSound and each CloseSound last, in seconds. The shell's timing follows them, so they
+// are fixed rather than read from the sounds: every machine then times the shell alike, even one that
+// plays no sound, such as a dedicated server.
+var float DistantSoundSeconds;
+var float CloseSoundSeconds[3];
 var Sound ExplosionSound[4]; // sound of the artillery exploding
 var class<DHHitEffect> HitEffectClass; // The burst emitter for each surface, at normal detail.
 var float HitEffectScale; // Scales the surface burst emitters, on top of EffectScale.
@@ -86,7 +91,7 @@ simulated function PostBeginPlay()
     }
 
     PlaySound(DistantSound,, 2.0,, 50000.0); // volume reduced to 2 as that's the biggest multiplier on any transient sound (same with other sounds)
-    SetTimer(GetSoundDuration(DistantSound) * 0.95, false);
+    SetTimer(DistantSoundSeconds * 0.95, false);
 }
 
 // Based on deprecated ROArtilleryShell class, but with functionality moved into called functions
@@ -131,7 +136,7 @@ simulated function SetUpStrike()
             bBurstsInAir = true;
             BurstAltitude = ImpactLocation.Z + BurstHeight;
         }
-        CloseSoundDuration = GetSoundDuration(CloseSound[CloseSoundIndex]);
+        CloseSoundDuration = CloseSoundSeconds[CloseSoundIndex];
 
         // So the timing depends on which is longer: the shell's flight time or the duration of the randomly selected close sound
         // If CloseSound is longer than flight time, play CloseSound now & set a timer to delay dropping the projectile (while part of CloseSound plays)
@@ -209,8 +214,8 @@ simulated function PlayOverheadPass()
     }
 
     // The time until the shell starts to fall from here, as SetUpStrike will time it.
-    DropSeconds = (GetSoundDuration(DistantSound) * 0.95)
-        + FMax(0.0, GetSoundDuration(CloseSound[CloseSoundIndex]) - (FlightDistance / Speed));
+    DropSeconds = (DistantSoundSeconds * 0.95)
+        + FMax(0.0, CloseSoundSeconds[CloseSoundIndex] - (FlightDistance / Speed));
 
     // The point on its trajectory before here that passes closest to the player.
     FallDirection = GetFallDirection();
@@ -1065,6 +1070,10 @@ defaultproperties
     LifeSpan=12.0    // was 1500 seconds but way too long & no reason for that
 
     DistantSound=Sound'Artillery.fire_distant'
+    DistantSoundSeconds=5.87
+    CloseSoundSeconds(0)=1.46
+    CloseSoundSeconds(1)=1.14
+    CloseSoundSeconds(2)=2.22
     CloseSound(0)=Sound'Artillery.zoom_in01'
     OverheadSound=Sound'Artillery.zoom_in01' // TODO: a sound of a shell passing overhead.
     OverheadRadiusMeters=300.0

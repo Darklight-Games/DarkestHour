@@ -16,6 +16,10 @@ defaultproperties
     ExplosionDecal=Class'DHArtilleryMarkDirt_Large'
     ExplosionDecalSnow=Class'DHArtilleryMarkSnow_Large'
     DistantSound=Sound'DH_MortarSounds.Fire.81mm_mortar_fire_distant_01'
+    DistantSoundSeconds=3.77
+    CloseSoundSeconds(0)=1.46
+    CloseSoundSeconds(1)=1.46
+    CloseSoundSeconds(2)=1.46
     CloseSound(0)=Sound'DH_MortarSounds.Incoming.81mm_mortar_whistle_01'
     CloseSound(1)=Sound'DH_MortarSounds.Incoming.81mm_mortar_whistle_02'
     CloseSound(2)=Sound'DH_MortarSounds.Incoming.81mm_mortar_whistle_03'
