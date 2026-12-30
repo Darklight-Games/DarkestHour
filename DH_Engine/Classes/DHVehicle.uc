@@ -2052,14 +2052,28 @@ function array<Vector> GetExitPositions()
 //  ************************* ENGINE START/STOP & EFFECTS ************************** //
 ///////////////////////////////////////////////////////////////////////////////////////
 
-// Modified to use fire button to start or stop engine
+// Modified to use fire button to start or stop engine & use fire support menu if allowed to.
 simulated function Fire(optional float F)
 {
+    local DHPlayer PC;
+
     // Clientside checks to prevent unnecessary replicated function call to server if invalid (including clientside time check)
     if (Role == ROLE_Authority
         || (Throttle == 0.0 && (Level.TimeSeconds - IgnitionSwitchTime) > default.IgnitionSwitchInterval))
     {
         ServerStartEngine();
+    }
+
+    if (DriverPositionIndex != BinocularsPositionIndex)
+    {
+        return;
+    }
+
+    PC = DHPlayer(Controller);
+
+    if (PC != none && PC.CanUseFireSupportMenu())
+    {
+        PC.ShowCommandInteractionWithMenu("DH_Engine.DHCommandMenu_FireSupport", none, true);
     }
 }
 
@@ -5018,6 +5032,7 @@ defaultproperties
     BuzzSound=Sound'DHMenuSounds.BuzzBuzz'
 
     PeriscopePositionIndex=-1
+    BinocularsPositionIndex=-1
 
     // Radio Attachment
     RadioAttachmentRadius=10.0

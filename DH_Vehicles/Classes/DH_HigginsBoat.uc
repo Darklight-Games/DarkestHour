@@ -285,7 +285,7 @@ simulated function SpawnVehicleAttachments()
     bProjTarget = false;
 }
 
-// Overriden to remove engine stop/start stuff and allow driver's use fire support menu on binocs position.
+// Overriden to remove engine stop/start stuff.
 function Fire(optional float F)
 {
     local DHPlayer PC;
