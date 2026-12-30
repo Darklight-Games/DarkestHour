@@ -542,11 +542,13 @@ function FlipArtilleryAdvance()
 // Draws the handles that reshape the player's off-map target: one on its middle to move it, one on
 // each end of its line, one on the middle of each edge of its box for its depth, and an arrow for
 // the way a barrage advances. A target without a line has a handle beside it to drag a line out.
+// The handles turn with the line, so they line up with the box.
 function DrawArtilleryLineHandles(Canvas C)
 {
-    local Vector LineStart, LineEnd, Edge, Base, Tip, Back, Side, D, Middle;
+    local Vector LineStart, LineEnd, Edge, Base, Tip, Back, Side, D, Middle, Along;
     local float TextWidth, TextHeight;
     local string SizeText;
+    local bool bHasLine;
 
     if (C == none || !CanEditArtilleryLine())
     {
@@ -555,13 +557,19 @@ function DrawArtilleryLineHandles(Canvas C)
 
     DrawArtilleryObservedPoint();
     Middle = GetMapScreenLocation(PC.SavedArtilleryCoords);
+    bHasLine = PC.GetArtilleryLine(LineStart, LineEnd);
+
+    if (bHasLine)
+    {
+        Along = GetMapScreenLocation(LineEnd) - GetMapScreenLocation(LineStart);
+    }
 
     if (PC.CanMoveArtilleryTarget())
     {
-        DrawArtilleryLineHandle(Middle, ArtilleryLineHandleColor);
+        DrawArtilleryLineHandle(Middle, ArtilleryLineHandleColor, Along);
     }
 
-    if (!PC.GetArtilleryLine(LineStart, LineEnd))
+    if (!bHasLine)
     {
         Edge = GetNewLineHandleScreenLocation();
         DrawMapScreenLine(Middle.X, Middle.Y, Edge.X, Edge.Y, ArtilleryLineHandleColor);
@@ -569,10 +577,10 @@ function DrawArtilleryLineHandles(Canvas C)
         return;
     }
 
-    DrawArtilleryLineHandle(GetMapScreenLocation(LineStart), ArtilleryLineHandleColor);
-    DrawArtilleryLineHandle(GetMapScreenLocation(LineEnd), ArtilleryLineHandleColor);
-    DrawArtilleryLineHandle(GetDepthHandleScreenLocation(true), ArtilleryLineHandleColor);
-    DrawArtilleryLineHandle(GetDepthHandleScreenLocation(false), ArtilleryLineHandleColor);
+    DrawArtilleryLineHandle(GetMapScreenLocation(LineStart), ArtilleryLineHandleColor, Along);
+    DrawArtilleryLineHandle(GetMapScreenLocation(LineEnd), ArtilleryLineHandleColor, Along);
+    DrawArtilleryLineHandle(GetDepthHandleScreenLocation(true), ArtilleryLineHandleColor, Along);
+    DrawArtilleryLineHandle(GetDepthHandleScreenLocation(false), ArtilleryLineHandleColor, Along);
 
     // The box: the line moved forward and back by half the depth, joined at its ends.
     if (PC.SavedArtilleryDepth > 0.0)
@@ -638,16 +646,30 @@ function DrawMapScreenLine(float X0, float Y0, float X1, float Y1, Color LineCol
     }
 }
 
-// Draws a square handle centred on a screen location.
-function DrawArtilleryLineHandle(Vector Location, Color HandleColor)
+// Draws a square handle centred on a screen location, with its sides along a direction on the
+// screen, or upright without one.
+function DrawArtilleryLineHandle(Vector Location, Color HandleColor, optional Vector Along)
 {
-    local float S;
+    local Vector Across, A, B, C, D;
 
-    S = ArtilleryLineHandleSize;
-    DrawMapScreenLine(Location.X - S, Location.Y - S, Location.X + S, Location.Y - S, HandleColor);
-    DrawMapScreenLine(Location.X + S, Location.Y - S, Location.X + S, Location.Y + S, HandleColor);
-    DrawMapScreenLine(Location.X + S, Location.Y + S, Location.X - S, Location.Y + S, HandleColor);
-    DrawMapScreenLine(Location.X - S, Location.Y + S, Location.X - S, Location.Y - S, HandleColor);
+    Along.Z = 0.0;
+
+    if (VSize(Along) < 0.001)
+    {
+        Along = vect(1.0, 0.0, 0.0);
+    }
+
+    Along = Normal(Along) * ArtilleryLineHandleSize;
+    Across.X = -Along.Y;
+    Across.Y = Along.X;
+    A = Location - Along - Across;
+    B = Location + Along - Across;
+    C = Location + Along + Across;
+    D = Location - Along + Across;
+    DrawMapScreenLine(A.X, A.Y, B.X, B.Y, HandleColor);
+    DrawMapScreenLine(B.X, B.Y, C.X, C.Y, HandleColor);
+    DrawMapScreenLine(C.X, C.Y, D.X, D.Y, HandleColor);
+    DrawMapScreenLine(D.X, D.Y, A.X, A.Y, HandleColor);
 }
 
 // Draws where the player observed their target, faintly, joined to the target if it was moved. While
