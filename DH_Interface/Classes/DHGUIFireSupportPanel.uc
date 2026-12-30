@@ -1138,6 +1138,27 @@ function GetOrderFields(DHPlayer PC, out array<EOrderField> Fields)
     }
 }
 
+// Returns the colour of a choice for a part of the player's prepared order: dimmed for a package that
+// is unavailable or has no rounds left, as in the support table.
+function Color GetChoiceColor(DHPlayer PC, DHGameReplicationInfo GRI, EOrderField Field, int Value)
+{
+    local Color StatusColor;
+
+    if (Field != FIELD_Package || GRI == none || Value < 0 || Value >= arraycount(GRI.ArtilleryTypeInfos))
+    {
+        return TextColor;
+    }
+
+    GetSupportStatus(PC, GRI, Value, StatusColor);
+
+    if (StatusColor == DimColor)
+    {
+        return DimColor;
+    }
+
+    return TextColor;
+}
+
 // Adds a choice to the lists GetFieldChoices fills.
 function AddChoice(
     out array<string> Texts,
@@ -1430,6 +1451,7 @@ function DrawDropdown(
     float Height,
     float Pad,
     string Text,
+    Color ValueColor,
     bool bHasList,
     bool bIsOpen,
     bool bIsHovered
@@ -1447,7 +1469,7 @@ function DrawDropdown(
     }
 
     DrawOutline(C, Left, Top, Width, Height, LineColor);
-    DrawString(C, Left + (Pad * 2.0), Top + Pad, Text, TextColor);
+    DrawString(C, Left + (Pad * 2.0), Top + Pad, Text, ValueColor);
 
     if (!bHasList)
     {
@@ -1498,7 +1520,7 @@ function DrawPreparedOrder(
     local float XL, YL, LabelWidth, Pad;
     local int i, Selected, RoundsLeft;
     local string Text;
-    local Color LineColor;
+    local Color LineColor, ValueColor;
 
     if (PC == none)
     {
@@ -1529,10 +1551,12 @@ function DrawPreparedOrder(
     {
         Selected = GetFieldChoices(PC, GRI, Fields[i], Texts, Values, Objects);
         Text = ChooseSupportText;
+        ValueColor = TextColor;
 
         if (Selected >= 0)
         {
             Text = Texts[Selected];
+            ValueColor = GetChoiceColor(PC, GRI, Fields[i], Values[Selected]);
         }
 
         Row.Field = Fields[i];
@@ -1540,8 +1564,8 @@ function DrawPreparedOrder(
         OrderRows[OrderRows.Length] = Row;
         DrawString(C, X, Y + Pad, FieldNames[Fields[i]], DimColor);
         DrawDropdown(
-            C, Row.Left, Row.Top, Row.Width, Row.Height, Pad, Text, Texts.Length > 1 || Selected < 0, OpenRow == i,
-            IsMouseIn(Row.Left, Row.Top, Row.Width, Row.Height)
+            C, Row.Left, Row.Top, Row.Width, Row.Height, Pad, Text, ValueColor, Texts.Length > 1 || Selected < 0,
+            OpenRow == i, IsMouseIn(Row.Left, Row.Top, Row.Width, Row.Height)
             );
         Y += Row.Height + Round(4.0 * Scale);
     }
@@ -1634,7 +1658,10 @@ function DrawOrderList(
             DrawBox(C, ListLeft, RowTop, Round(3.0 * Scale), ListRowHeight, TextColor);
         }
 
-        DrawString(C, ListLeft + (Pad * 2.0), RowTop + Pad, Texts[i], TextColor);
+        DrawString(
+            C, ListLeft + (Pad * 2.0), RowTop + Pad, Texts[i],
+            GetChoiceColor(PC, GRI, OrderRows[OpenRow].Field, Values[i])
+            );
     }
 
     DrawOutline(C, ListLeft, ListTop, ListWidth, ListRowHeight * ListRowCount, TextColor);
