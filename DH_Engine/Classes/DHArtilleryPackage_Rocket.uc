@@ -13,8 +13,8 @@ class DHArtilleryPackage_Rocket extends DHArtilleryPackage
 defaultproperties
 {
     SymbolWeapon=WEAPON_Rocket
-    MinFallAngleDegrees=30.0
-    MaxFallAngleDegrees=50.0
+    MinFallAngleDegrees=20.0
+    MaxFallAngleDegrees=35.0
     MinGunRangeMeters=4000.0
     MaxGunRangeMeters=7000.0
     MinRangeFlightSeconds=15.0
