@@ -13,6 +13,10 @@ defaultproperties
     SymbolWeight=WEIGHT_Medium
     MinFallAngleDegrees=25.0
     MaxFallAngleDegrees=40.0
+    MinGunRangeMeters=6000.0
+    MaxGunRangeMeters=12000.0
+    MinRangeFlightSeconds=25.0
+    MaxRangeFlightSeconds=40.0
     RangeErrorMeters=25.0
     DeflectionErrorMeters=6.0
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_155mm')

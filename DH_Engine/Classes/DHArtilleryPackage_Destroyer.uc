@@ -12,6 +12,10 @@ defaultproperties
 {
     MinFallAngleDegrees=8.0
     MaxFallAngleDegrees=20.0
+    MinGunRangeMeters=6000.0
+    MaxGunRangeMeters=10000.0
+    MinRangeFlightSeconds=12.0
+    MaxRangeFlightSeconds=22.0
     MenuName="Destroyer"
     RangeErrorMeters=35.0
     DeflectionErrorMeters=6.0

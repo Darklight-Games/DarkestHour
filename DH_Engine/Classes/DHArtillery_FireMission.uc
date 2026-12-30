@@ -19,6 +19,18 @@ var Vector AdvanceDirection; // A unit vector across the guns' line, the way a b
 var int GunCount; // The guns firing, from every battery.
 var int BatteryGunCount; // The guns in each battery.
 var array<Vector> BatteryOffsets; // How far each battery's centre of impact falls from the mark.
+// Where each battery stands off the map, behind the team's side of it: the way to it from the mark,
+// as a yaw, its range in metres, and how long its shells fly. The batteries stand side by side,
+// BatterySpacingMeters apart, at ranges of their own.
+var array<int> BatteryGunYaws;
+var array<float> BatteryRangeMeters;
+var array<float> BatteryFlightSeconds;
+var float BatterySpacingMeters;
+var float BatteryRangeSpread;
+// How long before it falls each shell is spawned, so that every listener can hear its gun fire before
+// it lands: a listener may be up to NearListenerMeters nearer the guns than the mark is.
+var float ShellLeadSeconds;
+var float NearListenerMeters;
 var bool bFillsMarkedLine; // Whether every gun, from every battery, is spread evenly along the marked line.
 var DHArtilleryMission.SFirePattern Pattern; // What the mission's aim points are worked out from.
 var int SalvoGunCount; // How many of the guns fire in each salvo.
@@ -261,12 +273,17 @@ function StartFireMission(
 
     SetFootprint(!(MissionClass.default.bUsesMarkedLine && Request.LineDirection != vect(0.0, 0.0, 0.0)), SalvoCount);
 
+    // Shells spawned earlier than usual, so their guns are heard in time, are fired earlier to land
+    // as they would have.
+    SetBatteryPositions(PackageClass, BatteryCount);
+    Delay -= GetExtraLeadSeconds();
+
     // A minimum avoids setting a null timer.
     SetTimer(FMax(Delay, 1.0), false);
 
     if (GRI != none)
     {
-        FootprintNextSalvoTime = GRI.ElapsedTime + Round(FMax(Delay, 1.0));
+        FootprintNextSalvoTime = GRI.ElapsedTime + Round(FMax(Delay, 1.0) + GetExtraLeadSeconds());
         OnTheWayTime = FootprintNextSalvoTime - Round(RandRange(10.0, 20.0));
     }
 
@@ -280,6 +297,72 @@ function StartFireMission(
         MissionClass.static.GetSalvoInterval(ShellClass, i, MinInterval, MaxInterval);
         LifeSpan += MaxInterval;
     }
+}
+
+// Places each battery off the map, works out its shells' time of flight, and from those how early
+// each shell must be spawned. A battery's range follows the mission's angle of fall if the package's
+// does, give or take BatteryRangeSpread of its band, and is otherwise anywhere in the band.
+function SetBatteryPositions(class<DHArtilleryPackage> PackageClass, int BatteryCount)
+{
+    local Vector GunOffset;
+    local float Across, RangeAlpha, Range;
+    local int i;
+
+    ShellLeadSeconds = ShellClass.static.GetDefaultLeadSeconds();
+    RangeAlpha = -1.0;
+
+    if (PackageClass.default.bRangeFollowsFallAngle
+        && PackageClass.default.MaxFallAngleDegrees > PackageClass.default.MinFallAngleDegrees)
+    {
+        RangeAlpha = (FallAngleDegrees - PackageClass.default.MinFallAngleDegrees)
+            / (PackageClass.default.MaxFallAngleDegrees - PackageClass.default.MinFallAngleDegrees);
+    }
+
+    for (i = 0; i < BatteryCount; ++i)
+    {
+        Across = ((i - ((BatteryCount - 1) * 0.5)) + (0.25 * ((2.0 * FRand()) - 1.0))) * BatterySpacingMeters;
+
+        if (RangeAlpha >= 0.0)
+        {
+            Range = Lerp(
+                FClamp(RangeAlpha + (BatteryRangeSpread * ((2.0 * FRand()) - 1.0)), 0.0, 1.0),
+                PackageClass.default.MinGunRangeMeters,
+                PackageClass.default.MaxGunRangeMeters
+                );
+        }
+        else
+        {
+            Range = RandRange(PackageClass.default.MinGunRangeMeters, PackageClass.default.MaxGunRangeMeters);
+        }
+
+        GunOffset = (FireDirection * -Range) + ((FireDirection cross vect(0.0, 0.0, 1.0)) * Across);
+        BatteryGunYaws[i] = Rotator(GunOffset).Yaw;
+        BatteryRangeMeters[i] = VSize(GunOffset);
+        BatteryFlightSeconds[i] = PackageClass.static.GetFlightSeconds(BatteryRangeMeters[i]);
+        ShellLeadSeconds = FMax(
+            ShellLeadSeconds,
+            BatteryFlightSeconds[i]
+                - ShellClass.static.GetSoundSeconds(FMax(0.0, BatteryRangeMeters[i] - NearListenerMeters))
+            );
+    }
+}
+
+// Returns how much earlier than usual the mission's shells are spawned. The map's barrage progress
+// counts from when they would have been.
+function float GetExtraLeadSeconds()
+{
+    if (ShellClass == none)
+    {
+        return 0.0;
+    }
+
+    return FMax(0.0, ShellLeadSeconds - ShellClass.static.GetDefaultLeadSeconds());
+}
+
+// Returns the index of the battery whose gun fires a shell.
+function int GetShellBatteryIndex(int ShellIndex)
+{
+    return Clamp((ShellIndex % GunCount) / BatteryGunCount, 0, BatteryGunYaws.Length - 1);
 }
 
 // Gets a level unit vector from a location to the mark. Returns false if the location is unknown
@@ -776,15 +859,23 @@ function bool IsInvalid()
     return bIsInNoArtyVolume;
 }
 
-// Returns the way a shell falls: along the line of fire, at the mission's angle of fall, a little
-// steeper or flatter for each shell.
-function Vector GetFallDirection()
+// Returns the way a shell falls: from its battery, at the mission's angle of fall, a little steeper
+// or flatter for each shell.
+function Vector GetFallDirection(int BatteryIndex)
 {
+    local Vector FromGuns;
     local float Angle;
+
+    FromGuns = FireDirection;
+
+    if (BatteryIndex >= 0 && BatteryIndex < BatteryGunYaws.Length)
+    {
+        FromGuns = -Vector(rot(0, 1, 0) * BatteryGunYaws[BatteryIndex]);
+    }
 
     Angle = FClamp(FallAngleDegrees + (FallAngleJitterDegrees * ((2.0 * FRand()) - 1.0)), 1.0, 90.0) * Pi / 180.0;
 
-    return (FireDirection * Cos(Angle)) - (vect(0.0, 0.0, 1.0) * Sin(Angle));
+    return (FromGuns * Cos(Angle)) - (vect(0.0, 0.0, 1.0) * Sin(Angle));
 }
 
 // Gets where a shell starts its flight: back along its trajectory from the ground at its aim point,
@@ -825,6 +916,7 @@ function Timer()
 {
     local Vector Dispersion, AimLocation, FallDirection, StartLocation;
     local float MinInterval, MaxInterval, BurstHeight;
+    local int BatteryIndex;
 
     if (IsInvalid())
     {
@@ -856,7 +948,8 @@ function Timer()
             BurstHeight = MunitionClass.static.GetBurstHeight();
         }
 
-        FallDirection = GetFallDirection();
+        BatteryIndex = GetShellBatteryIndex(RoundsFired);
+        FallDirection = GetFallDirection(BatteryIndex);
         LastSpawnedShell = none;
 
         if (GetShellStartLocation(AimLocation, FallDirection, BurstHeight, StartLocation))
@@ -878,6 +971,16 @@ function Timer()
         {
             LastSpawnedShell.SetInstigatorController(Controller(Owner));
             LastSpawnedShell.BurstHeight = BurstHeight;
+
+            if (BatteryIndex >= 0)
+            {
+                LastSpawnedShell.SetGun(
+                    BatteryGunYaws[BatteryIndex],
+                    BatteryRangeMeters[BatteryIndex],
+                    BatteryFlightSeconds[BatteryIndex],
+                    ShellLeadSeconds
+                    );
+            }
         }
 
         // A shell that fails to spawn still counts, so the mission always ends.
@@ -900,7 +1003,7 @@ function Timer()
 
         if (GRI != none)
         {
-            FootprintNextSalvoTime = GRI.ElapsedTime + Round(MinInterval);
+            FootprintNextSalvoTime = GRI.ElapsedTime + Round(MinInterval + GetExtraLeadSeconds());
         }
     }
     else
@@ -914,6 +1017,9 @@ defaultproperties
     FallAngleJitterDegrees=1.5
     ShellStartHeight=3000.0
     MaxShellPathLength=15000.0
+    BatterySpacingMeters=400.0
+    BatteryRangeSpread=0.1
+    NearListenerMeters=1500.0
     ActiveArtilleryMarkerClass=Class'DHMapMarker_OngoingBarrage'
     ArtilleryType=ArtyType_Barrage
 }

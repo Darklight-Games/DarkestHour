@@ -13,6 +13,10 @@ defaultproperties
     SymbolWeight=WEIGHT_Heavy
     MinFallAngleDegrees=6.0
     MaxFallAngleDegrees=18.0
+    MinGunRangeMeters=9000.0
+    MaxGunRangeMeters=18000.0
+    MinRangeFlightSeconds=13.0
+    MaxRangeFlightSeconds=32.0
     MenuName="Battleship"
     RangeErrorMeters=60.0
     DeflectionErrorMeters=10.0

@@ -16,4 +16,8 @@ defaultproperties
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_75mm')
     MenuName="Light Artillery"
     RoundCount=32
+    MinGunRangeMeters=3000.0
+    MaxGunRangeMeters=7000.0
+    MinRangeFlightSeconds=16.0
+    MaxRangeFlightSeconds=27.0
 }

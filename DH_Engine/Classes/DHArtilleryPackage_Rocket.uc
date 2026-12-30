@@ -15,6 +15,10 @@ defaultproperties
     SymbolWeapon=WEAPON_Rocket
     MinFallAngleDegrees=30.0
     MaxFallAngleDegrees=50.0
+    MinGunRangeMeters=4000.0
+    MaxGunRangeMeters=7000.0
+    MinRangeFlightSeconds=15.0
+    MaxRangeFlightSeconds=28.0
     MenuName="Rocket Artillery"
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_RocketHE',ShellClass=Class'DHArtilleryShell_Rocket')
     Missions(0)=Class'DHArtilleryMission_RocketSalvo'

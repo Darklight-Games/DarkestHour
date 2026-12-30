@@ -64,6 +64,37 @@ var int CooldownSecondsPerRound; // ...plus this much for each shell the mission
 // which gave the steepest fall (TM 6-215, 1941).
 var float MinFallAngleDegrees;
 var float MaxFallAngleDegrees;
+// The range band, in metres from the mark, that the guns stand at off the map, and how long their
+// shells fly at each end of it, firing the lightest charge that reaches, to time the firing sound by.
+// Worked out from firing tables (NavWeaps, the 105 mm M2A1's) and, for guns without one, a trajectory
+// model fitted to each gun's muzzle velocity, shell weight and maximum range.
+var float MinGunRangeMeters;
+var float MaxGunRangeMeters;
+var float MinRangeFlightSeconds;
+var float MaxRangeFlightSeconds;
+// Whether a flatter fall means a shorter range, so a mission's angle of fall picks its batteries'
+// range within the band, as it does for guns firing one charge, such as a ship's. Mortars fall at
+// about the same angle at any range, as they change their charge instead.
+var bool bRangeFollowsFallAngle;
+
+// Returns how long the guns' shells fly to a range, in seconds, between the band's ends.
+static function float GetFlightSeconds(float RangeMeters)
+{
+    local float Alpha;
+
+    Alpha = 0.0;
+
+    if (default.MaxGunRangeMeters > default.MinGunRangeMeters)
+    {
+        Alpha = FClamp(
+            (RangeMeters - default.MinGunRangeMeters) / (default.MaxGunRangeMeters - default.MinGunRangeMeters),
+            0.0,
+            1.0
+            );
+    }
+
+    return Lerp(Alpha, default.MinRangeFlightSeconds, default.MaxRangeFlightSeconds);
+}
 
 // Returns whether the package fires a mission of its own.
 static function bool HasMission(class<DHArtilleryMission> MissionClass)
@@ -120,6 +151,11 @@ defaultproperties
     RoundCount=72
     MinFallAngleDegrees=25.0
     MaxFallAngleDegrees=45.0
+    MinGunRangeMeters=4000.0
+    MaxGunRangeMeters=9000.0
+    MinRangeFlightSeconds=20.0
+    MaxRangeFlightSeconds=32.0
+    bRangeFollowsFallAngle=true
     RangeErrorMeters=18.0
     DeflectionErrorMeters=5.0
     DelaySeconds=30

@@ -19,6 +19,26 @@ var Sound CloseSound[3]; // sound of the artillery whooshing in close (array siz
 // plays no sound, such as a dedicated server.
 var float DistantSoundSeconds;
 var float CloseSoundSeconds[3];
+// The firing sound plays this far from the listener, in the direction of the guns, so it comes from
+// where the guns are whatever the listener's distance to them, and is heard when the sound of the gun
+// firing would reach them. Guns that fire together, from about the same direction, play it once: no
+// two firing sounds from within FireSoundDegrees of each other start within FireSoundInterval seconds.
+// Staggered shots each play their own.
+var float FireSoundMeters;
+var float FireSoundInterval;
+var float FireSoundDegrees;
+var float SoundMetersPerSecond;
+// When recent firing sounds play, and the yaw they come from. Shared by all shells, through the default.
+var float FireSoundTimes[16];
+var int FireSoundYaws[16];
+// Where the shell's gun stands, set by its fire mission: the way to it from here, as a yaw, its range
+// in metres and the shell's time of flight from it, and how long the shell waits before it falls. A
+// shell without a gun, such as one from a level's artillery actor, plays its firing sound as it spawns.
+var int GunYaw;
+var float GunRangeMeters;
+var float GunFlightSeconds;
+var float LeadSeconds;
+var float SpawnTime;
 var Sound ExplosionSound[4]; // sound of the artillery exploding
 var class<DHHitEffect> HitEffectClass; // The burst emitter for each surface, at normal detail.
 var float HitEffectScale; // Scales the surface burst emitters, on top of EffectScale.
@@ -76,7 +96,7 @@ replication
 {
     // Variables the server will replicate to clients when this actor is 1st replicated
     reliable if (bNetInitial && bNetDirty && Role == ROLE_Authority)
-        CloseSoundIndex, BurstHeight;
+        CloseSoundIndex, BurstHeight, GunYaw, GunRangeMeters, GunFlightSeconds, LeadSeconds;
 }
 
 // Modified from deprecated ROArtilleryShell class so server selects a random CloseSound & replicates the index no. to net clients so their timing is in sync
@@ -90,8 +110,56 @@ simulated function PostBeginPlay()
         CloseSoundIndex = Rand(arraycount(CloseSound));
     }
 
-    PlaySound(DistantSound,, 2.0,, 50000.0); // volume reduced to 2 as that's the biggest multiplier on any transient sound (same with other sounds)
-    SetTimer(DistantSoundSeconds * 0.95, false);
+    SpawnTime = Level.TimeSeconds;
+    SetTimer(GetDefaultLeadSeconds(), false);
+}
+
+// Returns how long a shell without a gun waits before it falls: as long as its firing sound lasts.
+static function float GetDefaultLeadSeconds()
+{
+    return default.DistantSoundSeconds * 0.95;
+}
+
+// Returns how long sound takes to travel a distance in metres.
+static function float GetSoundSeconds(float Meters)
+{
+    return Meters / FMax(1.0, default.SoundMetersPerSecond);
+}
+
+// Returns how long the shell waits after it spawns before it starts its strike.
+simulated function float GetLeadSeconds()
+{
+    if (LeadSeconds > 0.0)
+    {
+        return LeadSeconds;
+    }
+
+    return GetDefaultLeadSeconds();
+}
+
+// Sets where the shell's gun stands and how long the shell waits before it falls.
+function SetGun(int NewGunYaw, float NewGunRangeMeters, float NewGunFlightSeconds, float NewLeadSeconds)
+{
+    GunYaw = NewGunYaw;
+    GunRangeMeters = NewGunRangeMeters;
+    GunFlightSeconds = NewGunFlightSeconds;
+    LeadSeconds = NewLeadSeconds;
+}
+
+// Times the shell's wait from its gun's lead, which arrives with its replicated values, and lives
+// long enough for it.
+simulated function StartLead()
+{
+    local float Elapsed;
+
+    if (LeadSeconds <= 0.0)
+    {
+        return;
+    }
+
+    Elapsed = Level.TimeSeconds - SpawnTime;
+    SetTimer(FMax(0.01, LeadSeconds - Elapsed), false);
+    LifeSpan = FMax(LifeSpan, default.LifeSpan + LeadSeconds - GetDefaultLeadSeconds() - Elapsed);
 }
 
 // Based on deprecated ROArtilleryShell class, but with functionality moved into called functions
@@ -192,6 +260,130 @@ simulated function bool GetStrikeLocation(out Vector ImpactLocation, out float F
     return true;
 }
 
+// Returns the time from the shell's spawn until it starts to fall, as SetUpStrike times it, for a
+// flight of a distance to where it lands.
+simulated function float GetDropSeconds(float FlightDistance)
+{
+    if (Speed <= 0.0)
+    {
+        return GetLeadSeconds();
+    }
+
+    return GetLeadSeconds() + FMax(0.0, CloseSoundSeconds[CloseSoundIndex] - (FlightDistance / Speed));
+}
+
+// Plays the firing sound for the local player, from the direction of its gun, when the sound of the
+// gun firing would reach them, unless a gun firing with it has already played it. A shell without a
+// gun plays it now, from back along its trajectory, or where it is if it comes straight down.
+simulated function PlayFireSound()
+{
+    local PlayerController PC;
+    local DHArtilleryOverheadWhiz FireSound;
+    local Vector GunDirection, SoundLocation, ImpactLocation;
+    local float Delay, FlightDistance, ImpactSeconds;
+
+    if (Level.NetMode == NM_DedicatedServer || DistantSound == none)
+    {
+        return;
+    }
+
+    PC = Level.GetLocalPlayerController();
+    GunDirection = -GetFallDirection();
+    GunDirection.Z = 0.0;
+    SoundLocation = Location;
+
+    if (PC != none && PC.ViewTarget != none)
+    {
+        if (LeadSeconds > 0.0)
+        {
+            GunDirection = Location
+                + (Vector(rot(0, 1, 0) * GunYaw) * Class'DHUnits'.static.MetersToUnreal(GunRangeMeters))
+                - PC.ViewTarget.Location;
+            GunDirection.Z = 0.0;
+
+            // The gun fired its time of flight before the shell lands, and its sound takes the
+            // rest of the way from the sound's place to the listener.
+            ImpactSeconds = GetLeadSeconds();
+
+            if (GetStrikeLocation(ImpactLocation, FlightDistance) && Speed > 0.0)
+            {
+                ImpactSeconds = GetDropSeconds(FlightDistance) + (FlightDistance / Speed);
+            }
+
+            Delay = ImpactSeconds
+                - (Level.TimeSeconds - SpawnTime)
+                - GunFlightSeconds
+                + GetSoundSeconds(
+                    FMax(0.0, Class'DHUnits'.static.UnrealToMeters(VSize(GunDirection)) - FireSoundMeters)
+                    );
+        }
+
+        if (VSize(GunDirection) > 0.01)
+        {
+            SoundLocation = PC.ViewTarget.Location
+                + (Normal(GunDirection) * Class'DHUnits'.static.MetersToUnreal(FireSoundMeters));
+        }
+    }
+
+    Delay = FMax(0.0, Delay);
+
+    if (!ClaimFireSound(Level.TimeSeconds + Delay, Rotator(GunDirection).Yaw))
+    {
+        return;
+    }
+
+    FireSound = Spawn(Class'DHArtilleryOverheadWhiz',,, SoundLocation);
+
+    if (FireSound != none)
+    {
+        FireSound.WhizSound = DistantSound;
+        FireSound.WhizRadius = 50000.0;
+        FireSound.LifeSpan = Delay + DistantSoundSeconds + 1.0;
+        FireSound.PlayAfter(Delay);
+    }
+}
+
+// Claims a firing sound that plays at a time, from a yaw. Returns false if another plays from about
+// the same direction at about the same time.
+simulated function bool ClaimFireSound(float PlayTime, int Yaw)
+{
+    local int i, Oldest, YawDifference;
+    local float Time, OldestTime;
+
+    OldestTime = 1000000.0;
+
+    for (i = 0; i < arraycount(FireSoundTimes); ++i)
+    {
+        Time = Class'DHArtilleryShell'.default.FireSoundTimes[i];
+
+        // A new map starts its clock again, so a time from the last one is left to be replaced.
+        if (Time > Level.TimeSeconds + 300.0)
+        {
+            Time = -1.0;
+        }
+        else
+        {
+            YawDifference = Abs(((Yaw - Class'DHArtilleryShell'.default.FireSoundYaws[i]) & 65535) - 32768);
+
+            if (Abs(PlayTime - Time) < FireSoundInterval && 32768 - YawDifference < FireSoundDegrees * 65536.0 / 360.0)
+            {
+                return false;
+            }
+        }
+
+        if (Time < OldestTime)
+        {
+            Oldest = i;
+            OldestTime = Time;
+        }
+    }
+
+    Class'DHArtilleryShell'.default.FireSoundTimes[Oldest] = PlayTime;
+    Class'DHArtilleryShell'.default.FireSoundYaws[Oldest] = Yaw;
+
+    return true;
+}
+
 // Plays the shell passing overhead for the local player, if its flight passed close to them before
 // it appeared, timed to when it would have passed.
 simulated function PlayOverheadPass()
@@ -213,9 +405,7 @@ simulated function PlayOverheadPass()
         return;
     }
 
-    // The time until the shell starts to fall from here, as SetUpStrike will time it.
-    DropSeconds = (DistantSoundSeconds * 0.95)
-        + FMax(0.0, CloseSoundSeconds[CloseSoundIndex] - (FlightDistance / Speed));
+    DropSeconds = GetDropSeconds(FlightDistance);
 
     // The point on its trajectory before here that passes closest to the player.
     FallDirection = GetFallDirection();
@@ -257,7 +447,8 @@ simulated function DropProjectile()
 }
 
 // A shell that bursts in the air does so once it falls to its burst height. On its first tick, when
-// its replicated values have arrived, it plays its pass overhead.
+// its replicated values have arrived, it times its wait, and plays its firing sound and its pass
+// overhead.
 simulated function Tick(float DeltaTime)
 {
     super.Tick(DeltaTime);
@@ -265,6 +456,8 @@ simulated function Tick(float DeltaTime)
     if (!bHasCheckedOverhead)
     {
         bHasCheckedOverhead = true;
+        StartLead();
+        PlayFireSound();
         PlayOverheadPass();
     }
 
@@ -1074,6 +1267,10 @@ defaultproperties
     CloseSoundSeconds(0)=1.46
     CloseSoundSeconds(1)=1.14
     CloseSoundSeconds(2)=2.22
+    FireSoundMeters=400.0
+    FireSoundInterval=0.35
+    FireSoundDegrees=2.0
+    SoundMetersPerSecond=343.0
     CloseSound(0)=Sound'Artillery.zoom_in01'
     OverheadSound=Sound'Artillery.zoom_in01' // TODO: a sound of a shell passing overhead.
     OverheadRadiusMeters=300.0

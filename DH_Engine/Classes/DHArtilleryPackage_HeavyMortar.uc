@@ -19,4 +19,9 @@ defaultproperties
     MenuName="Heavy Mortars"
     RoundCount=48
     DelaySeconds=20
+    MinGunRangeMeters=1000.0
+    MaxGunRangeMeters=4000.0
+    MinRangeFlightSeconds=20.0
+    MaxRangeFlightSeconds=35.0
+    bRangeFollowsFallAngle=false
 }
