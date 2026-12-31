@@ -14,7 +14,7 @@ defaultproperties
     MenuName="Division"
     BatteryCount=12
     MaxRoundsPerGun=1
-    DelayMultiplier=2.0
+    ExtraDelaySeconds=30
     CooldownMultiplier=2.0
     TeamCooldownSeconds=900
     BatteryErrorMeters=35.0

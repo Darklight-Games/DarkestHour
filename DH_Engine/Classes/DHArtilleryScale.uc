@@ -16,7 +16,7 @@ var localized string MenuName;
 var int BatteryCount; // The batteries fired. 1 means the package's own.
 var int MinRoundsPerGun; // The fewest rounds per gun the caller can order at this scale. Zero means no limit.
 var int MaxRoundsPerGun; // The most rounds per gun the caller can order at this scale. Zero means no limit.
-var float DelayMultiplier; // Scales the time from the request to the first salvo.
+var int ExtraDelaySeconds; // Added to the guns' time to prepare, while the batteries are allotted.
 var float CooldownMultiplier; // Scales the package's cooldown after the mission.
 var int TeamCooldownSeconds; // How long the team must wait for its next large mission. Zero for none.
 var float BatteryErrorMeters; // The probable error of each battery's centre of impact from the mark.
@@ -98,6 +98,5 @@ defaultproperties
 {
     MenuName="Battery"
     BatteryCount=1
-    DelayMultiplier=1.0
     CooldownMultiplier=1.0
 }

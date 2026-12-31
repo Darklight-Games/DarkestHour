@@ -166,9 +166,7 @@ function StartFireMission(
     RangeError = Class'DHUnits'.static.MetersToUnreal(PackageClass.default.RangeErrorMeters) * DispersionMultiplier;
     DeflectionError = Class'DHUnits'.static.MetersToUnreal(PackageClass.default.DeflectionErrorMeters)
         * DispersionMultiplier;
-    Delay = DelaySeconds
-        * MissionClass.default.DelayMultiplier
-        * Request.ScaleClass.default.DelayMultiplier
+    Delay = ((DelaySeconds * MissionClass.default.DelayMultiplier) + Request.ScaleClass.default.ExtraDelaySeconds)
         * (0.85 + (FRand() * 0.3));
 
     // The line of fire is taken as coming from the team's side of the map, or failing that from the

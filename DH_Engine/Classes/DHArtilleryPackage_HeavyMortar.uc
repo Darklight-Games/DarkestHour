@@ -18,7 +18,7 @@ defaultproperties
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_HeavyMortar')
     MenuName="Heavy Mortars"
     RoundCount=48
-    DelaySeconds=20
+    DelaySeconds=8
     MinGunRangeMeters=1000.0
     MaxGunRangeMeters=4000.0
     MinRangeFlightSeconds=20.0

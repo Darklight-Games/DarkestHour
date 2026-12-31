@@ -82,7 +82,7 @@ var array<int> ScheduleChoices;
 // missions with a duration. Each mission sets its own, as a subclass would inherit any entries
 // past the ones it sets.
 var array<int> AmountChoices;
-var float DelayMultiplier; // Scales the time from the request to the first salvo.
+var float DelayMultiplier; // Scales the guns' time to prepare, from the request to their first salvo.
 var float CooldownMultiplier; // Scales the package's cooldown after the mission.
 var array<class<DHArtilleryMunition> > Munitions; // The munitions it can fire. Empty means any.
 

@@ -56,7 +56,10 @@ var int LegacyBatteryCounts[3];
 // point along the line of fire (range) and across it (deflection), as in a firing table.
 var float RangeErrorMeters;
 var float DeflectionErrorMeters;
-var int DelaySeconds; // The time from the request to the first salvo, randomised by 15% either way.
+// The time from the request until the guns fire their first salvo, randomised by 15% either way. Their
+// shells then take their time of flight to land. It is about a twelfth of the time WW2 guns took to
+// answer a call, without the flight (US battalions 3-4 minutes, British regiments about 1).
+var int DelaySeconds;
 var int CooldownSeconds; // The time from a request until another one can be confirmed...
 var int CooldownSecondsPerRound; // ...plus this much for each shell the mission fires.
 // The range of angles of fall, in degrees, that the guns' shells come down at. Each mission picks one,
@@ -158,7 +161,7 @@ defaultproperties
     bRangeFollowsFallAngle=true
     RangeErrorMeters=18.0
     DeflectionErrorMeters=5.0
-    DelaySeconds=30
+    DelaySeconds=15
     CooldownSeconds=60
     CooldownSecondsPerRound=4
 }

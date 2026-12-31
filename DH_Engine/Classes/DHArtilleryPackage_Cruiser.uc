@@ -22,7 +22,7 @@ defaultproperties
     RoundCount=48
     RangeErrorMeters=40.0
     DeflectionErrorMeters=7.0
-    DelaySeconds=60
+    DelaySeconds=50
     CooldownSeconds=180
     CooldownSecondsPerRound=3
 }

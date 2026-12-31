@@ -20,7 +20,7 @@ defaultproperties
     MenuName="Battleship"
     RangeErrorMeters=60.0
     DeflectionErrorMeters=10.0
-    DelaySeconds=90
+    DelaySeconds=70
     CooldownSeconds=300
     CooldownSecondsPerRound=10
 }

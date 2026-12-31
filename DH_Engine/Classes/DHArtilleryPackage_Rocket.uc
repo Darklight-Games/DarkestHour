@@ -27,7 +27,7 @@ defaultproperties
     RocketsPerLauncher=6
     RangeErrorMeters=60.0
     DeflectionErrorMeters=40.0
-    DelaySeconds=30
+    DelaySeconds=25
     CooldownSeconds=300
     CooldownSecondsPerRound=0
 }

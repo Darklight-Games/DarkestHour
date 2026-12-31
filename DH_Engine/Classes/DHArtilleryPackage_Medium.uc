@@ -22,6 +22,6 @@ defaultproperties
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_HE',ShellClass=Class'DHArtilleryShell_155mm')
     MenuName="Medium Artillery"
     RoundCount=32
-    DelaySeconds=45
+    DelaySeconds=30
     bCanFireLargerScales=true
 }

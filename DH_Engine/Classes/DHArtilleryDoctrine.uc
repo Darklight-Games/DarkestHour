@@ -8,7 +8,7 @@
 
 class DHArtilleryDoctrine extends Object;
 
-var float DelayMultiplier; // Scales the time from a request to the first salvo.
+var float DelayMultiplier; // Scales the guns' time to prepare, from a request to their first salvo.
 var float DispersionMultiplier; // Scales every package's range and deflection errors.
 var array<class<DHArtilleryMission> > Missions; // The fire missions the nation can call.
 var array<class<DHArtilleryScale> > Scales; // The scales its missions can be fired at, smallest first.

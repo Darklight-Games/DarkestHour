@@ -19,7 +19,7 @@ defaultproperties
     MenuName="Destroyer"
     RangeErrorMeters=35.0
     DeflectionErrorMeters=6.0
-    DelaySeconds=45
+    DelaySeconds=40
     CooldownSeconds=120
     CooldownSecondsPerRound=3
 }
