@@ -7858,7 +7858,7 @@ function ServerAcceptSquadPromotionRequest(int SquadMergeRequestID)
 {
     if (SquadReplicationInfo != none)
     {
-        SquadReplicationInfo.AcceptSquadPromotionRequest(self, SquadMergeRequestID);
+        SquadReplicationInfo.AcceptSquadPromotionRequest(SquadMergeRequestID);
     }
 }
 

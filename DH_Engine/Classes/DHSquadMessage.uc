@@ -211,10 +211,8 @@ static function string GetString(
         case 80:
             return Repl(default.SquadPromotionRequestDeniedMessage, "{0}", RelatedPRI_1.PlayerName);
         case 81:
-            return Repl(default.SquadPromotionRequestAcceptedMessage, "{0}", RelatedPRI_1.PlayerName);
-        case 82:
             return Repl(default.SquadPromotionRequestSentMessage, "{0}", RelatedPRI_1.PlayerName);
-        case 83:
+        case 82:
             return Repl(default.SquadPromotionRequestDuplicateMessage, "{0}", RelatedPRI_1.PlayerName);
         default:
             break;

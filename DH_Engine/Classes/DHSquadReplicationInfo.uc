@@ -1248,8 +1248,9 @@ function bool CommandeerSquad(DHPlayerReplicationInfo PRI, int TeamIndex, int Sq
 
     if (SquadImportantMessageClass != none)
     {
+        Log("aaa");
         // "You are now the squad leader"
-        PC.ReceiveLocalizedMessage(SquadImportantMessageClass);
+        PC.ReceiveLocalizedMessage(SquadImportantMessageClass, 1);
     }
 
     if (PromotionSound != none)
@@ -1494,7 +1495,7 @@ function bool KickFromSquad(
     if (PC != none)
     {
         // "{0} have been kicked from your squad."
-        PC.ReceiveLocalizedMessage(SquadImportantMessageClass, 34, MemberToKick);
+        PC.ReceiveLocalizedMessage(SquadMessageClass, 34, MemberToKick);
     }
 
     return true;
@@ -3096,20 +3097,32 @@ function SetAssistantSquadLeader(int TeamIndex, int SquadIndex, DHPlayerReplicat
             break;
     }
 
-    if (PRI != none)
+    if (PRI == none)
     {
-        PRI.bIsSquadAssistant = true;
+        return;
+    }
 
-        PC = DHPlayer(PRI.Owner);
+    PRI.bIsSquadAssistant = true;
 
-        if (PC != none && SquadImportantMessageClass != none && PRI != none)
-        {
-            // "You are now the assistant squad leader."
-            PC.ReceiveLocalizedMessage(SquadImportantMessageClass, 2, PRI,, self);
-        }
+    // "{0} is now the assistant squad leader."
+    BroadcastSquadLocalizedMessage(TeamIndex, SquadIndex, Class'DHSquadMessage', 71, PRI);
 
-        // "{0} is now the assistant squad leader."
-        BroadcastSquadLocalizedMessage(TeamIndex, SquadIndex, Class'DHSquadMessage', 71, PRI);
+    PC = DHPlayer(PRI.Owner);
+
+    if (PC == none)
+    {
+        return;
+    }
+
+    if (SquadImportantMessageClass != none)
+    {
+        // "You are now the assistant squad leader."
+        PC.ReceiveLocalizedMessage(SquadImportantMessageClass, 2);
+    }
+
+    if (PromotionSound != none)
+    {
+        PC.PlaySound(PromotionSound, SLOT_None, 2.0);
     }
 }
 
@@ -3507,7 +3520,7 @@ function ESquadPromotionRequestResult SendSquadPromotionRequest(
             && SquadPromotionRequests[i].Recipient == RecipientPRI)
         {
             // "You have already sent {0} a squad promotion request."
-            SenderPC.ReceiveLocalizedMessage(SquadMessageClass, 83, RecipientPRI);
+            SenderPC.ReceiveLocalizedMessage(SquadMessageClass, 82, RecipientPRI);
 
             // There is already an identical active promotion request.
             return SPPR_Duplicate;
@@ -3526,7 +3539,7 @@ function ESquadPromotionRequestResult SendSquadPromotionRequest(
     RecipientPC.ClientReceiveSquadPromotionRequest(PR.ID, SenderPRI.PlayerName, GetSquadName(TeamIndex, SquadIndex));
 
     // Notify the sender that the request has been sent.
-    SenderPC.ReceiveLocalizedMessage(SquadMessageClass, 82, RecipientPRI);
+    SenderPC.ReceiveLocalizedMessage(SquadMessageClass, 81, RecipientPRI);
 
     return SPPR_Sent;
 }
@@ -3602,7 +3615,7 @@ function DenySquadPromotionRequest(DHPlayer SenderPC, int SquadPromotionRequestI
     SquadPromotionRequests.Remove(SquadPromotionRequestIndex, 1);
 }
 
-function bool AcceptSquadPromotionRequest(DHPlayer SenderPC, int SquadPromotionRequestID)
+function bool AcceptSquadPromotionRequest(int SquadPromotionRequestID)
 {
     local int SquadPromotionRequestIndex;
     local SquadPromotionRequest SPR;
@@ -3624,11 +3637,6 @@ function bool AcceptSquadPromotionRequest(DHPlayer SenderPC, int SquadPromotionR
 
     CommandeerSquad(SPR.Recipient, SPR.TeamIndex, SPR.SquadIndex);
     ClearSquadPromotionRequests(SPR.TeamIndex, SPR.SquadIndex);
-
-    if (SenderPC != none && SquadMessageClass != none)
-    {
-        SenderPC.ReceiveLocalizedMessage(SquadMessageClass, 81, SPR.Recipient);
-    }
 
     return true;
 }
