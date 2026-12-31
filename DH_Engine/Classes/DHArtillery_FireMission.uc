@@ -3,7 +3,8 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 // Fires one mission of a support package at its location: salvoes of one
-// shell per gun, until the mission's shells are spent.
+// shell per gun, until the mission's shells are spent. Each battery's salvo
+// is a volley, which carries its shells until they arrive.
 //==============================================================================
 
 class DHArtillery_FireMission extends DHArtillery
@@ -27,10 +28,7 @@ var array<float> BatteryRangeMeters;
 var array<float> BatteryFlightSeconds;
 var float BatterySpacingMeters;
 var float BatteryRangeSpread;
-// How long before it falls each shell is spawned, so that every listener can hear its gun fire before
-// it lands: a listener may be up to NearListenerMeters nearer the guns than the mark is.
-var float ShellLeadSeconds;
-var float NearListenerMeters;
+var float FlightSeconds; // The batteries' average time of flight.
 var bool bFillsMarkedLine; // Whether every gun, from every battery, is spread evenly along the marked line.
 var DHArtilleryMission.SFirePattern Pattern; // What the mission's aim points are worked out from.
 var int SalvoGunCount; // How many of the guns fire in each salvo.
@@ -50,10 +48,7 @@ var int ArtilleryTypeIndex;
 var int RequestElapsedTime;
 var bool bIsLargeMission;
 
-var int ShellCounter; // The number of shells fired so far in the current salvo.
 var int RoundsFired; // The number of shells fired so far in the mission.
-
-var DHArtilleryShell LastSpawnedShell;
 
 var DHGameReplicationInfo GRI;
 
@@ -68,8 +63,9 @@ var float FootprintPadding; // Half a burst's effective width, drawn around the 
 var bool bIsFootprintCircle;
 var byte FootprintLiftLineCount;
 var bool bIsFootprintAdvanceFlipped; // Whether a barrage advances to the right of its line's direction.
-// A barrage's progress, so the map can show when each line is fired on: the salvoes fired so far,
-// when the next is due (in the GRI's elapsed time), and the salvoes each line gets in its time.
+// A barrage's progress, so the map can show when each line is fired on: the salvoes that have
+// arrived so far, when the next lands (in the GRI's elapsed time), and the salvoes each line gets in
+// its time.
 var byte FootprintFiredSalvoCount;
 var int FootprintNextSalvoTime;
 var byte FootprintFirstLineSalvoCount;
@@ -77,7 +73,7 @@ var byte FootprintLineSalvoCount;
 var float FootprintLineSeconds;
 // What the team's fire support panel shows of the mission: the requester's squad (255 for none),
 // the batteries firing, and when the battery reports its first salvo on the way (in the GRI's
-// elapsed time), a little before it lands.
+// elapsed time), as it fires.
 var byte RequesterSquadIndex;
 var byte FiredBatteryCount;
 var int OnTheWayTime;
@@ -175,13 +171,6 @@ function StartFireMission(
         * Request.ScaleClass.default.DelayMultiplier
         * (0.85 + (FRand() * 0.3));
 
-    // A scheduled mission lands when the caller chose, and can't be called off.
-    if (MissionClass.default.bIsScheduled)
-    {
-        Delay = MissionClass.static.ClampSchedule(Request.ScheduleSeconds);
-        bCanBeCancelled = false;
-    }
-
     // The line of fire is taken as coming from the team's side of the map, or failing that from the
     // observer, or failing both from a random direction.
     if ((!GRI.GetTeamSideLocation(TeamIndex, FireFromLocation)
@@ -273,24 +262,26 @@ function StartFireMission(
 
     SetFootprint(!(MissionClass.default.bUsesMarkedLine && Request.LineDirection != vect(0.0, 0.0, 0.0)), SalvoCount);
 
-    // Shells spawned earlier than usual, so their guns are heard in time, are fired earlier to land
-    // as they would have.
     SetBatteryPositions(PackageClass, BatteryCount);
-    Delay -= GetExtraLeadSeconds();
+
+    // The delay is the guns' time to prepare, and their shells then fly. A scheduled mission fires
+    // so that it lands when the caller chose, and can't be called off.
+    if (MissionClass.default.bIsScheduled)
+    {
+        Delay = MissionClass.static.ClampSchedule(Request.ScheduleSeconds) - FlightSeconds;
+        bCanBeCancelled = false;
+    }
 
     // A minimum avoids setting a null timer.
-    SetTimer(FMax(Delay, 1.0), false);
-
-    if (GRI != none)
-    {
-        FootprintNextSalvoTime = GRI.ElapsedTime + Round(FMax(Delay, 1.0) + GetExtraLeadSeconds());
-        OnTheWayTime = FootprintNextSalvoTime - Round(RandRange(10.0, 20.0));
-    }
+    Delay = FMax(Delay, 1.0);
+    SetTimer(Delay, false);
+    FootprintNextSalvoTime = GRI.ElapsedTime + Round(Delay + FlightSeconds);
+    OnTheWayTime = GRI.ElapsedTime + Round(Delay);
 
     // A fail-safe in case the sequence of timers is interrupted, which would leave the mission
     // live and stop the team from calling more. It lasts as long as the longest possible mission.
     MaxSalvoDuration = GetMaxShellInterval() * (SalvoGunCount - 1);
-    LifeSpan = Delay + (SalvoCount * MaxSalvoDuration) + 1.0;
+    LifeSpan = Delay + (SalvoCount * MaxSalvoDuration) + GetMaxFlightSeconds() + 1.0;
 
     for (i = 1; i < SalvoCount; ++i)
     {
@@ -299,16 +290,16 @@ function StartFireMission(
     }
 }
 
-// Places each battery off the map, works out its shells' time of flight, and from those how early
-// each shell must be spawned. A battery's range follows the mission's angle of fall if the package's
-// does, give or take BatteryRangeSpread of its band, and is otherwise anywhere in the band.
+// Places each battery off the map and works out its shells' time of flight. A battery's range
+// follows the mission's angle of fall if the package's does, give or take BatteryRangeSpread of its
+// band, and is otherwise anywhere in the band.
 function SetBatteryPositions(class<DHArtilleryPackage> PackageClass, int BatteryCount)
 {
     local Vector GunOffset;
     local float Across, RangeAlpha, Range;
     local int i;
 
-    ShellLeadSeconds = ShellClass.static.GetDefaultLeadSeconds();
+    FlightSeconds = 0.0;
     RangeAlpha = -1.0;
 
     if (PackageClass.default.bRangeFollowsFallAngle
@@ -339,24 +330,22 @@ function SetBatteryPositions(class<DHArtilleryPackage> PackageClass, int Battery
         BatteryGunYaws[i] = Rotator(GunOffset).Yaw;
         BatteryRangeMeters[i] = VSize(GunOffset);
         BatteryFlightSeconds[i] = PackageClass.static.GetFlightSeconds(BatteryRangeMeters[i]);
-        ShellLeadSeconds = FMax(
-            ShellLeadSeconds,
-            BatteryFlightSeconds[i]
-                - ShellClass.static.GetSoundSeconds(FMax(0.0, BatteryRangeMeters[i] - NearListenerMeters))
-            );
+        FlightSeconds += BatteryFlightSeconds[i] / BatteryCount;
     }
 }
 
-// Returns how much earlier than usual the mission's shells are spawned. The map's barrage progress
-// counts from when they would have been.
-function float GetExtraLeadSeconds()
+// Returns the longest time of flight of any of the batteries.
+function float GetMaxFlightSeconds()
 {
-    if (ShellClass == none)
+    local float Seconds;
+    local int i;
+
+    for (i = 0; i < BatteryFlightSeconds.Length; ++i)
     {
-        return 0.0;
+        Seconds = FMax(Seconds, BatteryFlightSeconds[i]);
     }
 
-    return FMax(0.0, ShellLeadSeconds - ShellClass.static.GetDefaultLeadSeconds());
+    return Seconds;
 }
 
 // Returns the index of the battery whose gun fires a shell.
@@ -818,8 +807,6 @@ function OnCancelled()
 // Removes the team's ongoing barrage marker when the mission ends.
 function Destroyed()
 {
-    LastSpawnedShell = none;
-
     if (GRI != none)
     {
         GRI.InvalidateOngoingBarrageMarker(TeamIndex);
@@ -908,107 +895,156 @@ function bool GetShellStartLocation(
     return true;
 }
 
-// Fires the next shell, then sets the timer for the shell after it, or for the next salvo.
-// Shells come in along their trajectory, and start about 50 m above the ground they aim at, or
-// straight above it if they can't. The requester is set as the shell's instigator rather than its
-// owner, so the shell isn't always relevant to them.
+// Fires the next salvo, then sets the timer for the salvo after it, or once every shell is fired, for
+// when the last of them arrive, when the mission ends. Each battery's shells in the salvo go to its
+// volley, which spawns them a little before they land.
 function Timer()
 {
-    local Vector Dispersion, AimLocation, FallDirection, StartLocation;
-    local float MinInterval, MaxInterval, BurstHeight;
-    local int BatteryIndex;
+    local array<DHArtilleryVolley> Volleys;
+    local float FireSeconds, NextSalvoSeconds, MinInterval, MaxInterval;
+    local int SalvoIndex, BatteryIndex, i;
 
     if (IsInvalid())
     {
-        if (LastSpawnedShell != none && !LastSpawnedShell.bDeleteMe)
-        {
-            LastSpawnedShell.Destroy();
-        }
-
         Destroy();
         return;
     }
 
-    if (ShellCounter < SalvoGunCount && RoundsFired < RoundCount)
+    if (RoundsFired >= RoundCount)
     {
-        // Range errors fall along the line of fire, and deflection errors across it.
-        Dispersion = (FireDirection * GetRandomError(RangeError))
-            + ((FireDirection cross vect(0.0, 0.0, 1.0)) * GetRandomError(DeflectionError));
+        Destroy();
+        return;
+    }
 
-        if (ShellCounter == 0)
+    SalvoIndex = RoundsFired / SalvoGunCount;
+    Volleys.Length = BatteryGunYaws.Length;
+
+    for (i = 0; i < SalvoGunCount && RoundsFired < RoundCount; ++i)
+    {
+        if (i > 0)
         {
-            FootprintFiredSalvoCount = Min(255, (RoundsFired / SalvoGunCount) + 1);
-        }
-
-        AimLocation = Location + Dispersion + GetAimOffset(RoundsFired / SalvoGunCount, RoundsFired);
-        BurstHeight = 0.0;
-
-        if (MunitionClass != none)
-        {
-            BurstHeight = MunitionClass.static.GetBurstHeight();
+            FireSeconds += 0.05 + (FRand() * (GetMaxShellInterval() - 0.05));
         }
 
         BatteryIndex = GetShellBatteryIndex(RoundsFired);
-        FallDirection = GetFallDirection(BatteryIndex);
-        LastSpawnedShell = none;
 
-        if (GetShellStartLocation(AimLocation, FallDirection, BurstHeight, StartLocation))
+        if (BatteryIndex >= 0 && Volleys[BatteryIndex] == none)
         {
-            LastSpawnedShell = Spawn(ShellClass,,, StartLocation, Rotator(FallDirection));
+            Volleys[BatteryIndex] = SpawnVolley(BatteryIndex, SalvoIndex);
         }
 
-        // A shell that can't start along its trajectory, such as inside a hill, falls straight down.
-        if (LastSpawnedShell == none)
+        // A shell that can't be fired still counts, so the mission always ends.
+        if (BatteryIndex >= 0)
         {
-            LastSpawnedShell = Spawn(
-                ShellClass,,,
-                AimLocation + (vect(0.0, 0.0, 1.0) * ShellStartHeight),
-                Rotator(PhysicsVolume.Gravity)
-                );
+            FireShot(Volleys[BatteryIndex], BatteryIndex, FireSeconds);
         }
 
-        if (LastSpawnedShell != none)
-        {
-            LastSpawnedShell.SetInstigatorController(Controller(Owner));
-            LastSpawnedShell.BurstHeight = BurstHeight;
-
-            if (BatteryIndex >= 0)
-            {
-                LastSpawnedShell.SetGun(
-                    BatteryGunYaws[BatteryIndex],
-                    BatteryRangeMeters[BatteryIndex],
-                    BatteryFlightSeconds[BatteryIndex],
-                    ShellLeadSeconds
-                    );
-            }
-        }
-
-        // A shell that fails to spawn still counts, so the mission always ends.
-        ShellCounter++;
         RoundsFired++;
-
-        if (ShellCounter < SalvoGunCount && RoundsFired < RoundCount)
-        {
-            SetTimer(0.05 + (FRand() * (GetMaxShellInterval() - 0.05)), false);
-            return;
-        }
     }
+
+    NextSalvoSeconds = FireSeconds + GetMaxFlightSeconds() + 1.0;
 
     if (RoundsFired < RoundCount)
     {
-        ShellCounter = 0;
-        MissionClass.static.GetSalvoInterval(ShellClass, RoundsFired / SalvoGunCount, MinInterval, MaxInterval);
-        MinInterval = FMax(MinInterval + (FRand() * (MaxInterval - MinInterval)), 0.1);
-        SetTimer(MinInterval, false);
+        MissionClass.static.GetSalvoInterval(ShellClass, SalvoIndex + 1, MinInterval, MaxInterval);
+        NextSalvoSeconds = FireSeconds + FMax(MinInterval + (FRand() * (MaxInterval - MinInterval)), 0.1);
+    }
 
-        if (GRI != none)
+    for (i = 0; i < Volleys.Length; ++i)
+    {
+        if (Volleys[i] != none)
         {
-            FootprintNextSalvoTime = GRI.ElapsedTime + Round(MinInterval + GetExtraLeadSeconds());
+            if (RoundsFired < RoundCount)
+            {
+                Volleys[i].NextSalvoSeconds = NextSalvoSeconds;
+            }
+
+            Volleys[i].StartFlight();
         }
     }
-    else
+
+    SetTimer(NextSalvoSeconds, false);
+}
+
+// Spawns a battery's volley for a salvo. Returns none if it can't.
+function DHArtilleryVolley SpawnVolley(int BatteryIndex, int SalvoIndex)
+{
+    local DHArtilleryVolley Volley;
+
+    if (BatteryIndex < 0 || BatteryIndex >= BatteryGunYaws.Length)
     {
-        Destroy();
+        return none;
+    }
+
+    Volley = Spawn(Class'DHArtilleryVolley', self,, Location);
+
+    if (Volley == none)
+    {
+        return none;
+    }
+
+    Volley.ShellClass = ShellClass;
+    Volley.GunYaw = BatteryGunYaws[BatteryIndex];
+    Volley.GunRangeMeters = BatteryRangeMeters[BatteryIndex];
+    Volley.FlightSeconds = BatteryFlightSeconds[BatteryIndex];
+    Volley.InstigatorController = Controller(Owner);
+    Volley.SalvoIndex = SalvoIndex;
+
+    return Volley;
+}
+
+// Aims the next shell and adds it to its battery's volley, fired a number of seconds into the salvo.
+// It comes in along its trajectory, and starts about 50 m above the ground it aims at, or straight
+// above it if it can't.
+function FireShot(DHArtilleryVolley Volley, int BatteryIndex, float FireSeconds)
+{
+    local Vector Dispersion, AimLocation, FallDirection, StartLocation, FallbackLocation;
+    local Rotator StartRotation;
+    local float BurstHeight;
+
+    if (Volley == none)
+    {
+        return;
+    }
+
+    // Range errors fall along the line of fire, and deflection errors across it.
+    Dispersion = (FireDirection * GetRandomError(RangeError))
+        + ((FireDirection cross vect(0.0, 0.0, 1.0)) * GetRandomError(DeflectionError));
+    AimLocation = Location + Dispersion + GetAimOffset(RoundsFired / SalvoGunCount, RoundsFired);
+    BurstHeight = 0.0;
+
+    if (MunitionClass != none)
+    {
+        BurstHeight = MunitionClass.static.GetBurstHeight();
+    }
+
+    FallDirection = GetFallDirection(BatteryIndex);
+    FallbackLocation = AimLocation + (vect(0.0, 0.0, 1.0) * ShellStartHeight);
+    StartRotation = Rotator(FallDirection);
+
+    if (!GetShellStartLocation(AimLocation, FallDirection, BurstHeight, StartLocation))
+    {
+        StartLocation = FallbackLocation;
+        StartRotation = Rotator(PhysicsVolume.Gravity);
+    }
+
+    Volley.AddShot(FireSeconds, StartLocation, StartRotation, FallbackLocation, BurstHeight);
+}
+
+// Shows a salvo as arrived once its first shell spawns, and when the next one lands, in a number of
+// seconds from the first, if there is one.
+function OnSalvoArriving(int SalvoIndex, float NextSalvoSeconds)
+{
+    if (SalvoIndex < FootprintFiredSalvoCount || ShellClass == none)
+    {
+        return;
+    }
+
+    FootprintFiredSalvoCount = Min(255, SalvoIndex + 1);
+
+    if (NextSalvoSeconds > 0.0)
+    {
+        FootprintNextSalvoTime = GRI.ElapsedTime + Round(NextSalvoSeconds + ShellClass.static.GetArrivalSeconds());
     }
 }
 
@@ -1019,7 +1055,6 @@ defaultproperties
     MaxShellPathLength=15000.0
     BatterySpacingMeters=400.0
     BatteryRangeSpread=0.1
-    NearListenerMeters=1500.0
     ActiveArtilleryMarkerClass=Class'DHMapMarker_OngoingBarrage'
     ArtilleryType=ArtyType_Barrage
 }
