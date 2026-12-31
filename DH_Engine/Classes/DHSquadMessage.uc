@@ -57,11 +57,11 @@ var localized string SquadMergedDestinationMessage;
 var localized string SquadMergeRequestDeniedMessage;
 var localized string SquadMergeRequestDeniedGenericMessage;
 var localized string SquadMergeFailedMessage;
-var localized string SquadTargetSelectionRefused;
 var localized string SquadPromotionRequestDeniedMessage;
 var localized string SquadPromotionRequestAcceptedMessage;
 var localized string SquadPromotionRequestSentMessage;
 var localized string SquadPromotionRequestDuplicateMessage;
+var localized string PlayerWasKickedMessage;
 
 static function string GetString(
     optional int S,
@@ -88,9 +88,7 @@ static function string GetString(
         case 33:
             return default.NoLongerLeaderMessage;
         case 34:
-            return "";
-        // Removed as it is not used here anymore. Changing figures below is too boring so just left it empty.
-        // If you want to add a new message - add it here.
+            return Repl(default.PlayerWasKickedMessage, "{0}", RelatedPRI_1.PlayerName);
         case 35:
             return Repl(default.NewLeaderMessage, "{0}", RelatedPRI_1.PlayerName);
         case 36:
@@ -171,19 +169,15 @@ static function string GetString(
         case 69:
             return default.AlreadyInSquad;
         case 70:
-            return "";
-        // Removed as it is not used here anymore. Changing figures below is too boring so just left it empty.
-        // If you want to add a new message - add it here.
-        case 71:
             return default.YouAreNoLongerAssistantMessage;
-        case 72:
+        case 71:
             return Repl(default.NewAssistantMessage, "{0}", RelatedPRI_1.PlayerName);
-        case 73:
+        case 72:
             return Class'ROTeamGame'.static.ParseLoadingHintNoColor(
                 default.NotInSquadMessage,
                 PlayerController(OptionalObject)
                 );
-        case 74:
+        case 73:
             SRI = DHSquadReplicationInfo(OptionalObject);
 
             if (SRI != none && RelatedPRI_1 != none && RelatedPRI_1.Team != none)
@@ -195,9 +189,9 @@ static function string GetString(
             {
                 return default.SquadMergedSourceGenericMessage;
             }
-        case 75:
+        case 74:
             return default.SquadMergedDestinationMessage;
-        case 76:
+        case 75:
             SRI = DHSquadReplicationInfo(OptionalObject);
 
             if (SRI != none)
@@ -206,23 +200,21 @@ static function string GetString(
                 return Repl(default.SquadMergeRequestDeniedMessage, "{0}", SquadName);
             }
             return default.SquadMergeRequestDeniedGenericMessage;
-        case 77:
+        case 76:
             return default.SquadMergeFailedMessage;
-        case 78:
+        case 77:
             return default.RallyPointInUncontrolledObjective;
-        case 79:
+        case 78:
             return default.RallyPointExposed;
-        case 80:
+        case 79:
             return default.RallyPointBehindEnemyLines;
-        case 81:
-            return default.SquadTargetSelectionRefused;
-        case 82:
+        case 80:
             return Repl(default.SquadPromotionRequestDeniedMessage, "{0}", RelatedPRI_1.PlayerName);
-        case 83:
+        case 81:
             return Repl(default.SquadPromotionRequestAcceptedMessage, "{0}", RelatedPRI_1.PlayerName);
-        case 84:
+        case 82:
             return Repl(default.SquadPromotionRequestSentMessage, "{0}", RelatedPRI_1.PlayerName);
-        case 85:
+        case 83:
             return Repl(default.SquadPromotionRequestDuplicateMessage, "{0}", RelatedPRI_1.PlayerName);
         default:
             break;
@@ -285,11 +277,11 @@ defaultproperties
     SquadMergeRequestDeniedMessage="Your squad merge request was denied by {0} squad."
     SquadMergeRequestDeniedGenericMessage="Your squad merge was denied."
     SquadMergeFailedMessage="The squad merge failed,"
-    SquadTargetSelectionRefused="You are an artillery spotter. You cannot switch the active artillery target to your own marker."
     SquadPromotionRequestDeniedMessage="Your squad leader promotion request was denied by {0}."
     SquadPromotionRequestAcceptedMessage="Your squad leader promotion request was accepted by {0}."
     SquadPromotionRequestSentMessage="A squad leader promotion request has been sent to {0}."
     SquadPromotionRequestDuplicateMessage="You have already sent {0} a squad promotion request."
+    PlayerWasKickedMessage="{0} have been kicked from your squad."
 
     bIsSpecial=false
     bIsConsoleMessage=true

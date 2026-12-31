@@ -16,32 +16,12 @@ static function string GetString(
     optional Object OptionalObject
     )
 {
-    local DHSquadReplicationInfo SRI;
-    local string SquadName;
-    local int ExtraValue;
-
-    Class'UInteger'.static.ToShorts(S, S, ExtraValue);
-
     switch (S)
     {
         case 1:
-            SRI = DHSquadReplicationInfo(OptionalObject);
-
-            if (SRI != none && RelatedPRI_1 != none && RelatedPRI_1.Team != none)
-            {
-                SquadName = SRI.GetSquadName(RelatedPRI_1.Team.TeamIndex, ExtraValue);
-                return Repl(default.SLPromotionMessage, "[%SQUADNAME%]", SquadName);
-            }
-            return "";
+            return default.SLPromotionMessage;
         case 2:
-            SRI = DHSquadReplicationInfo(OptionalObject);
-
-            if (SRI != none && RelatedPRI_1 != none && RelatedPRI_1.Team != none)
-            {
-                SquadName = SRI.GetSquadName(RelatedPRI_1.Team.TeamIndex, ExtraValue);
-                return Repl(default.ASLPromotionMessage, "[%SQUADNAME%]", SquadName);
-            }
-            return "";
+            return default.ASLPromotionMessage;
     }
 
     return "";
@@ -49,8 +29,8 @@ static function string GetString(
 
 defaultproperties
 {
-    SLPromotionMessage="You have been promoted to the squad leader of [%SQUADNAME%] squad."
-    ASLPromotionMessage="You have been promoted to the assistant squad leader of [%SQUADNAME%] squad."
+    SLPromotionMessage="You are the squad leader now."
+    ASLPromotionMessage="You are the assistant squad leader now."
 
     DrawColor=(R=0,G=252,B=126,A=255)
     bFadeMessage=true
