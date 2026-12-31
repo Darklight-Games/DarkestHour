@@ -3,8 +3,9 @@
 // Copyright (c) Darklight Games.  All rights reserved.
 //==============================================================================
 // One battery's salvo of a fire mission, from when its guns fire until their
-// shells arrive. It reaches clients once, as its guns fire, and plays their
-// firing sound for the local player when it would reach them. The server's
+// shells arrive. It reaches clients once, as its guns fire, shows their launch
+// on the local player's horizon, and plays their firing sound when it would
+// reach them. The server's
 // copy then spawns each shell a little before it lands, so shells already
 // fired land even if the mission is cancelled.
 //==============================================================================
@@ -55,6 +56,23 @@ var float SoundMetersPerSecond;
 // When recent firing sounds play, and the yaw they come from. Shared by all volleys, through the default.
 var float FireSoundTimes[16];
 var int FireSoundYaws[16];
+
+// The guns' launch effects, shown in the local player's sky zone so they show past the map's fog,
+// toward the guns and LaunchElevationDegrees above the horizon, SkyDistanceFraction of the way to the
+// sky zone's wall. Rockets launch LaunchClimbDegrees above level, and no volley shows more than
+// MaxLaunchEffects.
+var float LaunchElevationDegrees;
+var float SkyDistanceFraction;
+var float MaxSkyDistance; // In Unreal units, for a sky zone whose wall isn't found.
+var float LaunchClimbDegrees;
+var int MaxLaunchEffects;
+// Where the launch effects show in the sky zone, how much they are scaled for the guns' distance,
+// the way across the battery's front and the way rockets fly there, and when each effect is due.
+var Vector LaunchLocation;
+var float LaunchViewScale;
+var Vector LaunchAcross;
+var Vector LaunchFlightDirection;
+var array<float> LaunchTimes;
 
 replication
 {
@@ -167,17 +185,21 @@ simulated function Tick(float DeltaTime)
         bHasPlayedFireSounds = true;
         PlayFireSounds();
     }
+
+    ShowDueLaunchEffects();
 }
 
 // Plays each shot's firing sound for the local player, from the direction of the battery, when the
-// sound of the gun firing would reach them. The first and last shots fire when the battery fired
-// them, and those between at random times between them.
+// sound of the gun firing would reach them, and shows its launch on their horizon as it fires. The
+// first and last shots fire when the battery fired them, and those between at random times between
+// them.
 simulated function PlayFireSounds()
 {
     local PlayerController PC;
     local Vector GunDirection, SoundLocation;
     local float SoundSeconds, ShotSeconds;
-    local int i;
+    local int i, LaunchStep;
+    local bool bShowsLaunch;
 
     if (Level.NetMode == NM_DedicatedServer || ShellClass == none || ShellClass.default.DistantSound == none)
     {
@@ -205,6 +227,9 @@ simulated function PlayFireSounds()
         SoundLocation += Normal(GunDirection) * Class'DHUnits'.static.MetersToUnreal(FireSoundMeters);
     }
 
+    bShowsLaunch = SetUpLaunchEffects(PC, GunDirection);
+    LaunchStep = Max(1, (ShotCount + MaxLaunchEffects - 1) / Max(1, MaxLaunchEffects));
+
     for (i = 0; i < ShotCount; ++i)
     {
         ShotSeconds = RandRange(FirstShotSeconds, LastShotSeconds);
@@ -219,6 +244,93 @@ simulated function PlayFireSounds()
         }
 
         PlayFireSound(SoundLocation, ShotSeconds + SoundSeconds, Rotator(GunDirection).Yaw);
+
+        if (bShowsLaunch && i % LaunchStep == 0)
+        {
+            LaunchTimes[LaunchTimes.Length] = Level.TimeSeconds + ShotSeconds;
+        }
+    }
+
+    // The volley lives until its last launch shows, which on a client is sooner than its default.
+    if (LaunchTimes.Length > 0)
+    {
+        LifeSpan = FMax(LifeSpan, LastShotSeconds + 1.0);
+    }
+}
+
+// Works out where the guns' launch effects show in the local player's sky zone, given the way to
+// the guns from them, level. Returns false if they have no sky zone or the shell has no effect.
+simulated function bool SetUpLaunchEffects(PlayerController PC, Vector GunDirection)
+{
+    local SkyZoneInfo SkyZone;
+    local Vector Direction, Flight, HitLocation, HitNormal;
+    local float SkyDistance, Angle;
+
+    if (ShellClass.default.LaunchEffectClass == none
+        || PC == none
+        || PC.ViewTarget == none
+        || PC.ViewTarget.Region.Zone == none
+        || VSize(GunDirection) < 1.0)
+    {
+        return false;
+    }
+
+    SkyZone = PC.ViewTarget.Region.Zone.SkyZone;
+
+    if (SkyZone == none)
+    {
+        return false;
+    }
+
+    // The sky zone is drawn as if its own location were the viewer's, turned by its rotation.
+    Angle = LaunchElevationDegrees * Pi / 180.0;
+    Direction = ((Normal(GunDirection) * Cos(Angle)) + (vect(0.0, 0.0, 1.0) * Sin(Angle))) >> SkyZone.Rotation;
+    SkyDistance = MaxSkyDistance;
+
+    if (Trace(HitLocation, HitNormal, SkyZone.Location + (Direction * MaxSkyDistance), SkyZone.Location, false) != none)
+    {
+        SkyDistance = VSize(HitLocation - SkyZone.Location);
+    }
+
+    SkyDistance *= SkyDistanceFraction;
+    LaunchLocation = SkyZone.Location + (Direction * SkyDistance);
+    LaunchViewScale = ShellClass.default.LaunchEffectScale * SkyDistance / VSize(GunDirection);
+    LaunchAcross = Normal(Direction cross vect(0.0, 0.0, 1.0));
+
+    // Rockets fly from the battery toward the mark.
+    Angle = LaunchClimbDegrees * Pi / 180.0;
+    Flight = -Vector(rot(0, 1, 0) * GunYaw);
+    LaunchFlightDirection = ((Flight * Cos(Angle)) + (vect(0.0, 0.0, 1.0) * Sin(Angle))) >> SkyZone.Rotation;
+
+    return true;
+}
+
+// Shows the launch effects that are due, each from one of the battery's guns along its front.
+simulated function ShowDueLaunchEffects()
+{
+    local DHArtilleryLaunchEffect Effect;
+    local Vector EffectLocation;
+    local int i;
+
+    for (i = LaunchTimes.Length - 1; i >= 0; --i)
+    {
+        if (LaunchTimes[i] > Level.TimeSeconds)
+        {
+            continue;
+        }
+
+        LaunchTimes.Remove(i, 1);
+        EffectLocation = LaunchLocation
+            + (LaunchAcross
+                * RandRange(-0.5, 0.5)
+                * Class'DHUnits'.static.MetersToUnreal(ShellClass.default.LaunchFrontageMeters)
+                * LaunchViewScale);
+        Effect = Spawn(ShellClass.default.LaunchEffectClass,,, EffectLocation, Rotator(LaunchFlightDirection));
+
+        if (Effect != none)
+        {
+            Effect.SetView(LaunchFlightDirection, LaunchViewScale);
+        }
     }
 }
 
@@ -304,4 +416,9 @@ defaultproperties
     FireSoundInterval=0.35
     FireSoundDegrees=2.0
     SoundMetersPerSecond=343.0
+    LaunchElevationDegrees=0.5
+    SkyDistanceFraction=0.8
+    MaxSkyDistance=20000.0
+    LaunchClimbDegrees=45.0
+    MaxLaunchEffects=12
 }

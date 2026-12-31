@@ -11,6 +11,8 @@ class DHArtilleryShell_Rocket extends DHArtilleryShell;
 defaultproperties
 {
     EffectScale=1.15
+    LaunchEffectClass=Class'DHArtilleryLaunchStreak'
+    LaunchFrontageMeters=400.0
     ExplosionDecal=Class'DHArtilleryMarkDirt_Large'
     ExplosionDecalSnow=Class'DHArtilleryMarkSnow_Large'
     Damage=1200.0

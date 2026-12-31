@@ -13,6 +13,7 @@ defaultproperties
 {
     IntenseRoundsPerMinute=8.0
     EffectScale=1.18
+    LaunchEffectScale=0.5
     ExplosionDecal=Class'DHArtilleryMarkDirt_Large'
     ExplosionDecalSnow=Class'DHArtilleryMarkSnow_Large'
     DistantSound=Sound'DH_MortarSounds.Fire.81mm_mortar_fire_distant_01'

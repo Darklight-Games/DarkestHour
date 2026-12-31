@@ -13,6 +13,7 @@ defaultproperties
     NormalRoundsPerMinute=1.0
     IntenseRoundsPerMinute=2.0
     EffectScale=2.0
+    LaunchEffectScale=3.0
     ExplosionDecal=Class'DHArtilleryMarkDirt_Heavy'
     ExplosionDecalSnow=Class'DHArtilleryMarkSnow_Heavy'
     Damage=4000.0
