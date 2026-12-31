@@ -68,8 +68,8 @@ defaultproperties
     VehHitpoints(3)=(PointRadius=15.0,PointHeight=10.0,PointBone="body",PointOffset=(Y=45.0,Z=50.0),DamageMultiplier=5.0,HitPointType=HP_AmmoStore)
     VehHitpoints(4)=(PointRadius=15.0,PointHeight=10.0,PointBone="body",PointOffset=(X=35.0,Y=45.0,Z=50.0),DamageMultiplier=5.0,HitPointType=HP_AmmoStore)
     NewVehHitpoints(0)=(PointRadius=8.0,PointBone="body",PointOffset=(X=55.0,Y=-40.0,Z=77.0),NewHitPointType=NHP_GunOptics)
-    NewVehHitpoints(1)=(PointRadius=15.0,PointBone="Turret_placement",PointOffset=(X=72.0,Z=45.0),NewHitPointType=NHP_Traverse)
-    NewVehHitpoints(2)=(PointRadius=15.0,PointBone="Turret_placement",PointOffset=(X=72.0,Z=45.0),NewHitPointType=NHP_GunPitch)
+    NewVehHitpoints(1)=(PointRadius=29.2,PointBone="Gun",PointOffset=(X=-20.2,Y=-2.1,Z=-7.9),NewHitPointType=NHP_Traverse,bIsGun=true)
+    NewVehHitpoints(2)=(PointRadius=12.8,PointBone="Gun",PointOffset=(X=48.6,Z=-37.5),NewHitPointType=NHP_GunPitch,bIsGun=true)
     GunOpticsHitPointIndex=0
     TreadHitMaxHeight=60.0
     TreadDamageThreshold=0.85
