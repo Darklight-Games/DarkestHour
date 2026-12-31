@@ -278,6 +278,7 @@ var Vector DestructionEffectOffset; // Offset for the destruction effect emitter
 // Driver's binocs.
 var int BinocularsPositionIndex;
 var class<DHProjectileWeapon> BinocularsClass;
+var Texture BinocsOverlay;
 
 replication
 {
@@ -967,6 +968,8 @@ simulated function bool CanDrawBinocsOverlay()
 // New function to draw driver's binocs overlay.
 simulated function DrawBinocsOverlay(Canvas C)
 {
+    local float SavedOpacity, ScreenRatio;
+
     if (BinocsOverlay == none || Level.NetMode == NM_DedicatedServer)
     {
         return;
@@ -1421,7 +1424,7 @@ function KDriverEnter(Pawn Pawn)
 
     if (Pawn != none)
     {
-        P = DHPawn(Instigator);
+        P = DHPawn(Pawn);
     }
 
     if (P == none)
@@ -2030,6 +2033,8 @@ function DriverLeft()
     Driver = none;
     bDriving = false;
     DrivingStatusChanged();
+
+    BinocularsClass = none; // Driver left so there is no binoculars now.
 
     if (Health > 0)
     {

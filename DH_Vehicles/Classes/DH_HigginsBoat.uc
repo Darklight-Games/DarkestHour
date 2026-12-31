@@ -12,8 +12,6 @@ var name RampDownIdleAnim;
 var Sound RampOpenSound;
 var Sound RampCloseSound;
 
-var Texture BinocsOverlay;
-
 // Modified to loop either the ramp up or down idle animation based on current position index, & set the destroyed vehicle animation to be the same
 // But don't bother on dedicated server as (1) visuals aren't relevant & (2) due to continuous wave motion of animation, which starts at different times on server & net clients,
 // the position of the boat's collision is going to out of synch between server & clients whatever we do, so there's no point trying to match it

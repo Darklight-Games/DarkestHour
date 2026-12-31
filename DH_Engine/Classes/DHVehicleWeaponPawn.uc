@@ -698,7 +698,7 @@ function KDriverEnter(Pawn Pawn)
 
     if (Pawn != none)
     {
-        P = DHPawn(Instigator);
+        P = DHPawn(Pawn);
     }
 
     if (P == none)
@@ -1630,6 +1630,8 @@ function DriverLeft()
     Driver = none;
     bDriving = false;
     DrivingStatusChanged();
+
+    BinocularsClass = none; // Driver left so there is no binoculars now.
 
     if (VehicleBase != none)
     {
