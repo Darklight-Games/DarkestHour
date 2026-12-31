@@ -29,8 +29,8 @@ static function string GetString(
 
 defaultproperties
 {
-    SLPromotionMessage="You are the squad leader now."
-    ASLPromotionMessage="You are the assistant squad leader now."
+    SLPromotionMessage="You are now the squad leader."
+    ASLPromotionMessage="You are now the assistant squad leader."
 
     DrawColor=(R=0,G=252,B=126,A=255)
     bFadeMessage=true
