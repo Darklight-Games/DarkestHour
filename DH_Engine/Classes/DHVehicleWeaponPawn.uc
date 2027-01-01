@@ -83,7 +83,7 @@ var int GunPitchOffset;
 replication
 {
     // Variables the server will replicate to the client that owns this actor
-    reliable if (bNetOwner && bNetDirty && Role == ROLE_Authority) // TODO: why is this necessary???
+    reliable if (bNetOwner && bNetDirty && Role == ROLE_Authority)
         BinocularsClass;
 
     // Functions a client can call on the server

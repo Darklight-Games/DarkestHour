@@ -289,7 +289,7 @@ replication
     // Variables the server will replicate to all clients
     reliable if (bNetDirty && Role == ROLE_Authority)
         bEngineOff, bRightTrackDamaged, bLeftTrackDamaged, SpawnPointAttachment, SupplyAttachment, TouchingSupplyCount,
-        bWheelsAreDamaged;
+        bWheelsAreDamaged, BinocularsClass;
 
     // Functions a client can call on the server
     reliable if (Role < ROLE_Authority)
