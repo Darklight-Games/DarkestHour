@@ -58,7 +58,6 @@ var localized string SquadMergeRequestDeniedMessage;
 var localized string SquadMergeRequestDeniedGenericMessage;
 var localized string SquadMergeFailedMessage;
 var localized string SquadPromotionRequestDeniedMessage;
-var localized string SquadPromotionRequestAcceptedMessage;
 var localized string SquadPromotionRequestSentMessage;
 var localized string SquadPromotionRequestDuplicateMessage;
 var localized string PlayerWasKickedMessage;
@@ -276,7 +275,6 @@ defaultproperties
     SquadMergeRequestDeniedGenericMessage="Your squad merge was denied."
     SquadMergeFailedMessage="The squad merge failed,"
     SquadPromotionRequestDeniedMessage="Your squad leader promotion request was denied by {0}."
-    SquadPromotionRequestAcceptedMessage="Your squad leader promotion request was accepted by {0}."
     SquadPromotionRequestSentMessage="A squad leader promotion request has been sent to {0}."
     SquadPromotionRequestDuplicateMessage="You have already sent {0} a squad promotion request."
     PlayerWasKickedMessage="{0} have been kicked from your squad."
