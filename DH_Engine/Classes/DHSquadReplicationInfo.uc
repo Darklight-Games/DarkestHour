@@ -53,6 +53,8 @@ var private int AxisSquadSize;
 var private int AlliesSquadSize;
 
 var class<LocalMessage> SquadMessageClass;
+// Important messages are big and shown at the whole screen.
+var class<LocalMessage> SquadImportantMessageClass;
 
 var int NextRallyPointInterval;
 var bool bAreRallyPointsEnabled;
@@ -114,6 +116,9 @@ var private DHGameReplicationInfo GRI; // only valid on the server, clients shou
 
 var localized array<string> SquadMergeRequestResultStrings;
 var localized array<string> SquadPromotionRequestResultStrings;
+
+// SL/ASL promotion message sound.
+var Sound PromotionSound;
 
 // Squad Promotion Requests
 enum ESquadPromotionRequestResult
@@ -235,7 +240,7 @@ private function SendJoinSquadNagMessage()
 
         if (PC != none && !PC.IsInSquad())
         {
-            PC.ReceiveLocalizedMessage(SquadMessageClass, 73,,, PC);
+            PC.ReceiveLocalizedMessage(SquadMessageClass, 72,,, PC);
             continue;
         }
     }
@@ -1220,27 +1225,40 @@ function bool CommandeerSquad(DHPlayerReplicationInfo PRI, int TeamIndex, int Sq
 
     bResult = SwapSquadMembersByIndex(TeamIndex, SquadIndex, PRI.SquadMemberIndex, SQUAD_LEADER_INDEX);
 
-    if (bResult)
+    if (!bResult)
     {
-        PC = DHPlayer(PRI.Owner);
-
-        if (PC != none)
-        {
-            // "You are now the squad leader"
-            PC.ReceiveLocalizedMessage(SquadMessageClass, 34);
-        }
-
-        // "{0} has become the squad leader"
-        BroadcastSquadLocalizedMessage(PRI.Team.TeamIndex, PRI.SquadIndex, SquadMessageClass, 35, PRI);
-
-        UpdateSquadLeaderNoRallyPointsTime(PRI.Team.TeamIndex, PRI.SquadIndex);
-
-        // Reset the squad name to prevent squad leaders being blamed for
-        // unsavory names they can inherit.
-        SetName(TeamIndex, SquadIndex, "");
+        return false;
     }
 
-    return bResult;
+    // "{0} has become the squad leader"
+    BroadcastSquadLocalizedMessage(PRI.Team.TeamIndex, PRI.SquadIndex, SquadMessageClass, 35, PRI);
+
+    UpdateSquadLeaderNoRallyPointsTime(PRI.Team.TeamIndex, PRI.SquadIndex);
+
+    // Reset the squad name to prevent squad leaders being blamed for
+    // unsavory names they can inherit.
+    SetName(TeamIndex, SquadIndex, "");
+
+    PC = DHPlayer(PRI.Owner);
+
+    if (PC == none)
+    {
+        return true;
+    }
+
+    if (SquadImportantMessageClass != none)
+    {
+        Log("aaa");
+        // "You are now the squad leader"
+        PC.ReceiveLocalizedMessage(SquadImportantMessageClass, 1);
+    }
+
+    if (PromotionSound != none)
+    {
+        PC.PlaySound(PromotionSound, SLOT_None, 2.0);
+    }
+
+    return true;
 }
 
 // Returns true if the specified player is a member of the specified squad.
@@ -1439,6 +1457,7 @@ function bool KickFromSquad(
     DHPlayerReplicationInfo MemberToKick
     )
 {
+    local DHPlayer PC;
     local DHPlayer OtherPC;
 
     if (PRI == none || MemberToKick == none || PRI == MemberToKick)
@@ -1469,6 +1488,14 @@ function bool KickFromSquad(
     {
         // "You have been kicked from your squad."
         OtherPC.ReceiveLocalizedMessage(SquadMessageClass, 32);
+    }
+
+    PC = DHPlayer(PRI.Owner);
+
+    if (PC != none)
+    {
+        // "{0} have been kicked from your squad."
+        PC.ReceiveLocalizedMessage(SquadMessageClass, 34, MemberToKick);
     }
 
     return true;
@@ -2501,7 +2528,7 @@ function DHSquadRallyPoint SpawnRallyPoint(DHPlayer PC)
                     );
                 break;
             case ERROR_InUncontrolledObjective:
-                PC.ReceiveLocalizedMessage(SquadMessageClass, 78);
+                PC.ReceiveLocalizedMessage(SquadMessageClass, 77);
                 break;
             case ERROR_TooSoon:
                 PC.ReceiveLocalizedMessage(
@@ -2516,7 +2543,7 @@ function DHSquadRallyPoint SpawnRallyPoint(DHPlayer PC)
                 PC.ReceiveLocalizedMessage(SquadMessageClass, 56);
                 break;
             case ERROR_BehindEnemyLines:
-                PC.ReceiveLocalizedMessage(SquadMessageClass, 80);
+                PC.ReceiveLocalizedMessage(SquadMessageClass, 79);
                 break;
             case ERROR_None:
             case ERROR_Fatal:
@@ -2738,7 +2765,7 @@ function OnSquadRallyPointUpdated(DHSquadRallyPoint SRP)
     // "A squad rally point has been spotted by the enemy!"
     if (SRP.bIsExposed)
     {
-        BroadcastSquadLocalizedMessage(SRP.GetTeamIndex(), SRP.SquadIndex, SquadMessageClass, 79);
+        BroadcastSquadLocalizedMessage(SRP.GetTeamIndex(), SRP.SquadIndex, SquadMessageClass, 78);
     }
 }
 
@@ -3053,7 +3080,7 @@ function SetAssistantSquadLeader(int TeamIndex, int SquadIndex, DHPlayerReplicat
         if (PC != none)
         {
             // "You are no longer the assistant squad leader."
-            PC.ReceiveLocalizedMessage(Class'DHSquadMessage', 71);
+            PC.ReceiveLocalizedMessage(Class'DHSquadMessage', 70);
 
             MaybeInvalidateRole(PC);
             MaybeLeaveCommandVoiceChannel(ASL);
@@ -3070,20 +3097,32 @@ function SetAssistantSquadLeader(int TeamIndex, int SquadIndex, DHPlayerReplicat
             break;
     }
 
-    if (PRI != none)
+    if (PRI == none)
     {
-        PRI.bIsSquadAssistant = true;
+        return;
+    }
 
-        PC = DHPlayer(PRI.Owner);
+    PRI.bIsSquadAssistant = true;
 
-        if (PC != none)
-        {
-            // "You are now the assistant squad leader."
-            PC.ReceiveLocalizedMessage(Class'DHSquadMessage', 70);
-        }
+    // "{0} is now the assistant squad leader."
+    BroadcastSquadLocalizedMessage(TeamIndex, SquadIndex, Class'DHSquadMessage', 71, PRI);
 
-        // "{0} is now the assistant squad leader."
-        BroadcastSquadLocalizedMessage(TeamIndex, SquadIndex, Class'DHSquadMessage', 72, PRI);
+    PC = DHPlayer(PRI.Owner);
+
+    if (PC == none)
+    {
+        return;
+    }
+
+    if (SquadImportantMessageClass != none)
+    {
+        // "You are now the assistant squad leader."
+        PC.ReceiveLocalizedMessage(SquadImportantMessageClass, 2);
+    }
+
+    if (PromotionSound != none)
+    {
+        PC.PlaySound(PromotionSound, SLOT_None, 2.0);
     }
 }
 
@@ -3205,14 +3244,14 @@ function MergeSquads(int TeamIndex, int SenderSquadIndex, int RecipientSquadInde
     }
 
     // "Your squad has been merged into {0} squad. Your squad leader is now {1}."
-    SwitchValue = Class'UInteger'.static.FromShorts(74, SenderSquadIndex);
+    SwitchValue = Class'UInteger'.static.FromShorts(73, SenderSquadIndex);
     BroadcastSquadLocalizedMessage(
         TeamIndex, RecipientSquadIndex, SquadMessageClass, SwitchValue, GetSquadLeader(TeamIndex, SenderSquadIndex),,
         self
         );
 
     // "Another squad has been merged into your squad."
-    BroadcastSquadLocalizedMessage(TeamIndex, SenderSquadIndex, SquadMessageClass, 75);
+    BroadcastSquadLocalizedMessage(TeamIndex, SenderSquadIndex, SquadMessageClass, 74);
 
     // Fetch the list of players to be moved before disbanding the squad.
     GetMembers(TeamIndex, RecipientSquadIndex, RecipientSquadMembers);
@@ -3365,7 +3404,7 @@ function bool DenySquadMergeRequest(DHPlayer SenderPC, int SquadMergeRequestID)
                 // "Your squad merge request was denied by {0} squad."
                 PC.ReceiveLocalizedMessage(
                     SquadMessageClass,
-                    Class'UInteger'.static.FromShorts(76, SMR.RecipientSquadIndex),
+                    Class'UInteger'.static.FromShorts(75, SMR.RecipientSquadIndex),
                     PRI,,
                     self
                     );
@@ -3396,7 +3435,7 @@ function bool AcceptSquadMergeRequest(DHPlayer SenderPC, int SquadMergeRequestID
             if (SenderPC != none)
             {
                 // "The squad merge failed."
-                SenderPC.ReceiveLocalizedMessage(SquadMessageClass, 77);
+                SenderPC.ReceiveLocalizedMessage(SquadMessageClass, 76);
             }
 
             // Clear the merge request.
@@ -3481,7 +3520,7 @@ function ESquadPromotionRequestResult SendSquadPromotionRequest(
             && SquadPromotionRequests[i].Recipient == RecipientPRI)
         {
             // "You have already sent {0} a squad promotion request."
-            SenderPC.ReceiveLocalizedMessage(SquadMessageClass, 85, RecipientPRI);
+            SenderPC.ReceiveLocalizedMessage(SquadMessageClass, 82, RecipientPRI);
 
             // There is already an identical active promotion request.
             return SPPR_Duplicate;
@@ -3500,7 +3539,7 @@ function ESquadPromotionRequestResult SendSquadPromotionRequest(
     RecipientPC.ClientReceiveSquadPromotionRequest(PR.ID, SenderPRI.PlayerName, GetSquadName(TeamIndex, SquadIndex));
 
     // Notify the sender that the request has been sent.
-    SenderPC.ReceiveLocalizedMessage(SquadMessageClass, 84, RecipientPRI);
+    SenderPC.ReceiveLocalizedMessage(SquadMessageClass, 81, RecipientPRI);
 
     return SPPR_Sent;
 }
@@ -3537,7 +3576,9 @@ function int GetSquadPromotionRequestIndexByID(int SquadPromotionRequestID)
 // the squad leader, otherwise a stale request could depose a newer squad leader.
 function bool IsSquadPromotionRequestValid(SquadPromotionRequest SPR)
 {
-    return IsSquadActive(SPR.TeamIndex, SPR.SquadIndex)
+    return SPR.Recipient != none
+        && SPR.Sender != none
+        && IsSquadActive(SPR.TeamIndex, SPR.SquadIndex)
         && IsSquadLeader(SPR.Sender, SPR.TeamIndex, SPR.SquadIndex)
         && IsInSquad(SPR.Recipient, SPR.TeamIndex, SPR.SquadIndex)
         && !IsSquadLeader(SPR.Recipient, SPR.TeamIndex, SPR.SquadIndex);
@@ -3566,7 +3607,7 @@ function DenySquadPromotionRequest(DHPlayer SenderPC, int SquadPromotionRequestI
         if (PC != none)
         {
             // "Your squad promotion request has been denied by {0}."
-            PC.ReceiveLocalizedMessage(SquadMessageClass, 82, SPR.Recipient);
+            PC.ReceiveLocalizedMessage(SquadMessageClass, 80, SPR.Recipient);
         }
     }
 
@@ -3574,7 +3615,7 @@ function DenySquadPromotionRequest(DHPlayer SenderPC, int SquadPromotionRequestI
     SquadPromotionRequests.Remove(SquadPromotionRequestIndex, 1);
 }
 
-function bool AcceptSquadPromotionRequest(DHPlayer SenderPC, int SquadPromotionRequestID)
+function bool AcceptSquadPromotionRequest(int SquadPromotionRequestID)
 {
     local int SquadPromotionRequestIndex;
     local SquadPromotionRequest SPR;
@@ -3666,6 +3707,7 @@ defaultproperties
     RallyPointChangeLeaderDelaySeconds=30.0
     RallyPointRadiusInMeters=100.0
     SquadMessageClass=Class'DHSquadMessage'
+    SquadImportantMessageClass=Class'DHSquadImportantMessage'
     NextRallyPointInterval=45
     SquadLockMemberCountMin=2
     RallyPointSquadmatePlacementRadiusInMeters=25.0
@@ -3685,4 +3727,6 @@ defaultproperties
     SquadPromotionRequestResultStrings(2)="Squad leader promotion request has been sent."
 
     JoinSquadNagMessageInterval=30
+
+    PromotionSound=Sound'DH_SundrySounds.squad_order'
 }
