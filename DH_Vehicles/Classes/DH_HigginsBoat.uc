@@ -12,8 +12,6 @@ var name RampDownIdleAnim;
 var Sound RampOpenSound;
 var Sound RampCloseSound;
 
-var Texture BinocsOverlay;
-
 // Modified to loop either the ramp up or down idle animation based on current position index, & set the destroyed vehicle animation to be the same
 // But don't bother on dedicated server as (1) visuals aren't relevant & (2) due to continuous wave motion of animation, which starts at different times on server & net clients,
 // the position of the boat's collision is going to out of synch between server & clients whatever we do, so there's no point trying to match it
@@ -33,47 +31,6 @@ simulated function PostNetBeginPlay()
         }
 
         LoopAnim(DestroyedAnimName);
-    }
-}
-
-// Modified to handle binoculars overlay (same as in a vehicle weapon pawn)
-simulated function DrawHUD(Canvas C)
-{
-    local PlayerController PC;
-    local float SavedOpacity, ScreenRatio;
-
-    PC = PlayerController(Controller);
-
-    if (PC != none && !PC.bBehindView)
-    {
-        // Draw binoculars overlay
-        if (DriverPositions[DriverPositionIndex].bDrawOverlays && !IsInState('ViewTransition'))
-        {
-            SavedOpacity = C.ColorModulate.W;
-            C.ColorModulate.W = 1.0;
-            C.DrawColor.A = 255;
-            C.Style = ERenderStyle.STY_Alpha;
-            ScreenRatio = float(C.SizeY) / float(C.SizeX);
-            C.SetPos(0.0, 0.0);
-
-            C.DrawTile(
-                BinocsOverlay,
-                C.SizeX,
-                C.SizeY, // screen drawing area (to fill screen)
-                0.0,
-                (1.0 - ScreenRatio) * float(BinocsOverlay.VSize) / 2.0, // position in texture to begin drawing tile (from left edge, with vertical position to suit screen aspect ratio)
-                BinocsOverlay.USize,
-                float(BinocsOverlay.VSize) * ScreenRatio
-                ); // width & height of tile within texture
-
-            C.ColorModulate.W = SavedOpacity; // reset HudOpacity to original value
-        }
-
-        // Draw vehicle & passenger list
-        if (ROHud(PC.myHUD) != none)
-        {
-            ROHud(PC.myHUD).DrawVehicleIcon(C, self);
-        }
     }
 }
 
@@ -285,9 +242,24 @@ simulated function SpawnVehicleAttachments()
     bProjTarget = false;
 }
 
-// Emptied as Higgins boat can't stop/re-start its engine
-function Fire(optional float F);
-function ServerStartEngine();
+// Overriden to remove engine stop/start stuff.
+function Fire(optional float F)
+{
+    local DHPlayer PC;
+
+    if (DriverPositionIndex != BinocularsPositionIndex)
+    {
+        return;
+    }
+
+    PC = DHPlayer(Controller);
+
+    if (PC != none && PC.CanUseFireSupportMenu())
+    {
+        PC.ShowCommandInteractionWithMenu("DH_Engine.DHCommandMenu_FireSupport", none, true);
+    }
+}
+
 // Emptied out so we don't damage things we run into
 event RanInto(Actor Other);
 
@@ -327,12 +299,13 @@ defaultproperties
     // Driver
     DriverPositions(0)=(PositionMesh=SkeletalMesh'DH_HigginsBoat_anm.HigginsBoat',TransitionUpAnim="Ramp_Raise",ViewPitchUpLimit=10000,ViewPitchDownLimit=60000,ViewPositiveYawLimit=32768,ViewNegativeYawLimit=-32768,bExposed=true)
     DriverPositions(1)=(PositionMesh=SkeletalMesh'DH_HigginsBoat_anm.HigginsBoat',TransitionDownAnim="Ramp_Drop",DriverTransitionAnim="stand_idlehip_binoc",ViewPitchUpLimit=10000,ViewPitchDownLimit=60000,ViewPositiveYawLimit=32768,ViewNegativeYawLimit=-32768,bExposed=true)
-    DriverPositions(2)=(ViewFOV=12.0,PositionMesh=SkeletalMesh'DH_HigginsBoat_anm.HigginsBoat',DriverTransitionAnim="stand_idleiron_binoc",ViewPitchUpLimit=10000,ViewPitchDownLimit=60000,ViewPositiveYawLimit=32768,ViewNegativeYawLimit=-32768,bExposed=true,bDrawOverlays=true)
+    DriverPositions(2)=(PositionMesh=SkeletalMesh'DH_HigginsBoat_anm.HigginsBoat',DriverTransitionAnim="stand_idleiron_binoc",ViewPitchUpLimit=10000,ViewPitchDownLimit=60000,ViewPositiveYawLimit=32768,ViewNegativeYawLimit=-32768,bExposed=true,bDrawOverlays=true)
     BinocsOverlay=Texture'DH_VehicleOptics_tex.BINOC_overlay_6x30Allied'
     DriverAttachmentBone="driver_player"
     DrivePos=(X=0.0,Y=0.0,Z=10.0)
     FPCamPos=(X=0.0,Y=0.0,Z=6.0) //lift the view a bit higher than "camera_driver" which is low
     DriveAnim="stand_idlehip_satchel"
+    BinocularsPositionIndex=2
 
     // Movement
     GearRatios(2)=0.3

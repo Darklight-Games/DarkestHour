@@ -275,6 +275,11 @@ var bool bUsesCodedDestroyedSkins; // Uses code to create a combiner for the des
 
 var Vector DestructionEffectOffset; // Offset for the destruction effect emitter
 
+// Driver's binocs.
+var int BinocularsPositionIndex;
+var class<DHProjectileWeapon> BinocularsClass;
+var Texture BinocsOverlay;
+
 replication
 {
     // Variables the server will replicate to clients when this actor is 1st replicated
@@ -284,7 +289,7 @@ replication
     // Variables the server will replicate to all clients
     reliable if (bNetDirty && Role == ROLE_Authority)
         bEngineOff, bRightTrackDamaged, bLeftTrackDamaged, SpawnPointAttachment, SupplyAttachment, TouchingSupplyCount,
-        bWheelsAreDamaged;
+        bWheelsAreDamaged, BinocularsClass;
 
     // Functions a client can call on the server
     reliable if (Role < ROLE_Authority)
@@ -925,25 +930,69 @@ simulated function DrawHUD(Canvas C)
 
     PC = PlayerController(Controller);
 
-    if (PC != none && !PC.bBehindView)
+    if (PC == none || PC.bBehindView)
     {
-        // Player is in a position where a HUDOverlay should be drawn
-        if (DriverPositions[DriverPositionIndex].bDrawOverlays
-            && !IsInState('ViewTransition')
-            && HUDOverlay != none
-            && !Level.IsSoftwareRendering())
-        {
-            HUDOverlay.SetLocation(PC.CalcViewLocation + (HUDOverlayOffset >> PC.CalcViewRotation));
-            HUDOverlay.SetRotation(PC.CalcViewRotation);
-            C.DrawActor(HUDOverlay, false, true, FClamp(HUDOverlayFOV * (PC.DesiredFOV / PC.DefaultFOV), 1.0, 170.0));
-        }
-
-        // Draw vehicle, turret, ammo count, passenger list
-        if (ROHud(PC.myHUD) != none)
-        {
-            ROHud(PC.myHUD).DrawVehicleIcon(C, self);
-        }
+        return;
     }
+
+    // Draw vehicle, turret, ammo count, passenger list
+    if (ROHud(PC.myHUD) != none)
+    {
+        ROHud(PC.myHUD).DrawVehicleIcon(C, self);
+    }
+
+    if (!DriverPositions[DriverPositionIndex].bDrawOverlays || IsInState('ViewTransition'))
+    {
+        return;
+    }
+
+    // Draw binocs overlay.
+    if (CanDrawBinocsOverlay())
+    {
+        DrawBinocsOverlay(C);
+    }
+    // Draw any hud overlay if cannot draw binocs one.
+    else if (HUDOverlay != none && !Level.IsSoftwareRendering())
+    {
+        HUDOverlay.SetLocation(PC.CalcViewLocation + (HUDOverlayOffset >> PC.CalcViewRotation));
+        HUDOverlay.SetRotation(PC.CalcViewRotation);
+        C.DrawActor(HUDOverlay, false, true, FClamp(HUDOverlayFOV * (PC.DesiredFOV / PC.DefaultFOV), 1.0, 170.0));
+    }
+}
+
+simulated function bool CanDrawBinocsOverlay()
+{
+    return DriverPositionIndex == BinocularsPositionIndex && BinocularsClass != none && BinocsOverlay != none;
+}
+
+// New function to draw driver's binocs overlay.
+simulated function DrawBinocsOverlay(Canvas C)
+{
+    local float SavedOpacity, ScreenRatio;
+
+    if (BinocsOverlay == none || Level.NetMode == NM_DedicatedServer)
+    {
+        return;
+    }
+
+    SavedOpacity = C.ColorModulate.W;
+    C.ColorModulate.W = 1.0;
+    C.DrawColor.A = 255;
+    C.Style = ERenderStyle.STY_Alpha;
+    ScreenRatio = float(C.SizeY) / float(C.SizeX);
+    C.SetPos(0.0, 0.0);
+
+    C.DrawTile(
+        BinocsOverlay,
+        C.SizeX,
+        C.SizeY, // screen drawing area (to fill screen).
+        0.0,
+        (1.0 - ScreenRatio) * float(BinocsOverlay.VSize) / 2.0, // position in texture to begin drawing tile (from left edge, with vertical position to suit screen aspect ratio).
+        BinocsOverlay.USize,
+        float(BinocsOverlay.VSize) * ScreenRatio
+        ); // width & height of tile within texture.
+
+    C.ColorModulate.W = SavedOpacity; // reset HudOpacity to original value.
 }
 
 // Modified so if player is transitioning to a different driver position, we restrict view yaw to the lowest of the old & new positions
@@ -1068,6 +1117,11 @@ simulated function float GetViewFOV(int PositionIndex)
     if (PositionIndex >= 0 && PositionIndex < DriverPositions.Length && DriverPositions[PositionIndex].ViewFOV > 0.0)
     {
         return DriverPositions[PositionIndex].ViewFOV;
+    }
+
+    if (PositionIndex == BinocularsPositionIndex && BinocularsClass != none)
+    {
+        return BinocularsClass.default.PlayerFOVZoom;
     }
 
     if (IsHumanControlled())
@@ -1362,32 +1416,48 @@ function bool TryToDrive(Pawn P)
 // Also to handle passed in pawn being a vehicle, which now happens when player switches vehicle position (no longer briefly repossesses & unpossesses his player pawn)
 // And to check & update any vehicle lock settings as a new player has entered, & to set bDriverAlreadyEntered as much simpler alternative to Timer() in ROWheeledVehicle
 // Generally optimised & re-ordered a little, with some redundancy from the Supers removed
-function KDriverEnter(Pawn P)
+function KDriverEnter(Pawn Pawn)
 {
     local Controller C;
-    local DHPawn DHP;
+    local DHPawn P;
+    local DHProjectileWeapon BinocularsItem;
+
+    if (Pawn != none)
+    {
+        P = DHPawn(Pawn);
+    }
+
+    if (P == none)
+    {
+        return;
+    }
 
     // Get a controller reference
     // If the entering player has a controller we need to save it because the pawn will lose it when unpossessed
     // And if player is switching from another vehicle position, his player pawn will no longer have a controller, so we need to use the new DHPawn.SwitchingController
-    if (P != none)
+    if (P.Controller != none)
     {
-        DHP = DHPawn(P);
+        C = P.Controller;
+    }
 
-        if (P.Controller != none)
+    if (P.SwitchingController != none)
+    {
+        if (C == none)
         {
-            C = P.Controller;
+            C = P.SwitchingController;
         }
 
-        if (DHP != none && DHP.SwitchingController != none)
-        {
-            if (C == none)
-            {
-                C = DHP.SwitchingController;
-            }
+        P.SetSwitchingController(none); // reset this now we've used it
+    }
 
-            DHP.SetSwitchingController(none); // reset this now we've used it
-        }
+    // Check that player have a binocs in his inventory. Used for driver's binoculars view.
+    BinocularsItem = DHProjectileWeapon(
+        P.FindInventoryType(class<Inventory>(DynamicLoadObject("DH_Equipment.DHBinocularsItem", Class'class')))
+        );
+
+    if (BinocularsItem != none)
+    {
+        BinocularsClass = BinocularsItem.Class;
     }
 
     if (C == none)
@@ -1964,6 +2034,8 @@ function DriverLeft()
     bDriving = false;
     DrivingStatusChanged();
 
+    BinocularsClass = none; // Driver left so there is no binoculars now.
+
     if (Health > 0)
     {
         DriverPositionIndex = InitialPositionIndex;
@@ -2050,14 +2122,28 @@ function array<Vector> GetExitPositions()
 //  ************************* ENGINE START/STOP & EFFECTS ************************** //
 ///////////////////////////////////////////////////////////////////////////////////////
 
-// Modified to use fire button to start or stop engine
+// Modified to use fire button to start or stop engine & use fire support menu if allowed to.
 simulated function Fire(optional float F)
 {
+    local DHPlayer PC;
+
     // Clientside checks to prevent unnecessary replicated function call to server if invalid (including clientside time check)
     if (Role == ROLE_Authority
         || (Throttle == 0.0 && (Level.TimeSeconds - IgnitionSwitchTime) > default.IgnitionSwitchInterval))
     {
         ServerStartEngine();
+    }
+
+    if (DriverPositionIndex != BinocularsPositionIndex)
+    {
+        return;
+    }
+
+    PC = DHPlayer(Controller);
+
+    if (PC != none && PC.CanUseFireSupportMenu())
+    {
+        PC.ShowCommandInteractionWithMenu("DH_Engine.DHCommandMenu_FireSupport", none, true);
     }
 }
 
@@ -5016,6 +5102,7 @@ defaultproperties
     BuzzSound=Sound'DHMenuSounds.BuzzBuzz'
 
     PeriscopePositionIndex=-1
+    BinocularsPositionIndex=-1
 
     // Radio Attachment
     RadioAttachmentRadius=10.0
