@@ -353,8 +353,9 @@ function bool DrawOptionIcon(Canvas C, int OptionIndex, float X, float Y, float 
 {
     local class<DHArtilleryPackage> PackageClass;
     local Font SavedFont;
-    local float Size, XL, YL, BarHeight, Spacing, Top;
-    local int Index;
+    local Color IconColor;
+    local float Size, XL, YL, Spacing, Top, ShadowOffset;
+    local int Index, BatteryCount, i;
 
     if (C == none || Interaction == none || Interaction.GRI == none || OptionIndex < 0 || OptionIndex >= Options.Length)
     {
@@ -369,13 +370,13 @@ function bool DrawOptionIcon(Canvas C, int OptionIndex, float X, float Y, float 
         return false;
     }
 
-    // The bars, the symbol and the calibre are stacked as one block centred on the slot, so it stays
-    // inside the ring wherever the slot sits.
-    Size = 34.0 * GUIScale;
-    BarHeight = Size * 0.25;
+    // The bars, the symbol and the calibre are stacked as one block centred on the slot. The ring is
+    // 63 units thick, so the symbol shrinks until the block fits in 56, as the calibre's font doesn't
+    // scale with the menu. The calibre uses the small font one size down, the one picked for a screen
+    // three quarters as tall, to leave the symbol room.
     Spacing = 2.0 * GUIScale;
     SavedFont = C.Font;
-    C.Font = Class'DHFonts'.static.GetDHSmallFontByResolution(C.ClipX, C.ClipY);
+    C.Font = Class'DHFonts'.static.GetDHSmallFontByResolution(C.ClipX * 0.75, C.ClipY * 0.75);
     XL = 0.0;
     YL = 0.0;
 
@@ -384,10 +385,59 @@ function bool DrawOptionIcon(Canvas C, int OptionIndex, float X, float Y, float 
         C.TextSize(PackageClass.default.CalibreText, XL, YL);
     }
 
-    Top = Y - ((BarHeight + Spacing + Size + Spacing + YL) * 0.5);
-    Class'DHBatterySymbol'.static.DrawBatteryBars(
-        C, X, Top + BarHeight, Size, Interaction.GRI.GetArtilleryBatteryCount(Index)
-        );
+    Size = FMin(34.0 * GUIScale, ((56.0 * GUIScale) - (2.0 * Spacing) - YL) / 1.25);
+    Top = Y - (((Size * 0.25) + Spacing + Size + Spacing + YL) * 0.5);
+    BatteryCount = Interaction.GRI.GetArtilleryBatteryCount(Index);
+
+    // A dark border around the block, as the other icons in the menu have, drawn as the block in
+    // translucent black offset in eight directions.
+    IconColor = C.DrawColor;
+    C.DrawColor = Class'UColor'.default.Black;
+    C.DrawColor.A = byte(IconColor.A * 0.7);
+    ShadowOffset = FMax(1.0, GUIScale);
+
+    for (i = 0; i < 9; ++i)
+    {
+        if (i == 4)
+        {
+            continue;
+        }
+
+        DrawPackageIcon(
+            C, PackageClass, BatteryCount, X + ((i % 3) - 1) * ShadowOffset, Top + ((i / 3) - 1) * ShadowOffset, Size,
+            Spacing, XL
+            );
+    }
+
+    C.DrawColor = IconColor;
+    DrawPackageIcon(C, PackageClass, BatteryCount, X, Top, Size, Spacing, XL);
+    C.Font = SavedFont;
+
+    return true;
+}
+
+// Draws a package's battery bars, symbol and calibre in the canvas's colour, as a block centred on X
+// whose top is at Top. XL is the calibre's width.
+function DrawPackageIcon(
+    Canvas C,
+    class<DHArtilleryPackage> PackageClass,
+    int BatteryCount,
+    float X,
+    float Top,
+    float Size,
+    float Spacing,
+    float XL
+    )
+{
+    local float BarHeight;
+
+    if (C == none || PackageClass == none)
+    {
+        return;
+    }
+
+    BarHeight = Size * 0.25;
+    Class'DHBatterySymbol'.static.DrawBatteryBars(C, X, Top + BarHeight, Size, BatteryCount);
     Class'DHBatterySymbol'.static.DrawPackageSymbol(C, X - (Size * 0.5), Top + BarHeight + Spacing, Size, PackageClass);
 
     if (PackageClass.default.CalibreText != "")
@@ -395,10 +445,6 @@ function bool DrawOptionIcon(Canvas C, int OptionIndex, float X, float Y, float 
         C.SetPos(X - (XL * 0.5), Top + BarHeight + Spacing + Size + Spacing);
         C.DrawText(PackageClass.default.CalibreText);
     }
-
-    C.Font = SavedFont;
-
-    return true;
 }
 
 // The prepared order is disabled while there is none, its package can't be called or its scale isn't
