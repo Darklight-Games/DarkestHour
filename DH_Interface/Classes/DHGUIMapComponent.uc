@@ -407,7 +407,7 @@ function EArtilleryLineHandle GetArtilleryLineHandleUnderCursor()
         return HANDLE_DepthBack;
     }
 
-    if (IsNearScreenLocation(Cursor, GetArtilleryAdvanceArrowTip()))
+    if (IsNearScreenSegment(Cursor, GetDepthHandleScreenLocation(true), GetArtilleryAdvanceArrowTip()))
     {
         return HANDLE_Advance;
     }
@@ -501,6 +501,28 @@ function bool IsNearScreenLocation(Vector A, Vector B)
     B.Z = 0.0;
 
     return VSize(A - B) <= GetArtilleryLineHandleSize() * 2.5;
+}
+
+// Returns whether a screen location is close enough to a line between two others for a click on it
+// to pick it, as IsNearScreenLocation does for a point.
+function bool IsNearScreenSegment(Vector Location, Vector A, Vector B)
+{
+    local Vector AB;
+    local float T;
+
+    Location.Z = 0.0;
+    A.Z = 0.0;
+    B.Z = 0.0;
+    AB = B - A;
+
+    if (VSize(AB) < 0.001)
+    {
+        return IsNearScreenLocation(Location, A);
+    }
+
+    T = FClamp(((Location - A) dot AB) / (AB dot AB), 0.0, 1.0);
+
+    return IsNearScreenLocation(Location, A + (AB * T));
 }
 
 // Moves the dragged handle of the player's target to the mouse cursor. A dragged end of the line
