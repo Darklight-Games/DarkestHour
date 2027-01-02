@@ -163,6 +163,12 @@ function StartFireMission(
     SalvoGunCount = Clamp(MissionClass.static.GetSalvoGunCount(GunCount), 1, GunCount);
     RoundCount = Max(1, NewRoundCount);
     SalvoCount = (RoundCount + SalvoGunCount - 1) / SalvoGunCount;
+
+    if (MunitionClass != none)
+    {
+        DispersionMultiplier *= MunitionClass.default.DispersionScale;
+    }
+
     RangeError = Class'DHUnits'.static.MetersToUnreal(PackageClass.default.RangeErrorMeters) * DispersionMultiplier;
     DeflectionError = Class'DHUnits'.static.MetersToUnreal(PackageClass.default.DeflectionErrorMeters)
         * DispersionMultiplier;
@@ -388,7 +394,7 @@ function float GetMaxShellInterval()
         Spread = Sqrt(Spread);
     }
 
-    return FMax(0.05, 1.5 * MissionClass.default.ShellIntervalMultiplier * Spread);
+    return FMax(0.05, 1.5 * MissionClass.static.GetShellIntervalMultiplier(ShellClass) * Spread);
 }
 
 // Works out the area the mission aims at from every shell's aim point: the circle around them for a

@@ -14,4 +14,5 @@ defaultproperties
     CalibreText="15"
     GunCount=6
     RocketsPerLauncher=6
+    Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_RocketHE',ShellClass=Class'DHArtilleryShell_Rocket158mm')
 }

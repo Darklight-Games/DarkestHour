@@ -224,9 +224,7 @@ function GetOptionRenderInfo(int OptionIndex, out OptionRenderInfo ORI)
     {
         ORI.InfoColor = Class'UColor'.default.White;
         ORI.InfoText[0] = GetSendSummary(PC);
-        ORI.InfoText[1] = SendOrder.GetShellCountText(
-            SendOrder.GetShellCount(SendOrder.GetAmount(), SendOrder.GetRoundsLeft(Interaction.GRI))
-            );
+        ORI.InfoText[1] = SendOrder.GetShellCountText(Interaction.GRI);
     }
     else if (Error == ERROR_None)
     {

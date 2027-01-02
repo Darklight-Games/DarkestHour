@@ -20,6 +20,7 @@ defaultproperties
     MinRangeFlightSeconds=15.0
     MaxRangeFlightSeconds=28.0
     MenuName="Rocket Artillery"
+    PoolText="{0}/{1} salvos"
     Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_RocketHE',ShellClass=Class'DHArtilleryShell_Rocket')
     Missions(0)=Class'DHArtilleryMission_RocketSalvo'
     RoundCount=2

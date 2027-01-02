@@ -15,4 +15,6 @@ defaultproperties
     CalibreText="132"
     GunCount=4
     RocketsPerLauncher=16
+    Munitions(0)=(MunitionClass=Class'DHArtilleryMunition_RocketHE',ShellClass=Class'DHArtilleryShell_Rocket132mm')
+    Munitions(1)=(MunitionClass=Class'DHArtilleryMunition_RocketHESpin',ShellClass=Class'DHArtilleryShell_Rocket132mm')
 }

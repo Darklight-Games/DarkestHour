@@ -34,10 +34,13 @@ var float AirburstDustMaxHeight; // The burst height, in Unreal units, at which 
 var class<Actor> FlashEffectClass; // Brief light at the burst, scaled by EffectScale.
 // What the shell's gun shows on the horizon as it fires, such as a muzzle flash or a rocket's smoke
 // streak, how much larger than the effect's own size it is, and the width of front a battery's guns
-// or launchers show it across.
+// or launchers show it across. The front holds LaunchPositionCount evenly spaced guns or launchers,
+// and each one's shots show up to LaunchPositionSpreadMeters apart.
 var class<DHArtilleryLaunchEffect> LaunchEffectClass;
 var float LaunchEffectScale;
 var float LaunchFrontageMeters;
+var int LaunchPositionCount;
+var float LaunchPositionSpreadMeters;
 var class<DHFragmentWhiz> FragmentWhizClass;
 var float FragmentWhizRadiusScale; // How far fragments are heard whizzing past, as a multiple of DamageRadius.
 var int MaxFragmentWhizzes; // How many fragments whiz past a player right at the burst; fewer further away.
@@ -1137,6 +1140,7 @@ defaultproperties
     LaunchEffectClass=Class'DHArtilleryLaunchFlash'
     LaunchEffectScale=1.0
     LaunchFrontageMeters=150.0
+    LaunchPositionCount=4
     FragmentWhizClass=Class'DHFragmentWhiz'
     FragmentWhizRadiusScale=2.5
     MaxFragmentWhizzes=4

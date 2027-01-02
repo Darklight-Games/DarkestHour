@@ -45,6 +45,24 @@ static function string GetAmountText(int Amount)
     return default.SalvoText;
 }
 
+// Returns the time between each launcher's rockets as it ripple-fires, from the rocket's intense
+// rate of fire.
+static function float GetRippleSeconds(class<DHArtilleryShell> ShellClass)
+{
+    if (ShellClass == none || ShellClass.default.IntenseRoundsPerMinute <= 0.0)
+    {
+        return 1.0;
+    }
+
+    return 60.0 / ShellClass.default.IntenseRoundsPerMinute;
+}
+
+// The launchers fire each round of their ripple close together, faster for a faster ripple.
+static function float GetShellIntervalMultiplier(class<DHArtilleryShell> ShellClass)
+{
+    return default.ShellIntervalMultiplier * GetRippleSeconds(ShellClass);
+}
+
 // The launchers ripple-fire their rockets.
 static function GetSalvoInterval(
     class<DHArtilleryShell> ShellClass,
@@ -53,8 +71,8 @@ static function GetSalvoInterval(
     out float MaxSeconds
     )
 {
-    MinSeconds = 0.2;
-    MaxSeconds = 0.5;
+    MinSeconds = 0.2 * GetRippleSeconds(ShellClass);
+    MaxSeconds = 0.5 * GetRippleSeconds(ShellClass);
 }
 
 // Every launcher aims at the mark; the rockets' wide dispersion covers the area.
@@ -67,4 +85,6 @@ defaultproperties
     AmountChoices(0)=1
     ShellIntervalMultiplier=0.2
     SalvoText="1 salvo"
+    RoundCountText="{0} rockets"
+    CostText="{0} of {1} salvos · {2} rockets"
 }

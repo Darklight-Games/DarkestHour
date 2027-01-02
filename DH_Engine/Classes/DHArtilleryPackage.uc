@@ -37,6 +37,7 @@ var DHBatterySymbol.ESymbolStyle SymbolStyle;
 var DHBatterySymbol.ESymbolWeapon SymbolWeapon;
 var DHBatterySymbol.ESymbolWeight SymbolWeight;
 var localized string CalibreText;
+var localized string PoolText; // What the pool has left, {0}, of what it started with, {1}.
 var array<SMunition> Munitions;
 // Missions only this package fires, whatever the nation's doctrine, such as a rocket salvo.
 var array<class<DHArtilleryMission> > Missions;
@@ -99,6 +100,12 @@ static function float GetFlightSeconds(float RangeMeters)
     return Lerp(Alpha, default.MinRangeFlightSeconds, default.MaxRangeFlightSeconds);
 }
 
+// Returns the text for what the package's pool has left of what it started with.
+static function string GetPoolText(int PoolLeft, int PoolLimit)
+{
+    return Repl(Repl(default.PoolText, "{0}", PoolLeft), "{1}", PoolLimit);
+}
+
 // Returns whether the package fires a mission of its own.
 static function bool HasMission(class<DHArtilleryMission> MissionClass)
 {
@@ -143,6 +150,7 @@ defaultproperties
     MenuName="Artillery"
     BatteryText="1 Battery"
     BatteriesText="{0} Batteries"
+    PoolText="{0}/{1}"
     MaxBatteryCount=3
     bUsesDoctrine=true
     bHasSheaf=true

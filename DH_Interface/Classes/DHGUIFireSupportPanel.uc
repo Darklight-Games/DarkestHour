@@ -63,7 +63,6 @@ var localized string CooldownText;
 var localized string FiringText;
 var localized string ExhaustedText;
 var localized string UnavailableText;
-var localized string RoundsText;
 var localized string ReceivedText;
 var localized string OnTheWayText;
 var localized string TimeOnTargetText;
@@ -74,7 +73,6 @@ var localized string FinalText;
 var localized string PreparedOrderText;
 var localized string FieldNames[7];
 var localized string ChooseSupportText;
-var localized string OrderRoundsText;
 var localized string SendFromRadioText;
 var localized string ClearText;
 
@@ -566,7 +564,12 @@ function float GetMissionCard(
     WrapParts(C, Parts, InnerWidth - (Gap * 2.0), Lines2);
     Parts.Length = 0;
     Parts[Parts.Length] = GetBatteriesText(Mission.FiringPackageClass, Mission.FiredBatteryCount);
-    Parts[Parts.Length] = Repl(RoundsText, "{0}", Mission.RoundCount);
+
+    if (Mission.MissionClass != none)
+    {
+        Parts[Parts.Length] = Mission.MissionClass.static.GetRoundCountText(Mission.RoundCount);
+    }
+
     WrapParts(C, Parts, InnerWidth - (Gap * 2.0), Lines3);
     SquadName = GetSquadName(PC, Mission);
     LineHeight = BodyYL + Round(2.0 * Scale);
@@ -877,8 +880,10 @@ function GetSupportRows(
         {
             Names[Row] = PackageClass.default.MenuName;
             Guns[Row] = GetBatteriesText(PackageClass, GRI.GetArtilleryBatteryCount(i));
-            Shells[Row] = Max(0, GRI.ArtilleryTypeInfos[i].Limit - GRI.ArtilleryTypeInfos[i].UsedCount) $ "/"
-                $ GRI.ArtilleryTypeInfos[i].Limit;
+            Shells[Row] = PackageClass.static.GetPoolText(
+                Max(0, GRI.ArtilleryTypeInfos[i].Limit - GRI.ArtilleryTypeInfos[i].UsedCount),
+                GRI.ArtilleryTypeInfos[i].Limit
+                );
         }
         else if (GRI.GetArtilleryClass(i) != none)
         {
@@ -1513,7 +1518,7 @@ function DrawPreparedOrder(
     local DHArtilleryOrder Order;
     local SOrderRow Row;
     local float XL, YL, LabelWidth, Pad;
-    local int i, Selected, RoundsLeft;
+    local int i, Selected;
     local string Text;
     local Color LineColor, ValueColor;
 
@@ -1572,9 +1577,7 @@ function DrawPreparedOrder(
 
     // What the order costs from the package's pool, and the button that clears it.
     Y += Gap * 0.5;
-    RoundsLeft = Order.GetRoundsLeft(GRI);
-    Text = Repl(OrderRoundsText, "{0}", Order.GetShellCount(Order.GetAmount(), RoundsLeft));
-    DrawString(C, X, Y, Repl(Text, "{1}", RoundsLeft), SubtextColor);
+    DrawString(C, X, Y, Order.GetCostText(GRI), SubtextColor);
     DrawString(C, X, Y + BodyYL, SendFromRadioText, SubtextColor);
     C.TextSize(ClearText, XL, YL);
     ClearWidth = XL + (Gap * 2.0);
@@ -1923,7 +1926,6 @@ defaultproperties
     FiringText="Engaged"
     ExhaustedText="Exhausted"
     UnavailableText="Not available"
-    RoundsText="{0} rounds"
     ReceivedText="RECEIVED"
     OnTheWayText="ON THE WAY"
     TimeOnTargetText="TIME ON TARGET {0}"
@@ -1940,7 +1942,6 @@ defaultproperties
     FieldNames(5)="Amount"
     FieldNames(6)="Schedule"
     ChooseSupportText="Choose support"
-    OrderRoundsText="{0} of {1} rounds"
     SendFromRadioText="Send it from any radio"
     ClearText="Clear"
 }

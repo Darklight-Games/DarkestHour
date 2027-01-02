@@ -89,6 +89,10 @@ var array<class<DHArtilleryMunition> > Munitions; // The munitions it can fire. 
 var localized string RoundPerGunText;
 var localized string RoundsPerGunText;
 var localized string DurationText;
+var localized string RoundCountText; // The shells a mission fires.
+// What an order costs from its package's pool: {0} is the cost, {1} what the pool has left and {2}
+// the shells it fires.
+var localized string CostText;
 
 // Returns the sheaf a byte sent by a client stands for, or a parallel sheaf if it's out of range.
 static function ESheaf GetSheaf(byte Value)
@@ -206,6 +210,12 @@ static function int GetSalvoGunCount(int GunCount)
     return GunCount;
 }
 
+// Returns how much the time between the shells of a salvo is scaled, for a shell.
+static function float GetShellIntervalMultiplier(class<DHArtilleryShell> ShellClass)
+{
+    return default.ShellIntervalMultiplier;
+}
+
 // Returns the shells a mission of a package's munition fires at a number of batteries, before the
 // package's shells left are taken into account. The mission reads whichever of rounds per gun
 // and duration it takes.
@@ -289,6 +299,18 @@ static function string GetAmountText(int Amount)
     }
 
     return Repl(default.RoundsPerGunText, "{0}", Amount);
+}
+
+// Returns the text for the shells a mission fires.
+static function string GetRoundCountText(int ShellCount)
+{
+    return Repl(default.RoundCountText, "{0}", ShellCount);
+}
+
+// Returns the text for what an order costs from its package's pool, given what the pool has left.
+static function string GetCostText(int PoolCost, int PoolLeft, int ShellCount)
+{
+    return Repl(Repl(Repl(default.CostText, "{0}", PoolCost), "{1}", PoolLeft), "{2}", ShellCount);
 }
 
 // Returns where a gun aims, relative to the mark: evenly spaced along the guns' line. Sweeping guns
@@ -509,4 +531,6 @@ defaultproperties
     RoundPerGunText="1 round per gun"
     RoundsPerGunText="{0} rounds per gun"
     DurationText="{0} min"
+    RoundCountText="{0} rounds"
+    CostText="{2} of {1} rounds"
 }

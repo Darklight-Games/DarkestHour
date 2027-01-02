@@ -17,6 +17,7 @@ var bool bIsRocket; // Whether it's fired by rocket launchers, which only rocket
 var float BurstHeightMeters;
 var float BurstHeightErrorMeters;
 var float FailureChance; // The chance a shell's fuze fails, so it bursts on impact instead.
+var float DispersionScale; // Scales the package's probable errors, for a more or less accurate round.
 // The first year and month the munition was in use, or 0 for always.
 var int FirstYear;
 // usagi:ignore[unused-variable]
@@ -46,4 +47,9 @@ static function float GetBurstHeight()
         + Class'DHArtillery_FireMission'.static.GetRandomError(default.BurstHeightErrorMeters);
 
     return FClamp(Class'DHUnits'.static.MetersToUnreal(Meters), 0.0, 2400.0);
+}
+
+defaultproperties
+{
+    DispersionScale=1.0
 }

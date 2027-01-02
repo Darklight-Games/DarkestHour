@@ -66,6 +66,12 @@ var float SkyDistanceFraction;
 var float MaxSkyDistance; // In Unreal units, for a sky zone whose wall isn't found.
 var float LaunchClimbDegrees;
 var int MaxLaunchEffects;
+// How far each gun or launcher may sit from its even place along the front, as a fraction of the
+// spacing between them, and how far a rocket's flight may turn from the battery's, to the side and
+// in climb. A turn to the side shows as a lean, so it's kept small.
+var float LaunchPositionJitter;
+var float LaunchYawSpreadDegrees;
+var float LaunchPitchSpreadDegrees;
 // Where the launch effects show in the sky zone, how much they are scaled for the guns' distance,
 // the way across the battery's front and the way rockets fly there, and when each effect is due.
 var Vector LaunchLocation;
@@ -305,12 +311,14 @@ simulated function bool SetUpLaunchEffects(PlayerController PC, Vector GunDirect
     return true;
 }
 
-// Shows the launch effects that are due, each from one of the battery's guns along its front.
+// Shows the launch effects that are due, each from one of the battery's guns or launchers along its front.
 simulated function ShowDueLaunchEffects()
 {
     local DHArtilleryLaunchEffect Effect;
     local Vector EffectLocation;
-    local int i;
+    local Vector FlightDirection;
+    local float Offset;
+    local int i, Position, PositionCount;
 
     for (i = LaunchTimes.Length - 1; i >= 0; --i)
     {
@@ -320,18 +328,37 @@ simulated function ShowDueLaunchEffects()
         }
 
         LaunchTimes.Remove(i, 1);
+        PositionCount = Max(1, ShellClass.default.LaunchPositionCount);
+        Position = Rand(PositionCount);
+        Offset = ((Position + 0.5 + (LaunchPositionJitter * GetPositionNoise(Position))) / PositionCount) - 0.5;
+        Offset = (Offset * ShellClass.default.LaunchFrontageMeters)
+            + (RandRange(-0.5, 0.5) * ShellClass.default.LaunchPositionSpreadMeters);
         EffectLocation = LaunchLocation
-            + (LaunchAcross
-                * RandRange(-0.5, 0.5)
-                * Class'DHUnits'.static.MetersToUnreal(ShellClass.default.LaunchFrontageMeters)
-                * LaunchViewScale);
-        Effect = Spawn(ShellClass.default.LaunchEffectClass,,, EffectLocation, Rotator(LaunchFlightDirection));
+            + (LaunchAcross * Class'DHUnits'.static.MetersToUnreal(Offset) * LaunchViewScale);
+        // It isn't turned, so its smoke spreads level with the ground.
+        Effect = Spawn(ShellClass.default.LaunchEffectClass,,, EffectLocation, rot(0, 0, 0));
 
         if (Effect != none)
         {
-            Effect.SetView(LaunchFlightDirection, LaunchViewScale);
+            FlightDirection = Normal(
+                LaunchFlightDirection
+                    + (LaunchAcross * RandRange(-1.0, 1.0) * Sin(LaunchYawSpreadDegrees * Pi / 180.0))
+                    + (vect(0.0, 0.0, 1.0) * RandRange(-1.0, 1.0) * Sin(LaunchPitchSpreadDegrees * Pi / 180.0))
+                );
+            Effect.SetView(FlightDirection, LaunchViewScale);
         }
     }
+}
+
+// Returns a number from -1 to 1 for a gun or launcher, the same for each of the battery's volleys,
+// so its place along the front stays put from salvo to salvo.
+simulated function float GetPositionNoise(int Position)
+{
+    local float Noise;
+
+    Noise = Abs(Sin((GunYaw * 0.0137) + (Position * 12.9898))) * 43758.5453;
+
+    return (2.0 * (Noise - int(Noise))) - 1.0;
 }
 
 // Plays the firing sound at a location after a delay, unless another plays from about the same
@@ -421,4 +448,7 @@ defaultproperties
     MaxSkyDistance=20000.0
     LaunchClimbDegrees=45.0
     MaxLaunchEffects=12
+    LaunchPositionJitter=0.35
+    LaunchYawSpreadDegrees=2.0
+    LaunchPitchSpreadDegrees=6.0
 }

@@ -24,7 +24,6 @@ var int DurationSeconds;
 var int ScheduleSeconds; // For scheduled missions, how long from the order until the fire lands.
 
 var localized string SheafNames[3];
-var localized string ShellCountText;
 var localized string ScheduleText;
 
 // Returns a new order with the same choices.
@@ -379,10 +378,33 @@ function int GetMarkedDepthMeters(DHPlayer PC)
         );
 }
 
-// Returns the text for a shell count.
-static function string GetShellCountText(int ShellCount)
+// Returns the text for the shells the order would fire, given what its package has left.
+function string GetShellCountText(DHGameReplicationInfo GRI)
 {
-    return Repl(default.ShellCountText, "{0}", ShellCount);
+    if (MissionClass == none)
+    {
+        return "";
+    }
+
+    return MissionClass.static.GetRoundCountText(GetShellCount(GetAmount(), GetRoundsLeft(GRI)));
+}
+
+// Returns the text for what the order costs from its package's pool, and the shells it fires.
+function string GetCostText(DHGameReplicationInfo GRI)
+{
+    local int RoundsLeft, PoolCost, ShellCount;
+
+    if (MissionClass == none)
+    {
+        return "";
+    }
+
+    RoundsLeft = GetRoundsLeft(GRI);
+    MissionClass.static.GetMissionCost(
+        PackageClass, MunitionIndex, GetAmount(), GetAmount(), GetBatteryCount(), RoundsLeft, PoolCost, ShellCount
+        );
+
+    return MissionClass.static.GetCostText(PoolCost, RoundsLeft, ShellCount);
 }
 
 // Returns the text for a schedule, such as "lands in 3 min".
@@ -581,7 +603,6 @@ defaultproperties
     SheafNames(0)="Converged"
     SheafNames(1)="Parallel"
     SheafNames(2)="Open"
-    ShellCountText="{0} shells"
     ScheduleText="lands in {0} min"
     ScheduleSeconds=180
 }
