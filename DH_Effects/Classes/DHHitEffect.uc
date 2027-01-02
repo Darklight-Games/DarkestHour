@@ -24,6 +24,26 @@ var() DHHitEffectData HitEffects[50];
 var() float MinSoundRadius;
 var() float MaxSoundRadius;
 
+// A hit sound is skipped if another one played this close in space and time, so that many pellets landing together
+// (e.g. a shotgun or canister shot) don't stack identical sounds and fill the sound channels.
+var() float HitSoundThrottleTime;
+var() float HitSoundThrottleRadius;
+var float LastHitSoundTime; // only the class default is used, to remember the last hit sound of this class
+var Vector LastHitSoundLocation; // only the class default is used
+
+// Returns true if a hit sound of this class has just played close by, so this one would add nothing.
+simulated function bool IsHitSoundThrottled()
+{
+    local float TimeSinceLastHitSound;
+
+    TimeSinceLastHitSound = Level.TimeSeconds - default.LastHitSoundTime;
+
+    // A negative time means the last hit sound was in a previous level.
+    return TimeSinceLastHitSound >= 0.0
+        && TimeSinceLastHitSound < HitSoundThrottleTime
+        && VSizeSquared(Location - default.LastHitSoundLocation) < Square(HitSoundThrottleRadius);
+}
+
 simulated function PostNetBeginPlay()
 {
     local ESurfaceTypes ST;
@@ -52,12 +72,15 @@ simulated function PostNetBeginPlay()
         return;
     }
 
-    if (HitEffects[ST].HitSound != none)
+    if (HitEffects[ST].HitSound != none && !IsHitSoundThrottled())
     {
         PlaySound(
             HitEffects[ST].HitSound, SLOT_None, TransientSoundVolume, false, RandRange(MinSoundRadius, MaxSoundRadius),,
             true
             );
+
+        default.LastHitSoundTime = Level.TimeSeconds;
+        default.LastHitSoundLocation = Location;
     }
 
     if (Owner == none || Owner.EffectIsRelevant(HitLoc, false)) // added effect relevance check, using owning bullet actor to call the function
@@ -88,8 +111,9 @@ defaultproperties
     bNetTemporary=true
     LifeSpan=0.5
     DrawType=DT_None
-    MinSoundRadius=200
-    MaxSoundRadius=300
-    SoundVolume=1.0
-    TransientSoundVolume=1.0
+    MinSoundRadius=50
+    MaxSoundRadius=75
+    TransientSoundVolume=2.0 // the maximum, as PlaySound halves the volume and clamps it to 1
+    HitSoundThrottleTime=0.03 // shorter than the gap between rounds of the fastest firing MG (MG 42, ~0.05s)
+    HitSoundThrottleRadius=300.0 // ~5m
 }
