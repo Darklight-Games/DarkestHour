@@ -17,6 +17,7 @@ var protected int TeamIndex;
 var PlayerController Requester;
 
 var bool bCanBeCancelled;
+var int UsedCount; // How much of its entry's limit the request used. Set by the game when it's spawned.
 var int RequiredSquadMemberCount;
 
 var class<DHMapMarker> ActiveArtilleryMarkerClass;
@@ -24,7 +25,7 @@ var class<DHMapMarker> ActiveArtilleryMarkerClass;
 replication
 {
     reliable if (bNetDirty && Role == ROLE_Authority)
-        TeamIndex, Requester;
+        TeamIndex, Requester, bCanBeCancelled;
 }
 
 function PostBeginPlay()
@@ -58,6 +59,20 @@ function bool HasStarted()
     return true;
 }
 
+// Called on the server when the requester cancels it, just before it's destroyed.
+function OnCancelled();
+
+// Returns how much of its entry's limit to give back if it's cancelled.
+function int GetRefundCount()
+{
+    if (HasStarted())
+    {
+        return 0;
+    }
+
+    return UsedCount;
+}
+
 function Reset()
 {
     Destroy();
@@ -82,19 +97,6 @@ static function bool HasEnoughSquadMembersToRequest(DHPlayer PC)
     PRI = DHPlayerReplicationInfo(PC.PlayerReplicationInfo);
 
     return PRI != none && PRI.HasSquadMembers(default.RequiredSquadMemberCount);
-}
-
-// These override function are meant to facilitate gathering the limit and
-// interval times from sources other than those laid out in the ArtilleryTypes
-// array. This is used in the legacy artillery type.
-static function int GetLimitOverride(int TeamIndex, LevelInfo Level)
-{
-    return -1;
-}
-
-static function int GetConfirmIntervalSecondsOverride(int TeamIndex, LevelInfo Level)
-{
-    return -1;
 }
 
 function OnTeamIndexChanged();

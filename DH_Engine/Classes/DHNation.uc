@@ -14,6 +14,7 @@ var string NativeNationName;
 var class<DHVoicePack> VoicePackClass;
 
 var class<DHConstructionLoadout> DefaultConstructionLoadoutClass;
+var class<DHArtilleryLoadout> DefaultArtilleryLoadoutClass;
 
 // Rally Point
 var class<DHSquadRallyPoint> RallyPointClass;

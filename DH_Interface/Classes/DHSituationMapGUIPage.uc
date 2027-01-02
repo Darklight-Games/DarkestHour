@@ -8,6 +8,7 @@ class DHSituationMapGUIPage extends GUIPage;
 var automated ROGUIProportionalContainer c_MapRoot;
 var automated DHGUIMapContainer c_Map;
 var automated GUILabel l_PromptLabel;
+var automated DHGUIFireSupportPanel p_FireSupport;
 
 var string HideExecs[2];
 var array<int> HideKeys;
@@ -148,6 +149,12 @@ function bool InternalOnKeyEvent(out byte Key, out byte State, float Delta)
 
     InputAction = EInputAction(State);
 
+    // The wheel scrolls the fire support panel's support table when no control below takes it.
+    if (p_FireSupport != none && p_FireSupport.InternalOnKeyEvent(Key, State, Delta))
+    {
+        return true;
+    }
+
     if (InputAction == IST_Press && (Key == 0x1B || IsHideKey(Key)))
     {
         if (PlayerOwner() != none)
@@ -267,6 +274,14 @@ defaultproperties
         StyleName="DHSmallText"
     End Object
     l_PromptLabel=PromptLabel
+
+    Begin Object Class=DHGUIFireSupportPanel Name=FireSupportPanelObject
+        WinWidth=0.275
+        WinHeight=0.91
+        WinLeft=0.02
+        WinTop=0.02
+    End Object
+    p_FireSupport=FireSupportPanelObject
 
     MouseCursorIndex=2
 

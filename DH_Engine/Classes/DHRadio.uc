@@ -23,6 +23,9 @@ var DHPawn Carrier;
 // Used to signal to the client that the radio cannot be used.
 var protected bool bIsBusy;
 
+// The player who has the radio's menu open, so its carrier knows to hold still.
+var DHPlayerReplicationInfo UserPRI;
+
 var class<LocalMessage> ArtilleryMessageClass;
 
 enum ERadioUsageError
@@ -40,7 +43,7 @@ enum ERadioUsageError
 replication
 {
     reliable if (bNetDirty && Role == ROLE_Authority)
-        TeamIndex, bIsBusy, bShouldShowOnSituationMap, Carrier;
+        TeamIndex, bIsBusy, bShouldShowOnSituationMap, Carrier, UserPRI;
 }
 
 function PostBeginPlay()
@@ -65,6 +68,7 @@ function Reset()
     super.Reset();
 
     Request = none;
+    UserPRI = none;
 
     if (Carrier != none)
     {
@@ -158,7 +162,20 @@ simulated function bool IsPlayerQualified(DHPlayer PC)
     return PC != none && PC.IsSquadLeader();
 }
 
-function RequestArtillery(Pawn Sender, int ArtilleryTypeIndex)
+// Starts a request for off-map support. Without a mission class, the request keeps its default
+// mission. The game checks the mission's choices.
+function RequestArtillery(
+    Pawn Sender,
+    int ArtilleryTypeIndex,
+    optional class<DHArtilleryMission> MissionClass,
+    optional int MunitionIndex,
+    optional byte Sheaf,
+    optional int RoundsPerGun,
+    optional int DurationSeconds,
+    optional class<DHArtilleryScale> ScaleClass,
+    optional int ScheduleSeconds,
+    optional byte BatteryCount
+    )
 {
     local DHPlayer PC;
 
@@ -174,6 +191,32 @@ function RequestArtillery(Pawn Sender, int ArtilleryTypeIndex)
     Request.Sender = PC;
     Request.ArtilleryTypeIndex = ArtilleryTypeIndex;
     Request.Location = PC.SavedArtilleryCoords;
+    Request.ObserverLocation = PC.SavedArtilleryObserverLocation;
+
+    if (PC.GetArtilleryLineDirection(Request.LineDirection, Request.LineLength))
+    {
+        Request.AdvanceDirection = PC.SavedArtilleryAdvanceDirection;
+        Request.Depth = PC.SavedArtilleryDepth;
+    }
+
+    if (MissionClass != none)
+    {
+        Request.MissionClass = MissionClass;
+        Request.MunitionIndex = MunitionIndex;
+
+        Request.Sheaf = Class'DHArtilleryMission'.static.GetSheaf(Sheaf);
+
+        Request.RoundsPerGun = RoundsPerGun;
+        Request.DurationSeconds = DurationSeconds;
+
+        if (ScaleClass != none)
+        {
+            Request.ScaleClass = ScaleClass;
+        }
+
+        Request.ScheduleSeconds = ScheduleSeconds;
+        Request.BatteryCount = BatteryCount;
+    }
 
     GotoState('Requesting');
 }
@@ -204,6 +247,7 @@ state Requesting extends Busy
     function BeginState()
     {
         local DH_LevelInfo LI;
+        local DHGameReplicationInfo GRI;
         local Sound RequestSound;
 
         super.BeginState();
@@ -215,18 +259,20 @@ state Requesting extends Busy
             return;
         }
 
-        if (Request == none
-            || Request.Sender == none
-            || Request.ArtilleryTypeIndex < 0
-            || Request.ArtilleryTypeIndex >= LI.ArtilleryTypes.Length
-            || LI.ArtilleryTypes[Request.ArtilleryTypeIndex].ArtilleryClass == none
-            || LI.ArtilleryTypes[Request.ArtilleryTypeIndex].TeamIndex != Request.Sender.GetTeamNum())
+        if (Request == none || Request.Sender == none)
+        {
+            return;
+        }
+
+        GRI = DHGameReplicationInfo(Request.Sender.GameReplicationInfo);
+
+        if (GRI == none || !GRI.IsArtilleryTypeValid(Request.ArtilleryTypeIndex, Request.Sender.GetTeamNum()))
         {
             return;
         }
 
         // "Requesting {name}."
-        Request.Sender.ReceiveLocalizedMessage(Class'DHArtilleryMessage', 0,,, Request.GetArtilleryClass());
+        Request.Sender.ReceiveLocalizedMessage(Class'DHArtilleryMessage', 0,,, Request.GetMessageObject());
 
         // Play request sound.
         RequestSound = GetRequestSound(Request.TeamIndex, LI);
@@ -275,7 +321,7 @@ state Responding extends Busy
             GRI.GetMapCoords(Request.Location, MapLocation.X, MapLocation.Y);
 
             // "Artillery strike confirmed."
-            Request.Sender.ReceiveLocalizedMessage(Class'DHArtilleryMessage', 1,,, Request.GetArtilleryClass());
+            Request.Sender.ReceiveLocalizedMessage(Class'DHArtilleryMessage', 1,,, Request.GetMessageObject());
             ResponseSound = GetConfirmSound(Request.TeamIndex, LI);
 
             // Reward the radio operator carrying this radio.
@@ -291,30 +337,30 @@ state Responding extends Busy
             {
                 case RESPONSE_Unavailable:
                     // "{name} unavailable at this time."
-                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 5,,, Request.GetArtilleryClass());
+                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 5,,, Request.GetMessageObject());
                     break;
                 case RESPONSE_Exhausted:
                     // "{name}s have been exhausted."
-                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 4,,, Request.GetArtilleryClass());
+                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 4,,, Request.GetMessageObject());
                     break;
                 case RESPONSE_BadLocation:
                     // "Invalid target location for {name}."
-                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 6,,, Request.GetArtilleryClass());
+                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 6,,, Request.GetMessageObject());
                     break;
                 case RESPONSE_NoTarget:
                     // "No target location."
-                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 9,,, Request.GetArtilleryClass());
+                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 9,,, Request.GetMessageObject());
                     break;
                 case RESPONSE_TooSoon:
                     // "{name}s are currently in use, try again soon."
-                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 3,,, Request.GetArtilleryClass());
+                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 3,,, Request.GetMessageObject());
                     break;
                 case RESPONSE_NotQualified:
-                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 7,,, Request.GetArtilleryClass());
+                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 7,,, Request.GetMessageObject());
                     break;
                 default:
                     // "{name} denied."
-                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 2,,, Request.GetArtilleryClass());
+                    Request.Sender.ReceiveLocalizedMessage(ArtilleryMessageClass, 2,,, Request.GetMessageObject());
                     break;
             }
 

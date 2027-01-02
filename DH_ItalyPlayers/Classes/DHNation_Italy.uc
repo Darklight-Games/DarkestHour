@@ -12,6 +12,7 @@ defaultproperties
     VoicePackClass=Class'DHItalyVoice'
 
     DefaultConstructionLoadoutClass=Class'DHConstructionLoadout_Italy'
+    DefaultArtilleryLoadoutClass=Class'DHArtilleryLoadout_Italy'
 
     RallyPointClass=Class'DH_ItalyPlayers.DHSquadRallyPoint_Italian'
 
