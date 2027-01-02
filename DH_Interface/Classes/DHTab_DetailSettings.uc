@@ -1586,7 +1586,6 @@ defaultproperties
     sb_Section4=DHGUISectionBackground'DH_Interface.sbSection4'
 
     Begin Object Class=DHmoCheckBox Name=PostAACheckBox
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="FXAA"
         Hint="Smooths jagged edges after the scene is drawn. Cheap, but slightly softens the image."
@@ -1600,7 +1599,6 @@ defaultproperties
     ch_PostAA=PostAACheckBox
 
     Begin Object Class=DHmoCheckBox Name=AlphaToCoverageCheckBox
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Foliage Antialiasing"
         Hint="Smooths the edges of foliage, fences and other see-through textures when antialiasing is on."
@@ -1614,7 +1612,6 @@ defaultproperties
     ch_AlphaToCoverage=AlphaToCoverageCheckBox
 
     Begin Object Class=DHmoCheckBox Name=SunShadowsCheckBox
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Sun Shadows"
         Hint="Casts shadows from the sun onto the world (Direct3D 11 and 12 only)."
@@ -1628,7 +1625,6 @@ defaultproperties
     ch_SunShadows=SunShadowsCheckBox
 
     Begin Object Class=DHmoComboBox Name=SunShadowQualityCombo
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.55
         Caption="Sun Shadow Quality"
         OnCreateComponent=SunShadowQualityCombo.InternalOnCreateComponent
@@ -1640,7 +1636,6 @@ defaultproperties
     co_SunShadowQuality=DHmoComboBox'DH_Interface.SunShadowQualityCombo'
 
     Begin Object Class=DHmoCheckBox Name=AmbientOcclusionCheckBox
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="Ambient Occlusion"
         Hint="Darkens corners and creases where light has a hard time reaching."
@@ -1654,7 +1649,6 @@ defaultproperties
     ch_AmbientOcclusion=AmbientOcclusionCheckBox
 
     Begin Object Class=DHmoCheckBox Name=HDROutputCheckBox
-        ComponentJustification=TXTA_Left
         CaptionWidth=0.94
         Caption="HDR Output"
         Hint="Sends a high dynamic range picture to displays that have HDR turned on in Windows (Direct3D 11 and 12 only)."
