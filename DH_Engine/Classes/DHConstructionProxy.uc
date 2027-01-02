@@ -870,6 +870,7 @@ defaultproperties
 {
     RemoteRole=ROLE_None
     DrawType=DT_StaticMesh
+    Style=STY_Alpha // Only normal and masked actors cast sun shadows.
     bCollideActors=true
     bCollideWorld=false
     bBlockActors=false
